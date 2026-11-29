@@ -25,44 +25,16 @@ import {
 } from '@/components/SpeciesSortFilter';
 import CardDetailSheet from '@/components/CardDetailSheet';
 import { PinnedCollectionsCarousel } from '@/components/PinnedCollectionsCarousel';
-import { type AnimalCard, type Rarity, RARITY_RANK, RARITY_FX, normalizeRarity } from '@/data/mockData';
+import { type AnimalCard, type Rarity } from '@/data/mockData';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAll';
 import { applyCustomCaptureOrder, parseCaptureOrder } from '@/lib/captureOrder';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import BadgeMedallion from '@/components/BadgeMedallion';
+import { resolveClaimedBadge, type BadgeDef } from '@/lib/badges';
 import { followUser as followUserUtil } from '@/lib/followUtils';
 import { subscribeCaptureImageUpdates, updateCaptureImage } from '@/lib/captureImageUpdates';
-
-interface BadgeDef {
-  id: string;
-  name: string;
-  icon: string;
-  description: string;
-  total: number;
-}
-
-const BADGE_DEFS: BadgeDef[] = [
-  { id: 'first_capture', name: 'Première capture', icon: '📸', description: 'Capturer ton premier animal', total: 1 },
-  { id: 'explorer_10', name: 'Explorateur', icon: '🧭', description: 'Réaliser 10 captures', total: 10 },
-  { id: 'explorer_25', name: 'Naturaliste', icon: '🌿', description: 'Réaliser 25 captures', total: 25 },
-  { id: 'explorer_50', name: 'Expert faune', icon: '🔬', description: 'Réaliser 50 captures', total: 50 },
-  { id: 'birds_5', name: 'Ornithologue', icon: '🐦', description: 'Capturer 5 oiseaux', total: 5 },
-  { id: 'mammals_5', name: 'Mammalogiste', icon: '🦊', description: 'Capturer 5 mammifères', total: 5 },
-  { id: 'rare_1', name: 'Chasseur rare', icon: '💎', description: 'Trouver un animal rare ou mieux', total: 1 },
-  { id: 'legendary_1', name: 'Éclat argenté', icon: '⭐', description: 'Trouver une espèce ultra rare', total: 1 },
-  { id: 'mythic_1', name: 'Étoile dorée !', icon: '🔥', description: 'Trouver une espèce de rareté or', total: 1 },
-  { id: 'social_3', name: 'Sociable', icon: '🤝', description: 'Suivre 3 explorateurs', total: 3 },
-  { id: 'level_5', name: 'Niveau 5', icon: '🏅', description: 'Atteindre le niveau 5', total: 5 },
-];
-
-interface BadgeProgress {
-  badge: BadgeDef;
-  progress: number;
-  earned: boolean;
-}
-
 
 interface FollowProfile {
   user_id: string;
@@ -104,7 +76,7 @@ const FriendCollectionPage = () => {
   const [profileBio, setProfileBio] = useState<string | null>(null);
   const [profileTotalCaptures, setProfileTotalCaptures] = useState(0);
   const [amIFollowing, setAmIFollowing] = useState(false);
-  const [badges, setBadges] = useState<BadgeProgress[]>([]);
+  const [badges, setBadges] = useState<BadgeDef[]>([]);
 
   // Counts
   const [followingCount, setFollowingCount] = useState(0);
@@ -133,12 +105,13 @@ const FriendCollectionPage = () => {
         setFindersMap(map);
       });
 
-      const [profileRes, capturesRes, followingCountRes, followersCountRes, orderRes] = await Promise.all([
+      const [profileRes, capturesRes, followingCountRes, followersCountRes, orderRes, badgesRes] = await Promise.all([
         supabase.from('profiles').select('display_name, username, level, xp, xp_to_next, avatar_url, total_captures, bio').eq('user_id', userId).maybeSingle(),
         fetchAllRows<any>((from, to) => supabase.from('captures').select('*').eq('user_id', userId).eq('status', 'approved').order('created_at', { ascending: false }).range(from, to)),
         supabase.from('explorer_follows').select('*', { count: 'exact', head: true }).eq('follower_id', userId),
         supabase.from('explorer_follows').select('*', { count: 'exact', head: true }).eq('following_id', userId),
         supabase.from('profile_capture_order').select('capture_ids').eq('user_id', userId).maybeSingle(),
+        supabase.from('user_badges').select('badge_id').eq('user_id', userId).order('claimed_at', { ascending: false }),
       ]);
 
       setProfileName(profileRes.data?.display_name || profileRes.data?.username || t('social.friendCollection.defaultName'));
@@ -200,36 +173,8 @@ const FriendCollectionPage = () => {
         setCaptures(mapped);
       }
 
-      // Compute badges
-      const rawCaptures = capturesRes.data || [];
-      const totalCaptures = rawCaptures.length;
-      const birdCount = rawCaptures.filter((c: any) => c.category?.toLowerCase().includes('oiseau')).length;
-      const mammalCount = rawCaptures.filter((c: any) => c.category?.toLowerCase().includes('mammif')).length;
-      const hasRare = rawCaptures.some((c: any) => (RARITY_RANK[normalizeRarity(c.rarity)] ?? 0) >= 2);
-      const hasLegendary = rawCaptures.some((c: any) => RARITY_FX[normalizeRarity(c.rarity)] === 'silver');
-      const hasMythic = rawCaptures.some((c: any) => RARITY_FX[normalizeRarity(c.rarity)] === 'gold');
-      const level = profileRes.data?.level || 1;
-      const followCount = followingCountRes.count || 0;
-
-      const progressMap: Record<string, number> = {
-        first_capture: Math.min(totalCaptures, 1),
-        explorer_10: Math.min(totalCaptures, 10),
-        explorer_25: Math.min(totalCaptures, 25),
-        explorer_50: Math.min(totalCaptures, 50),
-        birds_5: Math.min(birdCount, 5),
-        mammals_5: Math.min(mammalCount, 5),
-        rare_1: hasRare ? 1 : 0,
-        legendary_1: hasLegendary ? 1 : 0,
-        mythic_1: hasMythic ? 1 : 0,
-        social_3: Math.min(followCount, 3),
-        level_5: Math.min(level, 5),
-      };
-
-      setBadges(BADGE_DEFS.map(b => ({
-        badge: b,
-        progress: progressMap[b.id] || 0,
-        earned: (progressMap[b.id] || 0) >= b.total,
-      })));
+      // Badges réellement réclamés (table user_badges)
+      setBadges((badgesRes.data || []).map((r) => resolveClaimedBadge(t, r.badge_id)));
 
       setLoading(false);
     };
@@ -419,7 +364,7 @@ const FriendCollectionPage = () => {
             </button>
             <div className="w-px h-6 bg-border" />
             <div>
-              <p className="text-sm font-display font-bold text-foreground">{badges.filter(b => b.earned).length}</p>
+              <p className="text-sm font-display font-bold text-foreground">{badges.length}</p>
               <p className="text-[9px] text-muted-foreground font-display">{t('social.friendCollection.statsBadges')}</p>
             </div>
           </div>
@@ -520,7 +465,7 @@ const FriendCollectionPage = () => {
             )}
 
             {/* Earned badges at bottom */}
-            {badges.filter(b => b.earned).length > 0 && (
+            {badges.length > 0 && (
               <div className="mt-8 mb-4">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-7 h-7 rounded-lg bg-amber/15 border border-amber/25 flex items-center justify-center">
@@ -528,20 +473,20 @@ const FriendCollectionPage = () => {
                   </div>
                   <h3 className="text-sm font-display font-black text-foreground">{t('social.friendCollection.badgesUnlocked')}</h3>
                   <span className="text-[10px] font-display font-semibold text-amber bg-amber/10 border border-amber/20 px-2 py-0.5 rounded-full">
-                    🏆 {badges.filter(b => b.earned).length}
+                    🏆 {badges.length}
                   </span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
-                  {badges.filter(b => b.earned).map(({ badge }, i) => (
+                  {badges.map((badge, i) => (
                     <div
                       key={badge.id}
                       className="relative rounded-xl p-2.5 text-center bg-gradient-to-b from-amber/10 via-amber/5 to-card border border-amber/30 shadow-[0_0_12px_hsla(42,85%,55%,0.1)] game-card-appear"
                       style={{ animationDelay: `${i * 60}ms` }}
                     >
                       <div className="mx-auto mb-1.5 flex justify-center">
-                        <BadgeMedallion badgeId={badge.id} group={(badge as { group?: import("@/lib/badges").BadgeGroup }).group ?? "progression"} fallbackEmoji={badge.icon} state="claimed" size={44} />
+                        <BadgeMedallion badgeId={badge.id} group={badge.group} fallbackEmoji={badge.icon} state="claimed" size={44} />
                       </div>
-                      <p className="text-[10px] font-display font-black leading-tight text-foreground">{t(`social.friendCollection.badges.${badge.id}_name`)}</p>
+                      <p className="text-[10px] font-display font-black leading-tight text-foreground">{badge.name}</p>
                     </div>
                   ))}
                 </div>

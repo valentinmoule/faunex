@@ -146,3 +146,18 @@ export const academyBadgeProgress = (completedLessons: number): Record<'academy_
 });
 
 export const badgeXp = (badge: BadgeDef) => badge.xp;
+
+/** Resolves a claimed badge id (from `user_badges`) into a displayable badge. */
+export const resolveClaimedBadge = (t: TFunction, id: string): BadgeDef => {
+  const seed = STATIC_BADGE_SEEDS.find((s) => s.id === id);
+  if (seed) return translateBadge(t, seed);
+  if (id.startsWith(RANK1_BADGE_PREFIX)) {
+    const raw = id.slice(RANK1_BADGE_PREFIX.length);
+    return rank1Badge(t, raw.charAt(0).toUpperCase() + raw.slice(1), '🥇');
+  }
+  if (id.startsWith(COLLECTION_BADGE_PREFIX)) {
+    const raw = id.slice(COLLECTION_BADGE_PREFIX.length).replace(/[_-]+/g, ' ');
+    return collectionBadge(t, id.slice(COLLECTION_BADGE_PREFIX.length), raw.charAt(0).toUpperCase() + raw.slice(1), '🏆', 1);
+  }
+  return { id, name: id.replace(/[_-]+/g, ' '), icon: '🏅', description: '', total: 1, group: 'progression', xp: 0 };
+};
