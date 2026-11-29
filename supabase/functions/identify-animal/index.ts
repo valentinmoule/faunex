@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { identificationAccountPolicy, IDENTIFICATION_PRIMARY_MODEL } from "./accountPolicy.ts";
+import { identificationAccountPolicy, IDENTIFICATION_PRIMARY_MODEL, IDENTIFICATION_FAST_MODEL } from "./accountPolicy.ts";
 import { generateChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.15";
 import { imageBytes, imageDigest, issueAiProof } from '../_shared/economyProof.ts';
 import { CatalogueLookupError, matchCatalogueSpecies, matchCatalogueWithIdentityRecheck } from '../_shared/species-matching.ts';
@@ -551,7 +551,7 @@ serve(async (req) => {
     // Saison hivernale : Flash dès la première passe pour tous les comptes.
     // Le routage boosté évite de repayer le même modèle en seconde passe.
     const DEEP_MODEL = IDENTIFICATION_PRIMARY_MODEL;
-    const FAST_MODEL = IDENTIFICATION_PRIMARY_MODEL;
+    const FAST_MODEL = boostedAccount ? IDENTIFICATION_PRIMARY_MODEL : IDENTIFICATION_FAST_MODEL;
     /** Fiches d'espèces : texte seul, toujours sur le modèle le moins cher. */
     const TEXT_MODEL = "google/gemini-3.1-flash-lite";
     const FALLBACK_VISION_MODEL = "google/gemini-3.1-flash-lite";

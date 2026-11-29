@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { identificationAccountPolicy, IDENTIFICATION_PRIMARY_MODEL } from '../../supabase/functions/identify-animal/accountPolicy';
+import { identificationAccountPolicy, IDENTIFICATION_PRIMARY_MODEL, IDENTIFICATION_FAST_MODEL } from '../../supabase/functions/identify-animal/accountPolicy';
 
 describe('identification account routing', () => {
   it('uses Gemini 3.8 Flash as the primary identification model', () => {
@@ -8,10 +8,10 @@ describe('identification account routing', () => {
   it('uses the stronger first pass for the requested demo account', () => {
     expect(identificationAccountPolicy('valentinmoulay+test@gmail.com')).toEqual({ demoAccount: true, boostedAccount: true });
   });
-  it('preserves the existing internal account boost', () => {
-    expect(identificationAccountPolicy('valentinmoulay@gmail.com')).toEqual({ demoAccount: false, boostedAccount: true });
+  it('uses Flash Lite as the fast first pass', () => {
+    expect(IDENTIFICATION_FAST_MODEL).toBe('google/gemini-3.1-flash-lite');
   });
-  it.each(['valentinmoulay+all@gmail.com', 'explorer@example.com', 'valentinmoulay+test@gmail.com.evil', null])('upgrades every account without granting demo status: %s', (email) => {
-    expect(identificationAccountPolicy(email)).toEqual({ demoAccount: false, boostedAccount: true });
+  it.each(['valentinmoulay@gmail.com', 'valentinmoulay+all@gmail.com', 'explorer@example.com', 'valentinmoulay+test@gmail.com.evil', null])('fast first pass with deep fallback for regular accounts: %s', (email) => {
+    expect(identificationAccountPolicy(email)).toEqual({ demoAccount: false, boostedAccount: false });
   });
 });
