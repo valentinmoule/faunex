@@ -7,6 +7,10 @@ const matches = (stored: string, query: string) =>
   normalizeSpeciesSearch(stored).includes(normalizeSpeciesSearch(query));
 
 describe('Bestiary search tolerance', () => {
+  it.each(['ane', 'âne', 'ane de somalie', 'Âne', 'a\u0302ne'])('finds Âne de Somalie with %s', (query) => {
+    expect(matches('Âne de Somalie', query)).toBe(true);
+    expect(matches('Rhinocéros blanc', query)).toBe(false);
+  });
   it('finds the cicada entry whichever apostrophe is typed', () => {
     expect(matches('Cigale de l’orne', "cigale de l'orne")).toBe(true);
     expect(matches('Cigale de l’orne', 'cigale de l’orne')).toBe(true);

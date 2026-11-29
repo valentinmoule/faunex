@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import Footer from '@/components/Footer';
 import { fetchSpeciesPages, localizedSpeciesName } from '@/content/speciesPages';
+import { normalizeSpeciesSearch } from '@/lib/bestiary';
 
 const SpeciesIndexPage = () => {
   const { t, i18n } = useTranslation();
@@ -20,14 +21,14 @@ const SpeciesIndexPage = () => {
   });
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeSpeciesSearch(query);
     if (!q) return pages;
     return pages.filter(
       (p) =>
-        p.animal_name.toLowerCase().includes(q) ||
-        localizedSpeciesName(p, i18n.language).toLowerCase().includes(q) ||
-        (p.scientific_name || '').toLowerCase().includes(q) ||
-        (p.category || '').toLowerCase().includes(q),
+        normalizeSpeciesSearch(p.animal_name).includes(q) ||
+        normalizeSpeciesSearch(localizedSpeciesName(p, i18n.language)).includes(q) ||
+        normalizeSpeciesSearch(p.scientific_name || '').includes(q) ||
+        normalizeSpeciesSearch(p.category || '').includes(q),
     );
   }, [pages, query, i18n.language]);
 

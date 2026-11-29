@@ -9,7 +9,7 @@ import { ArrowLeft, Users, UserPlus, UserCheck, Award, Search, X } from 'lucide-
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { Progress } from '@/components/ui/progress';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { rarityTileBorder, normalizeCategory } from '@/lib/bestiary';
+import { rarityTileBorder, normalizeCategory, normalizeSpeciesSearch } from '@/lib/bestiary';
 import RarityBadge from '@/components/RarityBadge';
 import { useContestWinnerCaptures } from '@/hooks/usePhotoContest';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
@@ -267,7 +267,7 @@ const FriendCollectionPage = () => {
     setLoadingSheet(false);
   }, [userId, myId]);
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const normalizedQuery = normalizeSpeciesSearch(searchQuery);
 
   /** Catégories réellement présentes dans la collection de l'explorateur. */
   const categoryData = (() => {
@@ -299,8 +299,9 @@ const FriendCollectionPage = () => {
     });
     if (!normalizedQuery) return list;
     return list.filter((c) => {
-      const localized = speciesName(c.name).toLowerCase();
-      return localized.includes(normalizedQuery) || (c.scientificName || '').toLowerCase().includes(normalizedQuery);
+      return normalizeSpeciesSearch(c.name).includes(normalizedQuery)
+        || normalizeSpeciesSearch(speciesName(c.name)).includes(normalizedQuery)
+        || normalizeSpeciesSearch(c.scientificName || '').includes(normalizedQuery);
     });
   })();
 
