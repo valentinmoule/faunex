@@ -6,7 +6,7 @@ import { fetchAllRows } from '@/lib/fetchAll';
  * Une seule requête en vol, mémoire + localStorage pendant 5 minutes :
  * évite de retélécharger ~9 000 lignes à chaque ouverture du Bestiaire.
  */
-const TTL = 5 * 60 * 1000;
+const TTL = 30 * 60 * 1000; // 30 min : compteurs de découvreurs peu sensibles au temps réel
 const KEY = 'faunex:finder-counts:v1';
 let memory: { at: number; rows: Array<{ animal_key: string; finders: number }> } | null = null;
 let inflight: Promise<{ data: Array<{ animal_key: string; finders: number }> }> | null = null;

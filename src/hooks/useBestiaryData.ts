@@ -311,11 +311,13 @@ const buildList = (
 
       // 3) Revalidation : on ne retélécharge le catalogue que si le cache est
       //    absent, périmé, ou si le nombre d'espèces a changé.
+      // Cache frais (< 24 h) : aucune requête, le serveur n'est plus sollicité à chaque ouverture.
+      if (cached && cached.fresh) return list;
       const { count } = await supabase
         .from('animals')
         .select('*', { count: 'exact', head: true });
 
-      if (cached && cached.fresh && count === cached.count) return list;
+      if (cached && count === cached.count) { writeCatalogueCache(cached.entries, cached.count); return list; }
 
       const pageSize = 1000;
       const totalPages = count ? Math.ceil(count / pageSize) : 1;
@@ -338,9 +340,11 @@ const buildList = (
       }
 
       if (totalPages > 1) {
-        const rest = await Promise.all(
-          Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 1)),
-        );
+        // Deux pages à la fois au maximum pour ne pas saturer les connexions.
+        const rest: Awaited<ReturnType<typeof fetchPage>>[] = [];
+        for (let i = 1; i < totalPages; i += 2) {
+          rest.push(...(await Promise.all([fetchPage(i), ...(i + 1 < totalPages ? [fetchPage(i + 1)] : [])])));
+        }
         catalogue = catalogue.concat(rest.flatMap((r) => (r.data || []) as CatalogueEntry[]));
       }
 

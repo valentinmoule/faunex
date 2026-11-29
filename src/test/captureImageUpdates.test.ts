@@ -1,4 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { publishCaptureImageUpdate, subscribeCaptureImageUpdates, updateCaptureImage } from '@/lib/captureImageUpdates';
 import { useBestiaryData } from '@/hooks/useBestiaryData';
@@ -32,7 +34,9 @@ describe('Capture image updates', () => {
   });
 
   it('updates the mounted capture grid immediately after a save event', () => {
-    const hook = renderHook(() => useBestiaryData('owner', { light: true }));
+    const hook = renderHook(() => useBestiaryData('owner', { light: true }), {
+      wrapper: ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client: new QueryClient({ defaultOptions: { queries: { enabled: false } } }) }, children),
+    });
     act(() => hook.result.current.setMyCaptures([card]));
     act(() => publishCaptureImageUpdate(update));
     expect(hook.result.current.myCaptures[0].image).toBe('cropped.jpg');

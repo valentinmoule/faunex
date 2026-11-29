@@ -1,3 +1,4 @@
+import { readCatalogueCache } from '@/lib/bestiaryCache';
 import { RARITY_FX, RARITY_RANK, normalizeRarity } from '@/data/mockData';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -49,6 +50,9 @@ const fetchCatalogue = (): Promise<CatalogueRow[]> => {
   if (cataloguePromise) return cataloguePromise;
   const pageSize = 1000;
   cataloguePromise = (async () => {
+    // Réutilise le catalogue local du Bestiaire (24 h) : aucune requête serveur.
+    const local = readCatalogueCache();
+    if (local?.fresh) return local.entries.map(({ name, scientific_name, category }) => ({ name, scientific_name, category: category || '' }));
     const { count } = await supabase.from('animals').select('*', { count: 'exact', head: true });
     const pages = Math.max(1, Math.ceil((count || 0) / pageSize));
     const results = await Promise.all(
