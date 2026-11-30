@@ -1,5 +1,6 @@
 {
   "capture": {
+    "liveDetection": "Animal spotted",
     "nature": {
       "nativeHd": "HD photo with the phone camera",
       "macro": { "label": "Macro", "on": "Macro on: move gently closer to the subject", "off": "Macro off" },
