@@ -1,6 +1,5 @@
 {
   "capture": {
-    "liveDetection": "Animal repéré",
     "nature": {
       "nativeHd": "Photo HD avec l'appareil du téléphone",
       "macro": { "label": "Macro", "on": "Macro activée : approche-toi doucement du sujet", "off": "Macro désactivée" },

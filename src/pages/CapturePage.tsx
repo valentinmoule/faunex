@@ -34,7 +34,6 @@ import { useSubscription } from '@/hooks/useSubscription';
 import type { AnimalResult } from '@/types/capture';
 import { useSpeciesName, useSpeciesFacts } from '@/hooks/useSpeciesLocale';
 import { isPlaceholderName, cleanScientificName } from '@/lib/placeholderNames';
-import { useLiveAnimalDetection } from '@/hooks/useLiveAnimalDetection';
 
 /** Rangée d'information de l'écran de résultat — même design que la fiche espèce (DetailRow). */
 const ResultInfoRow = ({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) => (
@@ -188,11 +187,6 @@ const quota = useCaptureQuota(session?.user?.id);
     handleTouchStart, handleTouchMove, handleTouchEnd, handleTapToFocus,
     grabFrame, captureStill, macro, toggleMacro, exposureLocked, toggleExposureLock, resumePreview,
   } = camera;
-  /** Repère « !! » qui suit l'animal détecté localement dans le viseur. */
-  const liveAnchor = useLiveAnimalDetection(videoRef, cameraActive && !capturedPhoto, {
-    mirrored: facingMode === 'user',
-    cssZoom: !supportsNativeZoom ? zoomLevel : 1,
-  });
   /** Mode « Netteté+ » (Premium) : rafale de 3 photos, la plus nette est gardée. */
   const [sharpMode, setSharpMode] = useState(false);
   /** Invitation Premium ouverte depuis un réglage nature verrouillé. */
@@ -762,20 +756,6 @@ setManualMode(false);
               <div className="text-center">
                 <Camera className="w-12 h-12 text-primary-foreground/70 mx-auto mb-3" />
                 <p className="text-primary-foreground/70 text-sm font-display">{t('capture.camera.activating')}</p>
-              </div>
-            </div>
-          )}
-
-          {liveAnchor && !capturedPhoto && (
-            <div
-              aria-live="polite"
-              aria-label={t('capture.liveDetection')}
-              className="absolute left-0 top-0 pointer-events-none z-30 transition-transform duration-150 ease-out"
-              style={{ transform: `translate(${liveAnchor.x}px, ${Math.max(56, liveAnchor.y - 14)}px) translate(-50%, -100%)` }}
-            >
-              <div className="flex flex-col items-center animate-in zoom-in-50 fade-in duration-200">
-                <div className="rounded-full bg-amber px-2.5 py-0.5 font-display text-lg font-extrabold leading-tight text-foreground shadow-lg animate-bounce">!!</div>
-                <div className="-mt-1 h-2.5 w-2.5 rotate-45 bg-amber" />
               </div>
             </div>
           )}
