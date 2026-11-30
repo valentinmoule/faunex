@@ -28,6 +28,9 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
   const [focusPoint, setFocusPoint] = useState<{ x: number; y: number } | null>(null);
   const [focusAnimating, setFocusAnimating] = useState(false);
   const [supportsFocus, setSupportsFocus] = useState(false);
+  /** Réglages nature (Premium) : macro rapprochée et verrouillage expo/mise au point. */
+  const [macro, setMacro] = useState(false);
+  const [exposureLocked, setExposureLocked] = useState(false);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -88,6 +91,8 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
         setMaxZoom(5);
       }
       setZoomLevel(1);
+      setMacro(false);
+      setExposureLocked(false);
 
       const focusModes: string[] = capabilities?.focusMode ?? [];
       setSupportsFocus(focusModes.length > 0);
@@ -320,6 +325,72 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
     return canvas.toDataURL('image/jpeg', 0.94);
   }, [facingMode, supportsNativeZoom, zoomLevel, startCamera]);
 
+  /**
+   * Vraie photo fixe du capteur (ImageCapture.takePhoto) quand le navigateur
+   * la propose (Android/Chrome) : pleine résolution et obturation photo au
+   * lieu d'une image du flux vidéo. Repli sur grabFrame partout ailleurs.
+   */
+  const captureStill = useCallback(async (): Promise<string | null> => {
+    const track = streamRef.current?.getVideoTracks().find((t) => t.readyState === 'live');
+    const IC = (window as any).ImageCapture;
+    const digitalCrop = !supportsNativeZoom && zoomLevel > 1;
+    if (track && IC && facingMode === 'environment' && !digitalCrop) {
+      try {
+        const blob: Blob = await Promise.race([
+          new IC(track).takePhoto(),
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000)),
+        ]);
+        if (blob && blob.size > 10_000) {
+          return await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(blob);
+          });
+        }
+      } catch {
+        /* repli sur l'image du flux */
+      }
+    }
+    return grabFrame();
+  }, [facingMode, supportsNativeZoom, zoomLevel, grabFrame]);
+
+  /** Macro : zoom ×2 au centre + mise au point la plus proche possible. */
+  const toggleMacro = useCallback(() => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    const next = !macro;
+    setMacro(next);
+    applyZoom(next ? Math.min(2, maxZoom) : 1);
+    if (!track) return;
+    const caps = track.getCapabilities?.() as any;
+    const modes: string[] = caps?.focusMode ?? [];
+    try {
+      if (next && caps?.focusDistance?.min !== undefined && modes.includes('manual')) {
+        (track as any).applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: caps.focusDistance.min }] });
+      } else if (modes.includes('continuous')) {
+        (track as any).applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+      }
+    } catch {}
+  }, [macro, maxZoom, applyZoom]);
+
+  /** Verrouille l'exposition et la mise au point actuelles (contre-jour, sous-bois). */
+  const toggleExposureLock = useCallback(() => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    const next = !exposureLocked;
+    setExposureLocked(next);
+    if (!track) return;
+    const caps = track.getCapabilities?.() as any;
+    const adv: any = {};
+    if ((caps?.exposureMode ?? []).includes(next ? 'manual' : 'continuous')) adv.exposureMode = next ? 'manual' : 'continuous';
+    if ((caps?.focusMode ?? []).includes(next ? 'manual' : 'continuous')) adv.focusMode = next ? 'manual' : 'continuous';
+    if ((caps?.whiteBalanceMode ?? []).includes(next ? 'manual' : 'continuous')) adv.whiteBalanceMode = next ? 'manual' : 'continuous';
+    if (Object.keys(adv).length) {
+      try {
+        (track as any).applyConstraints({ advanced: [adv] });
+      } catch {}
+    }
+  }, [exposureLocked]);
+
   /** Restores camera state after a capture is discarded. */
   const resumePreview = useCallback(() => {
     setZoomLevel(1);
@@ -357,6 +428,11 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
     handleTouchEnd,
     handleTapToFocus,
     grabFrame,
+    captureStill,
+    macro,
+    toggleMacro,
+    exposureLocked,
+    toggleExposureLock,
     resumePreview,
   };
 };

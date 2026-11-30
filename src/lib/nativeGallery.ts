@@ -92,3 +92,36 @@ export const pickNativeGalleryPhoto = async (): Promise<NativeGalleryPhoto | nul
     throw err;
   }
 };
+
+/**
+ * Photo prise avec l'appareil photo natif du téléphone (app installée) :
+ * pleine résolution et traitements du constructeur (HDR, macro automatique,
+ * réduction de bruit). `null` si l'explorateur annule.
+ */
+export const takeNativeCameraPhoto = async (): Promise<NativeGalleryPhoto | null> => {
+  if (!IS_NATIVE_APP) return null;
+  const { Camera, CameraResultType, CameraSource } = await import('@capacitor/camera');
+  try {
+    const photo = await Camera.getPhoto({
+      source: CameraSource.Camera,
+      resultType: CameraResultType.DataUrl,
+      quality: 92,
+      width: 2400,
+      correctOrientation: true,
+      allowEditing: false,
+      saveToGallery: false,
+    });
+    if (!photo.dataUrl) return null;
+    let meta: Omit<NativeGalleryPhoto, 'dataUrl'> = { gps: null, looksLikeCameraPhoto: true };
+    try {
+      meta = { ...parseNativeExif(photo.exif), looksLikeCameraPhoto: true };
+    } catch {
+      /* non bloquant */
+    }
+    return { dataUrl: photo.dataUrl, ...meta };
+  } catch (err) {
+    const msg = String((err as { message?: string })?.message ?? err).toLowerCase();
+    if (msg.includes('cancel') || msg.includes('annul')) return null;
+    throw err;
+  }
+};

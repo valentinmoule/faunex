@@ -1,5 +1,15 @@
 {
   "capture": {
+    "nature": {
+      "nativeHd": "Photo HD avec l'appareil du téléphone",
+      "macro": { "label": "Macro", "on": "Macro activée : approche-toi doucement du sujet", "off": "Macro désactivée" },
+      "lock": { "label": "Verrouiller l'exposition", "on": "Exposition et mise au point verrouillées", "off": "Exposition automatique" },
+      "sharp": { "label": "Netteté+", "on": "Netteté+ : 3 photos, la plus nette est gardée", "off": "Netteté+ désactivée" },
+      "blurWarning": "Photo un peu floue : reprends-la si l'identification n'est pas bonne",
+      "upsellTitle": "Réglages nature Premium",
+      "upsellBody": "Macro rapprochée, verrouillage de l'exposition et rafale Netteté+ pour des photos d'animaux nettes, même en mouvement ou à contre-jour.",
+      "later": "Plus tard"
+    },
     "motivations": [
       "Prêt à capturer quelque chose de rare ?",
       "Quel animal vas-tu découvrir ?",

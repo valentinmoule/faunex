@@ -1,5 +1,15 @@
 {
   "capture": {
+    "nature": {
+      "nativeHd": "HD photo with the phone camera",
+      "macro": { "label": "Macro", "on": "Macro on: move gently closer to the subject", "off": "Macro off" },
+      "lock": { "label": "Lock exposure", "on": "Exposure and focus locked", "off": "Automatic exposure" },
+      "sharp": { "label": "Sharp+", "on": "Sharp+: 3 shots, the sharpest is kept", "off": "Sharp+ off" },
+      "blurWarning": "Slightly blurry photo: retake it if the identification looks wrong",
+      "upsellTitle": "Premium nature tools",
+      "upsellBody": "Close-up macro, exposure lock and Sharp+ burst for crisp animal photos, even when they move or are backlit.",
+      "later": "Later"
+    },
     "motivations": [
       "Ready to capture something rare?",
       "Which animal will you discover?",

@@ -3,14 +3,15 @@ import { Button } from '@/components/ui/button';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Camera, Zap, MapPin, SwitchCamera, X, Loader2, Plus, RefreshCw, PenLine, ZoomIn, Focus, Crosshair, ArrowLeft, Clock, Info, Sparkles, ShieldQuestion, Users, Image as ImageIcon } from 'lucide-react';
+import { Camera, Zap, MapPin, SwitchCamera, X, Loader2, Plus, RefreshCw, PenLine, ZoomIn, Focus, Crosshair, ArrowLeft, Clock, Info, Sparkles, ShieldQuestion, Users, Image as ImageIcon, Flower2, Lock, ScanEye, Crown, Aperture } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { captureXpForRarity, REOBSERVATION_XP, setPendingShelve } from '@/lib/shelveAnimation';
 import { prepareSourceImage, prepareSourceFile } from '@/lib/imageProcessing';
 import { isHeicFile, readExifCameraInfo, exifDateToIso } from '@/lib/exif';
 import { IS_NATIVE_APP } from '@/lib/platform';
-import { pickNativeGalleryPhoto } from '@/lib/nativeGallery';
+import { pickNativeGalleryPhoto, takeNativeCameraPhoto } from '@/lib/nativeGallery';
+import { BLUR_THRESHOLD, sharpestIndex, sharpnessOfDataUrl } from '@/lib/photoSharpness';
 import { useCamera } from '@/hooks/useCamera';
 import { useGeoTag } from '@/hooks/useGeoTag';
 import { useAnimalIdentification, type RejectionKind } from '@/hooks/useAnimalIdentification';
@@ -184,8 +185,21 @@ const quota = useCaptureQuota(session?.user?.id);
     flash, setFlash, zoomLevel, maxZoom, supportsNativeZoom, applyZoom,
     focusMode, focusPoint, focusAnimating, toggleFocusMode,
     handleTouchStart, handleTouchMove, handleTouchEnd, handleTapToFocus,
-    grabFrame, resumePreview,
+    grabFrame, captureStill, macro, toggleMacro, exposureLocked, toggleExposureLock, resumePreview,
   } = camera;
+  /** Mode « Netteté+ » (Premium) : rafale de 3 photos, la plus nette est gardée. */
+  const [sharpMode, setSharpMode] = useState(false);
+  /** Invitation Premium ouverte depuis un réglage nature verrouillé. */
+  const [natureUpsell, setNatureUpsell] = useState(false);
+  /** Réglages nature : visibles par tous, actifs seulement en Premium. */
+  const premiumTool = (action: () => void) => () => {
+    if (premiumLoading) return;
+    if (!isPremium) {
+      setNatureUpsell(true);
+      return;
+    }
+    action();
+  };
 
   /** Shared pipeline for both the camera shot and the gallery import.
    *  `exifWarning` signale une photo importée sans signature d'appareil : elle
@@ -303,12 +317,25 @@ const takePhoto = async () => {
     // appuyer plusieurs fois sur le déclencheur.
     let dataUrl: string | null = null;
     for (let attempt = 0; attempt < 8 && !dataUrl; attempt++) {
-      dataUrl = grabFrame();
+      dataUrl = await captureStill();
       if (!dataUrl) await new Promise((resolve) => setTimeout(resolve, 250));
     }
     if (!dataUrl) {
       toast.error(t('capture.errors.cameraReset'));
       return;
+    }
+    if (isPremium && sharpMode) {
+      // Rafale : deux images de plus, on garde la plus nette.
+      const shots = [dataUrl];
+      for (let i = 0; i < 2; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        const extra = grabFrame();
+        if (extra) shots.push(extra);
+      }
+      const scores = await Promise.all(shots.map(sharpnessOfDataUrl));
+      const best = sharpestIndex(scores);
+      dataUrl = shots[best];
+      if (scores[best] < BLUR_THRESHOLD) toast.warning(t('capture.nature.blurWarning'));
     }
     await processPhoto(dataUrl);
   };
@@ -324,6 +351,19 @@ const takePhoto = async () => {
    *  quand même identifiée par l'IA, le message d'explication ne sert qu'en
    *  repli si l'espèce n'est pas reconnue. */
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
+
+  /** Appareil photo natif du téléphone (app installée) : pleine qualité. */
+  const takeNativeHdPhoto = async () => {
+    if (identifyingRef.current) return;
+    try {
+      const shot = await takeNativeCameraPhoto();
+      if (!shot) return;
+      await processPhoto(shot.dataUrl, undefined, shot.gps, shot.takenAt ?? null);
+    } catch (err) {
+      console.error(err);
+      toast.error(t('capture.errors.cameraReset'));
+    }
+  };
 
   /** Ouvre le sélecteur natif dans l'app installée (photos iCloud téléchargées
    *  automatiquement), et le sélecteur de fichiers du navigateur sinon. */
@@ -765,6 +805,48 @@ setManualMode(false);
               />
               <span className="text-primary-foreground text-xs font-display min-w-[2.5rem] text-center">{zoomLevel.toFixed(1)}x</span>
             </div>
+          </div>
+        )}
+
+        {/* Réglages nature : visibles par tous, réservés au Premium */}
+        {!capturedPhoto && cameraActive && (
+          <div className="absolute right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-3">
+            {IS_NATIVE_APP && (
+              <button
+                type="button"
+                onClick={takeNativeHdPhoto}
+                disabled={quota.exhausted}
+                aria-label={t('capture.nature.nativeHd')}
+                className="relative w-12 h-12 rounded-full bg-primary-foreground/10 backdrop-blur-sm flex flex-col items-center justify-center text-primary-foreground/80 disabled:opacity-40"
+              >
+                <Aperture className="w-5 h-5" />
+                <span className="text-[9px] font-display font-bold leading-none mt-0.5">HD</span>
+              </button>
+            )}
+            {([
+              { key: 'macro', icon: Flower2, active: macro, onClick: toggleMacro },
+              { key: 'lock', icon: Lock, active: exposureLocked, onClick: toggleExposureLock },
+              { key: 'sharp', icon: ScanEye, active: sharpMode, onClick: () => setSharpMode((v) => !v) },
+            ] as const).map(({ key, icon: Icon, active, onClick }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={premiumTool(() => {
+                  onClick();
+                  toast.info(t(`capture.nature.${key}.${active ? 'off' : 'on'}`));
+                })}
+                aria-label={t(`capture.nature.${key}.label`)}
+                aria-pressed={isPremium && active}
+                className={`relative w-12 h-12 rounded-full backdrop-blur-sm flex items-center justify-center transition-colors ${isPremium && active ? 'bg-amber text-amber-dark' : 'bg-primary-foreground/10 text-primary-foreground/80'}`}
+              >
+                <Icon className="w-5 h-5" />
+                {!isPremium && !premiumLoading && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber flex items-center justify-center">
+                    <Crown className="w-2.5 h-2.5 text-amber-dark" />
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
         )}
 
@@ -1316,6 +1398,28 @@ setManualMode(false);
           </>
         )}
       </div>
+      )}
+
+      {/* Invitation Premium — réglages nature du viseur */}
+      {natureUpsell && (
+        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-foreground/50 backdrop-blur-sm p-4 animate-in fade-in" onClick={() => setNatureUpsell(false)}>
+          <div className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-2xl animate-in slide-in-from-bottom" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-amber/20 flex items-center justify-center">
+              <Crown className="w-7 h-7 text-amber" />
+            </div>
+            <h2 className="text-center font-display text-lg font-bold text-foreground">{t('capture.nature.upsellTitle')}</h2>
+            <p className="mt-2 text-center text-sm text-muted-foreground leading-relaxed">{t('capture.nature.upsellBody')}</p>
+            <button
+              onClick={() => navigate('/premium')}
+              className="mt-5 w-full rounded-full bg-primary px-4 py-3 font-display text-sm font-semibold text-primary-foreground"
+            >
+              {t('capture.quota.premiumCta')}
+            </button>
+            <button onClick={() => setNatureUpsell(false)} className="mt-2 w-full py-2 text-sm text-muted-foreground">
+              {t('capture.nature.later')}
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Invitation Premium — dernière identification du jour consommée */}
