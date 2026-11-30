@@ -791,7 +791,7 @@ setManualMode(false);
 
         {/* Zoom indicator + slider */}
         {!capturedPhoto && cameraActive && (
-          <div className="absolute bottom-32 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
             <div className="flex items-center gap-2 bg-foreground/60 backdrop-blur-sm rounded-full px-4 py-2">
               <ZoomIn className="w-4 h-4 text-primary-foreground/70" />
               <input
