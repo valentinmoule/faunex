@@ -41,3 +41,14 @@ describe('Advent calendar rules', () => {
     expect([...winter].every(c => c === 'Oiseaux' || c === 'Mammifères')).toBe(true);
   });
 });
+import { adventToday, adventUnlockIn } from '@/lib/advent';
+describe('advent today and preview', () => {
+  it('finds the open day in Paris time', () => {
+    expect(adventToday(2026, new Date('2026-12-01T18:00:00Z'))).toBe(1);
+    expect(adventToday(2026, new Date('2026-11-30T22:00:00Z'))).toBeNull();
+    expect(adventToday(2026, new Date('2026-12-25T00:00:00Z'))).toBeNull();
+  });
+  it('counts down to tomorrow', () => {
+    expect(adventUnlockIn(2026, 2, new Date('2026-12-01T18:00:00Z'))).toEqual({ hours: 5, minutes: 0 });
+  });
+});

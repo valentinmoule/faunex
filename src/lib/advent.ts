@@ -27,3 +27,13 @@ export function adventState(year: number, day: number, now: Date, submissions: A
   // Catch-up stays open until the end of December 24.
   return now.getTime() < adventStart(year, 24).getTime() + 86400000 ? 'catchup' : 'missed';
 }
+/** Day (1–24) whose challenge is open today in Paris, or null outside the event. */
+export function adventToday(year: number, now: Date): number | null {
+  for (let d = 24; d >= 1; d--) if (now >= adventStart(year, d)) return now.getTime() < adventStart(year, d).getTime() + 86400000 ? d : null;
+  return null;
+}
+/** Time left before a day unlocks. */
+export const adventUnlockIn = (year: number, day: number, now: Date) => {
+  const ms = Math.max(0, adventStart(year, day).getTime() - now.getTime());
+  return { hours: Math.floor(ms / 3600000), minutes: Math.floor(ms / 60000) % 60 };
+};
