@@ -38,7 +38,8 @@
         "STALE_REPORT": "This report was already handled. Reload the reports.",
         "NO_CHANGE": "The name is unchanged.",
         "IDENTITY_CONFLICT": "This change conflicts with an existing entry. Nothing was saved."
-      }
+      },
+      "internetImage": "Reported as an internet image"
     },
     "adminDelete": {
       "action": "Delete Bestiary entry",
@@ -197,17 +198,20 @@
       "ctaBody": "Take a photo, Faunex recognises the species and adds it to your collection."
     },
     "report": {
-      "action": "Report an incorrect entry",
+      "action": "Report",
       "sent": "Thanks! Our team will review this entry.",
       "error": "The report couldn't be sent.",
-      "dialogTitle": "Report an incorrect species page",
+      "dialogTitle": "Report",
       "dialogDescription": "Tell us the correct species name and our team will review this page.",
       "dialogDescriptionMissing": "Explain why this entry doesn't match any real species and our team will review it.",
       "typeLabel": "Reason",
       "typeWrongSpecies": "Wrong species",
       "typeDoesNotExist": "This species doesn't exist",
       "missingNotePlaceholder": "e.g. This name doesn't match any known species",
-      "send": "Send report"
+      "send": "Send report",
+      "typeInternetImage": "Image from the internet",
+      "dialogDescriptionInternet": "This photo seems to come from the internet rather than a real sighting. Our team will review it.",
+      "internetNotePlaceholder": "e.g. I've seen this image on a website"
     },
     "call": {
       "labelSong": "Listen to its song",

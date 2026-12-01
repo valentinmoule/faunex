@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { requestCaptureCorrection } from '@/lib/captureCorrection';
 import { toast } from '@/hooks/use-toast';
 
-type ReportType = 'wrong_species' | 'does_not_exist';
+type ReportType = 'wrong_species' | 'does_not_exist' | 'internet_image';
 
 /**
  * Fenêtre unique « Corriger l'espèce / Signaler une fiche erronée ».
@@ -37,7 +37,10 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
 
   // Fiche signalée comme n'existant pas : aucun nom à proposer, seul le motif compte.
   const missing = isReport && type === 'does_not_exist';
-  const needsName = !missing && name.trim().length < 2;
+  // Photo prise sur internet : seul le motif compte, aucun nom à proposer.
+  const internet = isReport && type === 'internet_image';
+  const noName = missing || internet;
+  const needsName = !noName && name.trim().length < 2;
 
   async function submit() {
     if (lock.current || needsName) return;
@@ -46,8 +49,8 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
       if (isReport) {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) throw new Error('unauthenticated');
-        const reason = missing
-          ? (note.trim() || t('species.report.typeDoesNotExist'))
+        const reason = noName
+          ? (note.trim() || t(internet ? 'species.report.typeInternetImage' : 'species.report.typeDoesNotExist'))
           : `${name.trim()}${scientific.trim() ? ` (${scientific.trim()})` : ''}${note.trim() ? ` — ${note.trim()}` : ''}`;
         const { error } = await supabase.from('species_reports').insert({
           user_id: session.user.id,
@@ -95,7 +98,7 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
               <div className="space-y-1">
                 <h2 className="font-display text-lg font-bold">{t(isReport ? 'species.report.dialogTitle' : 'capture.correction.title')}</h2>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  {t(isReport ? (missing ? 'species.report.dialogDescriptionMissing' : 'species.report.dialogDescription') : 'capture.correction.description')}
+                  {t(isReport ? (internet ? 'species.report.dialogDescriptionInternet' : missing ? 'species.report.dialogDescriptionMissing' : 'species.report.dialogDescription') : 'capture.correction.description')}
                 </p>
               </div>
             </div>
@@ -104,7 +107,7 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
               <div className="space-y-2">
                 <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('species.report.typeLabel')}</span>
                 <div className="flex flex-wrap gap-2">
-                  {(['wrong_species', 'does_not_exist'] as const).map(k => (
+                  {(['wrong_species', 'does_not_exist', 'internet_image'] as const).map(k => (
                     <button
                       key={k}
                       type="button"
@@ -112,7 +115,7 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
                       onClick={() => setType(k)}
                       className="game-chip inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
                     >
-                      {t(k === 'does_not_exist' ? 'species.report.typeDoesNotExist' : 'species.report.typeWrongSpecies')}
+                      {t(k === 'internet_image' ? 'species.report.typeInternetImage' : k === 'does_not_exist' ? 'species.report.typeDoesNotExist' : 'species.report.typeWrongSpecies')}
                     </button>
                   ))}
                 </div>
@@ -120,7 +123,7 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
             )}
 
             <div className="space-y-4">
-              {!missing && (
+              {!noName && (
                 <>
                   <label className="block space-y-1.5">
                     <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('capture.correction.name')}</span>
@@ -135,11 +138,11 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('capture.correction.note')}</span>
                 <Input
-                  autoFocus={missing}
+                  autoFocus={noName}
                   value={note}
                   onChange={e => setNote(e.target.value)}
                   maxLength={500}
-                  placeholder={t(missing ? 'species.report.missingNotePlaceholder' : 'capture.manual.descriptionPlaceholder')}
+                  placeholder={t(internet ? 'species.report.internetNotePlaceholder' : missing ? 'species.report.missingNotePlaceholder' : 'capture.manual.descriptionPlaceholder')}
                   className={fieldClass}
                 />
               </label>

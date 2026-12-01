@@ -143,6 +143,7 @@ export default function SpeciesReportsPanel() {
               <Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left font-display font-bold text-foreground" disabled={!!busy} onClick={() => void openEntry(list)} aria-label={`${t('species.reportsAdmin.view')} : ${first.species_name}`}>{speciesName(first.species_name)}</Button>
               {first.scientific_name && <p className="break-words text-xs italic text-muted-foreground">{first.scientific_name}</p>}
               {list.some(report => report.report_type === 'does_not_exist') && <p className="text-xs font-semibold text-destructive">{t('species.reportsAdmin.doesNotExist')}</p>}
+              {list.some(report => report.report_type === 'internet_image') && <p className="text-xs font-semibold text-destructive">{t('species.reportsAdmin.internetImage')}</p>}
             </div>
             <span className="shrink-0 text-xs text-muted-foreground">{t('species.reportsAdmin.count', { count: list.length })}</span>
           </div>

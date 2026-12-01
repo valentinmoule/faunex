@@ -38,7 +38,8 @@
         "STALE_REPORT": "Ce signalement a déjà été traité. Recharge les signalements.",
         "NO_CHANGE": "Le nom est inchangé.",
         "IDENTITY_CONFLICT": "Cette modification entre en conflit avec une fiche existante. Aucun changement enregistré."
-      }
+      },
+      "internetImage": "Image d'internet signalée"
     },
     "adminDelete": {
       "action": "Supprimer la fiche du Bestiaire",
@@ -197,17 +198,20 @@
       "ctaBody": "Prends une photo, Faunex reconnaît l'espèce et l'ajoute à ta collection."
     },
     "report": {
-      "action": "Signaler une fiche erronée",
+      "action": "Signaler",
       "sent": "Merci ! Notre équipe va vérifier cette fiche.",
       "error": "Le signalement n'a pas pu être envoyé.",
-      "dialogTitle": "Signaler une fiche erronée",
+      "dialogTitle": "Signaler",
       "dialogDescription": "Indique le nom de l’espèce correcte : notre équipe vérifiera la fiche.",
       "dialogDescriptionMissing": "Explique pourquoi cette fiche ne correspond à aucune espèce réelle : notre équipe vérifiera.",
       "typeLabel": "Motif",
       "typeWrongSpecies": "Espèce incorrecte",
       "typeDoesNotExist": "Cette espèce n’existe pas",
       "missingNotePlaceholder": "Ex. Ce nom ne correspond à aucune espèce connue",
-      "send": "Envoyer le signalement"
+      "send": "Envoyer le signalement",
+      "typeInternetImage": "Image provenant d'internet",
+      "dialogDescriptionInternet": "Cette photo semble venir d'internet plutôt que d'une vraie observation : notre équipe vérifiera.",
+      "internetNotePlaceholder": "Ex. J'ai déjà vu cette image sur un site"
     },
     "call": {
       "labelSong": "Écouter son chant",
