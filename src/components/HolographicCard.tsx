@@ -15,6 +15,8 @@ interface Props {
   subjectBox?: { x: number; y: number; w: number; h: number } | null;
   /** Keep pointer/touch gestures inside the card (used by fullscreen overlays). */
   containInteraction?: boolean;
+  /** Let collector reflections follow touch without requiring gyroscope permission. */
+  trackTouch?: boolean;
   /** Disable holo shine/glare/tilt entirely (e.g. uncaptured silhouettes). */
   noHolo?: boolean;
   /** Freeze the effect (e.g. while pinch-zooming). Recalibrates the gyro on resume. */
@@ -87,6 +89,7 @@ const HolographicCard = ({
   appearAnimation = '',
   subjectBox,
   containInteraction = false,
+  trackTouch = false,
   noHolo = false,
   paused = false,
 }: Props) => {
@@ -351,6 +354,18 @@ return (
       style={cosmosStyle}
       onMouseMove={(e) => handlePointer(e.clientX, e.clientY)}
       onMouseLeave={handleLeave}
+      onPointerDown={(e) => {
+        if (trackTouch && e.pointerType !== 'mouse') handlePointer(e.clientX, e.clientY);
+      }}
+      onPointerMove={(e) => {
+        if (trackTouch && e.pointerType !== 'mouse') handlePointer(e.clientX, e.clientY);
+      }}
+      onPointerUp={(e) => {
+        if (trackTouch && e.pointerType !== 'mouse') handleLeave();
+      }}
+      onPointerCancel={(e) => {
+        if (trackTouch && e.pointerType !== 'mouse') handleLeave();
+      }}
       onClick={(e) => {
         if (containInteraction) e.stopPropagation();
         onTap?.();

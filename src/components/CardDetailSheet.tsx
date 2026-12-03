@@ -928,6 +928,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 } : undefined}
                 subjectBox={card.subjectBox}
                 noHolo={isUncaptured}
+                trackTouch={isContestWinner}
                 className={`relative mx-auto max-w-[280px] aspect-[4/5] rounded-[1.75rem] ${cardImage ? 'cursor-pointer' : ''} ${isContestWinner ? 'holo-collector' : ''}`}
                 style={{ ['--holo-radius' as any]: '1.75rem' }}
 
