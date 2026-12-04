@@ -1291,12 +1291,13 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                         <input
                           ref={dateInputRef}
                           type="date"
-                          tabIndex={-1}
-                          aria-hidden="true"
+                          aria-label={t('capture.detail.editDate')}
+                          disabled={savingDate}
                           value={dateInputValue}
                           max={todayInput}
                           onChange={(e) => { if (e.target.value && e.target.value !== dateInputValue) void saveDate(e.target.value); }}
-                          className="absolute inset-0 h-full w-full opacity-0 pointer-events-none"
+                          onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* iOS ouvre la roulette native */ } }}
+                          className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
                         />
                       </span>
                     ) : undefined}
@@ -1316,41 +1317,17 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                     </button>
                   ) : undefined}
                 />
-                {isOwner && (
-                  <DetailRow
-                    icon={<StickyNote className="w-4 h-4" />}
-                    label={t('capture.detail.myNote')}
-                    value={note ? (
-                      <span className="whitespace-pre-wrap">{note}</span>
-                    ) : (
-                      <span className="text-muted-foreground">{t('capture.detail.noNoteYet')}</span>
-                    )}
-                    action={!editingNote && !editingLocation ? (
-                      <button
-                        onClick={() => { setNoteDraft(note); setEditingNote(true); }}
-                        aria-label={note ? t('capture.detail.modify') : t('capture.detail.add')}
-                        className="p-1.5 rounded-full text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                    ) : undefined}
-                  />
-                )}
-              </div>
-                </FieldSection>
-              </div>
-            )}
-
             {/* Location editing (owner only) */}
-            {!feedView && !isUncaptured && editingLocation && (
-              <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
+            {editingLocation && (
+              <div className="rounded-2xl border border-border bg-card p-4 space-y-2 my-2 scroll-mt-24">
                 <input
                   type="text"
                   value={locQuery}
                   onChange={(e) => setLocQuery(e.target.value)}
                   autoFocus
+                  onFocus={(e) => { const el = e.currentTarget; window.setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 300); }}
                   placeholder={t('capture.detail.locationSearchPlaceholder')}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
                 {locLoading && <p className="text-[11px] text-muted-foreground">{t('capture.detail.searching')}</p>}
                 {locResults.length > 0 && (
@@ -1387,6 +1364,64 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 </div>
               </div>
             )}
+                {isOwner && (
+                  <DetailRow
+                    icon={<StickyNote className="w-4 h-4" />}
+                    label={t('capture.detail.myNote')}
+                    value={note ? (
+                      <span className="whitespace-pre-wrap">{note}</span>
+                    ) : (
+                      <span className="text-muted-foreground">{t('capture.detail.noNoteYet')}</span>
+                    )}
+                    action={!editingNote && !editingLocation ? (
+                      <button
+                        onClick={() => { setNoteDraft(note); setEditingNote(true); }}
+                        aria-label={note ? t('capture.detail.modify') : t('capture.detail.add')}
+                        className="p-1.5 rounded-full text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                    ) : undefined}
+                  />
+                )}
+            {/* Note editing (owner only) — même style que l'édition de localisation */}
+            {isOwner && editingNote && (
+              <div className="rounded-2xl border border-border bg-card p-4 space-y-2 my-2 scroll-mt-24">
+                <textarea
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value.slice(0, 500))}
+                  maxLength={500}
+                  rows={4}
+                  autoFocus
+                  onFocus={(e) => { const el = e.currentTarget; window.setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 300); }}
+                  placeholder={t('capture.detail.notePlaceholder')}
+                  className="w-full rounded-xl border border-border bg-background p-3 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
+                />
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-[10px] text-muted-foreground">{t('capture.manual.charCount', { count: noteDraft.length })}</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => { setNoteDraft(note); setEditingNote(false); }}
+                      className="px-3 py-1.5 rounded-full text-xs font-display font-semibold bg-muted text-muted-foreground"
+                    >
+                      {t('capture.detail.cancel')}
+                    </button>
+                    <button
+                      onClick={saveNote}
+                      disabled={savingNote}
+                      className="px-3 py-1.5 rounded-full text-xs font-display font-semibold bg-primary text-primary-foreground disabled:opacity-60"
+                    >
+                      {savingNote ? t('capture.detail.saving') : t('capture.detail.saveNote')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+              </div>
+                </FieldSection>
+              </div>
+            )}
+
 
 
             {!feedView && (!isUncaptured || canMergeSpecies) && (
@@ -1420,38 +1455,6 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
               </div>
             )}
 
-            {/* Note editing (owner only) — même style que l'édition de localisation */}
-            {!isUncaptured && isOwner && editingNote && (
-              <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
-                <textarea
-                  value={noteDraft}
-                  onChange={(e) => setNoteDraft(e.target.value.slice(0, 500))}
-                  maxLength={500}
-                  rows={4}
-                  autoFocus
-                  placeholder={t('capture.detail.notePlaceholder')}
-                  className="w-full rounded-xl border border-border bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
-                />
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-[10px] text-muted-foreground">{t('capture.manual.charCount', { count: noteDraft.length })}</span>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => { setNoteDraft(note); setEditingNote(false); }}
-                      className="px-3 py-1.5 rounded-full text-xs font-display font-semibold bg-muted text-muted-foreground"
-                    >
-                      {t('capture.detail.cancel')}
-                    </button>
-                    <button
-                      onClick={saveNote}
-                      disabled={savingNote}
-                      className="px-3 py-1.5 rounded-full text-xs font-display font-semibold bg-primary text-primary-foreground disabled:opacity-60"
-                    >
-                      {savingNote ? t('capture.detail.saving') : t('capture.detail.saveNote')}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
 
 
 
