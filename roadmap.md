@@ -91,3 +91,8 @@
 ## Nettoyage des fiches génériques (2026-11-27)
 - Fait : 2 932 photos de 10 fiches (Fourmi, Fourmi ailée, Araignée, Araignée commune, Mouche, Mouche commune, Araignée sauteuse, Moustique, Araignée-loup, Criquet) déplacées vers l'espèce de référence ; fiches supprimées. Lot `generic-reference-2026-11-27`.
 - À faire : ~1 074 autres fiches génériques (~9 300 photos : Mouche papillon, Noctuelle, Charançon, Coléoptère…), par lots.
+
+## Nettoyage des fiches génériques (2026-12-07)
+- [x] « Mouette » supprimée : plus aucune photo (les 5 validées étaient déjà parties vers Mouette rieuse), 26 événements d'apprentissage détachés, 1 groupe de récompenses, 1 fiche de mensurations et 1 fiche descriptive archivés puis retirés. Lot `mouette-generic-2026-12-07`.
+- [x] « Goéland sp » supprimée : 28 photos rangées dans Goéland argenté (377 → 405), XP et niveaux de 22 explorateurs inchangés, 128 événements d'apprentissage détachés, 1 groupe de récompenses, 1 fiche de mensurations et 1 fiche descriptive archivés puis retirés. Lots `goeland-sp-2026-12-07` et `goeland-sp-tile-2026-12-07`.
+- [ ] 158 fiches « sp. » avec photos restent à traiter (Gerris 111, Altise 30, Chiracanthe 15, Esturgeon 13…) : en attente du feu vert et de l'ordre de Valentin.
