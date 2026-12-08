@@ -23,7 +23,6 @@ const YearRecapCard = ({ userId }: { userId?: string }) => {
         <span aria-hidden className="recap-entry-rays absolute inset-0 pointer-events-none" />
         <span aria-hidden className="recap-entry-year absolute right-3 top-1 font-display text-6xl font-extrabold">{year}</span>
         {mascot && <span aria-hidden className="recap-entry-mascot absolute bottom-2 right-0 pointer-events-none"><RecapFox src={mascot} /></span>}
-        <span aria-hidden className="recap-entry-spark absolute right-8 top-20 text-xl">✦</span>
         <span className="relative z-10 flex min-h-[164px] w-[62%] flex-col items-start justify-between gap-5">
           <span className="block font-display text-2xl font-extrabold leading-tight">{t('yearRecap.card.title', { year })}</span>
           <span className="flex flex-col items-start gap-3">
