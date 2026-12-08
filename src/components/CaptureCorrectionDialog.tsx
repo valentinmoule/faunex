@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Drawer } from 'vaul';
 import { Loader2, ScanSearch } from 'lucide-react';
@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { requestCaptureCorrection } from '@/lib/captureCorrection';
 import { toast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
 
 type ReportType = 'wrong_species' | 'does_not_exist' | 'internet_image';
 
@@ -33,7 +34,26 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
   const [scientific, setScientific] = useState('');
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
+  const [location, setLocation] = useState('');
+  const [originalLocation, setOriginalLocation] = useState<string | null>(null);
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationError, setLocationError] = useState(false);
   const lock = useRef(false);
+
+  useEffect(() => {
+    if (!open || !captureId) return;
+    let cancelled = false;
+    setLocationLoading(true);
+    setLocationError(false);
+    supabase.from('captures').select('location').eq('id', captureId).single().then(({ data, error }) => {
+      if (cancelled) return;
+      setLocationError(Boolean(error));
+      setOriginalLocation(data?.location ?? null);
+      setLocation(data?.location ?? '');
+      setLocationLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [open, captureId]);
 
   // Fiche signalée comme n'existant pas : aucun nom à proposer, seul le motif compte.
   const missing = isReport && type === 'does_not_exist';
@@ -43,7 +63,7 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
   const needsName = !noName && name.trim().length < 2;
 
   async function submit() {
-    if (lock.current || needsName) return;
+    if (lock.current || needsName || locationLoading || locationError) return;
     lock.current = true; setSending(true);
     try {
       if (isReport) {
@@ -66,7 +86,8 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
         return;
       }
       if (!captureId) return;
-      const result = await requestCaptureCorrection(captureId, name, scientific, note);
+      const result = await requestCaptureCorrection(captureId, name, scientific, note,
+        location.trim() !== (originalLocation ?? '').trim() ? location : undefined);
       if (result.success || result.reason === 'already_pending') {
         toast({ title: t(result.success ? 'capture.toasts.verificationRequested' : 'capture.correction.alreadyPending') });
         onSubmitted();
@@ -86,10 +107,10 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
     <Drawer.Root open={open} onOpenChange={(o) => { if (!o && !sending) onClose(); }}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-[1400] bg-foreground/40 backdrop-blur-sm" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-[1401] max-h-[92vh] rounded-t-3xl bg-background pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none">
+        <Drawer.Content className="fixed inset-x-0 bottom-0 z-[1401] flex max-h-[92dvh] flex-col rounded-t-3xl bg-background pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none">
           <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-muted" />
 
-          <div className="px-5 pt-4 space-y-5 overflow-y-auto">
+          <div className="min-h-0 px-5 pt-4 space-y-5 overflow-y-auto">
             {captureId && photoUrl && <img src={photoUrl} alt={speciesName} className="mx-auto h-28 w-24 rounded-lg object-cover" />}
             <div className="flex flex-col items-center gap-3 text-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
@@ -146,24 +167,34 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
                   className={fieldClass}
                 />
               </label>
+              {!isReport && (
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('capture.detail.locationLabel')}</span>
+                  <Input value={location} onChange={e => setLocation(e.target.value)} maxLength={200}
+                    disabled={locationLoading || sending || locationError} placeholder={t('capture.detail.locationSearchPlaceholder')}
+                    onFocus={e => e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })}
+                    className={`${fieldClass} text-base`} />
+                  {locationError && <span className="text-sm text-destructive">{t('capture.detail.toastRetry')}</span>}
+                </label>
+              )}
             </div>
 
             <div className="space-y-2">
-              <button
+              <Button
                 onClick={submit}
-                disabled={sending || needsName}
+                disabled={sending || needsName || locationLoading || locationError}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition-opacity disabled:opacity-50"
               >
                 {sending && <Loader2 className="h-4 w-4 animate-spin" />}
                 {t(isReport ? 'species.report.send' : 'capture.actions.requestVerificationBtn')}
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 onClick={onClose}
                 disabled={sending}
                 className="flex h-11 w-full items-center justify-center rounded-2xl text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 disabled:opacity-50"
               >
                 {t('capture.detail.cancel')}
-              </button>
+              </Button>
             </div>
           </div>
         </Drawer.Content>

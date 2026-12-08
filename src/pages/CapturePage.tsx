@@ -34,6 +34,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import type { AnimalResult } from '@/types/capture';
 import { useSpeciesName, useSpeciesFacts } from '@/hooks/useSpeciesLocale';
 import { isPlaceholderName, cleanScientificName } from '@/lib/placeholderNames';
+import { moderationLocation } from '@/lib/moderationLocation';
 
 /** Rangée d'information de l'écran de résultat — même design que la fiche espèce (DetailRow). */
 const ResultInfoRow = ({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) => (
@@ -112,6 +113,7 @@ const [manualMode, setManualMode] = useState(false);
   const [manualName, setManualName] = useState('');
   const [manualSpecies, setManualSpecies] = useState('');
   const [manualDescription, setManualDescription] = useState('');
+  const [manualLocation, setManualLocation] = useState<string | null>(null);
 
 
   const camera = useCamera({ paused: !!capturedPhoto });
@@ -163,7 +165,7 @@ const quota = useCaptureQuota(session?.user?.id);
   const { saving, findDuplicate, insertCapture, replaceCapture, submitManualEntry } = useCaptureSave({
     userId: session?.user?.id,
     photo: capturedPhoto,
-    geo: { coords: geo.coords, name: geo.name },
+    geo: manualMode ? moderationLocation({ coords: geo.coords, name: geo.name }, manualLocation) : { coords: geo.coords, name: geo.name },
     takenAt: photoTakenAt,
   });
 
@@ -233,6 +235,7 @@ const quota = useCaptureQuota(session?.user?.id);
     }
     setCapturedPhoto(dataUrl);
     setPhotoTakenAt(exifTakenAt ?? null);
+    setManualLocation(null);
 
 setAnimalResult(null);
     setSaved(false);
@@ -447,6 +450,7 @@ setManualMode(false);
     setManualSpecies('');
     setManualDescription('');
     geo.reset();
+    setManualLocation(null);
     resetReveal();
     resumePreview();
   };
@@ -711,7 +715,7 @@ setManualMode(false);
     resetCapture();
   };
 
-  const geoName = geo.name;
+  const geoName = manualMode ? moderationLocation({ name: geo.name, coords: geo.coords }, manualLocation).name : geo.name;
 
 
   return (
@@ -1229,7 +1233,7 @@ setManualMode(false);
         {/* Manual entry form when AI can't identify */}
 
         {manualMode && !identifying && !animalResult && (
-          <div className="relative z-20 flex-1 flex flex-col justify-end px-5 pb-4">
+          <div className="relative z-20 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
 {exifFlagged ? (
@@ -1317,6 +1321,14 @@ setManualMode(false);
                 className="w-full px-4 py-2.5 bg-primary-foreground/10 rounded-xl text-sm text-primary-foreground placeholder:text-primary-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/30 font-body resize-none"
               />
               <p className="text-primary-foreground/70 text-[10px] text-right">{t('capture.manual.charCount', { count: manualDescription.length })}</p>
+              <label className="block space-y-1.5">
+                <span className="flex items-center gap-2 text-sm text-primary-foreground"><MapPin className="size-4" />{t('capture.detail.locationLabel')}</span>
+                <input type="text" value={manualLocation ?? geo.name ?? ''}
+                  onChange={e => setManualLocation(e.target.value)} maxLength={200} disabled={manualSubmitting || saving}
+                  placeholder={t('capture.detail.locationSearchPlaceholder')}
+                  onFocus={e => e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })}
+                  className="w-full rounded-xl bg-primary-foreground/10 px-4 py-3 text-base text-primary-foreground placeholder:text-primary-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/30" />
+              </label>
             </div>
           </div>
         )}
