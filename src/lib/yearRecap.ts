@@ -109,3 +109,10 @@ export const pickWall = <T,>(images: T[], max = 24): T[] => {
 
 /** Rang maximum pour être « pionnier » d'une espèce. */
 export const PIONEER_MAX_RANK = 10;
+
+/** Attach only the owner's exact-name approved photos; never infer an identity. */
+export const attachPioneerPhotos = (captures: RecapCapture[], pioneers: Array<{ animal_name: string; rank: number }>) =>
+  pioneers.filter(p => p.rank <= PIONEER_MAX_RANK).map(p => ({
+    ...p,
+    image: captures.find(c => c.image_url && c.animal_name.trim().toLocaleLowerCase('fr') === p.animal_name.trim().toLocaleLowerCase('fr'))?.image_url || '',
+  }));

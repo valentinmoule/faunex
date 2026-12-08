@@ -120,16 +120,20 @@ export const buildRecapImage = async (s: RecapSlide, tag: string, name: (n: stri
     } y += Math.ceil(s.categories.length / 4) * 260 + 20;
   }
   if (s.pioneers) {
+    if (s.sub) { ctx.fillStyle = fg; ctx.font = '600 50px Manrope, sans-serif'; y = wrap(ctx, s.sub, PAD, y + 10, W - PAD * 2, 64) + 36; }
     const art = pioneerArt ? await imageOrNull(pioneerArt) : null;
     for (const p of s.pioneers) {
-      if (art) ctx.drawImage(art, PAD, y, 156, 156);
-      ctx.fillStyle = recapColor('var(--recap-gold-bg)'); roundRect(ctx, PAD + 28, y + 118, 100, 44, 8); ctx.fill();
-      ctx.fillStyle = recapColor('var(--recap-gold-fg)'); ctx.font = '800 32px Sora, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`#${p.rank}`, PAD + 78, y + 124);
-      ctx.fillStyle = fg; ctx.font = '700 48px Sora, sans-serif'; const bottom = wrap(ctx, p.label, PAD + 184, y + 28, W - PAD * 2 - 184, 58);
-      y = Math.max(y + 180, bottom + 20);
+      const photo = p.image ? await imageOrNull(p.image) : null;
+      if (photo) {
+        ctx.save(); roundRect(ctx, PAD, y, 160, 200, 20); ctx.clip(); drawCover(ctx, photo, PAD, y, 160, 200); ctx.restore();
+        if (art) ctx.drawImage(art, PAD + 114, y + 146, 76, 76);
+      } else if (art) ctx.drawImage(art, PAD, y, 160, 200);
+      ctx.fillStyle = fg; ctx.font = '700 48px Sora, sans-serif'; const bottom = wrap(ctx, p.label, PAD + 208, y + 24, W - PAD * 2 - 208, 58);
+      ctx.font = '600 36px Manrope, sans-serif'; const rankBottom = wrap(ctx, p.rankLabel, PAD + 208, bottom + 10, W - PAD * 2 - 208, 46);
+      y = Math.max(y + 236, rankBottom + 24);
     }
   }
-  if (s.sub) { ctx.fillStyle = fg; ctx.font = '600 50px Manrope, sans-serif'; y = wrap(ctx, s.sub, PAD, y + 10, W - PAD * 2, 64) + 20; }
+  if (!s.pioneers && s.sub) { ctx.fillStyle = fg; ctx.font = '600 50px Manrope, sans-serif'; y = wrap(ctx, s.sub, PAD, y + 10, W - PAD * 2, 64) + 20; }
   const poster = document.createElement('canvas'); poster.width = W; poster.height = H;
   const out = poster.getContext('2d'); if (!out) throw new Error('Canvas unavailable');
   out.fillStyle = bg; out.fillRect(0, 0, W, H);

@@ -211,6 +211,7 @@ const SlideBody = ({ slide: s, name }: { slide: RecapSlide; name: (n: string) =>
       {s.confetti && <Confetti />}
       <p className="recap-in recap-kicker font-body font-semibold leading-snug opacity-90">{s.kicker}</p>
       {s.title && <h2 className="recap-in recap-title font-display font-extrabold leading-[1.05]">{s.title}</h2>}
+      {s.pioneers && s.sub && <p className="recap-in recap-sub font-semibold leading-snug opacity-90">{s.sub}</p>}
       {mascot && <RecapFox src={mascot} />}
       {s.wall && <PhotoWall images={s.wall} name={name} />}
       {s.photo?.image && (
@@ -232,14 +233,17 @@ const SlideBody = ({ slide: s, name }: { slide: RecapSlide; name: (n: string) =>
       </div>}
       {s.pioneers && <div className="flex flex-col gap-3">
         {s.pioneers.map((p, i) => <div key={p.label} className="recap-pop flex items-center gap-3" style={{ animationDelay: `${250 + i * 110}ms` }}>
-          <div className="recap-pioneer-emblem relative shrink-0">
-            {pioneerArt && <img src={pioneerArt} alt="" className="h-full w-full object-contain" />}
-            <span className="recap-rank absolute bottom-0 left-1/2 -translate-x-1/2 font-display text-sm font-extrabold">#{p.rank}</span>
+          <div className="relative h-20 w-16 shrink-0">
+            {p.image ? <img src={p.image} alt="" className="h-full w-full rounded-lg object-cover" /> : pioneerArt && <img src={pioneerArt} alt="" className="h-full w-full object-contain" />}
+            {p.image && pioneerArt && <img src={pioneerArt} alt="" className="absolute -bottom-1 -right-2 h-8 w-8 object-contain" />}
           </div>
-          <p className="min-w-0 font-display text-base font-bold leading-tight">{p.label}</p>
+          <div className="min-w-0">
+            <p className="font-display text-base font-bold leading-tight break-words">{p.label}</p>
+            <p className="mt-1 text-sm font-semibold leading-snug">{p.rankLabel}</p>
+          </div>
         </div>)}
       </div>}
-      {s.sub && <p className="recap-in recap-sub font-semibold leading-snug opacity-90">{s.sub}</p>}
+      {!s.pioneers && s.sub && <p className="recap-in recap-sub font-semibold leading-snug opacity-90">{s.sub}</p>}
     </div>
   );
 };

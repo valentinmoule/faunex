@@ -7,7 +7,7 @@
     "wall": { "kicker": "Your year in pictures", "title": "{{count}} wild encounters" },
     "totals": { "kicker": "This year you captured", "species": "{{count}} species" },
     "categories": { "kicker": "Life in all its forms", "title": "{{count}} categories explored" },
-    "pioneer": { "kicker": "Pioneer spirit", "title": "You were among the first", "text_one": "{{count}} species almost nobody had captured on Faunex yet", "text_other": "{{count}} species almost nobody had captured on Faunex yet", "rank": "Explorer #{{rank}}" },
+    "pioneer": { "kicker": "Bestiary pioneer", "title": "A wildlife trailblazer", "text": "You were among the first 10 in the entire Faunex community to photograph these species.", "first": "First observer on Faunex", "top": "Top {{top}} · Observer #{{rank}}" },
     "rarity": { "kicker": "Your greatest find" },
     "month": { "kicker": "Your golden season", "title": "In {{month}}, you were unstoppable", "text": "{{count}} photos in one month" },
     "outro": { "kicker": "My {{year}} on Faunex", "species": "species", "level": "level", "categories": "categories", "rarest": "Rarest", "cta": "Ready to go further in {{next}}?" },

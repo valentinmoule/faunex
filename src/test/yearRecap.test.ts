@@ -1,9 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { computeYearRecap, recapYearFor } from '@/lib/yearRecap';
+import { computeYearRecap, recapYearFor, attachPioneerPhotos } from '@/lib/yearRecap';
 import { buildSlides } from '@/components/yearRecap/slides';
 import type { TFunction } from 'i18next';
 
 describe('Mon année avec Faunex', () => {
+  it('attaches only exact-name owner photos and preserves the server discovery rank', () => {
+    const items = attachPioneerPhotos([
+      { animal_name: 'Renard roux', image_url: 'fox.jpg', created_at: '2026-03-02T10:00:00Z' },
+      { animal_name: 'Renard polaire', image_url: 'arctic.jpg', created_at: '2026-03-02T10:00:00Z' },
+    ], [{ animal_name: ' RENARD ROUX ', rank: 2 }, { animal_name: 'Renard', rank: 1 }, { animal_name: 'Renard polaire', rank: 11 }]);
+    expect(items).toEqual([{ animal_name: ' RENARD ROUX ', rank: 2, image: 'fox.jpg' }, { animal_name: 'Renard', rank: 1, image: '' }]);
+  });
   it('est visible de décembre au 15 janvier inclus', () => {
     expect(recapYearFor(new Date('2026-12-08T12:00:00Z'))).toBe(2026);
     expect(recapYearFor(new Date('2027-01-15T20:00:00Z'))).toBe(2026);

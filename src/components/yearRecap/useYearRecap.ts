@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAll';
-import { computeYearRecap, PIONEER_MAX_RANK, type RecapCapture } from '@/lib/yearRecap';
+import { computeYearRecap, attachPioneerPhotos, type RecapCapture } from '@/lib/yearRecap';
 
 /** Données du récap annuel de l'explorateur connecté (chargées à l'ouverture de la carte). */
 export const useYearRecap = (userId: string | undefined, year: number | null) =>
@@ -23,7 +23,7 @@ export const useYearRecap = (userId: string | undefined, year: number | null) =>
       ]);
       if (profile.error) throw profile.error;
       const recap = computeYearRecap((caps.data || []) as RecapCapture[], year, profile.data?.level ?? 1);
-      const pioneers = ((pion.data || []) as Array<{ animal_name: string; rank: number }>).filter(p => p.rank <= PIONEER_MAX_RANK);
+      const pioneers = attachPioneerPhotos((caps.data || []) as RecapCapture[], (pion.data || []) as Array<{ animal_name: string; rank: number }>);
       return { recap, pioneers };
     },
   });

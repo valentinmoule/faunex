@@ -14,7 +14,7 @@ export interface RecapSlide {
   photo?: RecapSpecies | null;
   chips?: string[];
   categories?: Array<{ category: string; label: string; count: number }>;
-  pioneers?: Array<{ label: string; rank: number }>;
+  pioneers?: Array<{ label: string; rank: number; rankLabel: string; image: string }>;
   stats?: Array<{ value: string; label: string }>;
   /** Mur de photos défilant. */
   wall?: RecapSpecies[];
@@ -26,7 +26,7 @@ export interface RecapSlide {
 const palette = (tone: string) => ({ bg: `var(--recap-${tone}-bg)`, fg: `var(--recap-${tone}-fg)`, accent: `var(--recap-${tone}-accent)` });
 const P = Object.fromEntries(['forest', 'lime', 'cream', 'coral', 'sky', 'violet', 'gold'].map(tone => [tone, palette(tone)]));
 
-export interface PioneerItem { animal_name: string; rank: number }
+export interface PioneerItem { animal_name: string; rank: number; image?: string }
 
 export const buildSlides = (r: YearRecap, pioneers: PioneerItem[], t: TFunction, lang: string, name: (n: string) => string): RecapSlide[] => {
   const dateFmt = (iso: string) => new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
@@ -44,8 +44,11 @@ export const buildSlides = (r: YearRecap, pioneers: PioneerItem[], t: TFunction,
   });
   if (pioneers.length) slides.push({
     id: 'pioneer', ...P.violet, kicker: t('yearRecap.pioneer.kicker'), title: t('yearRecap.pioneer.title'),
-    sub: t('yearRecap.pioneer.text', { count: pioneers.length }),
-    pioneers: pioneers.slice(0, 5).map(p => ({ label: name(p.animal_name), rank: p.rank })),
+    sub: t('yearRecap.pioneer.text'),
+    pioneers: pioneers.slice(0, 3).map(p => ({
+      label: name(p.animal_name), rank: p.rank, image: p.image || '',
+      rankLabel: p.rank === 1 ? t('yearRecap.pioneer.first') : t('yearRecap.pioneer.top', { top: p.rank <= 3 ? 3 : 10, rank: p.rank }),
+    })),
   });
   if (r.rarest) slides.push({
     id: 'rarity', ...P.gold, confetti: true, kicker: t('yearRecap.rarity.kicker'), photo: r.rarest,
