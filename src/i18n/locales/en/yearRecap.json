@@ -11,6 +11,7 @@
     "rarity": { "kicker": "Your greatest find" },
     "month": { "kicker": "Your golden season", "title": "In {{month}}, you were unstoppable", "text": "{{count}} photos in one month" },
     "outro": { "kicker": "My {{year}} on Faunex", "species": "species", "level": "level", "categories": "categories", "rarest": "Rarest", "cta": "Ready to go further in {{next}}?" },
+    "mute": "Mute music", "unmute": "Enable music",
     "share": "Share", "download": "Save image", "close": "Close", "shareText": "My {{year}} with Faunex 🌿", "error": "Couldn't create the image", "saved": "Image saved"
   }
 }

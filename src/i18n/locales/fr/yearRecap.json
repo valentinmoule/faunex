@@ -11,6 +11,7 @@
     "rarity": { "kicker": "Ton plus bel exploit" },
     "month": { "kicker": "Ta saison d'or", "title": "En {{month}}, tu étais inarrêtable", "text": "{{count}} photos en un mois" },
     "outro": { "kicker": "Mon année {{year}} sur Faunex", "species": "espèces", "level": "niveau", "categories": "catégories", "rarest": "Plus rare", "cta": "Et en {{next}}, on va plus loin ?" },
+    "mute": "Couper la musique", "unmute": "Activer la musique",
     "share": "Partager", "download": "Enregistrer l'image", "close": "Fermer", "shareText": "Mon année {{year}} avec Faunex 🌿", "error": "Image impossible à créer", "saved": "Image enregistrée"
   }
 }

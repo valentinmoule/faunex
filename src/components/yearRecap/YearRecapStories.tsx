@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { X, Share2, Download } from 'lucide-react';
+import { X, Share2, Download, Volume2, VolumeX } from 'lucide-react';
 import { toast } from 'sonner';
 import type { YearRecap, RecapSpecies } from '@/lib/yearRecap';
 import { buildSlides, type PioneerItem, type RecapSlide } from './slides';
@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button';
 import RecapCollectionCard from './RecapCollectionCard';
 import CategoryChipIcon from '@/components/CategoryChipIcon';
 import { recapMascot, pioneerArt } from './artwork';
+import { useRecapMusic } from './useRecapMusic';
+import musicAsset from '@/assets/audio/faunex-recap-folk.mp3.asset.json';
 
 const DURATION = 6500;
 
@@ -26,6 +28,7 @@ const YearRecapStories = ({ recap, pioneers, onClose }: Props) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const { muted, toggleMute } = useRecapMusic(musicAsset.url, paused || sharing);
   const pressStart = useRef(0);
   const [busy, setBusy] = useState(false);
   const s = slides[index];
@@ -88,9 +91,14 @@ const YearRecapStories = ({ recap, pioneers, onClose }: Props) => {
         </div>
         <div className="mt-3 flex items-center justify-between">
           <span className="font-display text-sm font-extrabold tracking-normal">{tag}</span>
-          <Button variant="ghost" type="button" onClick={onClose} aria-label={t('yearRecap.close')} className="flex h-10 w-10 items-center justify-center rounded-full">
-            <X className="h-6 w-6" />
-          </Button>
+          <div className="flex shrink-0 items-center gap-1">
+            <Button variant="ghost" type="button" onClick={toggleMute} aria-label={t(muted ? 'yearRecap.unmute' : 'yearRecap.mute')} title={t(muted ? 'yearRecap.unmute' : 'yearRecap.mute')} aria-pressed={!muted} className="flex h-10 w-10 items-center justify-center rounded-full">
+              {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            </Button>
+            <Button variant="ghost" type="button" onClick={onClose} aria-label={t('yearRecap.close')} className="flex h-10 w-10 items-center justify-center rounded-full">
+              <X className="h-6 w-6" />
+            </Button>
+          </div>
         </div>
       </div>
 
