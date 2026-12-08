@@ -7,6 +7,7 @@ import { UserPlus, UserCheck, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { hapticSuccess, hapticTap } from '@/lib/haptics';
 
 interface PublicProfile {
   user_id: string;
@@ -81,19 +82,19 @@ const ShareProfilePage = () => {
         .eq('follower_id', session.user.id)
         .eq('following_id', profile.user_id);
       setIsFollowing(false);
-      toast.info(t('social.common.unfollow'));
+      hapticTap();
     } else {
       const { followUser: followUserUtil } = await import('@/lib/followUtils');
       const result = await followUserUtil(session.user.id, profile.user_id);
       if (result.error === 'already_following') {
-        toast.info(t('social.common.alreadyFollowing'));
+        setIsFollowing(true);
       } else if (result.error) {
         toast.error(t('social.common.genericError'));
       } else if (result.status === 'pending') {
         toast.success(t('social.common.followRequestSent'));
       } else {
         setIsFollowing(true);
-        toast.success(t('social.common.followed'));
+        hapticSuccess();
       }
     }
     setSending(false);

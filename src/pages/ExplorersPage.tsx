@@ -20,7 +20,7 @@ import { usePremiumUsers } from '@/hooks/usePremiumUsers';
 import { useTranslation } from 'react-i18next';
 import RarityBadge from '@/components/RarityBadge';
 import { rarityTileBorder } from '@/lib/bestiary';
-import { hapticTap } from '@/lib/haptics';
+import { hapticTap, hapticSuccess } from '@/lib/haptics';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import CaptureMilestoneCard, { isMilestoneRank } from '@/components/CaptureMilestoneCard';
 import ExplorersEmptyState from '@/components/social/ExplorersEmptyState';
@@ -144,21 +144,21 @@ const ExplorersPage = () => {
   const handleFollow = async (targetId: string) => {
     if (!userId) return;
     const result = await followUserUtil(userId, targetId);
-    if (result.error === 'already_following') { toast.info('Déjà abonné'); return; }
+    if (result.error === 'already_following') { setFollowingIds(prev => new Set(prev).add(targetId)); return; }
     if (result.error) { toast.error("Erreur lors de l'abonnement"); return; }
-    if (result.status === 'pending') { toast.success('Demande envoyée !'); setPendingIds(prev => new Set(prev).add(targetId)); }
-    else { toast.success('Abonné !'); setFollowingIds(prev => new Set(prev).add(targetId)); }
+    if (result.status === 'pending') { hapticSuccess(); setPendingIds(prev => new Set(prev).add(targetId)); }
+    else { hapticSuccess(); setFollowingIds(prev => new Set(prev).add(targetId)); }
     fetchFollows();
   };
 
   const acceptRequest = async (requesterId: string) => {
     await supabase.from('explorer_follows').update({ status: 'accepted' }).eq('follower_id', requesterId).eq('following_id', userId);
-    toast.success('Demande acceptée !'); fetchFollows();
+    hapticSuccess(); fetchFollows();
   };
 
   const rejectRequest = async (requesterId: string) => {
     await supabase.from('explorer_follows').delete().eq('follower_id', requesterId).eq('following_id', userId);
-    toast.info('Demande refusée'); fetchFollows();
+    hapticTap(); fetchFollows();
   };
 
   // Le retrait d'un abonnement ou d'un abonné passe toujours par la modale de
@@ -170,7 +170,7 @@ const ExplorersPage = () => {
     if (!userId) return;
     const { error } = await supabase.from('explorer_follows').delete().eq('follower_id', userId).eq('following_id', targetId);
     if (error) { toast.error(t('social.common.genericError')); return; }
-    toast.info(t('social.common.unfollow'));
+    hapticTap();
     setFollowingIds(prev => { const s = new Set(prev); s.delete(targetId); return s; });
     setFollowing(prev => prev.filter(f => f.user_id !== targetId));
     fetchFollows();

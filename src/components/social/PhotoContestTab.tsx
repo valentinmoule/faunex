@@ -182,7 +182,6 @@ export default function PhotoContestTab() {
       if (/already_voted|voting_closed/.test(error.message)) load();
       return;
     }
-    toast.success(t('social.contest.voteDone'));
     hapticSuccess();
     setXpPop(true);
     setTimeout(() => setXpPop(false), 1900);

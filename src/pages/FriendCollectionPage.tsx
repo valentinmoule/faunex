@@ -31,6 +31,7 @@ import { fetchAllRows } from '@/lib/fetchAll';
 import { applyCustomCaptureOrder, parseCaptureOrder } from '@/lib/captureOrder';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { hapticSuccess, hapticTap } from '@/lib/haptics';
 import BadgeMedallion from '@/components/BadgeMedallion';
 import { resolveClaimedBadge, type BadgeDef } from '@/lib/badges';
 import { followUser as followUserUtil } from '@/lib/followUtils';
@@ -263,7 +264,7 @@ const FriendCollectionPage = () => {
       await supabase.from('explorer_follows').delete().eq('follower_id', myId).eq('following_id', userId);
       setAmIFollowing(false);
       setFollowersCount(prev => Math.max(0, prev - 1));
-      toast.info(t('social.common.unfollow'));
+      hapticTap();
     } else {
       const result = await followUserUtil(myId, userId);
       if (result.error) { toast.error(t('social.common.genericError')); return; }
@@ -272,7 +273,7 @@ const FriendCollectionPage = () => {
       } else {
         setAmIFollowing(true);
         setFollowersCount(prev => prev + 1);
-        toast.success(t('social.common.followed'));
+        hapticSuccess();
       }
     }
   };
@@ -280,12 +281,12 @@ const FriendCollectionPage = () => {
   const followFromSheet = async (targetId: string) => {
     if (!myId) return;
     const result = await followUserUtil(myId, targetId);
-    if (result.error === 'already_following') { toast.info(t('social.common.alreadyFollowing')); return; }
+    if (result.error === 'already_following') { setMyFollowingIds(prev => new Set(prev).add(targetId)); return; }
     if (result.error) { toast.error(t('social.common.genericError')); return; }
     if (result.status === 'pending') {
       toast.success(t('social.common.followRequestSent'));
     } else {
-      toast.success(t('social.common.followed'));
+      hapticSuccess();
       setMyFollowingIds(prev => new Set(prev).add(targetId));
     }
   };
@@ -293,7 +294,7 @@ const FriendCollectionPage = () => {
   const unfollowFromSheet = async (targetId: string) => {
     if (!myId) return;
     await supabase.from('explorer_follows').delete().eq('follower_id', myId).eq('following_id', targetId);
-    toast.info(t('social.common.unfollow'));
+    hapticTap();
     setMyFollowingIds(prev => { const s = new Set(prev); s.delete(targetId); return s; });
   };
 

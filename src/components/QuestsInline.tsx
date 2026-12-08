@@ -123,7 +123,7 @@ const QuestsInline = () => {
       }
       await supabase.rpc('complete_share_quest', { p_quest_id: questId });
       setQuests((prev) => prev.map((q) => (q.id === questId ? { ...q, progress: 1, completed: true } : q)));
-      toast.success(t('profile.quests.shareCompleted'));
+      hapticSuccess();
     } catch { /* cancelled */ }
   };
 
