@@ -171,12 +171,36 @@ const PhotoWall = ({ images }: { images: string[] }) => {
   );
 };
 
+/** Constellation des captures : grille topo, tracé et points qui s'allument. */
+const TravelMap = ({ points, accent, fg }: { points: Array<{ x: number; y: number }>; accent: string; fg: string }) => {
+  const path = points.map((p, i) => `${i ? 'L' : 'M'}${(p.x * 100).toFixed(1)} ${(p.y * 100).toFixed(1)}`).join(' ');
+  const single = points.length === 1 || points.every(p => p.x === points[0].x && p.y === points[0].y);
+  return (
+    <div aria-hidden className="recap-pop relative mx-auto aspect-square w-full max-w-[19rem]" style={{ animationDelay: '200ms' }}>
+      <svg viewBox="0 0 100 100" className="h-full w-full overflow-visible">
+        {[20, 34, 48].map((r, i) => <circle key={r} cx="50" cy="50" r={r} fill="none" stroke={fg} strokeOpacity={0.12 - i * 0.02} strokeWidth="0.4" strokeDasharray="1.2 1.6" />)}
+        {[25, 50, 75].map(v => <g key={v}><line x1={v} y1="0" x2={v} y2="100" stroke={fg} strokeOpacity="0.06" strokeWidth="0.3" /><line x1="0" y1={v} x2="100" y2={v} stroke={fg} strokeOpacity="0.06" strokeWidth="0.3" /></g>)}
+        {single ? (
+          [0, 1, 2].map(i => <circle key={i} className="recap-ripple" cx={points[0].x * 100} cy={points[0].y * 100} r="6" fill="none" stroke={accent} strokeWidth="0.6" style={{ animationDelay: `${i * 0.8}s` }} />)
+        ) : (
+          <path className="recap-trace" d={path} fill="none" stroke={accent} strokeOpacity="0.55" strokeWidth="0.5" strokeLinejoin="round" pathLength={1} />
+        )}
+        {points.map((p, i) => (
+          <circle key={i} className="recap-star" cx={p.x * 100} cy={p.y * 100} r={single ? 2.4 : 1.3} fill={accent}
+            style={{ animationDelay: `${300 + (i * 1400) / Math.max(1, points.length)}ms` }} />
+        ))}
+      </svg>
+    </div>
+  );
+};
+
 const SlideBody = ({ slide: s, name }: { slide: RecapSlide; name: (n: string) => string }) => (
   <div className="relative flex h-full flex-col justify-center gap-5 overflow-hidden px-6 pb-4">
     {s.confetti && <Confetti />}
     <p className="recap-in font-body text-xl font-semibold leading-snug opacity-90">{s.kicker}</p>
     {s.title && <h2 className="recap-in font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight" style={{ animationDelay: '120ms' }}>{s.title}</h2>}
     {s.wall && <PhotoWall images={s.wall} />}
+    {s.map && <TravelMap points={s.map} accent={s.accent} fg={s.fg} />}
     {s.photo?.image && (
       <div className="recap-pop mx-auto flex w-full flex-col items-center gap-2" style={{ animationDelay: '260ms' }}>
         <img src={gridThumbUrl(s.photo.image)} alt="" className={`${s.confetti && !s.stats ? 'recap-wiggle ' : ''}${s.stats ? 'h-[26vh]' : 'h-[36vh]'} aspect-[4/5] rounded-[28px] object-cover shadow-2xl`} />

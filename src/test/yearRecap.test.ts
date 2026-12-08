@@ -35,3 +35,26 @@ describe('pickWall', () => {
     expect(w).toHaveLength(24); expect(w[0]).toBe('p0'); expect(w[23]).toBe('p95');
   });
 });
+
+import { computeTravel, travelArchetype } from '@/lib/yearRecap';
+describe('travel', () => {
+  it('archetype thresholds', () => {
+    expect(travelArchetype(3)).toBe('local');
+    expect(travelArchetype(60)).toBe('regional');
+    expect(travelArchetype(680)).toBe('traveler');
+  });
+  it('null without places', () => {
+    expect(computeTravel([{ animal_name: 'a', created_at: '2026-05-01T10:00:00Z' }])).toBeNull();
+  });
+  it('Paris–Lyon is a traveler with favorite spot', () => {
+    const tr = computeTravel([
+      { animal_name: 'a', latitude: 48.85, longitude: 2.35, location: 'Paris, France', created_at: '2026-05-01T10:00:00Z' },
+      { animal_name: 'b', latitude: 45.76, longitude: 4.84, location: 'Lyon', created_at: '2026-06-01T10:00:00Z' },
+      { animal_name: 'c', latitude: 48.851, longitude: 2.351, location: 'Paris', created_at: '2026-07-01T10:00:00Z' },
+    ])!;
+    expect(tr.archetype).toBe('traveler');
+    expect(tr.spanKm).toBeGreaterThan(380);
+    expect(tr.places).toBe(2);
+    expect(tr.favorite).toEqual({ name: 'Paris', photos: 2 });
+  });
+});
