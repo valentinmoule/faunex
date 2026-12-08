@@ -10,15 +10,15 @@ import { PremiumAvatar } from '@/components/PremiumAvatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
 import { supabase } from '@/integrations/supabase/client';
-import { prepareSourceImage, readFileAsDataUrl, dataUrlToBytes } from '@/lib/imageProcessing';
+import { useAvatarCrop } from '@/hooks/useAvatarCrop';
+import AvatarCropDialog from '@/components/AvatarCropDialog';
 import { toast } from 'sonner';
 import ProfileBadgesRow from '@/components/ProfileBadgesRow';
 import { useBadges } from '@/hooks/useBadges';
 import { shareContent } from '@/lib/share';
 import { shareOrigin } from '@/lib/authRedirect';
 import { openStoreListing } from '@/lib/store';
-import { useHeaderProfile, headerProfileKey } from '@/hooks/useHeaderData';
-import { useQueryClient } from '@tanstack/react-query';
+import { useHeaderProfile } from '@/hooks/useHeaderData';
 
 interface DrawerProfile {
   display_name: string | null;
@@ -89,7 +89,6 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
   currentUser.current = userId;
   const { isPremium } = useSubscription(userId);
   const sharedProfile = useHeaderProfile(userId);
-  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState<DrawerProfile | null>(null);
@@ -163,36 +162,11 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
   }, []);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
-
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !userId) return;
-    const isHeicName = /\.(heic|heif)$/i.test(file.name);
-    if (!file.type.startsWith('image/') && !isHeicName) { toast.error(t('profile.settings.errors.onlyImages')); return; }
-    if (file.size > 5 * 1024 * 1024) { toast.error(t('profile.settings.errors.imageTooLarge')); return; }
-    setUploadingAvatar(true);
-    try {
-      const normalized = await prepareSourceImage(await readFileAsDataUrl(file));
-      if (!normalized) { toast.error(t('profile.settings.errors.imageUnreadable')); return; }
-      const filePath = `${userId}/avatar.jpg`;
-      await supabase.storage.from('avatars').upload(filePath, dataUrlToBytes(normalized), {
-        cacheControl: '3600',
-        upsert: true,
-        contentType: 'image/jpeg',
-      });
-      const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(filePath);
-      const avatarUrl = `${urlData.publicUrl}?t=${Date.now()}`;
-      const { error } = await supabase.from('profiles').update({ avatar_url: avatarUrl }).eq('user_id', userId);
-      if (error) throw error;
-      setProfile(prev => prev ? { ...prev, avatar_url: avatarUrl } : prev);
-      setAvatar(prev => ({ ...prev, url: avatarUrl }));
-      void queryClient.invalidateQueries({ queryKey: headerProfileKey(userId) });
-      toast.success(t('profile.settings.success.photoUpdated'));
-    } catch { toast.error(t('profile.settings.errors.uploadError')); }
-    finally { setUploadingAvatar(false); }
-  };
+  const avatarCrop = useAvatarCrop(userId, (avatarUrl) => {
+    setProfile(prev => prev ? { ...prev, avatar_url: avatarUrl } : prev);
+    setAvatar(prev => ({ ...prev, url: avatarUrl }));
+  });
+  const uploadingAvatar = avatarCrop.busy;
 
   // Charge les stats à chaque ouverture, y compris quand la session arrive après.
   useEffect(() => {
@@ -288,7 +262,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
                     </span>
                   </span>
                 </button>
-                <input ref={avatarInputRef} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={handleAvatarUpload} />
+                <input ref={avatarInputRef} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={avatarCrop.select} />
                 <h2 className="mt-3 text-xl font-display font-bold text-foreground">
                   {profile?.display_name || t('profile.page.noName')}
                 </h2>
@@ -389,6 +363,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
               </div>
             </div>
           )}
+          {avatarCrop.photo && <AvatarCropDialog photo={avatarCrop.photo} onCancel={avatarCrop.cancel} onSave={avatarCrop.save} />}
         </SheetContent>
       </Sheet>
     </ProfileDrawerContext.Provider>

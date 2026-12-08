@@ -9,7 +9,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
 import { isPushSupported, subscribeToPush, unsubscribeFromPush, hasActivePushSubscription } from '@/lib/pushNotifications';
-import { prepareSourceImage, readFileAsDataUrl, dataUrlToBytes } from '@/lib/imageProcessing';
+import { useAvatarCrop } from '@/hooks/useAvatarCrop';
+import AvatarCropDialog from '@/components/AvatarCropDialog';
 import { useTranslation } from 'react-i18next';
 import { useAppLocale } from '@/hooks/useAppLocale';
 import { Languages, Users } from 'lucide-react';
@@ -50,7 +51,10 @@ const SettingsPage = () => {
   const [editUsername, setEditUsername] = useState('');
   const [editBio, setEditBio] = useState('');
   const [saving, setSaving] = useState(false);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarCrop = useAvatarCrop(session?.user.id, (avatarUrl) => {
+    setProfile(prev => prev ? { ...prev, avatar_url: avatarUrl } : prev);
+  });
+  const uploadingAvatar = avatarCrop.busy;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Password state
@@ -123,33 +127,6 @@ const SettingsPage = () => {
     if (session?.user) {
       await supabase.from('profiles').update({ [key]: newVal } as any).eq('user_id', session.user.id);
     }
-  };
-
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !session?.user) return;
-    const isHeicName = /\.(heic|heif)$/i.test(file.name);
-    if (!file.type.startsWith('image/') && !isHeicName) { toast.error(t('profile.settings.errors.onlyImages')); return; }
-    if (file.size > 5 * 1024 * 1024) { toast.error(t('profile.settings.errors.imageTooLarge')); return; }
-    setUploadingAvatar(true);
-    try {
-      // Toute image (y compris les HEIC d'iPhone) est normalisée en JPEG :
-      // sinon l'avatar ne s'affiche pas dans les navigateurs sans support HEIC.
-      const normalized = await prepareSourceImage(await readFileAsDataUrl(file));
-      if (!normalized) { toast.error(t('profile.settings.errors.imageUnreadable')); return; }
-      const filePath = `${session.user.id}/avatar.jpg`;
-      await supabase.storage.from('avatars').upload(filePath, dataUrlToBytes(normalized), {
-        cacheControl: '3600',
-        upsert: true,
-        contentType: 'image/jpeg',
-      });
-      const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(filePath);
-      const avatarUrl = `${urlData.publicUrl}?t=${Date.now()}`;
-      await supabase.from('profiles').update({ avatar_url: avatarUrl }).eq('user_id', session.user.id);
-      setProfile(prev => prev ? { ...prev, avatar_url: avatarUrl } : prev);
-      toast.success(t('profile.settings.success.photoUpdated'));
-    } catch { toast.error(t('profile.settings.errors.uploadError')); }
-    finally { setUploadingAvatar(false); }
   };
 
   const handleSaveProfile = async () => {
@@ -236,6 +213,7 @@ const SettingsPage = () => {
 
   return (
     <main className="min-h-screen bg-background pb-24">
+      {avatarCrop.photo && <AvatarCropDialog photo={avatarCrop.photo} onCancel={avatarCrop.cancel} onSave={avatarCrop.save} />}
       <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
         <div className="flex items-center gap-3 max-w-lg mx-auto">
           <button
@@ -305,7 +283,7 @@ const SettingsPage = () => {
           <div className="space-y-6">
             {/* Avatar */}
             <div className="flex justify-center">
-              <input ref={fileInputRef} type="file" accept="image/*,.heic,.heif" onChange={handleAvatarUpload} className="hidden" />
+              <input ref={fileInputRef} type="file" accept="image/*,.heic,.heif" onChange={avatarCrop.select} className="hidden" />
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingAvatar}

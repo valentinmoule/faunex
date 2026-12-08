@@ -294,6 +294,10 @@
       "bioPlaceholder": "A few words about you, your love of nature…",
       "bioCounter": "{{count}}/150",
       "avatarAlt": "Avatar",
+      "avatarCrop": {
+        "title": "Crop my profile photo",
+        "save": "Save photo"
+      },
       "marketingEmails": {
         "label": "Reminder emails",
         "hint": "Tips, reminders and advice",

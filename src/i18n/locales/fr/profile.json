@@ -294,6 +294,10 @@
       "bioPlaceholder": "Quelques mots sur toi, ta passion pour la nature…",
       "bioCounter": "{{count}}/150",
       "avatarAlt": "Avatar",
+      "avatarCrop": {
+        "title": "Recadrer ma photo de profil",
+        "save": "Enregistrer la photo"
+      },
       "marketingEmails": {
         "label": "Emails de relance",
         "hint": "Conseils, rappels et astuces",
