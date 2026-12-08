@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonsCandidates } from '@/lib/speciesCall';
+import { commonsCandidates, wikidataAudioTitles } from '@/lib/speciesCall';
 
 describe('Wikimedia Commons animal sounds', () => {
   it('keeps only files naming the species, ignoring word pronunciations', () => {
@@ -10,5 +10,11 @@ describe('Wikimedia Commons animal sounds', () => {
     ]);
     expect(out).toHaveLength(1);
     expect(out[0].author).toBe('Kurthy');
+  });
+});
+
+describe('Wikidata curated animal sounds', () => {
+  it('turns Commons file URLs into file titles', () => {
+    expect(wikidataAudioTitles([{ a: { value: 'http://commons.wikimedia.org/wiki/Special:FilePath/Wolf%20howls.ogg' } }])).toEqual(['File:Wolf howls.ogg']);
   });
 });

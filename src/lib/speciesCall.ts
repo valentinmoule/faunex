@@ -117,18 +117,49 @@ async function commons(name: string): Promise<Candidate[]> {
   return commonsCandidates(name, Object.values(d?.query?.pages ?? {}) as CommonsPage[]);
 }
 
+// Wikidata "audio" (P51) on the taxon item: one curated, representative clip,
+// the best source for mammals whose Commons titles rarely name the binomial.
+export function wikidataAudioTitles(bindings: { a?: { value?: string } }[]): string[] {
+  return bindings.map((b) => decodeURIComponent((b.a?.value ?? '').split('/').pop() ?? '').replace(/_/g, ' ')).filter(Boolean).map((t) => `File:${t}`);
+}
+async function wikidataAudio(name: string): Promise<Candidate[]> {
+  const q = `SELECT ?a WHERE { ?i wdt:P225 ${JSON.stringify(name)}; wdt:P51 ?a } LIMIT 5`;
+  const r = await fetch(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`, { headers: { Accept: 'application/sparql-results+json' } });
+  if (!r.ok) throw new Error('wikidata');
+  const titles = wikidataAudioTitles((await r.json())?.results?.bindings ?? []);
+  if (!titles.length) return [];
+  const params = new URLSearchParams({
+    action: 'query', format: 'json', origin: '*', titles: titles.join('|'),
+    prop: 'imageinfo', iiprop: 'url|mime|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName',
+  });
+  const c = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`);
+  if (!c.ok) throw new Error('commons');
+  const pages = Object.values((await c.json())?.query?.pages ?? {}) as CommonsPage[];
+  return pages.flatMap((p) => (p.imageinfo ?? []).map((i) => ({
+    url: i.url ?? '',
+    author: stripHtml(i.extmetadata?.Artist?.value ?? '') || 'Wikimedia Commons',
+    license: (i.extmetadata?.LicenseShortName?.value ?? '').replace(/^public domain$/i, 'pdm'),
+    format: i.mime ?? '',
+  })));
+}
+
 const label = (c: Candidate) => (licenseRank(c.license) === 0 ? `${c.author} · CC0` : c.attribution || `© ${c.author}`);
 
-export function fetchSpeciesCall(scientificName: string): Promise<SpeciesCall | null> {
+export function fetchSpeciesCall(scientificName: string, category?: string): Promise<SpeciesCall | null> {
   const name = scientificName.trim();
-  const key = name.toLowerCase();
+  const mammal = callLabelKey(category) === 'labelCries';
+  const key = `${mammal ? 'm:' : ''}${name.toLowerCase()}`;
   if (!name) return Promise.resolve(null);
   if (!cache.has(key)) {
     cache.set(key, (async () => {
       // Studio-grade xeno-canto first, then curated Commons clips, then verified
       // iNaturalist, then any GBIF sound, then any iNaturalist observation.
+      // Mammals: the curated Wikidata clip first (xeno-canto barely covers them).
       const steps = [
-        () => gbif(name, XENO_CANTO_DATASETS), () => commons(name), () => inat(name, 'research'),
+        ...(mammal ? [() => wikidataAudio(name)] : []),
+        () => gbif(name, XENO_CANTO_DATASETS), () => commons(name),
+        ...(mammal ? [] : [() => wikidataAudio(name)]),
+        () => inat(name, 'research'),
         () => gbif(name), () => inat(name, 'research,needs_id'),
       ];
       let failures = 0;

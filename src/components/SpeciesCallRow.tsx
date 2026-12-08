@@ -19,9 +19,9 @@ export default function SpeciesCallRow({ scientificName, category, isPremium }: 
     setCall(null);
     if (!scientificName) return;
     let alive = true;
-    fetchSpeciesCall(scientificName).then((c) => alive && setCall(c));
+    fetchSpeciesCall(scientificName, category).then((c) => alive && setCall(c));
     return () => { alive = false; audio.current?.pause(); audio.current = null; setPlaying(false); };
-  }, [scientificName]);
+  }, [scientificName, category]);
 
   if (!call) return null;
 
