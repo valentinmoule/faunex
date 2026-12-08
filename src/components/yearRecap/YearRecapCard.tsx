@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from 'lucide-react';
+import { ArrowUpRight, Play } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { recapYearFor } from '@/lib/yearRecap';
 import { useYearRecap } from './useYearRecap';
-import YearRecapStories from './YearRecapStories';
+import YearRecapStories, { RecapFox } from './YearRecapStories';
+import { recapMascot } from './artwork';
 
 /** Carte « Mon année avec Faunex » en tête de Mon Faunex (1er décembre → 15 janvier). */
 const YearRecapCard = ({ userId }: { userId?: string }) => {
@@ -11,22 +13,25 @@ const YearRecapCard = ({ userId }: { userId?: string }) => {
   const year = recapYearFor(new Date());
   const { data } = useYearRecap(userId, year);
   const [open, setOpen] = useState(false);
+  const mascot = recapMascot('intro');
   if (!year || !data || data.recap.species === 0) return null;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)}
-        className="relative mb-4 flex w-full items-center gap-4 overflow-hidden rounded-3xl p-5 text-left active:scale-[0.99] transition-transform"
-        style={{ background: '#0f3d2e', color: '#f4f1e6' }}>
-        <span aria-hidden className="absolute -right-10 -top-12 h-36 w-52 rounded-[50%]" style={{ background: '#b6f36a', opacity: 0.35 }} />
-        <span aria-hidden className="absolute -bottom-14 right-16 h-28 w-40 rounded-[50%]" style={{ background: '#ff6a3d', opacity: 0.35 }} />
-        <span className="relative flex-1">
-          <span className="block text-[11px] font-bold uppercase tracking-[0.14em] opacity-80">{t('yearRecap.card.eyebrow')}</span>
-          <span className="mt-1 block font-display text-xl font-extrabold leading-tight">{t('yearRecap.card.title', { year })}</span>
+      <Button variant="ghost" type="button" onClick={() => setOpen(true)}
+        aria-label={t('yearRecap.card.title', { year })}
+        className="recap-entry group relative mb-4 block h-auto w-full overflow-hidden rounded-lg p-5 text-left whitespace-normal">
+        <span aria-hidden className="recap-entry-rays absolute inset-0 pointer-events-none" />
+        <span aria-hidden className="recap-entry-year absolute right-3 top-1 font-display text-6xl font-extrabold">{year}</span>
+        {mascot && <span aria-hidden className="recap-entry-mascot absolute bottom-2 right-0 pointer-events-none"><RecapFox src={mascot} /></span>}
+        <span aria-hidden className="recap-entry-spark absolute right-8 top-20 text-xl">✦</span>
+        <span className="relative z-10 flex min-h-[164px] w-[62%] flex-col items-start justify-between gap-5">
+          <span className="block font-display text-2xl font-extrabold leading-tight">{t('yearRecap.card.title', { year })}</span>
+          <span className="flex flex-col items-start gap-3">
+            <span className="recap-entry-cta inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold"><Play className="h-4 w-4" fill="currentColor" />{t('yearRecap.card.cta')}<ArrowUpRight className="h-4 w-4" /></span>
+            <span className="block text-[10px] font-medium leading-snug opacity-80">{t('yearRecap.card.eyebrow')}</span>
+          </span>
         </span>
-        <span className="relative flex items-center gap-1 rounded-full px-4 py-2 font-display text-sm font-bold" style={{ background: '#b6f36a', color: '#0f2a1f' }}>
-          {t('yearRecap.card.cta')} <ChevronRight className="h-4 w-4" />
-        </span>
-      </button>
+      </Button>
       {open && <YearRecapStories recap={data.recap} pioneers={data.pioneers} onClose={() => setOpen(false)} />}
     </>
   );

@@ -186,7 +186,7 @@ const PhotoWall = ({ images, name }: { images: RecapSpecies[]; name: (n: string)
 };
 
 /** Freeze the bundled animated WebP when the device requests reduced motion. */
-const RecapFox = ({ src }: { src: string }) => {
+export const RecapFox = ({ src }: { src: string }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [still, setStill] = useState(false);
   useEffect(() => {

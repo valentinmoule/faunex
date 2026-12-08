@@ -4530,6 +4530,15 @@ html.is-native-android body {
   --recap-card-caption-mid: hsl(0 0% 0% / .35);
 }
 .recap-scene { background: var(--recap-paper); color: var(--recap-ink); transition: background-color .4s ease; }
+.recap-entry, .recap-entry:hover { background: var(--recap-forest-bg); color: var(--recap-forest-fg); }
+.recap-entry { isolation: isolate; --recap-highlight: var(--recap-forest-accent); }
+.recap-entry-rays { background: repeating-conic-gradient(from 8deg at 82% 70%, transparent 0deg 16deg, var(--recap-forest-accent) 16deg 21deg); opacity: .12; }
+.recap-entry-year { color: var(--recap-forest-accent); opacity: .2; }
+.recap-entry-spark { color: var(--recap-gold-bg); }
+.recap-entry-cta { background: var(--recap-lime-bg); color: var(--recap-lime-fg); }
+.recap-entry-mascot { width: 44%; height: 155px; }
+.recap-entry-mascot .recap-mascot { width: 100%; height: 100%; object-fit: contain; animation: none; }
+.recap-entry:focus-visible { outline: 2px solid var(--recap-forest-accent); outline-offset: 3px; }
 .recap-scene .recap-download { color: var(--recap-ink); border-color: var(--recap-ink); background: transparent; }
 .recap-scene .recap-share { background: var(--recap-ink); color: var(--recap-paper); }
 .recap-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 10deg, transparent 0deg 16deg, var(--recap-highlight) 16deg 20deg); opacity: .065; animation: recap-rays-turn 36s linear infinite; }
