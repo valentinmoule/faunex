@@ -1,6 +1,7 @@
 import { drawCover, loadImage, roundRect } from '@/lib/shareCapture';
 import { RARITY_FX, RARITY_ORDER } from '@/data/mockData';
 import type { RecapSlide } from './slides';
+import type { RecapSpecies } from '@/lib/yearRecap';
 import { recapMascot, pioneerArt, recapColor, categorySvgUrl } from './artwork';
 
 const W = 1080, H = 1920, PAD = 96;
@@ -16,6 +17,43 @@ const wrap = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   return y;
 };
 const imageOrNull = (url: string) => loadImage(url).catch(() => null);
+
+/** Static 4:5 detail card: original frame tokens and caption over the photograph. */
+const drawCollectionCard = (ctx: CanvasRenderingContext2D, img: HTMLImageElement, species: RecapSpecies, name: (n: string) => string, x: number, y: number, width: number) => {
+  const height = width * 1.25, scale = width / 235, border = 8 * scale, radius = 28 * scale;
+  const finish = RARITY_FX[species.rarity];
+  const token = species.rarity === 'hyper_rare' ? '--rarity-frame-legendary' : species.rarity === 'special_rare' ? '--rarity-frame-mythic' : finish === 'silver' ? '--rarity-frame-gold' : '--rarity-frame-neutral';
+  const gradient = ctx.createLinearGradient(x, y, x + width, y + height);
+  const css = getComputedStyle(document.documentElement).getPropertyValue(token);
+  for (const stop of css.matchAll(/(hsl\([^)]+\))\s+([\d.]+)%/g)) gradient.addColorStop(Number(stop[2]) / 100, stop[1]);
+  ctx.save();
+  ctx.fillStyle = gradient; roundRect(ctx, x, y, width, height, radius); ctx.fill();
+  roundRect(ctx, x + border, y + border, width - border * 2, height - border * 2, 20 * scale); ctx.clip();
+  drawCover(ctx, img, x + border, y + border, width - border * 2, height - border * 2);
+  const shade = ctx.createLinearGradient(0, y + height * .52, 0, y + height);
+  shade.addColorStop(0, 'transparent'); shade.addColorStop(.55, recapColor('var(--recap-card-caption-mid)')); shade.addColorStop(1, recapColor('var(--recap-card-caption-start)'));
+  ctx.fillStyle = shade; ctx.fillRect(x, y + height * .52, width, height * .48);
+  const caption = document.createElement('canvas'); caption.width = Math.ceil(width); caption.height = Math.ceil(height);
+  const cc = caption.getContext('2d');
+  if (cc) {
+    cc.fillStyle = recapColor('var(--recap-card-ink)'); cc.textBaseline = 'top';
+    cc.font = `700 ${16 * scale}px Sora, sans-serif`;
+    let textH = wrap(cc, name(species.name), 12 * scale, 0, width - 28 * scale, 19 * scale);
+    if (species.scientificName) {
+      cc.font = `italic ${11 * scale}px Manrope, sans-serif`;
+      cc.globalAlpha = .85;
+      textH = wrap(cc, species.scientificName, 12 * scale, textH + 2 * scale, width - 28 * scale, 13 * scale);
+    }
+    ctx.drawImage(caption, x + border, y + height - border - 12 * scale - textH);
+  }
+  const rank = RARITY_ORDER.indexOf(species.rarity), count = rank < 6 ? rank % 3 + 1 : rank - 5;
+  const star = new Path2D('M6 0 L7.88 3.41 L11.71 4.15 L9.05 6.99 L9.53 10.85 L6 9.2 L2.47 10.85 L2.95 6.99 L0.29 4.15 L4.12 3.41 Z');
+  for (let i = 0; i < count; i++) {
+    ctx.save(); ctx.translate(x + width - (14 + (count - i) * 14) * scale, y + 14 * scale); ctx.scale(scale, scale);
+    ctx.fillStyle = gradient; ctx.fill(star); ctx.restore();
+  }
+  ctx.restore();
+};
 
 /** A static hero frame of the same Faunex scene; content fits without cropping. */
 export const buildRecapImage = async (s: RecapSlide, tag: string, name: (n: string) => string): Promise<Blob> => {
@@ -40,13 +78,14 @@ export const buildRecapImage = async (s: RecapSlide, tag: string, name: (n: stri
     }
   }
   if (s.wall?.length) {
-    const imgs = (await Promise.all(s.wall.slice(0, 15).map(imageOrNull))).filter((img): img is HTMLImageElement => !!img);
+    const imgs = (await Promise.all(s.wall.slice(0, 15).map(async species => ({ species, image: await imageOrNull(species.image) })))).filter((item): item is { species: RecapSpecies; image: HTMLImageElement } => !!item.image);
     if (imgs.length) {
-      ctx.save(); ctx.translate(W / 2, y + 420); ctx.rotate(-.1);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, y, W, 1020); ctx.clip();
+      ctx.translate(W / 2, y + 510); ctx.rotate(-.1);
       for (let r = 0; r < 3; r++) for (let k = -2; k <= 2; k++) {
-        const img = imgs[(r * 5 + k + 2) % imgs.length];
-        const x = k * 324 - 150 + (r % 2 ? 160 : 0), yy = (r - 1) * 424 - 200;
-        ctx.save(); roundRect(ctx, x, yy, 300, 400, 36); ctx.clip(); drawCover(ctx, img, x, yy, 300, 400); ctx.restore();
+        const item = imgs[(r * 5 + k + 2) % imgs.length];
+        const x = k * 324 - 150 + (r % 2 ? 160 : 0), yy = (r - 1) * 400 - 188;
+        drawCollectionCard(ctx, item.image, item.species, name, x, yy, 300);
       }
       ctx.restore(); y += 1020;
     }
@@ -54,30 +93,9 @@ export const buildRecapImage = async (s: RecapSlide, tag: string, name: (n: stri
   if (s.photo?.image) {
     const img = await imageOrNull(s.photo.image);
     if (img) {
-      const size = s.stats ? 420 : 620, x = (W - size) / 2, photoH = size * .75;
-      ctx.font = '800 52px Sora, sans-serif';
-      const cardContent = document.createElement('canvas'); cardContent.width = size; cardContent.height = 1000;
-      const cc = cardContent.getContext('2d');
-      if (!cc) throw new Error('Canvas unavailable');
-      cc.fillStyle = recapColor('var(--recap-cream-fg)'); cc.textBaseline = 'top';
-      const stars = RARITY_ORDER.indexOf(s.photo.rarity);
-      cc.textAlign = 'center'; cc.font = '800 38px Sora, sans-serif';
-      cc.fillText('★'.repeat(stars < 6 ? stars % 3 + 1 : stars - 5), size / 2, 12);
-      cc.font = '800 48px Sora, sans-serif';
-      let textH = wrap(cc, name(s.photo.name), size / 2, 64, size - 44, 55, 'center');
-      if (s.photo.scientificName) { cc.font = 'italic 28px Manrope, sans-serif'; textH = wrap(cc, s.photo.scientificName, size / 2, textH + 8, size - 44, 34, 'center'); }
-      const cardH = photoH + textH + 24;
-      const frame = ctx.createLinearGradient(x, y, x + size, y + cardH);
-      const finish = RARITY_FX[s.photo.rarity];
-      const tones = finish === 'silver' ? ['--rarity-icon-gold-dark', '--rarity-icon-gold-light', '--rarity-icon-gold-mid'] : finish === 'gold' ? ['--rarity-icon-pearl-pink', '--rarity-icon-pearl-light', '--rarity-icon-pearl-blue'] : ['--rarity-icon-gray-dark', '--rarity-icon-gray-light', '--rarity-icon-gray-mid'];
-      tones.forEach((t, i) => frame.addColorStop(i / 2, `hsl(${getComputedStyle(document.documentElement).getPropertyValue(t).trim()})`));
-      ctx.fillStyle = frame; roundRect(ctx, x - 10, y - 10, size + 20, cardH + 20, 48); ctx.fill();
-      ctx.fillStyle = recapColor('var(--recap-cream-bg)'); roundRect(ctx, x, y, size, cardH, 38); ctx.fill();
-      ctx.save(); roundRect(ctx, x, y, size, cardH, 38); ctx.clip();
-      ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, photoH); ctx.clip(); drawCover(ctx, img, x, y, size, photoH); ctx.restore();
-      ctx.drawImage(cardContent, 0, 0, size, textH + 24, x, y + photoH, size, textH + 24);
-      if (finish !== 'ink') { ctx.globalAlpha = .13; ctx.fillStyle = frame; ctx.fillRect(x, y, size, cardH); }
-      ctx.restore(); y += cardH + 40; ctx.fillStyle = fg;
+      const size = s.stats ? 420 : 620, x = (W - size) / 2;
+      drawCollectionCard(ctx, img, s.photo, name, x, y, size);
+      y += size * 1.25 + 40; ctx.fillStyle = fg;
     }
   }
   if (s.big) { ctx.font = '800 150px Sora, sans-serif'; y = wrap(ctx, s.big, PAD, y, W - PAD * 2, 160) + 30; }

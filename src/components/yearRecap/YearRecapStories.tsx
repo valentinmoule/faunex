@@ -3,19 +3,16 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { X, Share2, Download } from 'lucide-react';
 import { toast } from 'sonner';
-import type { YearRecap } from '@/lib/yearRecap';
+import type { YearRecap, RecapSpecies } from '@/lib/yearRecap';
 import { buildSlides, type PioneerItem, type RecapSlide } from './slides';
 import { buildRecapImage } from './recapImage';
 import { shareImageBlob } from '@/lib/shareCapture';
 import { openShareSheet } from '@/lib/shareSheet';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
-import { gridThumbUrl } from '@/lib/imageUrl';
 
 import { Button } from '@/components/ui/button';
-import HolographicCard from '@/components/HolographicCard';
-import RarityBadge from '@/components/RarityBadge';
+import RecapCollectionCard from './RecapCollectionCard';
 import CategoryChipIcon from '@/components/CategoryChipIcon';
-import { rarityTileBorder } from '@/lib/bestiary';
 import { recapMascot, pioneerArt } from './artwork';
 
 const DURATION = 6500;
@@ -143,7 +140,7 @@ const CountUp = ({ text, ms = 1200 }: { text: string; ms?: number }) => {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [text, ms]);
-  return <>{text.replace(/\d+/g, d => (Number(d) > 1900 && Number(d) < 2100 ? d : String(Math.round(Number(d) * p))))}</>;
+  return <span className="recap-count-up"><span aria-hidden className="recap-count-measure">{text}</span><span className="recap-count-value">{text.replace(/\d+/g, d => (Number(d) > 1900 && Number(d) < 2100 ? d : String(Math.round(Number(d) * p))))}</span></span>;
 };
 
 const CONFETTI_COLORS = ['lime-bg', 'gold-bg', 'coral-bg', 'violet-accent', 'sky-bg', 'cream-bg'].map(t => `var(--recap-${t})`);
@@ -161,7 +158,7 @@ const Confetti = () => (
 );
 
 /** Rubans de photos qui défilent en sens alternés. */
-const PhotoWall = ({ images }: { images: string[] }) => {
+const PhotoWall = ({ images, name }: { images: RecapSpecies[]; name: (n: string) => string }) => {
   const rows = [0, 1, 2].map(r => images.filter((_, i) => i % 3 === r)).filter(r => r.length);
   return (
     <div aria-hidden className="recap-pop -mx-16 flex -rotate-6 flex-col gap-3" style={{ animationDelay: '200ms' }}>
@@ -171,10 +168,7 @@ const PhotoWall = ({ images }: { images: string[] }) => {
           <div key={r} className="overflow-hidden">
             <div className="recap-marquee flex w-max gap-3"
               style={{ animationDirection: r % 2 ? 'reverse' : 'normal', ['--recap-speed' as string]: `${22 + r * 6}s` }}>
-              {loop.map((src, i) => (
-                <img key={i} src={gridThumbUrl(src)} alt="" loading="eager" decoding="async"
-                  className="recap-wall-photo aspect-[3/4] shrink-0 rounded-2xl object-cover" />
-              ))}
+              {loop.map((species, i) => <RecapCollectionCard key={i} species={species} name={name} frozen />)}
             </div>
           </div>
         );
@@ -218,19 +212,10 @@ const SlideBody = ({ slide: s, name }: { slide: RecapSlide; name: (n: string) =>
       <p className="recap-in recap-kicker font-body font-semibold leading-snug opacity-90">{s.kicker}</p>
       {s.title && <h2 className="recap-in recap-title font-display font-extrabold leading-[1.05]">{s.title}</h2>}
       {mascot && <RecapFox src={mascot} />}
-      {s.wall && <PhotoWall images={s.wall} />}
+      {s.wall && <PhotoWall images={s.wall} name={name} />}
       {s.photo?.image && (
         <div className="recap-card-reveal mx-auto flex w-full flex-col items-center gap-2">
-          <HolographicCard rarity={s.photo.rarity} trackTouch className={`recap-collection-card ${rarityTileBorder[s.photo.rarity] ?? ''}`}>
-            <div className="recap-card-face">
-              <img src={gridThumbUrl(s.photo.image)} alt={name(s.photo.name)} className="recap-card-photo" />
-              <div className="recap-card-caption">
-                <RarityBadge rarity={s.photo.rarity} plain />
-                <p className="font-display font-extrabold leading-tight">{name(s.photo.name)}</p>
-                {s.photo.scientificName && <p className="text-xs italic opacity-80">{s.photo.scientificName}</p>}
-              </div>
-            </div>
-          </HolographicCard>
+          <RecapCollectionCard species={s.photo} name={name} />
         </div>
       )}
       {s.big && <p className="recap-pop recap-number font-display font-extrabold leading-[1.02]"><CountUp text={s.big} /></p>}

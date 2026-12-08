@@ -23,6 +23,7 @@ export interface RecapSpecies {
 
 export interface YearRecap {
   year: number;
+  level: number;
   photos: number;
   species: number;
   first: RecapSpecies | null;
@@ -32,7 +33,7 @@ export interface YearRecap {
   busiestMonth: { month: number; photos: number } | null;
   months: number[];
   /** Photos de l'année pour le mur défilant (une par espèce, réparties sur l'année). */
-  wall: string[];
+  wall: RecapSpecies[];
 }
 
 const parisParts = (iso: string) => {
@@ -64,7 +65,7 @@ const toSpecies = (c: RecapCapture): RecapSpecies => ({
 });
 
 /** Statistiques de l'année : une espèce = un nom commun (règle de la tuile unique). */
-export const computeYearRecap = (captures: RecapCapture[], year: number): YearRecap => {
+export const computeYearRecap = (captures: RecapCapture[], year: number, level = 1): YearRecap => {
   const inYear = captures
     .filter(c => parisParts(c.created_at).year === year)
     .sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -86,6 +87,7 @@ export const computeYearRecap = (captures: RecapCapture[], year: number): YearRe
   const max = Math.max(0, ...months);
   return {
     year,
+    level,
     photos: inYear.length,
     species: species.length,
     first: species[0] ? toSpecies(species[0]) : null,
@@ -94,12 +96,12 @@ export const computeYearRecap = (captures: RecapCapture[], year: number): YearRe
     holoSpecies: species.filter(s => (RARITY_RANK[normalizeRarity(s.rarity)] ?? 0) >= RARITY_RANK.very_rare).length,
     busiestMonth: max > 0 ? { month: months.indexOf(max) + 1, photos: max } : null,
     months,
-    wall: pickWall(species.map(s => s.image_url || '').filter(Boolean)),
+    wall: pickWall(species.filter(s => s.image_url).map(toSpecies)),
   };
 };
 
 /** Échantillon régulier d'au plus `max` photos. */
-export const pickWall = (images: string[], max = 24): string[] => {
+export const pickWall = <T,>(images: T[], max = 24): T[] => {
   if (images.length <= max) return images;
   const step = images.length / max;
   return Array.from({ length: max }, (_, i) => images[Math.floor(i * step)]);

@@ -17,7 +17,7 @@ export interface RecapSlide {
   pioneers?: Array<{ label: string; rank: number }>;
   stats?: Array<{ value: string; label: string }>;
   /** Mur de photos défilant. */
-  wall?: string[];
+  wall?: RecapSpecies[];
   /** Pluie de confettis à l'apparition. */
   confetti?: boolean;
 }
@@ -34,13 +34,12 @@ export const buildSlides = (r: YearRecap, pioneers: PioneerItem[], t: TFunction,
   const slides: RecapSlide[] = [
     { id: 'intro', ...P.forest, kicker: t('yearRecap.intro.kicker', { year: r.year }), title: t('yearRecap.intro.title'), big: String(r.year) },
   ];
-  if (r.first) slides.push({ id: 'first', ...P.cream, kicker: t('yearRecap.first.kicker', { date: dateFmt(r.first.date) }), title: t('yearRecap.first.title'), photo: r.first, sub: r.first.location || undefined });
-  slides.push({ id: 'totals', ...P.lime, kicker: t('yearRecap.totals.kicker'), big: t('yearRecap.totals.species', { count: r.species }), sub: t('yearRecap.totals.photos', { count: r.photos }) });
+  if (r.first) slides.push({ id: 'first', ...P.cream, kicker: t('yearRecap.first.kicker', { date: dateFmt(r.first.date) }), title: t('yearRecap.first.title'), photo: r.first });
+  slides.push({ id: 'totals', ...P.lime, kicker: t('yearRecap.totals.kicker'), big: t('yearRecap.totals.species', { count: r.species }) });
   if (r.wall.length >= 4) slides.push({ id: 'wall', ...P.forest, kicker: t('yearRecap.wall.kicker'), title: t('yearRecap.wall.title', { count: r.photos }), wall: r.wall });
   if (r.categories.length) slides.push({
     id: 'categories', ...P.sky, kicker: t('yearRecap.categories.kicker'),
     big: t('yearRecap.categories.title', { count: r.categories.length }),
-    sub: t('yearRecap.categories.top', { category: categoryLabel(r.categories[0].category) }),
     categories: r.categories.slice(0, 8).map(c => ({ category: c.category, label: categoryLabel(c.category), count: c.species })),
   });
   if (pioneers.length) slides.push({
@@ -51,7 +50,6 @@ export const buildSlides = (r: YearRecap, pioneers: PioneerItem[], t: TFunction,
   if (r.rarest) slides.push({
     id: 'rarity', ...P.gold, confetti: true, kicker: t('yearRecap.rarity.kicker'), photo: r.rarest,
     title: RARITY_LABELS[r.rarest.rarity],
-    sub: r.holoSpecies > 1 ? t('yearRecap.rarity.holo', { count: r.holoSpecies - 1 }) : undefined,
   });
   if (r.busiestMonth) slides.push({
     id: 'month', ...P.coral, kicker: t('yearRecap.month.kicker'),
@@ -62,7 +60,7 @@ export const buildSlides = (r: YearRecap, pioneers: PioneerItem[], t: TFunction,
     id: 'outro', ...P.forest, confetti: true, kicker: t('yearRecap.outro.kicker', { year: r.year }),
     stats: [
       { value: String(r.species), label: t('yearRecap.outro.species') },
-      { value: String(r.photos), label: t('yearRecap.outro.photos') },
+      { value: String(r.level), label: t('yearRecap.outro.level') },
       { value: String(r.categories.length), label: t('yearRecap.outro.categories') },
     ],
     photo: r.rarest,

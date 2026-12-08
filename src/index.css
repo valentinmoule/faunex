@@ -4525,6 +4525,9 @@ html.is-native-android body {
   --recap-gold-bg: #ffd84d; --recap-gold-fg: #2b1d00; --recap-gold-accent: #7a4b00;
   --recap-holo: linear-gradient(120deg, hsl(var(--rarity-icon-pearl-pink) / .3), transparent 30%, hsl(var(--rarity-icon-pearl-blue) / .24) 50%, transparent 70%, hsl(var(--rarity-icon-pearl-light) / .3));
   --recap-shadow: 0 14px 28px hsl(var(--foreground) / .2);
+  --recap-card-ink: hsl(0 0% 100%);
+  --recap-card-caption-start: hsl(0 0% 0% / .75);
+  --recap-card-caption-mid: hsl(0 0% 0% / .35);
 }
 .recap-scene { background: var(--recap-paper); color: var(--recap-ink); transition: background-color .4s ease; }
 .recap-scene .recap-download { color: var(--recap-ink); border-color: var(--recap-ink); background: transparent; }
@@ -4536,6 +4539,9 @@ html.is-native-android body {
 .recap-kicker { font-size: 18px; }
 .recap-title { font-size: 36px; animation-delay: .12s; overflow-wrap: anywhere; }
 .recap-number { font-size: 60px; animation-delay: .22s; overflow-wrap: anywhere; }
+.recap-count-up { position: relative; display: block; font-variant-numeric: tabular-nums; }
+.recap-count-measure { visibility: hidden; display: block; }
+.recap-count-value { position: absolute; inset: 0; }
 .recap-sub { font-size: 17px; animation-delay: .42s; }
 .recap-mascot { width: 200px; height: 180px; flex-shrink: 1; min-height: 0; object-fit: contain; align-self: center; animation-delay: .2s; }
 .recap-body-intro .recap-mascot { width: 290px; height: 260px; }
@@ -4544,19 +4550,22 @@ html.is-native-android body {
 .recap-category-icon { width: 52px; height: 52px; }
 .recap-pioneer-emblem { width: 70px; height: 70px; }
 .recap-rank { background: var(--recap-gold-bg); color: var(--recap-gold-fg); padding: 2px 8px; border-radius: 4px; }
-.recap-collection-card { width: 235px; max-width: 100%; border-radius: 20px; box-shadow: var(--recap-shadow); }
-.recap-card-face { overflow: hidden; border-radius: 16px; background: hsl(var(--card)); color: hsl(var(--card-foreground)); }
-.recap-card-photo { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
-.recap-card-caption { position: relative; text-align: center; padding: 10px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.recap-collection-card { --holo-radius: 1.75rem; --recap-card-width: 235px; width: var(--recap-card-width); height: calc(var(--recap-card-width) * 5 / 4); min-height: 0; max-width: 100%; }
+.recap-card-caption { color: var(--recap-card-ink); background: linear-gradient(to top, var(--recap-card-caption-start), var(--recap-card-caption-mid), transparent); }
 .recap-card-caption p { overflow-wrap: anywhere; }
-.recap-card-caption > p:first-of-type { font-size: 19px; }
 .recap-card-reveal { animation: recap-card-reveal 1s cubic-bezier(.2,1.15,.4,1) both; }
-.recap-collection-card .holo-content::after { content: ''; position: absolute; inset: 0; background: var(--recap-holo); background-size: 260% 100%; animation: recap-foil 6s ease-in-out infinite; pointer-events: none; border-radius: inherit; }
-.recap-body-outro .recap-collection-card { width: 170px; }
-.recap-body-outro .recap-card-caption { padding: 6px; gap: 2px; }
-.recap-body-outro .recap-card-caption > p:first-of-type { font-size: 15px; }
-.recap-body-outro .recap-card-caption .text-xs { display: none; }
-.recap-wall-photo { height: 15vh; box-shadow: var(--recap-shadow); }
+.recap-body-outro .recap-collection-card { --recap-card-width: 170px; }
+.recap-body-outro .recap-card-caption { padding: 24px 8px 8px; }
+.recap-body-outro .recap-card-caption > p:first-child { font-size: 13px; }
+.recap-body-outro .recap-card-caption > p + p { font-size: 9px; }
+.recap-collection-card.recap-wall-card { width: auto; height: 15vh; max-width: none; --holo-radius: 14px; }
+.recap-wall-card .holo-frame { --frame-w: 4px; border-radius: 14px; }
+.recap-wall-card .holo-frame > div:last-child { border-radius: 10px; }
+.recap-wall-card .recap-card-caption { padding: 20px 5px 5px; }
+.recap-wall-card .recap-card-caption > p:first-child { font-size: 10px; }
+.recap-wall-card .recap-card-caption > p + p { font-size: 7px; }
+.recap-wall-card .recap-card-rarity { top: 6px; right: 6px; }
+.recap-wall-card .rarity-badge__symbols { height: 10px; width: auto; }
 .recap-scene[data-paused=true] * { animation-play-state: paused !important; }
 @keyframes recap-rays-turn { to { transform: rotate(360deg); } }
 @keyframes recap-twinkle { 0%,100% { opacity: .2; transform: scale(.65) rotate(-12deg); } 50% { opacity: .75; transform: scale(1) rotate(12deg); } }
@@ -4567,26 +4576,16 @@ html.is-native-android body {
   .recap-body { gap: 10px; } .recap-title { font-size: 30px; } .recap-number { font-size: 48px; }
   .recap-mascot { width: 160px; height: 140px; } .recap-body-intro .recap-mascot { width: 230px; height: 200px; }
   .recap-body-categories .recap-mascot { height: 80px; } .recap-category-icon { width: 42px; height: 42px; }
-  .recap-collection-card { width: 195px; } .recap-body-outro .recap-mascot { height: 65px; }
-  .recap-body-outro .recap-collection-card { width: 140px; } .recap-pioneer-emblem { width: 56px; height: 56px; }
-  .recap-wall-photo { height: 13vh; }
+  .recap-collection-card { --recap-card-width: 195px; } .recap-body-outro .recap-mascot { height: 65px; }
+  .recap-body-outro .recap-collection-card { --recap-card-width: 140px; } .recap-pioneer-emblem { width: 56px; height: 56px; }
+  .recap-collection-card.recap-wall-card { height: 13vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .recap-rays, .recap-spark, .recap-shutter { display: none; }
-  .recap-card-reveal, .recap-collection-card .holo-content::after { animation: none; }
+  .recap-card-reveal { animation: none; }
   .recap-scene { transition: none; }
 }
-.recap-collection-card.holo-common .holo-content::after,
-.recap-collection-card.holo-uncommon .holo-content::after,
-.recap-collection-card.holo-rare .holo-content::after { display: none; }
-/* A single padded frame preserves WebKit clipping and the real rarity finish. */
-.recap-collection-card { padding: 4px; background: var(--rarity-frame-neutral); }
-.recap-collection-card.tile-border-gold { background: var(--rarity-frame-gold); }
-.recap-collection-card.tile-finish-mythic { background: var(--rarity-frame-mythic); }
-.recap-collection-card.tile-finish-legendary { background: var(--rarity-frame-legendary); }
-.recap-collection-card.tile-border-iridescent { background-size: 100% 100%, 300% 300%; animation: iridescent-flow 12s cubic-bezier(.45,.05,.55,.95) infinite; }
 .recap-body-categories .recap-number { font-size: 44px; }
 .recap-scene .recap-share:hover { background: var(--recap-ink); color: var(--recap-paper); }
 .recap-scene .recap-share:focus { box-shadow: none; outline: 2px solid var(--recap-highlight); outline-offset: 2px; }
 @media (max-height:740px) { .recap-body-categories .recap-number { font-size: 36px; } }
-@media (prefers-reduced-motion:reduce) { .recap-collection-card.tile-border-iridescent { animation: none; } }

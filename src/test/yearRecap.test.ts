@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { computeYearRecap, recapYearFor } from '@/lib/yearRecap';
+import { buildSlides } from '@/components/yearRecap/slides';
+import type { TFunction } from 'i18next';
 
 describe('Mon année avec Faunex', () => {
   it('est visible de décembre au 15 janvier inclus', () => {
@@ -23,6 +25,21 @@ describe('Mon année avec Faunex', () => {
     expect(r.categories).toEqual([{ category: 'Mammifères', species: 2 }, { category: 'Oiseaux', species: 1 }]);
     expect(r.rarest?.name).toBe('Lynx boréal');
     expect(r.busiestMonth).toEqual({ month: 6, photos: 2 });
+  });
+
+  it('uses the explorer level instead of the photo count in the final statistics', () => {
+    const r = computeYearRecap([{ animal_name: 'Renard roux', created_at: '2026-03-02T10:00:00Z' }], 2026, 23);
+    const t = ((key: string) => key) as TFunction;
+    const slides = buildSlides(r, [], t, 'fr', n => n);
+    expect(r.level).toBe(23);
+    expect(slides.find(s => s.id === 'outro')?.stats?.map(s => s.value)).toEqual(['1', '23', '0']);
+  });
+
+  it('keeps species identity and rarity attached to each sampled wall card', () => {
+    const captures = Array.from({ length: 100 }, (_, i) => ({ animal_name: `Species ${i}`, scientific_name: `Taxon ${i}`, image_url: `photo${i}`, rarity: i === 95 ? 'special_rare' : 'common', created_at: '2026-03-02T10:00:00Z' }));
+    const r = computeYearRecap(captures, 2026);
+    expect(r.wall).toHaveLength(24);
+    expect(r.wall[23]).toMatchObject({ name: 'Species 95', scientificName: 'Taxon 95', image: 'photo95', rarity: 'special_rare' });
   });
 });
 
