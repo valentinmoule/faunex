@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { X, Share2, Download } from 'lucide-react';
@@ -11,6 +11,13 @@ import { openShareSheet } from '@/lib/shareSheet';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { gridThumbUrl } from '@/lib/imageUrl';
 
+import { Button } from '@/components/ui/button';
+import HolographicCard from '@/components/HolographicCard';
+import RarityBadge from '@/components/RarityBadge';
+import CategoryChipIcon from '@/components/CategoryChipIcon';
+import { rarityTileBorder } from '@/lib/bestiary';
+import { recapMascot, pioneerArt } from './artwork';
+
 const DURATION = 6500;
 
 interface Props { recap: YearRecap; pioneers: PioneerItem[]; onClose: () => void }
@@ -21,26 +28,29 @@ const YearRecapStories = ({ recap, pioneers, onClose }: Props) => {
   const slides = useMemo(() => buildSlides(recap, pioneers, t, i18n.language, speciesName), [recap, pioneers, t, i18n.language, speciesName]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const pressStart = useRef(0);
   const [busy, setBusy] = useState(false);
   const s = slides[index];
   const tag = t('yearRecap.tag', { year: recap.year });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (paused || sharing) return;
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') setIndex(i => Math.min(slides.length - 1, i + 1));
       if (e.key === 'ArrowLeft') setIndex(i => Math.max(0, i - 1));
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, slides.length]);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose, slides.length, paused, sharing]);
 
   const next = () => (index < slides.length - 1 ? setIndex(index + 1) : onClose());
   const prev = () => setIndex(Math.max(0, index - 1));
 
   const exportSlide = async (download: boolean) => {
-    if (busy) return;
-    setBusy(true); setPaused(true);
+    if (busy || sharing) return;
+    setBusy(true); setSharing(true);
     try {
       const fileName = `faunex-${recap.year}-${s.id}.png`;
       if (download) {
@@ -53,18 +63,18 @@ const YearRecapStories = ({ recap, pioneers, onClose }: Props) => {
       }
     } catch {
       toast.error(t('yearRecap.error'));
-    } finally { setBusy(false); setPaused(false); }
+    } finally { setBusy(false); setSharing(false); setPaused(false); }
   };
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={t('yearRecap.card.title', { year: recap.year })}
-      className="fixed inset-0 z-[200] flex flex-col overflow-hidden select-none"
-      style={{ background: s.bg, color: s.fg, transition: 'background-color 500ms ease' }}>
-      <RecapDecor slide={s} />
+      data-recap-slide={s.id} data-paused={paused || sharing} className="recap-scene fixed inset-0 z-[200] flex flex-col overflow-hidden select-none"
+      style={{ ['--recap-paper' as string]: s.bg, ['--recap-ink' as string]: s.fg, ['--recap-highlight' as string]: s.accent }}>
+      <RecapDecor key={s.id} slide={s} />
       <div className="relative z-10 px-4 pt-[calc(env(safe-area-inset-top)+12px)]">
         <div className="flex gap-1">
           {slides.map((sl, i) => (
-            <div key={sl.id} className="h-1 flex-1 overflow-hidden rounded-full" style={{ background: `${s.fg}33` }}>
+            <div key={sl.id} className="h-1 flex-1 overflow-hidden rounded-full" style={{ background: 'color-mix(in srgb, var(--recap-ink) 20%, transparent)' }}>
               <div
                 key={i === index ? `run-${index}` : `idle-${i}`}
                 className="h-full rounded-full"
@@ -72,7 +82,7 @@ const YearRecapStories = ({ recap, pioneers, onClose }: Props) => {
                   background: s.fg,
                   width: i < index ? '100%' : i > index ? '0%' : undefined,
                   animation: i === index ? `recap-progress ${DURATION}ms linear forwards` : undefined,
-                  animationPlayState: paused ? 'paused' : 'running',
+                  animationPlayState: paused || sharing ? 'paused' : 'running',
                 }}
                 onAnimationEnd={i === index ? next : undefined}
               />
@@ -80,34 +90,35 @@ const YearRecapStories = ({ recap, pioneers, onClose }: Props) => {
           ))}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="font-display text-sm font-extrabold tracking-tight">{tag}</span>
-          <button type="button" onClick={onClose} aria-label={t('yearRecap.close')} className="flex h-10 w-10 items-center justify-center rounded-full">
+          <span className="font-display text-sm font-extrabold tracking-normal">{tag}</span>
+          <Button variant="ghost" type="button" onClick={onClose} aria-label={t('yearRecap.close')} className="flex h-10 w-10 items-center justify-center rounded-full">
             <X className="h-6 w-6" />
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="relative z-10 flex-1"
-        onPointerDown={() => setPaused(true)}
+      <div className="relative z-10 min-h-0 flex-1"
+        onPointerDown={() => { pressStart.current = performance.now(); setPaused(true); }}
         onPointerUp={(e) => {
           setPaused(false);
+          if (performance.now() - pressStart.current > 300) return;
           const { left, width } = e.currentTarget.getBoundingClientRect();
           (e.clientX - left < width * 0.3 ? prev : next)();
         }}
+        onPointerCancel={() => setPaused(false)}
         onPointerLeave={() => setPaused(false)}>
         <SlideBody key={s.id} slide={s} name={speciesName} />
       </div>
 
       <div className="relative z-10 flex items-center gap-3 px-5 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-2">
-        <button type="button" onClick={() => exportSlide(true)} disabled={busy} aria-label={t('yearRecap.download')}
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2" style={{ borderColor: s.fg }}>
+        <Button variant="ghost" type="button" onClick={() => exportSlide(true)} disabled={busy} aria-label={t('yearRecap.download')}
+          className="recap-download flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2">
           <Download className="h-6 w-6" />
-        </button>
-        <button type="button" onClick={() => exportSlide(false)} disabled={busy}
-          className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full font-display text-base font-bold active:scale-[0.98] transition-transform"
-          style={{ background: s.fg, color: s.bg }}>
+        </Button>
+        <Button variant="ghost" type="button" onClick={() => exportSlide(false)} disabled={busy}
+          className="recap-share flex h-14 flex-1 items-center justify-center gap-2 rounded-full font-display text-base font-bold active:scale-[0.98] transition-transform">
           <Share2 className="h-5 w-5" /> {t('yearRecap.share')}
-        </button>
+        </Button>
       </div>
     </div>,
     document.body,
@@ -115,9 +126,10 @@ const YearRecapStories = ({ recap, pioneers, onClose }: Props) => {
 };
 
 const RecapDecor = ({ slide }: { slide: RecapSlide }) => (
-  <div aria-hidden className="pointer-events-none absolute inset-0">
-    <div className="recap-blob absolute -right-24 -top-20 h-80 w-[28rem] rounded-[50%]" style={{ background: slide.accent, opacity: 0.2 }} />
-    <div className="recap-blob absolute -bottom-24 -left-24 h-80 w-[30rem] rounded-[50%]" style={{ background: slide.accent, opacity: 0.2, animationDelay: '-4s' }} />
+  <div aria-hidden className="recap-scenery pointer-events-none absolute inset-0">
+    <div className="recap-rays" />
+    {(slide.id === 'first' || slide.id === 'rarity') && <div className="recap-shutter" />}
+    {Array.from({ length: 12 }, (_, i) => <span key={i} className="recap-spark" style={{ left: `${8 + (i * 29) % 84}%`, top: `${12 + (i * 17) % 76}%`, animationDelay: `${i * 130}ms` }}>✦</span>)}
   </div>
 );
 
@@ -134,7 +146,7 @@ const CountUp = ({ text, ms = 1200 }: { text: string; ms?: number }) => {
   return <>{text.replace(/\d+/g, d => (Number(d) > 1900 && Number(d) < 2100 ? d : String(Math.round(Number(d) * p))))}</>;
 };
 
-const CONFETTI_COLORS = ['#b6f36a', '#ffd84d', '#ff6a3d', '#e7b6ff', '#cfe6ff', '#f4f1e6'];
+const CONFETTI_COLORS = ['lime-bg', 'gold-bg', 'coral-bg', 'violet-accent', 'sky-bg', 'cream-bg'].map(t => `var(--recap-${t})`);
 const Confetti = () => (
   <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
     {Array.from({ length: 36 }, (_, i) => (
@@ -161,7 +173,7 @@ const PhotoWall = ({ images }: { images: string[] }) => {
               style={{ animationDirection: r % 2 ? 'reverse' : 'normal', ['--recap-speed' as string]: `${22 + r * 6}s` }}>
               {loop.map((src, i) => (
                 <img key={i} src={gridThumbUrl(src)} alt="" loading="eager" decoding="async"
-                  className="h-[17vh] aspect-[3/4] shrink-0 rounded-2xl object-cover shadow-xl" />
+                  className="recap-wall-photo aspect-[3/4] shrink-0 rounded-2xl object-cover" />
               ))}
             </div>
           </div>
@@ -171,36 +183,80 @@ const PhotoWall = ({ images }: { images: string[] }) => {
   );
 };
 
-const SlideBody = ({ slide: s, name }: { slide: RecapSlide; name: (n: string) => string }) => (
-  <div className="relative flex h-full flex-col justify-center gap-5 overflow-hidden px-6 pb-4">
-    {s.confetti && <Confetti />}
-    <p className="recap-in font-body text-xl font-semibold leading-snug opacity-90">{s.kicker}</p>
-    {s.title && <h2 className="recap-in font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight" style={{ animationDelay: '120ms' }}>{s.title}</h2>}
-    {s.wall && <PhotoWall images={s.wall} />}
-    {s.photo?.image && (
-      <div className="recap-pop mx-auto flex w-full flex-col items-center gap-2" style={{ animationDelay: '260ms' }}>
-        <img src={gridThumbUrl(s.photo.image)} alt="" className={`${s.confetti && !s.stats ? 'recap-wiggle ' : ''}${s.stats ? 'h-[26vh]' : 'h-[36vh]'} aspect-[4/5] rounded-[28px] object-cover shadow-2xl`} />
-        <p className="text-center font-display text-2xl font-extrabold leading-tight">{name(s.photo.name)}</p>
-        {s.photo.scientificName && <p className="text-center text-sm italic opacity-80">{s.photo.scientificName}</p>}
-      </div>
-    )}
-    {s.big && <p className="recap-pop font-display text-[4.5rem] font-extrabold leading-[0.95] tracking-tighter" style={{ animationDelay: '220ms' }}><CountUp text={s.big} /></p>}
-    {s.stats && (
-      <div className="recap-in grid grid-cols-3 gap-2 text-center" style={{ animationDelay: '200ms' }}>
-        {s.stats.map(st => (
-          <div key={st.label}><p className="font-display text-5xl font-extrabold"><CountUp text={st.value} /></p><p className="text-sm font-semibold opacity-80">{st.label}</p></div>
-        ))}
-      </div>
-    )}
-    {s.chips && (
-      <div className="flex flex-wrap gap-2">
-        {s.chips.map((c, i) => (
-          <span key={c} className="recap-in rounded-full px-4 py-2 text-sm font-bold" style={{ background: s.accent, color: s.bg, animationDelay: `${300 + i * 80}ms` }}>{c}</span>
-        ))}
-      </div>
-    )}
-    {s.sub && <p className="recap-in text-lg font-semibold leading-snug opacity-90" style={{ animationDelay: '420ms' }}>{s.sub}</p>}
-  </div>
-);
+/** Freeze the bundled animated WebP when the device requests reduced motion. */
+const RecapFox = ({ src }: { src: string }) => {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setStill(media.matches);
+    update(); media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
+    if (!still) return;
+    let cancelled = false;
+    const image = new Image();
+    image.onload = () => {
+      const ctx = canvas.current?.getContext('2d');
+      if (cancelled || !ctx) return;
+      const scale = Math.min(400 / image.width, 400 / image.height);
+      ctx.clearRect(0, 0, 400, 400);
+      ctx.drawImage(image, (400 - image.width * scale) / 2, (400 - image.height * scale) / 2, image.width * scale, image.height * scale);
+    };
+    image.src = src;
+    return () => { cancelled = true; };
+  }, [src, still]);
+  return still ? <canvas ref={canvas} width={400} height={400} aria-hidden className="recap-mascot" /> : <img src={src} alt="" aria-hidden className="recap-mascot recap-pop" />;
+};
+
+const SlideBody = ({ slide: s, name }: { slide: RecapSlide; name: (n: string) => string }) => {
+  const mascot = recapMascot(s.id);
+  return (
+    <div className={`recap-body recap-body-${s.id} relative flex h-full flex-col justify-center overflow-hidden px-6 pb-3`}>
+      {s.confetti && <Confetti />}
+      <p className="recap-in recap-kicker font-body font-semibold leading-snug opacity-90">{s.kicker}</p>
+      {s.title && <h2 className="recap-in recap-title font-display font-extrabold leading-[1.05]">{s.title}</h2>}
+      {mascot && <RecapFox src={mascot} />}
+      {s.wall && <PhotoWall images={s.wall} />}
+      {s.photo?.image && (
+        <div className="recap-card-reveal mx-auto flex w-full flex-col items-center gap-2">
+          <HolographicCard rarity={s.photo.rarity} trackTouch className={`recap-collection-card ${rarityTileBorder[s.photo.rarity] ?? ''}`}>
+            <div className="recap-card-face">
+              <img src={gridThumbUrl(s.photo.image)} alt={name(s.photo.name)} className="recap-card-photo" />
+              <div className="recap-card-caption">
+                <RarityBadge rarity={s.photo.rarity} plain />
+                <p className="font-display font-extrabold leading-tight">{name(s.photo.name)}</p>
+                {s.photo.scientificName && <p className="text-xs italic opacity-80">{s.photo.scientificName}</p>}
+              </div>
+            </div>
+          </HolographicCard>
+        </div>
+      )}
+      {s.big && <p className="recap-pop recap-number font-display font-extrabold leading-[1.02]"><CountUp text={s.big} /></p>}
+      {s.stats && (
+        <div className="recap-in grid grid-cols-3 gap-2 text-center">
+          {s.stats.map(st => <div key={st.label}><p className="font-display text-4xl font-extrabold"><CountUp text={st.value} /></p><p className="text-sm font-semibold opacity-80">{st.label}</p></div>)}
+        </div>
+      )}
+      {s.categories && <div className="recap-categories grid grid-cols-4 gap-x-3 gap-y-4">
+        {s.categories.map((c, i) => <div key={c.category} className="recap-pop flex min-w-0 flex-col items-center gap-1 text-center" style={{ animationDelay: `${200 + i * 90}ms` }}>
+          <span className="recap-category-icon overflow-hidden rounded-full"><CategoryChipIcon category={c.category} /></span>
+          <span className="text-xs font-bold leading-tight">{c.label}</span><span className="font-display text-xl font-extrabold">{c.count}</span>
+        </div>)}
+      </div>}
+      {s.pioneers && <div className="flex flex-col gap-3">
+        {s.pioneers.map((p, i) => <div key={p.label} className="recap-pop flex items-center gap-3" style={{ animationDelay: `${250 + i * 110}ms` }}>
+          <div className="recap-pioneer-emblem relative shrink-0">
+            {pioneerArt && <img src={pioneerArt} alt="" className="h-full w-full object-contain" />}
+            <span className="recap-rank absolute bottom-0 left-1/2 -translate-x-1/2 font-display text-sm font-extrabold">#{p.rank}</span>
+          </div>
+          <p className="min-w-0 font-display text-base font-bold leading-tight">{p.label}</p>
+        </div>)}
+      </div>}
+      {s.sub && <p className="recap-in recap-sub font-semibold leading-snug opacity-90">{s.sub}</p>}
+    </div>
+  );
+};
 
 export default YearRecapStories;

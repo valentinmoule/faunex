@@ -98,3 +98,7 @@
 - [x] « Mouette » supprimée : plus aucune photo (les 5 validées étaient déjà parties vers Mouette rieuse), 26 événements d'apprentissage détachés, 1 groupe de récompenses, 1 fiche de mensurations et 1 fiche descriptive archivés puis retirés. Lot `mouette-generic-2026-12-07`.
 - [x] « Goéland sp » supprimée : 28 photos rangées dans Goéland argenté (377 → 405), XP et niveaux de 22 explorateurs inchangés, 128 événements d'apprentissage détachés, 1 groupe de récompenses, 1 fiche de mensurations et 1 fiche descriptive archivés puis retirés. Lots `goeland-sp-2026-12-07` et `goeland-sp-tile-2026-12-07`.
 - [ ] 158 fiches « sp. » avec photos restent à traiter (Gerris 111, Altise 30, Chiracanthe 15, Esturgeon 13…) : en attente du feu vert et de l'ordre de Valentin.
+
+## Récap 2026 — signature Faunex
+- [x] Mascottes animées, révélation des cartes et cadres de rareté, pastilles officielles et distinctions pionnières intégrées aux stories et aux posters, sans nouveaux gains ni slide balades.
+- [x] Neuf stories vérifiées connecté à 411×776 et 1280×1800 sans débordement ni erreur ; cinq posters réellement téléchargés en 1080×1920, pause/reprise après partage vérifiée, cinq tests passants, build OK. Partage vers une application externe et appareil natif non testés.

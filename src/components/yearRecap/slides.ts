@@ -13,6 +13,8 @@ export interface RecapSlide {
   sub?: string;
   photo?: RecapSpecies | null;
   chips?: string[];
+  categories?: Array<{ category: string; label: string; count: number }>;
+  pioneers?: Array<{ label: string; rank: number }>;
   stats?: Array<{ value: string; label: string }>;
   /** Mur de photos défilant. */
   wall?: string[];
@@ -20,16 +22,9 @@ export interface RecapSlide {
   confetti?: boolean;
 }
 
-// Palette du récap (aussi peinte au canvas) : aplats francs façon « rétrospective ».
-const P = {
-  forest: { bg: '#0f3d2e', fg: '#f4f1e6', accent: '#b6f36a' },
-  lime: { bg: '#b6f36a', fg: '#0f2a1f', accent: '#0f3d2e' },
-  cream: { bg: '#f4f1e6', fg: '#0f2a1f', accent: '#ff6a3d' },
-  coral: { bg: '#ff6a3d', fg: '#1b0f0a', accent: '#fff3d6' },
-  sky: { bg: '#cfe6ff', fg: '#0b1f3a', accent: '#2f6bff' },
-  violet: { bg: '#2a1452', fg: '#f6ecff', accent: '#e7b6ff' },
-  gold: { bg: '#ffd84d', fg: '#2b1d00', accent: '#7a4b00' },
-};
+// Semantic tokens also resolved by the canvas exporter.
+const palette = (tone: string) => ({ bg: `var(--recap-${tone}-bg)`, fg: `var(--recap-${tone}-fg)`, accent: `var(--recap-${tone}-accent)` });
+const P = Object.fromEntries(['forest', 'lime', 'cream', 'coral', 'sky', 'violet', 'gold'].map(tone => [tone, palette(tone)]));
 
 export interface PioneerItem { animal_name: string; rank: number }
 
@@ -46,12 +41,12 @@ export const buildSlides = (r: YearRecap, pioneers: PioneerItem[], t: TFunction,
     id: 'categories', ...P.sky, kicker: t('yearRecap.categories.kicker'),
     big: t('yearRecap.categories.title', { count: r.categories.length }),
     sub: t('yearRecap.categories.top', { category: categoryLabel(r.categories[0].category) }),
-    chips: r.categories.slice(0, 8).map(c => `${categoryLabel(c.category)} · ${c.species}`),
+    categories: r.categories.slice(0, 8).map(c => ({ category: c.category, label: categoryLabel(c.category), count: c.species })),
   });
   if (pioneers.length) slides.push({
     id: 'pioneer', ...P.violet, kicker: t('yearRecap.pioneer.kicker'), title: t('yearRecap.pioneer.title'),
     sub: t('yearRecap.pioneer.text', { count: pioneers.length }),
-    chips: pioneers.slice(0, 5).map(p => `${name(p.animal_name)} · ${t('yearRecap.pioneer.rank', { rank: p.rank })}`),
+    pioneers: pioneers.slice(0, 5).map(p => ({ label: name(p.animal_name), rank: p.rank })),
   });
   if (r.rarest) slides.push({
     id: 'rarity', ...P.gold, confetti: true, kicker: t('yearRecap.rarity.kicker'), photo: r.rarest,
