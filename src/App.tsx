@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
+import ShareSheet from "@/components/share/ShareSheet";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -289,6 +290,7 @@ const App = () => (
           <Toaster />
           <BrowserRouter>
             <Sonner />
+            <ShareSheet />
             <ScrollToTop />
             <AuthProvider>
               <ProfileDrawerProvider>

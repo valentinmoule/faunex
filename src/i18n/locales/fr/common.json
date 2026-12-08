@@ -30,7 +30,25 @@
     "unlimitedCaptures": "Captures illimitées",
     "goPremium": "Passer à Faunex Premium",
     "premiumActive": "Faunex Premium actif",
-    "moreActions": "Plus d’actions"
+    "moreActions": "Plus d’actions",
+    "shareSheet": {
+      "title": "Options de partage",
+      "save": "Enregistrer l'image",
+      "copyLink": "Copier le lien",
+      "more": "Voir plus d'options",
+      "copied": "Lien copié",
+      "saved": "Image enregistrée",
+      "savedOpenApp": "Image enregistrée : importe-la depuis ta galerie.",
+      "error": "Partage impossible",
+      "previewError": "Aperçu indisponible",
+      "apps": {
+        "whatsapp": "WhatsApp",
+        "stories": "Stories Instagram",
+        "tiktok": "TikTok",
+        "messenger": "Messenger",
+        "facebook": "Fil d'actualité"
+      }
+    }
   },
   "language": {
     "title": "Langue",

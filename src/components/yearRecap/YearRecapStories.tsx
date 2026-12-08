@@ -7,6 +7,7 @@ import type { YearRecap } from '@/lib/yearRecap';
 import { buildSlides, type PioneerItem, type RecapSlide } from './slides';
 import { buildRecapImage } from './recapImage';
 import { shareImageBlob } from '@/lib/shareCapture';
+import { openShareSheet } from '@/lib/shareSheet';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { gridThumbUrl } from '@/lib/imageUrl';
 
@@ -41,9 +42,15 @@ const YearRecapStories = ({ recap, pioneers, onClose }: Props) => {
     if (busy) return;
     setBusy(true); setPaused(true);
     try {
-      const blob = await buildRecapImage(s, tag, speciesName);
-      const res = await shareImageBlob(blob, `faunex-${recap.year}-${s.id}.png`, t('yearRecap.shareText', { year: recap.year }), download);
-      if (res === 'downloaded') toast.success(t('yearRecap.saved'));
+      const fileName = `faunex-${recap.year}-${s.id}.png`;
+      if (download) {
+        const blob = await buildRecapImage(s, tag, speciesName);
+        const res = await shareImageBlob(blob, fileName, t('yearRecap.shareText', { year: recap.year }), true);
+        if (res === 'downloaded') toast.success(t('yearRecap.saved'));
+      } else {
+        setBusy(false);
+        await openShareSheet({ title: 'Faunex', text: t('yearRecap.shareText', { year: recap.year }), url: 'https://faunex.fr', fileName, image: () => buildRecapImage(s, tag, speciesName) });
+      }
     } catch {
       toast.error(t('yearRecap.error'));
     } finally { setBusy(false); setPaused(false); }

@@ -1,3 +1,4 @@
+import { shareContent } from '@/lib/share';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Check, X, ArrowLeft, Loader2, Play, Pause, Star, Share2, Flame, Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -81,10 +82,8 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   async function share() {
     if (!result) return;
     const message = t('learning.shareText', { title: text(attempt.lesson, 'title'), score: result.score, total: result.total, stars: '⭐'.repeat(stars) || '🦊', rank: t(`learning.rank${stars}`) });
-    try {
-      if (navigator.share) await navigator.share({ text: message });
-      else { await navigator.clipboard.writeText(message); setCopied(true); }
-    } catch { /* partage annulé */ }
+    const r = await shareContent({ title: 'Faunex', text: message, url: '' });
+    if (r === 'copied') setCopied(true);
   }
   const state = (i: number) => checked ? (question?.correct === i ? 'right' : selected === i ? 'wrong' : 'idle') : selected === i ? 'picked' : 'idle';
 

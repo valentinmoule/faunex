@@ -30,7 +30,25 @@
     "unlimitedCaptures": "Unlimited captures",
     "goPremium": "Upgrade to Faunex Premium",
     "premiumActive": "Faunex Premium active",
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "shareSheet": {
+      "title": "Share options",
+      "save": "Save image",
+      "copyLink": "Copy link",
+      "more": "More options",
+      "copied": "Link copied",
+      "saved": "Image saved",
+      "savedOpenApp": "Image saved: import it from your gallery.",
+      "error": "Couldn't share",
+      "previewError": "Preview unavailable",
+      "apps": {
+        "whatsapp": "WhatsApp",
+        "stories": "Instagram Stories",
+        "tiktok": "TikTok",
+        "messenger": "Messenger",
+        "facebook": "News Feed"
+      }
+    }
   },
   "language": {
     "title": "Language",
