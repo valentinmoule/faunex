@@ -1,5 +1,6 @@
-// Animal calls (all taxa) from iNaturalist then GBIF (which aggregates
-// xeno-canto, Tierstimmenarchiv, museums…). Free, no key, no AI.
+// Animal calls (all taxa): xeno-canto studio-grade recordings (via GBIF),
+// then sound archives on GBIF, Wikimedia Commons, then iNaturalist phone
+// recordings as a last resort. Free, no key, no AI.
 // Only Creative Commons / public-domain sounds with a known author are used;
 // the most open licence and lightest playable format win.
 export interface SpeciesCall { url: string; attribution: string }
@@ -66,9 +67,18 @@ async function inat(name: string, quality: string): Promise<Candidate[]> {
   })));
 }
 
+// Xeno-canto collections published on GBIF: birds, frogs, orthoptera, bats.
+const XENO_CANTO_DATASETS = [
+  'b1047888-ae52-4179-9dd5-5448ea342a24',
+  'bcf8d1fc-6bf0-4f57-9076-7d9ae2828ec2',
+  'ecce3417-d4fd-4fab-9009-09ad3f3f62b3',
+  '6bd8ad26-218d-4657-8549-c30d69356664',
+];
+
 type GbifMedia = { type?: string; format?: string; identifier?: string; creator?: string; rightsHolder?: string; license?: string };
-async function gbif(name: string): Promise<Candidate[]> {
+async function gbif(name: string, datasets: string[] = []): Promise<Candidate[]> {
   const params = new URLSearchParams({ scientificName: name, mediaType: 'Sound', limit: '50' });
+  datasets.forEach((k) => params.append('datasetKey', k));
   const r = await fetch(`https://api.gbif.org/v1/occurrence/search?${params}`);
   if (!r.ok) throw new Error('gbif');
   const d = await r.json();
@@ -82,6 +92,31 @@ async function gbif(name: string): Promise<Candidate[]> {
     })));
 }
 
+const stripHtml = (v: string) => v.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+type CommonsPage = { title?: string; imageinfo?: { url?: string; mime?: string; extmetadata?: Record<string, { value?: string }> }[] };
+// Only files whose title names the binomial: plain searches return word pronunciations.
+export function commonsCandidates(name: string, pages: CommonsPage[]): Candidate[] {
+  const needle = name.toLowerCase();
+  return pages.filter((p) => (p.title ?? '').toLowerCase().includes(needle)).flatMap((p) => (p.imageinfo ?? []).map((i) => ({
+    url: i.url ?? '',
+    author: stripHtml(i.extmetadata?.Artist?.value ?? ''),
+    license: (i.extmetadata?.LicenseShortName?.value ?? '').replace(/^public domain$/i, 'pdm'),
+    format: i.mime ?? '',
+  })));
+}
+async function commons(name: string): Promise<Candidate[]> {
+  const params = new URLSearchParams({
+    action: 'query', format: 'json', origin: '*', generator: 'search',
+    gsrsearch: `"${name}" filetype:audio`, gsrnamespace: '6', gsrlimit: '20',
+    prop: 'imageinfo', iiprop: 'url|mime|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName',
+  });
+  const r = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`);
+  if (!r.ok) throw new Error('commons');
+  const d = await r.json();
+  return commonsCandidates(name, Object.values(d?.query?.pages ?? {}) as CommonsPage[]);
+}
+
 const label = (c: Candidate) => (licenseRank(c.license) === 0 ? `${c.author} · CC0` : c.attribution || `© ${c.author}`);
 
 export function fetchSpeciesCall(scientificName: string): Promise<SpeciesCall | null> {
@@ -90,8 +125,12 @@ export function fetchSpeciesCall(scientificName: string): Promise<SpeciesCall | 
   if (!name) return Promise.resolve(null);
   if (!cache.has(key)) {
     cache.set(key, (async () => {
-      // Verified iNaturalist first, then the GBIF archives, then any iNaturalist observation.
-      const steps = [() => inat(name, 'research'), () => gbif(name), () => inat(name, 'research,needs_id')];
+      // Studio-grade xeno-canto first, then curated Commons clips, then verified
+      // iNaturalist, then any GBIF sound, then any iNaturalist observation.
+      const steps = [
+        () => gbif(name, XENO_CANTO_DATASETS), () => commons(name), () => inat(name, 'research'),
+        () => gbif(name), () => inat(name, 'research,needs_id'),
+      ];
       let failures = 0;
       for (const step of steps) {
         try {
