@@ -5,7 +5,6 @@
     "intro": { "kicker": "{{year}} is wrapping up…", "title": "Ready to relive your explorer year?" },
     "first": { "kicker": "It all started on {{date}}", "title": "Your first species of the year" },
     "wall": { "kicker": "Your year in pictures", "title": "{{count}} wild encounters" },
-    "travel": { "kicker": "Faunex is also about getting outside", "places_one": "place explored", "places_other": "places explored", "span_local": "exploring radius", "span_regional": "between your spots", "span_traveler": "between two encounters", "favorite_one": "Your HQ: {{place}} · {{count}} photo", "favorite_other": "Your HQ: {{place}} · {{count}} photos", "local": { "title": "Guardian of your patch", "text": "No need to travel the world to be amazed." }, "regional": { "title": "Trail blazer", "text": "You roamed the paths of your region." }, "traveler": { "title": "Globetrotter", "text": "Wildlife knows no borders for you." } },
     "totals": { "kicker": "This year you captured", "species": "{{count}} species", "photos": "in {{count}} photos" },
     "categories": { "kicker": "Life in all its forms", "title": "{{count}} categories explored", "top": "Your playground: {{category}}" },
     "pioneer": { "kicker": "Pioneer spirit", "title": "You were among the first", "text_one": "{{count}} species almost nobody had captured on Faunex yet", "text_other": "{{count}} species almost nobody had captured on Faunex yet", "rank": "Explorer #{{rank}}" },

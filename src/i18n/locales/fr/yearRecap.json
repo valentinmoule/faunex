@@ -5,7 +5,6 @@
     "intro": { "kicker": "{{year}} s'achève…", "title": "Et si on revivait ton année d'explorateur ?" },
     "first": { "kicker": "Tout a commencé le {{date}}", "title": "Ta première espèce de l'année" },
     "wall": { "kicker": "Ton année en images", "title": "{{count}} rencontres sauvages" },
-    "travel": { "kicker": "Faunex, c'est aussi des balades", "places_one": "lieu exploré", "places_other": "lieux explorés", "span_local": "de rayon d'action", "span_regional": "entre tes spots", "span_traveler": "d'écart entre deux rencontres", "favorite_one": "Ton QG : {{place}} · {{count}} photo", "favorite_other": "Ton QG : {{place}} · {{count}} photos", "local": { "title": "Gardien de ton territoire", "text": "Pas besoin d'aller au bout du monde pour s'émerveiller." }, "regional": { "title": "Battant de sentiers", "text": "Tu as arpenté les chemins de ta région." }, "traveler": { "title": "Grand baroudeur", "text": "La faune sauvage n'a plus de frontières pour toi." } },
     "totals": { "kicker": "Cette année, tu as capturé", "species": "{{count}} espèces", "photos": "en {{count}} photos" },
     "categories": { "kicker": "Le vivant sous toutes ses formes", "title": "{{count}} catégories explorées", "top": "Ton terrain de jeu : {{category}}" },
     "pioneer": { "kicker": "Âme de pionnier", "title": "Tu fais partie des premiers", "text_one": "{{count}} espèce que presque personne n'avait encore capturée sur Faunex", "text_other": "{{count}} espèces que presque personne n'avait encore capturées sur Faunex", "rank": "{{rank}}ᵉ explorateur" },

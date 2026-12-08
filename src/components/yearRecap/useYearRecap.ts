@@ -14,7 +14,7 @@ export const useYearRecap = (userId: string | undefined, year: number | null) =>
       const to = `${year! + 1}-01-01T00:00:00+01:00`;
       const [caps, pion] = await Promise.all([
         fetchAllRows<RecapCapture>((a, b) => supabase.from('captures')
-          .select('animal_name, scientific_name, category, rarity, image_url, location, latitude, longitude, created_at')
+          .select('animal_name, scientific_name, category, rarity, image_url, location, created_at')
           .eq('user_id', userId!).eq('status', 'approved').gte('created_at', from).lt('created_at', to)
           .order('created_at').range(a, b) as any),
         supabase.rpc('my_year_pioneer_species', { p_year: year! }),

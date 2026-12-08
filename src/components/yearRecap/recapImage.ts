@@ -48,17 +48,6 @@ export const buildRecapImage = async (s: RecapSlide, tag: string, name: (n: stri
       ctx.restore(); y += 920;
     }
   }
-  if (s.map?.length) {
-    const size = 760, x0 = (W - size) / 2, y0 = y + 10;
-    ctx.save(); ctx.strokeStyle = s.fg; ctx.lineWidth = 3; ctx.setLineDash([10, 14]);
-    [0.2, 0.34, 0.48].forEach((r, i) => { ctx.globalAlpha = 0.14 - i * 0.03; ctx.beginPath(); ctx.arc(W / 2, y0 + size / 2, r * size, 0, Math.PI * 2); ctx.stroke(); });
-    ctx.setLineDash([]); ctx.globalAlpha = 0.6; ctx.strokeStyle = s.accent; ctx.lineWidth = 4; ctx.beginPath();
-    s.map.forEach((p, i) => { const px = x0 + p.x * size, py = y0 + p.y * size; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
-    if (s.map.length > 1) ctx.stroke();
-    ctx.globalAlpha = 1; ctx.fillStyle = s.accent; ctx.shadowColor = s.accent; ctx.shadowBlur = 24;
-    s.map.forEach(p => { ctx.beginPath(); ctx.arc(x0 + p.x * size, y0 + p.y * size, s.map!.length === 1 ? 22 : 12, 0, Math.PI * 2); ctx.fill(); });
-    ctx.restore(); ctx.fillStyle = s.fg; y = y0 + size + 50;
-  }
   if (s.photo?.image) {
     try {
       const img = await loadImage(s.photo.image);

@@ -4512,11 +4512,4 @@ html.is-native-android body {
 .recap-marquee { animation: recap-marquee var(--recap-speed, 28s) linear infinite; }
 .recap-confetti { animation: recap-confetti var(--recap-fall, 3s) cubic-bezier(0.3, 0.6, 0.6, 1) both; }
 .recap-wiggle { animation: recap-wiggle 2.4s ease-in-out infinite; }
-@keyframes recap-star { 0% { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.8); } 100% { opacity: 1; transform: none; } }
-.recap-star { transform-box: fill-box; transform-origin: center; animation: recap-star 600ms ease-out both; }
-@keyframes recap-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.recap-trace { stroke-dasharray: 1; animation: recap-trace 2.2s ease-in-out 300ms both; }
-@keyframes recap-ripple { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: scale(3); } }
-.recap-ripple { transform-box: fill-box; transform-origin: center; animation: recap-ripple 2.4s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .recap-star, .recap-trace, .recap-ripple { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .recap-in, .recap-pop, .recap-blob, .recap-marquee, .recap-confetti, .recap-wiggle { animation: none; } .recap-confetti { display: none; } }
