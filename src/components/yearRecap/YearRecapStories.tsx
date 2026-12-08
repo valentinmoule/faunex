@@ -15,7 +15,7 @@ import RecapCollectionCard from './RecapCollectionCard';
 import CategoryChipIcon from '@/components/CategoryChipIcon';
 import { recapMascot, pioneerArt } from './artwork';
 import { useRecapMusic } from './useRecapMusic';
-import musicAsset from '@/assets/audio/faunex-recap-folk.mp3.asset.json';
+import musicAsset from '@/assets/audio/faunex-recap-celebration.mp3.asset.json';
 
 const DURATION = 6500;
 

@@ -100,6 +100,7 @@
 - [ ] 158 fiches « sp. » avec photos restent à traiter (Gerris 111, Altise 30, Chiracanthe 15, Esturgeon 13…) : en attente du feu vert et de l'ordre de Valentin.
 
 ## Récap 2026 — signature Faunex
+- [x] Essai musique option B : piste festive instrumentale originale en boucle (29 s), contrôles inchangés ; lecture réelle, mute, pause au partage et arrêt à la fermeture vérifiés connecté sur téléphone et ordinateur, cinq tests passants, build OK. Appareil natif non testé.
 - [x] Musique folk acoustique originale en boucle, bouton mute mémorisé, pause au partage/maintien/arrière-plan et arrêt à la fermeture ; lecture réelle et contrôles vérifiés connecté à 411×776 et 1280×1800, 12 tests passants, aucune erreur. Appareil natif non testé ; images partagées inchangées, sans audio.
 - [x] Slide « Éclaireur de la faune » : trois découvertes illustrées, rangs expliqués et contexte communauté ; compte connecté vérifié à 411×776 et 1280×1800, deux posters enregistrés, sept tests passants, aucune erreur ; rangs serveur inchangés.
 - [x] Ajustements demandés : compteur sans déplacement mesuré, textes épurés, cartes 4:5 et cadre dans le rotateur, défilé insensible aux mouvements du téléphone, niveau 24 relu au bilan ; neuf stories vérifiées connecté à 411×776 et 1280×1800, quatre images partagées téléchargées en 1080×1920, sept tests passants et aucune erreur. Appareil natif et envoi vers un réseau externe non testés.
