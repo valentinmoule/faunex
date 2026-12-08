@@ -96,7 +96,7 @@ const traceStar = (ctx: CanvasRenderingContext2D, sx: number, sy: number, k: num
   ctx.restore();
 };
 
-const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
+export const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -106,7 +106,7 @@ const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 };
 
-const loadImage = async (url: string): Promise<HTMLImageElement> => {
+export const loadImage = async (url: string): Promise<HTMLImageElement> => {
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.decoding = 'async';
@@ -119,7 +119,7 @@ const loadImage = async (url: string): Promise<HTMLImageElement> => {
 };
 
 /** Dessine la photo en « cover » dans le rectangle donné. */
-const drawCover = (
+export const drawCover = (
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   x: number,
@@ -434,3 +434,26 @@ export const shareCapture = async (card: AnimalCard): Promise<ShareResult> =>
   shareCaptureTo(card, 'system');
 
 
+
+/** Partage une image déjà générée (récap annuel…) : natif, sinon Web Share, sinon téléchargement. */
+export const shareImageBlob = async (image: Blob, fileName: string, text: string, download = false): Promise<ShareResult> => {
+  if (download) { downloadBlob(image, fileName); return 'downloaded'; }
+  if (IS_NATIVE_APP && nativePluginAvailable('Share') && nativePluginAvailable('Filesystem')) {
+    try {
+      const { Share } = await import('@capacitor/share');
+      const uri = await writeNativeFile(image, fileName);
+      await Share.share({ title: 'Faunex', text, files: [uri], dialogTitle: 'Faunex' });
+      return 'shared';
+    } catch (err) {
+      if (isShareCancelled(err)) return 'shared';
+    }
+  }
+  const file = new File([image], fileName, { type: image.type || 'image/png' });
+  const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
+  if (nav.share && nav.canShare?.({ files: [file] })) {
+    try { await nav.share({ files: [file], title: 'Faunex', text }); return 'shared'; }
+    catch (err) { if ((err as Error)?.name === 'AbortError') return 'shared'; }
+  }
+  downloadBlob(image, fileName);
+  return 'downloaded';
+};

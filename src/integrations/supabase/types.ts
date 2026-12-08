@@ -4301,6 +4301,13 @@ export type Database = {
           total_players: number
         }[]
       }
+      my_year_pioneer_species: {
+        Args: { p_year: number }
+        Returns: {
+          animal_name: string
+          rank: number
+        }[]
+      }
       nearby_searches_remaining_today: {
         Args: Record<PropertyKey, never>
         Returns: number

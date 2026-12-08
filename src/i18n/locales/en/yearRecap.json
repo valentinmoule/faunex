@@ -1,0 +1,15 @@
+{
+  "yearRecap": {
+    "card": { "eyebrow": "Available until January 15", "title": "My {{year}} with Faunex", "cta": "Discover" },
+    "tag": "#MYFAUNEXYEAR{{year}}",
+    "intro": { "kicker": "{{year}} is wrapping up…", "title": "Ready to relive your explorer year?" },
+    "first": { "kicker": "It all started on {{date}}", "title": "Your first species of the year" },
+    "totals": { "kicker": "This year you captured", "species": "{{count}} species", "photos": "in {{count}} photos" },
+    "categories": { "kicker": "Life in all its forms", "title": "{{count}} categories explored", "top": "Your playground: {{category}}" },
+    "pioneer": { "kicker": "Pioneer spirit", "title": "You were among the first", "text_one": "{{count}} species almost nobody had captured on Faunex yet", "text_other": "{{count}} species almost nobody had captured on Faunex yet", "rank": "Explorer #{{rank}}" },
+    "rarity": { "kicker": "Your greatest find", "holo_one": "+ {{count}} holographic species this year", "holo_other": "+ {{count}} holographic species this year" },
+    "month": { "kicker": "Your golden season", "title": "In {{month}}, you were unstoppable", "text": "{{count}} photos in one month" },
+    "outro": { "kicker": "My {{year}} on Faunex", "species": "species", "photos": "photos", "categories": "categories", "rarest": "Rarest", "cta": "Ready to go further in {{next}}?" },
+    "share": "Share", "download": "Save image", "close": "Close", "shareText": "My {{year}} with Faunex 🌿", "error": "Couldn't create the image", "saved": "Image saved"
+  }
+}
