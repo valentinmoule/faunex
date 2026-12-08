@@ -21,7 +21,7 @@ Deno.serve(async req=>{
     if(error)return respond({error:error.message},409);
     if(!invitation?.id||!invitation?.token||!invitation?.email)return respond({error:'unavailable'},503);
     const {data:profile}=await db.from('profiles').select('display_name,username').eq('user_id',user.id).maybeSingle();
-    const result=await sendAppEmail(db,'family-invitation',invitation.email,{templateData:{ownerName:profile?.display_name||profile?.username||'Faunex',locale:parsed.data.locale,invitationUrl:`https://faunex.fr/family/invite#${invitation.token}`},idempotencyKey:`family-invitation-${invitation.id}`,messageId:`family-invitation-${invitation.id}`});
+    const result=await sendAppEmail(db,'family-invitation',invitation.email,{templateData:{ownerName:profile?.display_name||profile?.username||'Faunex',locale:parsed.data.locale,invitationUrl:`https://faunex.fr/family/invite?token=${invitation.token}`},idempotencyKey:`family-invitation-${invitation.id}`,messageId:`family-invitation-${invitation.id}`});
     if(result!=='sent'){
       await db.from('family_invitations').update({revoked_at:new Date().toISOString()}).eq('id',invitation.id).is('accepted_at',null);
       return respond({error:'email_send_failed'},503);

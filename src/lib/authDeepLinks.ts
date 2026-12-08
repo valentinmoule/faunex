@@ -40,6 +40,14 @@ export const setupAuthDeepLinks = () => {
       const refreshToken = get('refresh_token');
       const code = get('code');
       const authError = get('error_description') || get('error');
+      const familyToken = get('token') || get('familyInvite');
+
+      if (`${url.host}${url.pathname}`.includes('family/invite') && familyToken && /^[0-9a-f]{64}$/.test(familyToken)) {
+        await closeBrowser();
+        window.history.replaceState({}, '', `/family/invite?token=${familyToken}`);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        return;
+      }
 
       if (accessToken && refreshToken) {
         const { error } = await supabase.auth.setSession({

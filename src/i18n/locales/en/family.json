@@ -53,5 +53,6 @@
     "emailSent": "Invitation sent by email.",
     "createAccount": "Create my account and join",
     "joined": "You joined the family!"
-  }
+  },
+  "openInApp": "Open in the Faunex app"
 }

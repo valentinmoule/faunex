@@ -89,7 +89,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   if (needsUsername && location.pathname !== '/complete-profile') return <Navigate to="/complete-profile" replace />;
   const invitation=sessionStorage.getItem('faunex.familyReturn');
   if(!needsUsername && invitation && /^[0-9a-f]{64}$/.test(invitation)) {
-    return <Navigate to={`/family/invite#${invitation}`} replace />;
+    return <Navigate to={`/family/invite?token=${invitation}`} replace />;
   }
   return <>{children}</>;
 };
@@ -128,7 +128,7 @@ const AuthRoute = ({ children }: { children: React.ReactNode }) => {
     const invitation=new URLSearchParams(window.location.search).get('familyInvite')??sessionStorage.getItem('faunex.familyReturn');
     if(invitation && /^[0-9a-f]{64}$/.test(invitation)) {
       sessionStorage.removeItem('faunex.familyReturn');
-      return <Navigate to={`/family/invite#${invitation}`} replace />;
+      return <Navigate to={`/family/invite?token=${invitation}`} replace />;
     }
     return <Navigate to="/home" replace />;
   }
