@@ -114,22 +114,74 @@ const RecapDecor = ({ slide }: { slide: RecapSlide }) => (
   </div>
 );
 
+/** Anime les nombres d'un texte de 0 à leur valeur (« 42 espèces »). */
+const CountUp = ({ text, ms = 1200 }: { text: string; ms?: number }) => {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setP(1); return; }
+    let raf = 0; const t0 = performance.now();
+    const tick = (now: number) => { const k = Math.min(1, (now - t0) / ms); setP(1 - Math.pow(1 - k, 3)); if (k < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [text, ms]);
+  return <>{text.replace(/\d+/g, d => (Number(d) > 1900 && Number(d) < 2100 ? d : String(Math.round(Number(d) * p))))}</>;
+};
+
+const CONFETTI_COLORS = ['#b6f36a', '#ffd84d', '#ff6a3d', '#e7b6ff', '#cfe6ff', '#f4f1e6'];
+const Confetti = () => (
+  <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+    {Array.from({ length: 36 }, (_, i) => (
+      <span key={i} className="recap-confetti absolute top-0 block rounded-sm"
+        style={{
+          left: `${(i * 37) % 100}%`, width: 8 + (i % 3) * 3, height: 12 + (i % 4) * 3,
+          background: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+          animationDelay: `${200 + (i % 9) * 90}ms`, ['--recap-fall' as string]: `${2.4 + (i % 5) * 0.35}s`,
+        }} />
+    ))}
+  </div>
+);
+
+/** Rubans de photos qui défilent en sens alternés. */
+const PhotoWall = ({ images }: { images: string[] }) => {
+  const rows = [0, 1, 2].map(r => images.filter((_, i) => i % 3 === r)).filter(r => r.length);
+  return (
+    <div aria-hidden className="recap-pop -mx-16 flex -rotate-6 flex-col gap-3" style={{ animationDelay: '200ms' }}>
+      {rows.map((row, r) => {
+        const loop = [...row, ...row, ...row, ...row];
+        return (
+          <div key={r} className="overflow-hidden">
+            <div className="recap-marquee flex w-max gap-3"
+              style={{ animationDirection: r % 2 ? 'reverse' : 'normal', ['--recap-speed' as string]: `${22 + r * 6}s` }}>
+              {loop.map((src, i) => (
+                <img key={i} src={gridThumbUrl(src)} alt="" loading="eager" decoding="async"
+                  className="h-[17vh] aspect-[3/4] shrink-0 rounded-2xl object-cover shadow-xl" />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 const SlideBody = ({ slide: s, name }: { slide: RecapSlide; name: (n: string) => string }) => (
-  <div className="flex h-full flex-col justify-center gap-5 overflow-hidden px-6 pb-4">
+  <div className="relative flex h-full flex-col justify-center gap-5 overflow-hidden px-6 pb-4">
+    {s.confetti && <Confetti />}
     <p className="recap-in font-body text-xl font-semibold leading-snug opacity-90">{s.kicker}</p>
     {s.title && <h2 className="recap-in font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight" style={{ animationDelay: '120ms' }}>{s.title}</h2>}
+    {s.wall && <PhotoWall images={s.wall} />}
     {s.photo?.image && (
       <div className="recap-pop mx-auto flex w-full flex-col items-center gap-2" style={{ animationDelay: '260ms' }}>
-        <img src={gridThumbUrl(s.photo.image)} alt="" className={`${s.stats ? 'h-[26vh]' : 'h-[36vh]'} aspect-[4/5] rounded-[28px] object-cover shadow-2xl`} />
+        <img src={gridThumbUrl(s.photo.image)} alt="" className={`${s.confetti && !s.stats ? 'recap-wiggle ' : ''}${s.stats ? 'h-[26vh]' : 'h-[36vh]'} aspect-[4/5] rounded-[28px] object-cover shadow-2xl`} />
         <p className="text-center font-display text-2xl font-extrabold leading-tight">{name(s.photo.name)}</p>
         {s.photo.scientificName && <p className="text-center text-sm italic opacity-80">{s.photo.scientificName}</p>}
       </div>
     )}
-    {s.big && <p className="recap-pop font-display text-[4.5rem] font-extrabold leading-[0.95] tracking-tighter" style={{ animationDelay: '220ms' }}>{s.big}</p>}
+    {s.big && <p className="recap-pop font-display text-[4.5rem] font-extrabold leading-[0.95] tracking-tighter" style={{ animationDelay: '220ms' }}><CountUp text={s.big} /></p>}
     {s.stats && (
       <div className="recap-in grid grid-cols-3 gap-2 text-center" style={{ animationDelay: '200ms' }}>
         {s.stats.map(st => (
-          <div key={st.label}><p className="font-display text-5xl font-extrabold">{st.value}</p><p className="text-sm font-semibold opacity-80">{st.label}</p></div>
+          <div key={st.label}><p className="font-display text-5xl font-extrabold"><CountUp text={st.value} /></p><p className="text-sm font-semibold opacity-80">{st.label}</p></div>
         ))}
       </div>
     )}

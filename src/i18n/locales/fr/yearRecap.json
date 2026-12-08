@@ -4,6 +4,7 @@
     "tag": "#MONANNÉEFAUNEX{{year}}",
     "intro": { "kicker": "{{year}} s'achève…", "title": "Et si on revivait ton année d'explorateur ?" },
     "first": { "kicker": "Tout a commencé le {{date}}", "title": "Ta première espèce de l'année" },
+    "wall": { "kicker": "Ton année en images", "title": "{{count}} rencontres sauvages" },
     "totals": { "kicker": "Cette année, tu as capturé", "species": "{{count}} espèces", "photos": "en {{count}} photos" },
     "categories": { "kicker": "Le vivant sous toutes ses formes", "title": "{{count}} catégories explorées", "top": "Ton terrain de jeu : {{category}}" },
     "pioneer": { "kicker": "Âme de pionnier", "title": "Tu fais partie des premiers", "text_one": "{{count}} espèce que presque personne n'avait encore capturée sur Faunex", "text_other": "{{count}} espèces que presque personne n'avait encore capturées sur Faunex", "rank": "{{rank}}ᵉ explorateur" },

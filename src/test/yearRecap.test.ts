@@ -25,3 +25,13 @@ describe('Mon année avec Faunex', () => {
     expect(r.busiestMonth).toEqual({ month: 6, photos: 2 });
   });
 });
+
+import { pickWall } from '@/lib/yearRecap';
+describe('pickWall', () => {
+  it('keeps every photo when there are few', () => { expect(pickWall(['a', 'b'])).toEqual(['a', 'b']); });
+  it('samples at most 24 photos spread over the year', () => {
+    const imgs = Array.from({ length: 100 }, (_, i) => `p${i}`);
+    const w = pickWall(imgs);
+    expect(w).toHaveLength(24); expect(w[0]).toBe('p0'); expect(w[23]).toBe('p95');
+  });
+});

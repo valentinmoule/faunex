@@ -14,6 +14,10 @@ export interface RecapSlide {
   photo?: RecapSpecies | null;
   chips?: string[];
   stats?: Array<{ value: string; label: string }>;
+  /** Mur de photos défilant. */
+  wall?: string[];
+  /** Pluie de confettis à l'apparition. */
+  confetti?: boolean;
 }
 
 // Palette du récap (aussi peinte au canvas) : aplats francs façon « rétrospective ».
@@ -37,6 +41,7 @@ export const buildSlides = (r: YearRecap, pioneers: PioneerItem[], t: TFunction,
   ];
   if (r.first) slides.push({ id: 'first', ...P.cream, kicker: t('yearRecap.first.kicker', { date: dateFmt(r.first.date) }), title: t('yearRecap.first.title'), photo: r.first, sub: r.first.location || undefined });
   slides.push({ id: 'totals', ...P.lime, kicker: t('yearRecap.totals.kicker'), big: t('yearRecap.totals.species', { count: r.species }), sub: t('yearRecap.totals.photos', { count: r.photos }) });
+  if (r.wall.length >= 4) slides.push({ id: 'wall', ...P.forest, kicker: t('yearRecap.wall.kicker'), title: t('yearRecap.wall.title', { count: r.photos }), wall: r.wall });
   if (r.categories.length) slides.push({
     id: 'categories', ...P.sky, kicker: t('yearRecap.categories.kicker'),
     big: t('yearRecap.categories.title', { count: r.categories.length }),
@@ -49,7 +54,7 @@ export const buildSlides = (r: YearRecap, pioneers: PioneerItem[], t: TFunction,
     chips: pioneers.slice(0, 5).map(p => `${name(p.animal_name)} · ${t('yearRecap.pioneer.rank', { rank: p.rank })}`),
   });
   if (r.rarest) slides.push({
-    id: 'rarity', ...P.gold, kicker: t('yearRecap.rarity.kicker'), photo: r.rarest,
+    id: 'rarity', ...P.gold, confetti: true, kicker: t('yearRecap.rarity.kicker'), photo: r.rarest,
     title: RARITY_LABELS[r.rarest.rarity],
     sub: r.holoSpecies > 1 ? t('yearRecap.rarity.holo', { count: r.holoSpecies - 1 }) : undefined,
   });
@@ -59,7 +64,7 @@ export const buildSlides = (r: YearRecap, pioneers: PioneerItem[], t: TFunction,
     big: String(r.busiestMonth.photos), sub: t('yearRecap.month.text', { count: r.busiestMonth.photos }),
   });
   slides.push({
-    id: 'outro', ...P.forest, kicker: t('yearRecap.outro.kicker', { year: r.year }),
+    id: 'outro', ...P.forest, confetti: true, kicker: t('yearRecap.outro.kicker', { year: r.year }),
     stats: [
       { value: String(r.species), label: t('yearRecap.outro.species') },
       { value: String(r.photos), label: t('yearRecap.outro.photos') },

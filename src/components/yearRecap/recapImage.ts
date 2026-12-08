@@ -35,6 +35,19 @@ export const buildRecapImage = async (s: RecapSlide, tag: string, name: (n: stri
   ctx.font = '600 52px Manrope, Sora, sans-serif';
   y = wrap(ctx, s.kicker, PAD, y, W - PAD * 2, 66) + 30;
   if (s.title) { ctx.font = '800 96px Sora, sans-serif'; y = wrap(ctx, s.title, PAD, y, W - PAD * 2, 108) + 30; }
+  if (s.wall?.length) {
+    const imgs = (await Promise.all(s.wall.slice(0, 15).map(u => loadImage(u).catch(() => null)))).filter(Boolean) as HTMLImageElement[];
+    if (imgs.length) {
+      ctx.save(); ctx.translate(W / 2, y + 420); ctx.rotate(-0.1);
+      const cw = 300, ch = 400, gap = 24;
+      for (let r = 0; r < 3; r++) for (let k = -2; k <= 2; k++) {
+        const img = imgs[(r * 5 + k + 2) % imgs.length];
+        const x = k * (cw + gap) - cw / 2 + (r % 2 ? 160 : 0), yy = (r - 1) * (ch + gap) - ch / 2;
+        ctx.save(); roundRect(ctx, x, yy, cw, ch, 36); ctx.clip(); drawCover(ctx, img, x, yy, cw, ch); ctx.restore();
+      }
+      ctx.restore(); y += 920;
+    }
+  }
   if (s.photo?.image) {
     try {
       const img = await loadImage(s.photo.image);

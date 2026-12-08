@@ -31,6 +31,8 @@ export interface YearRecap {
   holoSpecies: number;
   busiestMonth: { month: number; photos: number } | null;
   months: number[];
+  /** Photos de l'année pour le mur défilant (une par espèce, réparties sur l'année). */
+  wall: string[];
 }
 
 const parisParts = (iso: string) => {
@@ -92,7 +94,15 @@ export const computeYearRecap = (captures: RecapCapture[], year: number): YearRe
     holoSpecies: species.filter(s => (RARITY_RANK[normalizeRarity(s.rarity)] ?? 0) >= RARITY_RANK.very_rare).length,
     busiestMonth: max > 0 ? { month: months.indexOf(max) + 1, photos: max } : null,
     months,
+    wall: pickWall(species.map(s => s.image_url || '').filter(Boolean)),
   };
+};
+
+/** Échantillon régulier d'au plus `max` photos. */
+export const pickWall = (images: string[], max = 24): string[] => {
+  if (images.length <= max) return images;
+  const step = images.length / max;
+  return Array.from({ length: max }, (_, i) => images[Math.floor(i * step)]);
 };
 
 /** Rang maximum pour être « pionnier » d'une espèce. */
