@@ -1515,6 +1515,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 rarity={card.rarity}
                 subjectBox={card.subjectBox}
                 containInteraction
+                trackTouch={isContestWinner}
                 paused={zoomInteracting || zoom.scale > 1.01}
                 className={`holo-fullscreen-photo relative rounded-[1.5rem] pointer-events-auto touch-none ${isContestWinner ? 'holo-collector' : ''}`}
                 style={{ ['--holo-radius' as any]: '1.5rem' }}

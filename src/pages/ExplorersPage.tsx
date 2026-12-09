@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import RarityBadge from '@/components/RarityBadge';
 import { rarityTileBorder } from '@/lib/bestiary';
 import { hapticTap, hapticSuccess } from '@/lib/haptics';
+import { primeGyroscopePermission } from '@/lib/gyroscope';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import CaptureMilestoneCard, { isMilestoneRank } from '@/components/CaptureMilestoneCard';
 import ExplorersEmptyState from '@/components/social/ExplorersEmptyState';
@@ -570,7 +571,7 @@ const ExplorersPage = () => {
                     </div>
                     <button
 
-                      onClick={() => { hapticTap(); setSelectedCard(toAnimalCard(post)); }}
+                      onClick={() => { hapticTap(); primeGyroscopePermission(); setSelectedCard(toAnimalCard(post)); }}
                       className={`game-tile tile-grid-1 relative block w-full aspect-[4/5] rounded-2xl overflow-hidden text-left active:scale-[0.99] transition-transform ${
                         contestWinners?.has(post.id)
                           ? 'tile-frame-none'

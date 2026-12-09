@@ -23,6 +23,7 @@ import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import type { AnimalCard, Rarity } from '@/data/mockData';
 import CardDetailSheet from '@/components/CardDetailSheet';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
+import { primeGyroscopePermission } from '@/lib/gyroscope';
 function parisVoteEnd(now = new Date()): Date {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(now).map((p) => [p.type, p.value]));
   const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday);
@@ -92,15 +93,21 @@ export default function PhotoContestTab() {
   const [deckIdx, setDeckIdx] = useState(0);
   const [xpPop, setXpPop] = useState(false);
   const [detailCard, setDetailCard] = useState<AnimalCard | null>(null);
-  const openCapture = async (captureId: string) => {
-    const { data: c } = await supabase.from('captures').select('id, animal_name, scientific_name, image_url, subject_bbox, rarity, category, description, habitat, diet, conservation, fun_fact, created_at').eq('id', captureId).maybeSingle();
-    if (!c) return;
+  const openCapture = async (preview: { id: string; name: string; image: string; rarity: string }) => {
+    primeGyroscopePermission();
     setDetailCard({
+      id: preview.id, name: preview.name, scientificName: '', image: preview.image,
+      rarity: preview.rarity as Rarity, category: '', description: '',
+      habitat: '', diet: '', conservation: '', funFact: '', discoveredAt: '', location: '',
+    });
+    const { data: c } = await supabase.from('captures').select('id, animal_name, scientific_name, image_url, subject_bbox, rarity, category, description, habitat, diet, conservation, fun_fact, created_at').eq('id', preview.id).maybeSingle();
+    if (!c) return;
+    setDetailCard((prev) => (prev && prev.id === c.id ? {
       id: c.id, name: c.animal_name, scientificName: c.scientific_name || '', image: c.image_url,
       subjectBox: c.subject_bbox as any, rarity: c.rarity as Rarity, category: c.category || '', description: c.description || '',
       habitat: c.habitat || '', diet: c.diet || '', conservation: c.conservation || '',
       funFact: c.fun_fact || '', discoveredAt: c.created_at, location: '',
-    });
+    } : prev));
   };
 
   const load = useCallback(async () => {
@@ -234,7 +241,7 @@ export default function PhotoContestTab() {
                   </div>
                   <div
                     role="button"
-                    onClick={() => { hapticTap(); openCapture(e.capture_id); }}
+                    onClick={() => { hapticTap(); openCapture({ id: e.capture_id, name: e.animal_name, image: e.image_url, rarity: e.rarity }); }}
                     className={`game-tile relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-card shadow-xl border-[6px] ${rarityTileBorder[e.rarity as Rarity] || 'tile-border-plain border-border'}`}
                   >
                     <img src={thumbUrl(e.image_url, 800)} alt={speciesName(e.animal_name)} className="absolute inset-0 h-full w-full object-cover" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
@@ -297,7 +304,7 @@ export default function PhotoContestTab() {
           </>)}
           {myEntry && (
             <div className="mt-4 flex items-center gap-3">
-              <div className="w-24 shrink-0 rotate-[-3deg] drop-shadow-xl"><Tile image={myEntry.image_url} rarity={myEntry.rarity} name={speciesName(myEntry.animal_name)} onOpen={() => openCapture(myEntry.capture_id)} /></div>
+              <div className="w-24 shrink-0 rotate-[-3deg] drop-shadow-xl"><Tile image={myEntry.image_url} rarity={myEntry.rarity} name={speciesName(myEntry.animal_name)} onOpen={() => openCapture({ id: myEntry.capture_id, name: myEntry.animal_name, image: myEntry.image_url, rarity: myEntry.rarity })} /></div>
               <div className="min-w-0 flex-1 space-y-2">
                 <p className="truncate text-lg font-display font-extrabold">{speciesName(myEntry.animal_name)}</p>
                 <div className="flex gap-2">
@@ -335,7 +342,7 @@ export default function PhotoContestTab() {
               const author = w.display_name || w.username || t('social.common.anonymous');
               return (
                 <div key={`${w.week_start}-${w.capture_id}`} className="w-44 shrink-0 snap-start space-y-2">
-                  <Tile image={w.image_url} rarity={w.rarity} name={speciesName(w.animal_name)} frameless onOpen={() => openCapture(w.capture_id)} />
+                  <Tile image={w.image_url} rarity={w.rarity} name={speciesName(w.animal_name)} frameless onOpen={() => openCapture({ id: w.capture_id, name: w.animal_name, image: w.image_url, rarity: w.rarity })} />
                   <button onClick={() => navigate(`/explorer/${w.user_id}/collection`)} className="flex w-full min-w-0 items-center gap-2">
                     <PremiumAvatar avatarUrl={w.avatar_url} name={author} size="sm" />
                     <span className="min-w-0 text-left">

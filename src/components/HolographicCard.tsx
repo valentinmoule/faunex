@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { type Rarity, normalizeRarity } from '@/data/mockData';
+import { subscribeGyroPermission } from '@/lib/gyroscope';
 
 interface Props {
   rarity: Rarity;
@@ -204,7 +205,7 @@ const HolographicCard = ({
       w.count += 1;
       w.beta += filtered.beta;
       w.gamma += filtered.gamma;
-      if (w.count < 8) return;
+      if (w.count < 4) return;
       baselineRef.current = { beta: w.beta / w.count, gamma: w.gamma / w.count };
       snapTo(50, 50, 0);
     }
@@ -231,19 +232,7 @@ const HolographicCard = ({
       attached = true;
     };
 
-    const RequestPerm = (window as any).DeviceOrientationEvent?.requestPermission;
-    let askOnce: (() => void) | null = null;
-    if (typeof RequestPerm === 'function') {
-      askOnce = () => {
-        RequestPerm()
-          .then((state: string) => { if (state === 'granted') attach(); })
-          .catch(() => {});
-      };
-      window.addEventListener('touchend', askOnce, { once: true, passive: true });
-      window.addEventListener('click', askOnce, { once: true });
-    } else {
-      attach();
-    }
+    const unsubscribeGyro = subscribeGyroPermission(attach);
 
     const tick = (now: number) => {
       const dt = lastFrameRef.current ? Math.min((now - lastFrameRef.current) / 1000, 0.05) : 1 / 60;
@@ -269,11 +258,8 @@ const HolographicCard = ({
 
     return () => {
       kickRef.current = () => {};
+      unsubscribeGyro();
       window.removeEventListener('deviceorientation', orientationHandler);
-      if (askOnce) {
-        window.removeEventListener('touchend', askOnce);
-        window.removeEventListener('click', askOnce);
-      }
       if (loopRef.current != null) cancelAnimationFrame(loopRef.current);
       loopRef.current = null;
       lastFrameRef.current = 0;
