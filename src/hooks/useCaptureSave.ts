@@ -155,21 +155,6 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
           economy_validation_id: animal.economy_validation_id ?? null,
         }).select('id').single();
         if (error) throw error;
-        if (inserted && animal.economy_validation_id && animal.analyzed_image) {
-          const confirmation = {
-            body: { mode: 'ai', captureId: inserted.id, receiptId: animal.economy_validation_id, analyzedImage: animal.analyzed_image, crop: animal.economy_crop },
-          };
-          let { data: reward, error: rewardError } = await supabase.functions.invoke('confirm-capture-eclats', confirmation);
-          if (rewardError) {
-            // Jeton expiré : on rafraîchit la session avant de réessayer.
-            await supabase.auth.refreshSession().catch(() => null);
-            const retry = await supabase.functions.invoke('confirm-capture-eclats', confirmation);
-            reward = retry.data;
-            rewardError = retry.error;
-          }
-          if (rewardError) console.warn('Éclats confirmation pending');
-          window.dispatchEvent(new CustomEvent('faunex:eclats', { detail: { amount: Number(reward?.amount ?? 0) } }));
-        }
         // Dataset : l'explorateur a accepté la proposition de l'IA.
         void logDatasetEvent({
           event_type: 'user_accepted',

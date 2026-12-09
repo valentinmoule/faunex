@@ -10,7 +10,6 @@ import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
-import { walletKey } from '@/hooks/useWallet';
 import { useSubscription } from '@/hooks/useSubscription';
 import { learningStatus, startLesson, learningText, type LearningAttempt } from '@/lib/learning';
 import LearningPlayer from '@/components/LearningPlayer';
@@ -61,7 +60,7 @@ export default function LearningPage() {
     return () => observer.disconnect();
   }, [path?.id, arrivalId, attempt]);
   async function open(id: string) { if (!path || completed.has(id)) return; if (quota && !completed.has(id)) { setQuotaOpen(true); return; } setBusy(true); setError(''); try { setAttempt(await startLesson(path.id, id)); } catch (e) { const message = String((e as { message?: string }).message); if (message.includes('DAILY_LIMIT')) { setQuotaOpen(true); refresh(); } else setError(t(message.includes('LESSON_LOCKED') ? 'learning.locked' : 'learning.error')); } finally { setBusy(false); } }
-  function refresh() { void client.invalidateQueries({ queryKey: ['learning', session?.user.id] }); void client.invalidateQueries({ queryKey: walletKey(session?.user.id) }); }
+  function refresh() { void client.invalidateQueries({ queryKey: ['learning', session?.user.id] }); }
   if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onRetry={() => { const id = attempt.lesson.id; setAttempt(null); void open(id); }} />;
   return <main className="learning-world min-h-screen bg-background pb-[50svh]">
     <PageHeader sticky className="border-b border-border bg-background px-4 py-4"><div className="mx-auto flex max-w-lg items-center gap-3"><Button variant="ghost" size="icon" onClick={() => navigate('/defis')} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button><h1 className="min-w-0 truncate font-display text-2xl font-bold">{t('learning.title')}</h1><div className="ml-auto flex items-center gap-4"><CaptureQuotaBadge userId={session?.user?.id} isPremium={isPremium} premiumLoading={premiumLoading} /></div></div></PageHeader>

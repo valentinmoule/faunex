@@ -19,7 +19,6 @@ import { useSyncAccountLocale } from "./hooks/useAppLocale";
 import { ProfileDrawerProvider } from "./components/ProfileDrawer";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 import { lazyWithRetry } from "./lib/lazyWithRetry";
-import EclatsActivity from './components/EclatsActivity';
 import NavigationSkeleton from './components/NavigationSkeleton';
 import { useHeaderSync } from './hooks/useHeaderData';
 import { loadTab } from './lib/routePreload';
@@ -28,7 +27,6 @@ import { loadTab } from './lib/routePreload';
 // Lazy-loaded routes for smaller initial bundle
 
 const CapturePage = lazyWithRetry(() => loadTab("/capture"));
-const EclatsPage = lazyWithRetry(() => import('./pages/EclatsPage'));
 const LearningPage = lazyWithRetry(() => loadTab("/apprendre"));
 const ChallengesPage = lazyWithRetry(() => loadTab('/defis'));
 const FieldJournalPage = lazyWithRetry(() => import('./pages/FieldJournalPage'));
@@ -195,7 +193,6 @@ const AppRoutes = () => {
 
   return (
     <>
-      <EclatsActivity />
       <Suspense fallback={isPublicPage ? <LoadingScreen /> : <NavigationSkeleton />}>
         <PageTransition>
         <Routes>
@@ -216,7 +213,6 @@ const AppRoutes = () => {
           <Route path="/auth/native-bridge" element={<NativeAuthBridgePage />} />
           <Route path="/complete-profile" element={<ProtectedRoute><CompleteProfilePage /></ProtectedRoute>} />
           <Route path="/home" element={<ProtectedRoute><BestiairePage /></ProtectedRoute>} />
-          <Route path="/eclats" element={<ProtectedRoute><EclatsPage /></ProtectedRoute>} />
           <Route path="/defis" element={<ProtectedRoute><ChallengesPage /></ProtectedRoute>} />
           <Route path="/apprendre" element={<ProtectedRoute><LearningPage /></ProtectedRoute>} />
           <Route path="/carnet" element={<ProtectedRoute><FieldJournalPage /></ProtectedRoute>} />
@@ -268,7 +264,7 @@ const AppRoutes = () => {
         </Routes>
         </PageTransition>
       </Suspense>
-      {!isCapturePage && !isModerationPage && !isPremiumPage && !isPublicPage && location.pathname !== '/eclats' && <BottomNav />}
+      {!isCapturePage && !isModerationPage && !isPremiumPage && !isPublicPage && <BottomNav />}
 
       {!isPremiumPage && location.pathname !== '/apprendre' && !location.pathname.startsWith('/admin/apprendre') && (
         <>
