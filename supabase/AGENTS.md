@@ -15,3 +15,6 @@ Keep SQL `is_bee_group_label` and TS `isBeeGroupLabel` in sync; identification, 
 
 ## Same-binomial trinomials resolve to the named tile
 `resolve_species_identity` raises identity conflicts only for distinct `binomial_key`s, and `match_animal` follows `animal_merge_map` names; subspecies synonyms (e.g. *somaliensis*/*somalicus*) must snap to the existing tile instead of failing the save.
+
+## Manual tiles get computed rarity
+Outside identify-animal, set new tiles from GBIF observations + IUCN (`hybrid_rarity`); the default common misranks.
