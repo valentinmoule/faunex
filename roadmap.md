@@ -110,6 +110,9 @@
 - [x] Neuf stories vérifiées connecté à 411×776 et 1280×1800 sans débordement ni erreur ; cinq posters réellement téléchargés en 1080×1920, pause/reprise après partage vérifiée, cinq tests passants, build OK. Partage vers une application externe et appareil natif non testés.
 
 ## Grand ménage du Bestiaire (2026-12-11)
-- [ ] Lot test : Noctuelle, Punaise verte ponctuée, Coléoptère — analyser chaque photo, ranger dans la vraie espèce, photos innommables → modération
-- [ ] Bilan au propriétaire, puis reste des ~1 060 fiches familles/genres
-- [ ] Doublons de binôme (couleurs = variantes) : traiter au cas par cas avec accord
+- [x] Lot test : 654 photos analysées, 181 rangées dans leur espèce ; deux identifications sans fiche et les photos incertaines conservées sur choix du propriétaire, aucune envoyée en modération.
+- [x] Doublons : dix fusions strictes, 38 formes d'aquarium puis dix formes résiduelles traitées avec accord ; races et variantes explicitement conservées non fusionnées.
+- [x] Deuxième lot : 652 photos analysées individuellement ; 81 rangées dans 25 fiches existantes, photos et progression de 81 explorateurs inchangées ; 20 tests passent et Stéatode noble vérifiée dans le Bestiaire connecté. Bilan dans scripts/catalogue/bestiary-lot2-2026-12-11.md.
+- [ ] Quatre espèces du deuxième lot sans fiche : Jekelius intermedius, Cryptorhynchus lapathi, Scarabaeus laticollis, Rhacocleis germanica — ajout en attente de vérification des identités et raretés GBIF/UICN.
+- [ ] 567 autres photos du deuxième lot restent en place, dont deux erreurs d'analyse ; blocage : identité insuffisante, jamais de référence par défaut.
+- [ ] Reste des fiches familles/genres : autres photos non examinées ; poursuivre par lots après bilan au propriétaire.
