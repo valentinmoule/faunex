@@ -5,3 +5,6 @@ Kept: real subspecies tiles, domestic breeds, peacock variants. Pending owner de
 
 ## Aquarium colour forms (batch `aquarium-colours-2026-12-11`, owner choice)
 38 colour/variety tiles of aquarium fish and shrimp merged into their species tile (Crevette cerise, Crevette bourdon, Poisson-clown, Carpe Koï, Scalaire, Barbu de Sumatra, Porte-épée…). White/black big cats and wolves stay separate by owner choice; goldfish fancy breeds untouched.
+
+## Residual aquarium forms (batch `aquarium-residual-2026-12-11`)
+8 guppy colour tiles (cobra rouge, koi, Tuxedo bleu/rose/rouge, Blue dragon, Cobra vert, Full Gold) → Guppy; Betta crowntail and half moon → Combattant du Siam. 10 photos moved, XP unchanged.
