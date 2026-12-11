@@ -108,3 +108,8 @@
 - [x] Ajustements demandés : compteur sans déplacement mesuré, textes épurés, cartes 4:5 et cadre dans le rotateur, défilé insensible aux mouvements du téléphone, niveau 24 relu au bilan ; neuf stories vérifiées connecté à 411×776 et 1280×1800, quatre images partagées téléchargées en 1080×1920, sept tests passants et aucune erreur. Appareil natif et envoi vers un réseau externe non testés.
 - [x] Mascottes animées, révélation des cartes et cadres de rareté, pastilles officielles et distinctions pionnières intégrées aux stories et aux posters, sans nouveaux gains ni slide balades.
 - [x] Neuf stories vérifiées connecté à 411×776 et 1280×1800 sans débordement ni erreur ; cinq posters réellement téléchargés en 1080×1920, pause/reprise après partage vérifiée, cinq tests passants, build OK. Partage vers une application externe et appareil natif non testés.
+
+## Grand ménage du Bestiaire (2026-12-11)
+- [ ] Lot test : Noctuelle, Punaise verte ponctuée, Coléoptère — analyser chaque photo, ranger dans la vraie espèce, photos innommables → modération
+- [ ] Bilan au propriétaire, puis reste des ~1 060 fiches familles/genres
+- [ ] Doublons de binôme (couleurs = variantes) : traiter au cas par cas avec accord
