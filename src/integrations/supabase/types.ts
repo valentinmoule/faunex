@@ -1609,6 +1609,25 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_secrets: {
+        Row: {
+          created_at: string
+          name: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          name: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          value?: string
+        }
+        Relationships: []
+      }
       league_groups: {
         Row: {
           created_at: string
@@ -4153,6 +4172,14 @@ export type Database = {
         Returns: boolean
       }
       in_my_family: { Args: { p_family: string }; Returns: boolean }
+      internal_cron_secret: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      internal_function_headers: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       is_bee_group_label: {
         Args: { p_name: string; p_scientific: string }
         Returns: boolean

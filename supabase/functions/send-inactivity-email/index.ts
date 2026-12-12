@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { sendAppEmail } from '../_shared/transactional-email-templates/send-app-email.ts'
+import { loadCronSecret } from '../_shared/cronSecret.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -9,7 +10,7 @@ const corsHeaders = {
 async function requireAdmin(req: Request, adminClient: any): Promise<Response | null> {
   const authHeader = req.headers.get('Authorization');
   const cronSecret = req.headers.get('x-cron-secret');
-  const expectedCronSecret = Deno.env.get('CRON_SECRET');
+  const expectedCronSecret = (await loadCronSecret());
   // Appels planifiés (pg_cron) : la tâche présente le secret CRON_SECRET.
   if (expectedCronSecret && cronSecret === expectedCronSecret) {
     return null;

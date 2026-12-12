@@ -1198,6 +1198,13 @@
       "when": 1796769393743,
       "tag": "0168_learning_finish_always_completes",
       "breakpoints": true
+    },
+    {
+      "idx": 169,
+      "version": "7",
+      "when": 1797077294605,
+      "tag": "0169_security_capture_status_and_cron_secret",
+      "breakpoints": true
     }
   ]
 }

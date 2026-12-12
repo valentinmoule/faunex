@@ -170,13 +170,8 @@ Deno.serve(async (req) => {
       })
     }
 
-    if (t.name_en) {
-      await admin
-        .from('animals')
-        .update({ name_en: t.name_en })
-        .ilike('name', name)
-        .is('name_en', null)
-    }
+    // Le nom anglais partagé du catalogue n'est jamais écrit depuis une requête
+    // d'utilisateur : il reste géré par le pipeline de traduction du catalogue.
 
     return json({
       cached: false,

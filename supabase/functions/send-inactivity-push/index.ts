@@ -1,6 +1,7 @@
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isTrustedWebPushEndpoint } from '../_shared/web-push-endpoint.ts';
+import { loadCronSecret } from '../_shared/cronSecret.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -17,7 +18,7 @@ const MESSAGES = [
 async function requireAdmin(req: Request, adminClient: any): Promise<Response | null> {
   const authHeader = req.headers.get('Authorization');
   const cronSecret = req.headers.get('x-cron-secret');
-  const expectedCronSecret = Deno.env.get('CRON_SECRET');
+  const expectedCronSecret = (await loadCronSecret());
   // Appels planifiés (pg_cron) : la tâche présente le secret CRON_SECRET.
   if (expectedCronSecret && cronSecret === expectedCronSecret) {
     return null;

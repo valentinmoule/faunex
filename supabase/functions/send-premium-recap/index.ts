@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { sendAppEmail } from '../_shared/transactional-email-templates/send-app-email.ts'
+import { loadCronSecret } from '../_shared/cronSecret.ts'
 
 /**
  * Récap envoyé le jour où le Premium d'un utilisateur prend fin (abonnement
@@ -10,7 +11,7 @@ const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } })
 
 Deno.serve(async (req) => {
-  const expected = Deno.env.get('CRON_SECRET')
+  const expected = (await loadCronSecret())
   if (!expected || req.headers.get('x-cron-secret') !== expected) return json({ error: 'Unauthorized' }, 401)
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)

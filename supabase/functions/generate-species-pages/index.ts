@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { loadCronSecret } from '../_shared/cronSecret.ts'
 
 /**
  * Génère les pages SEO publiques d'espèces (`/especes/<slug>`).
@@ -104,7 +105,7 @@ Deno.serve(async (req) => {
 
     // Accès réservé : cron interne ou administrateur.
     const cronSecret = req.headers.get('x-cron-secret')
-    const expectedCron = Deno.env.get('CRON_SECRET')
+    const expectedCron = (await loadCronSecret())
     let allowed = !!expectedCron && cronSecret === expectedCron
     if (!allowed) {
       const token = (req.headers.get('Authorization') || '').replace('Bearer ', '')

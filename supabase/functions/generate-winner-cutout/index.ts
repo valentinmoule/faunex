@@ -2,6 +2,7 @@
 // « Capture de la semaine » pour l'édition collector. Idempotent : ne traite que
 // les gagnants sans cutout_url, par petits lots.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadCronSecret } from '../_shared/cronSecret.ts'
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -24,7 +25,7 @@ Deno.serve(async (req) => {
   const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const cronSecret = Deno.env.get("CRON_SECRET");
+  const cronSecret = (await loadCronSecret());
   const trustedCall = (cronSecret && req.headers.get("x-cron-secret") === cronSecret)
     || (serviceKey && req.headers.get("Authorization") === `Bearer ${serviceKey}`);
   if (!trustedCall) {

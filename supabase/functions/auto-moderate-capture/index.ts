@@ -9,6 +9,7 @@ import { STRICT_SPECIES_RULES, requiresHumanSpeciesReview, trustObserverProposal
 import { COLLECTIBLE_VARIANT_RULE } from '../_shared/collectible-variants.ts'
 import { isSpeciesBinomial } from '../_shared/shared-binomials.ts'
 import { isNonCollectibleGroupLabel } from '../_shared/generic-capture-groups.ts'
+import { loadCronSecret } from '../_shared/cronSecret.ts'
 
 async function logDatasetEvent(db: any, event: ServerDatasetEvent) {
   await writeDatasetEvent(db, { ...event, payload: { auto_review_policy: AUTO_REVIEW_POLICY } })
@@ -69,7 +70,7 @@ Deno.serve(async (req) => {
 
   try {
     const cronSecret = req.headers.get('x-cron-secret')
-    const expectedCronSecret = Deno.env.get('CRON_SECRET')
+    const expectedCronSecret = (await loadCronSecret())
     const isCron = !!expectedCronSecret && cronSecret === expectedCronSecret
 
     let callerId: string | null = null
@@ -623,7 +624,7 @@ async function examine(
   const { error: notifErr } = await supabase.functions.invoke('notify-moderation-decision', {
     headers: {
       Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}`,
-      'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
+      'x-cron-secret': (await loadCronSecret()) ?? '',
     },
     body: {
       user_id: capture.user_id,
@@ -664,7 +665,7 @@ async function rejectCapture(
   const { error: notifErr } = await supabase.functions.invoke('notify-moderation-decision', {
     headers: {
       Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}`,
-      'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
+      'x-cron-secret': (await loadCronSecret()) ?? '',
     },
     body: {
       user_id: capture.user_id,

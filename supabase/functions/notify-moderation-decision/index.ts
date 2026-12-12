@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 import { sendAppEmail } from '../_shared/transactional-email-templates/send-app-email.ts'
 import { isTrustedWebPushEndpoint } from '../_shared/web-push-endpoint.ts'
+import { loadCronSecret } from '../_shared/cronSecret.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -19,7 +20,7 @@ Deno.serve(async (req) => {
     const supabase = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey)
 
     // Appel interne (auto-modération) : reconnu par le secret cron ou la clé service.
-    const cronSecret = Deno.env.get('CRON_SECRET')
+    const cronSecret = (await loadCronSecret())
     const isInternal = !!cronSecret && req.headers.get('x-cron-secret') === cronSecret
 
     if (!isInternal) {
