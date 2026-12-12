@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { identificationAccountPolicy, IDENTIFICATION_PRIMARY_MODEL, IDENTIFICATION_FAST_MODEL } from '../../supabase/functions/identify-animal/accountPolicy';
+import { identificationAttemptTimeoutMs } from '../../supabase/functions/identify-animal/attemptPolicy';
+
+describe('identification attempt timing', () => {
+  it('lets an AI answer arriving after 28 seconds complete instead of cutting it off', () => {
+    expect(identificationAttemptTimeoutMs()).toBe(45_000);
+  });
+});
 
 describe('identification account routing', () => {
   it('uses Gemini 3.8 Flash as the primary identification model', () => {

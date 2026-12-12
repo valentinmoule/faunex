@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { identificationAccountPolicy, IDENTIFICATION_PRIMARY_MODEL, IDENTIFICATION_FAST_MODEL } from "./accountPolicy.ts";
+import { identificationAttemptTimeoutMs } from "./attemptPolicy.ts";
 import { generateChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.15";
 import { imageBytes, imageDigest, issueAiProof } from '../_shared/economyProof.ts';
 import { CatalogueLookupError, matchCatalogueSpecies, matchCatalogueWithIdentityRecheck } from '../_shared/species-matching.ts';
@@ -702,9 +703,10 @@ serve(async (req) => {
         const startedAt = Date.now();
         const attemptModel = i === 0 ? model : (fallbackModel ?? model);
         try {
-          // Premier essai plafonné à 28 s quand une reprise est possible : un
-          // appel bloqué ne doit pas consommer tout le budget de la requête.
-          const cap = i < attempts - 1 ? 28_000 : 45_000;
+          // Ne pas interrompre le premier essai à 28 s : son issue deviendrait
+          // inconnue et une relance pourrait facturer deux générations. Les
+          // erreurs 429/5xx explicites conservent la reprise prévue ci-dessous.
+          const cap = identificationAttemptTimeoutMs();
           const r = await callGateway(attemptModel, prompt, effort, image, cap);
           lastAttemptModel = attemptModel;
           const retryable = r.headers.get("X-Identification-Final-Error") !== "true" && (r.status === 429 || r.status >= 500);
