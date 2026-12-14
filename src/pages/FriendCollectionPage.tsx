@@ -215,10 +215,30 @@ const FriendCollectionPage = () => {
 
   const normalizedQuery = normalizeSpeciesSearch(searchQuery);
 
+  /** Une carte par espèce, comme dans Mon Faunex : la tuile garde sa place
+   *  dans l'ordre choisi et montre la photo la plus récente de l'espèce. */
+  const speciesCards = (() => {
+    const key = (c: AnimalCard) => c.name.trim().toLowerCase();
+    const latest = new Map<string, AnimalCard>();
+    captures.forEach((c) => {
+      const prev = latest.get(key(c));
+      if (!prev || new Date(c.discoveredAt).getTime() > new Date(prev.discoveredAt).getTime()) latest.set(key(c), c);
+    });
+    const seen = new Set<string>();
+    const out: AnimalCard[] = [];
+    captures.forEach((c) => {
+      const k = key(c);
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push(latest.get(k) || c);
+    });
+    return out;
+  })();
+
   /** Catégories réellement présentes dans la collection de l'explorateur. */
   const categoryData = (() => {
     const counts = new Map<string, number>();
-    captures.forEach((c) => {
+    speciesCards.forEach((c) => {
       const cat = normalizeCategory(c.category || '');
       if (cat) counts.set(cat, (counts.get(cat) ?? 0) + 1);
     });
@@ -228,15 +248,15 @@ const FriendCollectionPage = () => {
   })();
 
   /** Compteurs par rareté et popularité pour la modale de filtres. */
-  const rarityCountData = countByRarity(captures);
+  const rarityCountData = countByRarity(speciesCards);
   const popularityCountData = countByPopularity(
-    captures.map((c) => ({ finders: findersMap.get(c.name.toLowerCase()) ?? 0 })),
+    speciesCards.map((c) => ({ finders: findersMap.get(c.name.toLowerCase()) ?? 0 })),
   );
 
   const activeFilterCount = rarityFilter.length + popularityFilter.length + categoryFilter.length;
 
   const filtered = (() => {
-    const withFinders = captures.map((c) => ({ ...c, finders: findersMap.get(c.name.toLowerCase()) ?? 0 }));
+    const withFinders = speciesCards.map((c) => ({ ...c, finders: findersMap.get(c.name.toLowerCase()) ?? 0 }));
     const list = applySpeciesSortFilter(withFinders, {
       sort,
       rarities: rarityFilter,
@@ -596,7 +616,7 @@ const FriendCollectionPage = () => {
         </SheetContent>
       </Sheet>
 
-      <CardDetailSheet card={selectedCard} open={!!selectedCard} onClose={() => setSelectedCard(null)} />
+      <CardDetailSheet card={selectedCard} open={!!selectedCard} onClose={() => setSelectedCard(null)} ownerId={userId} />
     </main>
   );
 };

@@ -70,6 +70,8 @@ interface Props {
   author?: { id: string; name: string; avatarUrl?: string | null } | null;
   /** Navigation entre les photos d'une même espèce (fournie par le wrapper). */
   photoNav?: PhotoNav;
+  /** Explorateur dont on regroupe les photos (par défaut, le compte connecté). */
+  ownerId?: string;
   /** Captures visibles dans la grille, dans leur ordre de tri. */
 }
 
@@ -1684,7 +1686,7 @@ const CardDetailSheet = (props: Props) => {
   const [photos, setPhotos] = useState<SpeciesPhoto[]>([]);
   const [loadedPhotoSource, setLoadedPhotoSource] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
-  const userId = session?.user?.id;
+  const userId = props.ownerId || session?.user?.id;
   const cardId = card?.id;
   const cardName = card?.name;
   const photoSource = JSON.stringify([userId, cardId, cardName]);
