@@ -18,3 +18,9 @@ Keep SQL `is_bee_group_label` and TS `isBeeGroupLabel` in sync; identification, 
 
 ## Manual tiles get computed rarity
 Outside identify-animal, set new tiles from GBIF observations + IUCN (`hybrid_rarity`); the default common misranks.
+
+## Client-approved captures need a server AI proof
+`guard_capture_insert_status` downgrades client `approved` inserts to `pending_review` unless a recent `capture_validations` AI proof for that owner exists; staff/service keep their status, so forged requests cannot skip moderation.
+
+## Scheduled-job key lives in the database
+Edge functions read it via `_shared/cronSecret.ts` (`internal_cron_secret()`, service-only) and jobs via `internal_function_headers()`; never write it in SQL or code, because migrations are readable.
