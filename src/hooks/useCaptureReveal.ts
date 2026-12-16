@@ -94,5 +94,11 @@ export const useCaptureReveal = (onReveal: (animal: AnimalResult) => void) => {
     setRevealPhase('done');
   }, []);
 
-  return { revealPhase, revealRarity, revealAnimal, triggerReveal, reset, skip, showDetails };
+  /** Retour à la carte déjà révélée (sortie du formulaire « autre espèce ») : ni vibration ni nouvelle révélation. */
+  const resume = useCallback(() => {
+    clear();
+    if (animalRef.current) setRevealPhase('burst');
+  }, []);
+
+  return { revealPhase, revealRarity, revealAnimal, triggerReveal, reset, skip, showDetails, resume };
 };

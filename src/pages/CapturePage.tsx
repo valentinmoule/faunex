@@ -104,6 +104,7 @@ const [manualMode, setManualMode] = useState(false);
   const [photoTakenAt, setPhotoTakenAt] = useState<string | null>(null);
   /** Non-null quand l'utilisateur contexte l'identification IA et demande une vérification humaine. */
   const [disputedResult, setDisputedResult] = useState<AnimalResult | null>(null);
+  const disputedFromDetailsRef = useRef(false);
   const [identifyError, setIdentifyError] = useState<string | null>(null);
   /** Refus explicite de l'IA (représentation, image d'internet, humain) : l'utilisateur
    *  peut malgré tout demander une vérification humaine. */
@@ -140,7 +141,7 @@ const quota = useCaptureQuota(session?.user?.id);
     return messages[Math.floor(Math.random() * messages.length)];
   }, [t]);
 
-  const { revealPhase, revealRarity, revealAnimal, triggerReveal, reset: resetReveal, skip: skipReveal, showDetails: showRevealDetails } =
+  const { revealPhase, revealRarity, revealAnimal, triggerReveal, reset: resetReveal, skip: skipReveal, showDetails: showRevealDetails, resume: resumeReveal } =
     useCaptureReveal(setAnimalResult);
   // Doublon détecté au rangement : la fiche détaillée prend le relais pour comparer les photos.
   useEffect(() => {
@@ -475,9 +476,23 @@ setManualMode(false);
     setManualName('');
     setManualSpecies('');
     setManualDescription('');
+    disputedFromDetailsRef.current = revealPhase === 'done';
     setAnimalResult(null);
     resetReveal();
     setManualMode(true);
+  };
+
+  /** Retour depuis « autre espèce » : on retrouve la capture identifiée telle qu'on l'a quittée, comme après un recadrage annulé. */
+  const cancelVerification = () => {
+    if (!disputedResult) return;
+    setAnimalResult(disputedResult);
+    setDisputedResult(null);
+    setManualMode(false);
+    setManualName('');
+    setManualSpecies('');
+    setManualDescription('');
+    if (disputedFromDetailsRef.current) showRevealDetails();
+    else resumeReveal();
   };
 
   const submitManualRequest = async () => {
@@ -716,7 +731,6 @@ setManualMode(false);
     resetCapture();
   };
 
-  const geoName = manualMode ? moderationLocation({ name: geo.name, coords: geo.coords }, manualLocation).name : geo.name;
 
 
   return (
@@ -872,7 +886,8 @@ setManualMode(false);
         <div className={`relative z-20 flex items-center justify-between px-6 pt-6 ${revealPhase === 'burst' ? 'invisible' : ''}`}>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => navigate('/')}
+              onClick={() => (manualMode && disputedResult && !saving && !manualSubmitting ? cancelVerification() : navigate('/'))}
+              aria-label={t('common.back')}
               className="p-3 rounded-full bg-primary-foreground/10 text-primary-foreground/70"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -903,10 +918,6 @@ setManualMode(false);
                 </span>
               </div>
             )}
-            <div className="flex items-center gap-1.5 bg-primary-foreground/10 rounded-full px-3 py-1.5">
-              <MapPin className="w-3.5 h-3.5 text-primary" />
-              <span className="text-primary-foreground/70 text-xs font-display">{geoName || t('capture.quota.locationPlaceholder')}</span>
-            </div>
           </div>
 
         </div>
