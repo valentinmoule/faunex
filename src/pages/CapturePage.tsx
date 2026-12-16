@@ -1004,22 +1004,26 @@ setManualMode(false);
                 {saving || preparingBestiary ? t('capture.actions.saving') : t('capture.reveal.shelve')}
               </Button>
               <div className="rv-secondary-actions">
-              <Button variant="outline"
-                onClick={() => setCropOpen(true)}
-                disabled={saving || preparingBestiary}
-                className="h-11 px-3 text-xs shrink-0"
-              >
-                <CropIcon className="w-4 h-4" />
-                {t('capture.reveal.crop')}
-              </Button>
-              <button
-                type="button"
-                onClick={requestVerification}
-                disabled={saving || preparingBestiary}
-                className="min-h-11 text-xs font-medium text-primary-foreground/75 underline underline-offset-2 transition-colors hover:text-primary-foreground disabled:opacity-40"
-              >
-                {t('capture.requestVerification')}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setCropOpen(true)}
+                  disabled={saving || preparingBestiary}
+                  aria-label={t('capture.reveal.crop')}
+                  title={t('capture.reveal.crop')}
+                  className="rv-secondary-btn inline-flex h-11 w-11 items-center justify-center rounded-full text-primary-foreground/80 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
+                >
+                  <CropIcon className="h-[18px] w-[18px]" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={requestVerification}
+                  disabled={saving || preparingBestiary}
+                  aria-label={t('capture.requestVerification')}
+                  title={t('capture.requestVerification')}
+                  className="rv-secondary-btn inline-flex h-11 w-11 items-center justify-center rounded-full text-primary-foreground/80 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
+                >
+                  <PenLine className="h-[18px] w-[18px]" aria-hidden />
+                </button>
               </div>
             </>
           ) : null}
