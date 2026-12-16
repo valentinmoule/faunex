@@ -12,6 +12,7 @@ import { categoryLabel } from '@/lib/bestiary';
 import { MapPin, Leaf, UtensilsCrossed, Shield, Sparkles, Heart, MessageCircle, Send, PawPrint, Bird, Fish, Bug, Turtle, Shell, Snail, Waves, Lock, Camera, Pencil, Calendar, StickyNote, Users, ImagePlus, type LucideIcon } from 'lucide-react';
 import { FrogIcon } from '@/components/icons/FrogIcon';
 import { SpiderIcon } from '@/components/icons/SpiderIcon';
+import { fetchCaptureComments } from '@/lib/captureComments';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import HolographicCard from '@/components/HolographicCard';
@@ -604,42 +605,32 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     }
   }, [imageFullscreen]);
 
-  // Lightweight likes fetch — runs in idle time, doesn't block paint
+  // Likes and comment counts start with the sheet: waiting for idle time delayed them behind the opening animation
   useEffect(() => {
     if (!card || !open || !session?.user) return;
     let cancelled = false;
-    const run = async () => {
-      const [myLike, allLikes, commentsCount] = await Promise.all([
-        supabase.from('feed_likes').select('id').eq('user_id', session.user.id).eq('capture_id', card.id).limit(1),
-        supabase.from('feed_likes').select('id', { count: 'exact', head: true }).eq('capture_id', card.id),
-        supabase.from('feed_comments').select('id', { count: 'exact', head: true }).eq('capture_id', card.id),
-      ]);
+    void Promise.all([
+      supabase.from('feed_likes').select('id').eq('user_id', session.user.id).eq('capture_id', card.id).limit(1),
+      supabase.from('feed_likes').select('id', { count: 'exact', head: true }).eq('capture_id', card.id),
+      supabase.from('feed_comments').select('id', { count: 'exact', head: true }).eq('capture_id', card.id),
+    ]).then(([myLike, allLikes, commentsCount]) => {
       if (cancelled) return;
       setLiked(((myLike as any).data || []).length > 0);
       setLikeCount((allLikes as any).count || 0);
       setCommentCount((commentsCount as any).count || 0);
-    };
-    const idle = (window as any).requestIdleCallback?.(run) ?? setTimeout(run, 0);
-    return () => {
-      cancelled = true;
-      (window as any).cancelIdleCallback?.(idle);
-      clearTimeout(idle);
-    };
+    });
+    return () => { cancelled = true; };
   }, [card, open, session]);
 
   // Fetch full comments only when the comments panel is opened
   useEffect(() => {
     if (!card || !open || !showComments) return;
     let cancelled = false;
-    (async () => {
-      const { data } = await supabase.from('feed_comments').select('*').eq('capture_id', card.id).order('created_at', { ascending: true });
-      if (cancelled || !data) return;
-      if (data.length === 0) { setComments([]); setCommentCount(0); return; }
-      const userIds = Array.from(new Set(data.map((c: any) => c.user_id))) as string[];
-      const { data: profiles } = await supabase.from('profiles').select('user_id, display_name, username, avatar_url').in('user_id', userIds);
-      const profileMap = new Map((profiles || []).map((p: any) => [p.user_id, p]));
-      if (!cancelled) { setComments(data.map((c: any) => ({ ...c, profile: profileMap.get(c.user_id) }))); setCommentCount(data.length); }
-    })();
+    void fetchCaptureComments(card.id).then(rows => {
+      if (cancelled || !rows) return;
+      setComments(rows);
+      setCommentCount(rows.length);
+    });
     return () => { cancelled = true; };
   }, [card, open, showComments]);
 
@@ -668,14 +659,10 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     if (!error) {
       notifyCaptureInteraction(card.id, session.user.id, 'comment', savedComment?.id);
       setNewComment('');
-      // Refetch comments
-      const { data } = await supabase.from('feed_comments').select('*').eq('capture_id', card.id).order('created_at', { ascending: true });
-      if (data && data.length > 0) {
-        const userIds = Array.from(new Set(data.map((c: any) => c.user_id))) as string[];
-        const { data: profiles } = await supabase.from('profiles').select('user_id, display_name, username, avatar_url').in('user_id', userIds);
-        const profileMap = new Map((profiles || []).map((p: any) => [p.user_id, p]));
-        setComments(data.map((c: any) => ({ ...c, profile: profileMap.get(c.user_id) })));
-        setCommentCount(data.length);
+      const rows = await fetchCaptureComments(card.id);
+      if (rows && rows.length > 0) {
+        setComments(rows);
+        setCommentCount(rows.length);
       }
     }
     setSubmitting(false);

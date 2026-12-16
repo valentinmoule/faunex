@@ -10,6 +10,7 @@ import { Search, Bell, Heart, MessageCircle, Send, UserPlus, UserCheck, X, Users
 import ConfirmDialog from '@/components/ConfirmDialog';
 import CardDetailSheet from '@/components/CardDetailSheet';
 import { type AnimalCard, type Rarity } from '@/data/mockData';
+import { fetchCaptureComments } from '@/lib/captureComments';
 import { supabase } from '@/integrations/supabase/client';
 import { thumbUrl, avatarThumbUrl } from '@/lib/imageUrl';
 import { useAuth } from '@/contexts/AuthContext';
@@ -214,13 +215,7 @@ const ExplorersPage = () => {
 
   const loadComments = useCallback(async (captureId: string) => {
     setLoadingComments(true);
-    const { data } = await supabase.from('feed_comments').select('*').eq('capture_id', captureId).order('created_at', { ascending: true });
-    if (data && data.length > 0) {
-      const uids = [...new Set(data.map((c: any) => c.user_id))];
-      const { data: profiles } = await supabase.from('profiles').select('user_id, display_name, username, avatar_url').in('user_id', uids);
-      const pm = new Map((profiles || []).map((p: any) => [p.user_id, p]));
-      setComments(data.map((c: any) => ({ ...c, profile: pm.get(c.user_id) || undefined })));
-    } else { setComments([]); }
+    setComments((await fetchCaptureComments(captureId)) ?? []);
     setLoadingComments(false);
   }, []);
 

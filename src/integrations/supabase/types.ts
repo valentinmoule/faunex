@@ -3890,6 +3890,19 @@ export type Database = {
         Returns: string
       }
       canonical_animal_name: { Args: { p_name: string }; Returns: string }
+      capture_comments: {
+        Args: { p_capture_id: string }
+        Returns: {
+          avatar_url: string
+          capture_id: string
+          content: string
+          created_at: string
+          display_name: string
+          id: string
+          user_id: string
+          username: string
+        }[]
+      }
       capture_milestones: {
         Args: { capture_ids: string[] }
         Returns: {
