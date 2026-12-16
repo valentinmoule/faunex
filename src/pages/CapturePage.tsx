@@ -1020,9 +1020,10 @@ setManualMode(false);
                   disabled={saving || preparingBestiary}
                   aria-label={t('capture.requestVerification')}
                   title={t('capture.requestVerification')}
-                  className="rv-secondary-btn inline-flex h-11 w-11 items-center justify-center rounded-full text-primary-foreground/80 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
+                  className="rv-secondary-btn inline-flex h-11 items-center justify-center gap-2 rounded-full pl-3.5 pr-4 text-xs font-semibold text-primary-foreground/85 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
                 >
-                  <PenLine className="h-[18px] w-[18px]" aria-hidden />
+                  <PenLine className="h-[18px] w-[18px] shrink-0" aria-hidden />
+                  <span className="whitespace-nowrap">{t('capture.reveal.otherSpeciesShort')}</span>
                 </button>
               </div>
             </>

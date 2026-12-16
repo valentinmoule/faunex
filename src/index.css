@@ -3998,7 +3998,7 @@ html.is-native-android body {
 .rv-discovery-bubble.detail-funfact { flex: 1; min-width: 0; max-height: min(120px, 100%); overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; border-radius: 16px 16px 16px 3px; text-align: left; box-shadow: 0 4px 16px hsl(var(--primary) / 0.12); }
 .rv-discovery::after { content: ''; position: absolute; top: calc(50% - 5px); left: 49px; width: 10px; height: 10px; background: hsl(var(--card)); transform: rotate(45deg); }
 .rv-secondary-actions { display: flex; align-items: center; justify-content: center; gap: 14px; }
-/* Actions secondaires de la révélation : deux pastilles d'icône, le libellé reste dans l'accessibilité. */
+/* Actions secondaires de la révélation : Recadrer en pastille d'icône, « Autre espèce » en pastille icône + étiquette courte. */
 .rv-secondary-btn { background: hsl(0 0% 100% / 0.10); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .rv-secondary-btn:hover { background: hsl(0 0% 100% / 0.18); }
 @media (max-width: 600px) {

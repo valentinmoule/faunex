@@ -128,6 +128,7 @@
     "requestVerification": "Suggest another species",
     "reveal": {
       "shelve": "Add to my Faunex",
+      "otherSpeciesShort": "Other species",
       "crop": "Crop"
     },
     "technicalFailure": {
