@@ -1003,10 +1003,11 @@ setManualMode(false);
                 {saving || preparingBestiary ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                 {saving || preparingBestiary ? t('capture.actions.saving') : t('capture.reveal.shelve')}
               </Button>
+              <div className="rv-secondary-actions">
               <Button variant="outline"
                 onClick={() => setCropOpen(true)}
                 disabled={saving || preparingBestiary}
-                className="w-full h-12 text-sm"
+                className="h-11 px-3 text-xs shrink-0"
               >
                 <CropIcon className="w-4 h-4" />
                 {t('capture.reveal.crop')}
@@ -1015,10 +1016,11 @@ setManualMode(false);
                 type="button"
                 onClick={requestVerification}
                 disabled={saving || preparingBestiary}
-                className="mx-auto mt-1 text-xs font-medium text-primary-foreground/75 underline underline-offset-2 transition-colors hover:text-primary-foreground disabled:opacity-40"
+                className="min-h-11 text-xs font-medium text-primary-foreground/75 underline underline-offset-2 transition-colors hover:text-primary-foreground disabled:opacity-40"
               >
                 {t('capture.requestVerification')}
               </button>
+              </div>
             </>
           ) : null}
         />

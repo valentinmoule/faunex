@@ -231,10 +231,8 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onClose, stats, act
           <aside className="rv-discovery" aria-label={t('capture.detail.didYouKnow')}>
             <img src={foxScratch} alt="" aria-hidden className="rv-discovery-fox" />
             <div className="detail-funfact rv-discovery-bubble">
-              <h3 className="relative font-display text-xs font-bold text-primary">
-                {t('capture.detail.didYouKnow')}
-              </h3>
-              <p className="relative mt-1.5 text-sm font-medium leading-relaxed text-foreground">
+              <p className="relative text-[13px] font-medium leading-snug text-foreground">
+                <strong className="font-bold text-primary">{t('capture.detail.didYouKnow')}</strong>{' '}
                 {discoveryFact}
               </p>
             </div>
