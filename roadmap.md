@@ -118,3 +118,5 @@
 - [ ] Reste des fiches familles/genres : autres photos non examinées ; poursuivre par lots après bilan au propriétaire.
 
 - [x] Abeille noire : fiche conservée, fiche canarienne regroupée selon le choix du propriétaire ; une photo transférée, quatre photos conservées, XP/niveaux inchangés et redirection relus en base. Taxons distincts conservés ; interface non vérifiée.
+
+- [x] Révélation : anecdote existante FR/EN dans une bulle du renard après le retournement ; huit tests passants, affichage simulé sur ordinateur et téléphone (390×844, 360×640), texte long défilable et actions/fermeture accessibles. Nouvelle identification réelle et téléphone natif non testés.

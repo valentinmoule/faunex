@@ -61,6 +61,7 @@ const CapturePage = () => {
     name: animalResult.animal_name,
     scientificName: animalResult.scientific_name,
     description: animalResult.description,
+    funFact: animalResult.fun_fact,
   } : null);
   const [saved, setSaved] = useState(false);
   const [preparingBestiary, setPreparingBestiary] = useState(false);
@@ -970,6 +971,7 @@ setManualMode(false);
           phase={revealPhase}
           rarity={revealRarity}
           animal={revealAnimal}
+          funFact={localizedFacts.funFact || revealAnimal?.fun_fact}
           photo={capturedPhoto}
           speciesNumber={revealSpeciesNumber}
           category={animalResult?.category}

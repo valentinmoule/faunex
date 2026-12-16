@@ -3990,7 +3990,19 @@ html.is-native-android body {
 .rv-backdrop { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, hsl(var(--rv-glow) / 0.35) 0%, hsl(215 30% 6% / 0.92) 55%, hsl(215 30% 4% / 0.97) 100%); animation: rv-fade-in 300ms ease-out both; }
 .rv-backdrop.is-burst { animation: rv-backdrop-pulse 900ms ease-out both; }
 .rv-center { position: absolute; left: 50%; top: 42%; width: 0; height: 0; pointer-events: none; }
-.rv-content { position: relative; z-index: 3; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; text-align: center; }
+.rv-content { position: relative; z-index: 3; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: center; justify-content: safe center; padding: 56px 24px 12px; text-align: center; }
+.rv-content > * { flex-shrink: 0; }
+.rv-discovery { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 372px; margin-top: 18px; animation: rv-rise 460ms ease-out 720ms both; }
+.rv-discovery-fox { width: 68px; height: 82px; object-fit: contain; flex-shrink: 0; }
+.rv-discovery-bubble.detail-funfact { flex: 1; min-width: 0; padding: 14px 16px; border-radius: 18px 18px 18px 4px; text-align: left; box-shadow: 0 6px 24px hsl(var(--primary) / 0.15); }
+@media (max-height: 740px) {
+  .rv-content { padding-top: 50px; }
+  .rv-content .rv-card-slot { width: 148px; height: 196px; }
+  .rv-content .rv-texts { margin-top: 12px; }
+  .rv-content .rv-name { font-size: 25px; }
+  .rv-content .rv-discovery { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .rv-discovery { animation: none; } }
 .rv-stats { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; font-size: 13px; font-weight: 600; color: hsl(0 0% 100% / 0.82); animation: rv-rise 520ms ease-out 780ms both; }
 .rv-stats svg { width: 14px; height: 14px; color: hsl(var(--rv-glow)); }
 .rv-actions { position: relative; z-index: 6; flex: 0 0 auto; width: 100%; max-width: 420px; margin: 0 auto; padding: 8px 24px max(22px, calc(env(safe-area-inset-bottom) + 14px)); display: flex; flex-direction: column; align-items: stretch; gap: 10px; opacity: 0; transform: translateY(14px); pointer-events: none; }

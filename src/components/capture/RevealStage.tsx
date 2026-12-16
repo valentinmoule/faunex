@@ -10,6 +10,7 @@ import type { AnimalResult } from '@/types/capture';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import type { RevealPhase } from '@/hooks/useCaptureReveal';
 import { revealTimings } from '@/hooks/useCaptureReveal';
+import { foxScratch } from '@/assets/mascot';
 
 type Finish = 'plain' | 'gold' | 'iridescent';
 
@@ -50,6 +51,8 @@ interface Props {
   speciesNumber?: number | null;
   /** Grande famille de l'espèce, affichée à côté du numéro. */
   category?: string | null;
+  /** Anecdote déjà localisée par CapturePage, sans nouvel appel d'identification. */
+  funFact?: string | null;
 }
 
 /**
@@ -57,12 +60,13 @@ interface Props {
  * puis se retourne dans un flash avec onde de choc, confettis et rayons.
  * Intensité proportionnelle au rang de rareté (0 → 7). Uniquement transform/opacity.
  */
-const RevealStage = ({ phase, rarity, animal, photo, onSkip, onClose, stats, actions, speciesNumber, category }: Props) => {
+const RevealStage = ({ phase, rarity, animal, photo, onSkip, onClose, stats, actions, speciesNumber, category, funFact }: Props) => {
   const { t } = useTranslation();
   const { speciesName } = useSpeciesName();
   const rank = RARITY_RANK[rarity] ?? 0;
   const finish = revealFinish(rarity);
   const timings = revealTimings(rarity);
+  const discoveryFact = (funFact ?? animal?.fun_fact)?.trim();
 
   const confetti = useMemo(() => {
     const rnd = seeded(97 + rank * 13);
@@ -222,6 +226,19 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onClose, stats, act
               {stats && <div className="rv-stats">{stats}</div>}
             </div>
           )
+        )}
+        {phase === 'burst' && animal && discoveryFact && (
+          <aside className="rv-discovery" aria-label={t('capture.detail.didYouKnow')}>
+            <img src={foxScratch} alt="" aria-hidden className="rv-discovery-fox" />
+            <div className="detail-funfact rv-discovery-bubble">
+              <h3 className="relative font-display text-xs font-bold text-primary">
+                {t('capture.detail.didYouKnow')}
+              </h3>
+              <p className="relative mt-1.5 text-sm font-medium leading-relaxed text-foreground">
+                {discoveryFact}
+              </p>
+            </div>
+          </aside>
         )}
       </div>
 
