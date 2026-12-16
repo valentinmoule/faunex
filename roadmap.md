@@ -116,3 +116,5 @@
 - [ ] Quatre espèces du deuxième lot sans fiche : Jekelius intermedius, Cryptorhynchus lapathi, Scarabaeus laticollis, Rhacocleis germanica — ajout en attente de vérification des identités et raretés GBIF/UICN.
 - [ ] 567 autres photos du deuxième lot restent en place, dont deux erreurs d'analyse ; blocage : identité insuffisante, jamais de référence par défaut.
 - [ ] Reste des fiches familles/genres : autres photos non examinées ; poursuivre par lots après bilan au propriétaire.
+
+- [x] Abeille noire : fiche conservée, fiche canarienne regroupée selon le choix du propriétaire ; une photo transférée, quatre photos conservées, XP/niveaux inchangés et redirection relus en base. Taxons distincts conservés ; interface non vérifiée.
