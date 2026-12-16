@@ -123,14 +123,14 @@ export default function CropPhotoDialog({ photo, onCancel, onDone }: Props) {
           className="w-full accent-primary"
           aria-label={t('capture.crop.zoom')}
         />
-        <button
+        <Button
           onClick={confirm}
           disabled={!area || busy}
-          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-full bg-primary text-primary-foreground font-display text-sm font-semibold disabled:opacity-50"
+          className="w-full h-12 text-sm"
         >
           {busy && <Loader2 className="w-4 h-4 animate-spin" />}
           {t('capture.crop.apply')}
-        </button>
+        </Button>
       </div>
     </div>,
     document.querySelector<HTMLElement>('[role="dialog"]:not([data-crop])') ?? document.body,

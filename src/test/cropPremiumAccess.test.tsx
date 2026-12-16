@@ -31,4 +31,10 @@ describe('Premium photo cropping', () => {
     expect(screen.queryByTestId('crop-editor')).toBeNull();
     expect(screen.queryByRole('button', { name: 'capture.explorerPhotos.premiumCta' })).toBeNull();
   });
+  it('validates the crop with the current relief button style', () => {
+    state.isPremium = true;
+    render(<CropPhotoDialog photo="photo.jpg" onDone={vi.fn()} onCancel={vi.fn()} />);
+    const apply = screen.getByRole('button', { name: 'capture.crop.apply' });
+    expect(apply).toHaveClass('game-button');
+  });
 });
