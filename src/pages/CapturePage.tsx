@@ -868,7 +868,8 @@ setManualMode(false);
         )}
 
         {/* Top controls */}
-        <div className="relative z-20 flex items-center justify-between px-6 pt-6">
+        {/* Masqué pendant la révélation : la croix occupe ce coin, les pastilles apparaîtraient dessous. */}
+        <div className={`relative z-20 flex items-center justify-between px-6 pt-6 ${revealPhase === 'burst' ? 'invisible' : ''}`}>
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/')}
@@ -1010,9 +1011,10 @@ setManualMode(false);
                   disabled={saving || preparingBestiary}
                   aria-label={t('capture.reveal.crop')}
                   title={t('capture.reveal.crop')}
-                  className="rv-secondary-btn inline-flex h-11 w-11 items-center justify-center rounded-full text-primary-foreground/80 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
+                  className="rv-secondary-btn inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-xs font-semibold text-primary-foreground/85 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
                 >
-                  <CropIcon className="h-[18px] w-[18px]" aria-hidden />
+                  <CropIcon className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="truncate">{t('capture.reveal.crop')}</span>
                 </button>
                 <button
                   type="button"
@@ -1020,10 +1022,10 @@ setManualMode(false);
                   disabled={saving || preparingBestiary}
                   aria-label={t('capture.requestVerification')}
                   title={t('capture.requestVerification')}
-                  className="rv-secondary-btn inline-flex h-11 items-center justify-center gap-2 rounded-full pl-3.5 pr-4 text-xs font-semibold text-primary-foreground/85 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
+                  className="rv-secondary-btn inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-xs font-semibold text-primary-foreground/85 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
                 >
-                  <PenLine className="h-[18px] w-[18px] shrink-0" aria-hidden />
-                  <span className="whitespace-nowrap">{t('capture.reveal.otherSpeciesShort')}</span>
+                  <PenLine className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="truncate">{t('capture.reveal.otherSpeciesShort')}</span>
                 </button>
               </div>
             </>
