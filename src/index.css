@@ -3997,10 +3997,11 @@ html.is-native-android body {
 .rv-discovery-fox { width: 44px; height: 54px; object-fit: contain; flex-shrink: 0; }
 .rv-discovery-bubble.detail-funfact { flex: 1; min-width: 0; max-height: min(120px, 100%); overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; border-radius: 16px 16px 16px 3px; text-align: left; box-shadow: 0 4px 16px hsl(var(--primary) / 0.12); }
 .rv-discovery::after { content: ''; position: absolute; top: calc(50% - 5px); left: 49px; width: 10px; height: 10px; background: hsl(var(--card)); transform: rotate(45deg); }
-.rv-secondary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
-/* Actions secondaires de la révélation : deux pastilles jumelles de même largeur, icône + étiquette courte. */
-.rv-secondary-btn { background: hsl(0 0% 100% / 0.10); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.rv-secondary-btn:hover { background: hsl(0 0% 100% / 0.18); }
+/* Photo révélée cliquable : recadrage direct, avec un petit repère discret dans le coin. */
+.rv-card-front { position: relative; }
+.rv-card-crop { position: absolute; inset: 0; z-index: 3; border-radius: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rv-card-crop:active { background: hsl(0 0% 100% / 0.08); }
+.rv-card-crop-hint { position: absolute; right: 13px; bottom: 13px; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 9999px; background: hsl(0 0% 0% / 0.45); color: hsl(0 0% 100% / 0.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 @media (max-width: 600px) {
   .rv-content .rv-card-slot { width: 182px; height: 242px; }
   .rv-content .rv-texts { margin-top: 12px; }

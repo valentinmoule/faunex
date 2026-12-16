@@ -988,6 +988,7 @@ setManualMode(false);
           speciesNumber={revealSpeciesNumber}
           category={animalResult?.category}
           onSkip={skipReveal}
+          onPhotoClick={animalResult && !identifying && !saving && !preparingBestiary ? () => setCropOpen(true) : undefined}
           onClose={animalResult && !identifying && !saving && !preparingBestiary ? () => navigate('/home') : undefined}
           stats={animalResult && (typeof animalResult.confidence === 'number' || speciesFinders !== undefined) ? (
             <>
@@ -1015,30 +1016,15 @@ setManualMode(false);
                 {saving || preparingBestiary ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                 {saving || preparingBestiary ? t('capture.actions.saving') : t('capture.reveal.shelve')}
               </Button>
-              <div className="rv-secondary-actions">
-                <button
-                  type="button"
-                  onClick={() => setCropOpen(true)}
-                  disabled={saving || preparingBestiary}
-                  aria-label={t('capture.reveal.crop')}
-                  title={t('capture.reveal.crop')}
-                  className="rv-secondary-btn inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-xs font-semibold text-primary-foreground/85 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
-                >
-                  <CropIcon className="h-4 w-4 shrink-0" aria-hidden />
-                  <span className="truncate">{t('capture.reveal.crop')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={requestVerification}
-                  disabled={saving || preparingBestiary}
-                  aria-label={t('capture.requestVerification')}
-                  title={t('capture.requestVerification')}
-                  className="rv-secondary-btn inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-xs font-semibold text-primary-foreground/85 transition-colors hover:text-primary-foreground active:scale-95 disabled:opacity-40"
-                >
-                  <PenLine className="h-4 w-4 shrink-0" aria-hidden />
-                  <span className="truncate">{t('capture.reveal.otherSpeciesShort')}</span>
-                </button>
-              </div>
+              <Button
+                variant="outline"
+                onClick={requestVerification}
+                disabled={saving || preparingBestiary}
+                className="rv-other-species w-full h-12 text-sm"
+              >
+                <PenLine className="w-4 h-4" />
+                {t('capture.requestVerification')}
+              </Button>
             </>
           ) : null}
         />

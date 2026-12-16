@@ -1,7 +1,7 @@
 import { memo, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { X, Crop } from 'lucide-react';
 import { type Rarity, RARITY_RANK } from '@/data/mockData';
 import { rarityTileBorder } from '@/lib/bestiary';
 import { RarityBadge } from '@/components/RarityBadge';
@@ -40,6 +40,8 @@ interface Props {
   animal: AnimalResult | null;
   photo: string | null;
   onSkip: () => void;
+  /** Clic sur la photo révélée : ouvre le recadrage. */
+  onPhotoClick?: () => void;
   /** Quitter la révélation sans ranger ni corriger la capture. */
   onClose?: () => void;
   /** Ligne d'infos sous le nom (confiance, nombre d'explorateurs). */
@@ -60,7 +62,7 @@ interface Props {
  * puis se retourne dans un flash avec onde de choc, confettis et rayons.
  * Intensité proportionnelle au rang de rareté (0 → 7). Uniquement transform/opacity.
  */
-const RevealStage = ({ phase, rarity, animal, photo, onSkip, onClose, stats, actions, speciesNumber, category, funFact }: Props) => {
+const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClose, stats, actions, speciesNumber, category, funFact }: Props) => {
   const { t } = useTranslation();
   const { speciesName } = useSpeciesName();
   const rank = RARITY_RANK[rarity] ?? 0;
@@ -204,6 +206,11 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onClose, stats, act
                 {photo && <img src={photo} alt="" />}
                 {rank >= 3 && <span className="rv-shine" />}
               </div>
+              {phase === 'burst' && onPhotoClick && (
+                <button type="button" onClick={onPhotoClick} aria-label={t('capture.reveal.crop')} className="rv-card-crop">
+                  <span className="rv-card-crop-hint" aria-hidden><Crop className="h-3.5 w-3.5" /></span>
+                </button>
+              )}
             </div>
           )}
           {phase === 'burst' && (

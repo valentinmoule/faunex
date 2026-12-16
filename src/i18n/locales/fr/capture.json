@@ -128,7 +128,6 @@
     "requestVerification": "Proposer une autre espèce",
     "reveal": {
       "shelve": "Ranger dans mon Faunex",
-      "otherSpeciesShort": "Autre espèce",
       "crop": "Recadrer"
     },
     "technicalFailure": {
