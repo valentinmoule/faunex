@@ -120,3 +120,6 @@
 - [x] Abeille noire : fiche conservée, fiche canarienne regroupée selon le choix du propriétaire ; une photo transférée, quatre photos conservées, XP/niveaux inchangés et redirection relus en base. Taxons distincts conservés ; interface non vérifiée.
 
 - [x] Révélation : anecdote existante FR/EN dans une bulle du renard après le retournement ; huit tests passants, affichage simulé sur ordinateur et téléphone (390×844, 360×640), texte long défilable et actions/fermeture accessibles. Nouvelle identification réelle et téléphone natif non testés.
+
+## Boosters grand public (2026-12-17)
+- [x] « Safari de Canapé » (niveau 6) et « Aventurier du Bitume » (niveau 8) ajoutés avec illustration ; paliers suivants décalés (10, 12, 14, 17, 21, 25, 30, 35). Ordre, compteurs x/6, +220 XP et sceaux vérifiés connecté à 411×776.

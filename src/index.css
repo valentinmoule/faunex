@@ -4220,6 +4220,10 @@ html.is-native-android body {
 .booster-lettering--mares .booster-lettering-main { font-style: italic; }
 .booster-lettering--foret { --lettering-accent: 83 63% 74%; }
 .booster-lettering--foret .booster-lettering-main { font-family: 'Fraunces', Georgia, serif; text-transform: uppercase; }
+.booster-lettering--canape { --lettering-accent: 36 100% 76%; --lettering-outline: 150 45% 14%; }
+.booster-lettering--canape .booster-lettering-main { font-family: 'Fraunces', Georgia, serif; font-style: italic; }
+.booster-lettering--bitume { --lettering-accent: 28 100% 74%; --lettering-outline: 222 38% 16%; }
+.booster-lettering--bitume .booster-lettering-main { text-transform: uppercase; font-weight: 900; }
 .booster-lettering--ciel { --lettering-accent: 47 100% 77%; --lettering-outline: 203 62% 22%; }
 .booster-lettering--ciel .booster-lettering-main { font-style: italic; text-transform: uppercase; }
 .booster-lettering--sommets { --lettering-accent: 197 90% 79%; --lettering-outline: 204 47% 20%; }
