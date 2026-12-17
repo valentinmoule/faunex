@@ -23,8 +23,8 @@ import { WinnerHoloEffect } from '@/components/social/WinnerHoloEffect';
 import { useContestWinnerCaptures } from '@/hooks/usePhotoContest';
 import { hapticTap } from '@/lib/haptics';
 import { toast } from '@/hooks/use-toast';
-import { Trash2, Share2, Bookmark } from 'lucide-react';
-import OverflowMenu from '@/components/OverflowMenu';
+import { Trash2, Share2, Bookmark, MoreHorizontal } from 'lucide-react';
+import { OverflowMenuSheet, type OverflowMenuItem } from '@/components/OverflowMenu';
 import { useNavigate } from 'react-router-dom';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useSpeciesFavorites } from '@/hooks/useSpeciesFavorites';
@@ -202,7 +202,11 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
   const [confirmSpeciesDelete, setConfirmSpeciesDelete] = useState(false);
   const [deletingSpecies, setDeletingSpecies] = useState(false);
   const speciesDeleteBusy = useRef(false);
-  useEffect(() => { setConfirmSpeciesDelete(false); }, [card?.id, open]);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  useEffect(() => {
+    setConfirmSpeciesDelete(false);
+    setActionsOpen(false);
+  }, [card?.id, open]);
   const handleSpeciesDelete = async () => {
     if (!card || !canDeleteSpecies || speciesDeleteBusy.current) return;
     speciesDeleteBusy.current = true;
@@ -844,18 +848,53 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     ? 'animate-card-appear-rare'
     : '';
 
+  const actionMenuItems: OverflowMenuItem[] = isUncaptured
+    ? [
+        {
+          label: t('species.report.action'),
+          icon: <ScanSearch className="w-5 h-5 text-muted-foreground" />,
+          onSelect: openPhotoCorrection,
+        },
+        ...speciesDeleteItems,
+      ]
+    : [
+        ...(cardImage ? [{
+          label: t('capture.detail.share'),
+          icon: <Share2 className="w-5 h-5 text-muted-foreground" />,
+          onSelect: () => { hapticTap(); handleShare(); },
+        }] : []),
+        ...(session ? [{
+          label: t(isOwner ? 'capture.correction.title' : 'species.report.action'),
+          icon: <ScanSearch className="w-5 h-5 text-muted-foreground" />,
+          onSelect: openPhotoCorrection,
+        }] : []),
+        ...(isOwner && cardImage ? [{
+          label: t('capture.crop.action'),
+          icon: <CropIcon className="w-5 h-5 text-muted-foreground" />,
+          onSelect: openPhotoCrop,
+        }] : []),
+        ...(isOwner ? [
+          {
+            label: t('capture.detail.deleteCapture'),
+            icon: <Trash2 className="w-5 h-5 text-primary" />,
+            onSelect: () => { hapticTap(); setConfirmDelete(true); },
+          },
+        ] : []),
+        ...speciesDeleteItems,
+      ];
+
   return (
     <>
-      <Drawer.Root open={open && !correctionOpen} onOpenChange={(isOpen) => !isOpen && !correctionOpen && !mergeSource && !confirmSpeciesDelete && !deleteInProgressRef.current && onClose()}>
+      <Drawer.Root open={open && !correctionOpen} onOpenChange={(isOpen) => !isOpen && !actionsOpen && !correctionOpen && !mergeSource && !confirmSpeciesDelete && !deleteInProgressRef.current && onClose()}>
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 z-[1300] bg-black/80" />
           <Drawer.Content
             onPointerDownOutside={(event) => {
               // Les fenêtres admin (renommer/fusionner/supprimer) sont hors du tiroir : un clic dedans ne doit pas le fermer.
-              if (confirmDelete || mergeSource || confirmSpeciesDelete || deleteInProgressRef.current) event.preventDefault();
+              if (actionsOpen || confirmDelete || mergeSource || confirmSpeciesDelete || deleteInProgressRef.current) event.preventDefault();
             }}
             onInteractOutside={(event) => {
-              if (confirmDelete || mergeSource || confirmSpeciesDelete || deleteInProgressRef.current) event.preventDefault();
+              if (actionsOpen || confirmDelete || mergeSource || confirmSpeciesDelete || deleteInProgressRef.current) event.preventDefault();
             }}
             className={`fixed inset-x-0 bottom-0 z-[1300] rounded-t-3xl border-0 outline-none overflow-hidden bg-background ${feedView ? 'max-h-[92dvh] flex flex-col' : 'h-[92vh]'}`}
           >
@@ -1019,16 +1058,22 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 >
                   <Bookmark className={`w-6 h-6 transition-all ${cardIsFavorite ? 'fill-chip-favorites text-chip-favorites scale-110' : 'text-muted-foreground group-hover:text-chip-favorites'}`} />
                 </button>
-                <OverflowMenu
-                  label={t('common.moreActions')}
-                  triggerClassName="relative flex items-center py-2.5 before:absolute before:-inset-2.5 before:content-[''] group"
-                  iconClassName="w-6 h-6 text-muted-foreground transition-colors group-hover:text-primary"
-                  items={[{
-                    label: t('species.report.action'),
-                    icon: <ScanSearch className="w-5 h-5 text-muted-foreground" />,
-                    onSelect: openPhotoCorrection,
-                  }, ...speciesDeleteItems]}
-                />
+                <button
+                  type="button"
+                  aria-label={t('common.moreActions')}
+                  aria-haspopup="menu"
+                  aria-expanded={actionsOpen}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    hapticTap();
+                    setActionsOpen(true);
+                  }}
+                  className="relative flex items-center py-2.5 before:absolute before:-inset-2.5 before:content-[''] group"
+                >
+                  <MoreHorizontal className="w-6 h-6 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true" />
+                </button>
               </div>
             )}
 
@@ -1109,38 +1154,22 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                     <ImagePlus className={`w-6 h-6 transition-colors ${savingCover ? 'text-primary/50' : 'text-muted-foreground group-hover:text-primary'}`} />
                   </button>
                 )}
-                {(
-                  <OverflowMenu
-                    label={t('common.moreActions')}
-                    triggerClassName="relative ml-auto flex items-center py-2.5 before:absolute before:-inset-2.5 before:content-[''] group"
-                    iconClassName="w-6 h-6 text-muted-foreground transition-colors group-hover:text-primary"
-                    items={[
-                      ...(cardImage ? [{
-                        label: t('capture.detail.share'),
-                        icon: <Share2 className="w-5 h-5 text-muted-foreground" />,
-                        onSelect: () => { hapticTap(); handleShare(); },
-                      }] : []),
-                      ...(session ? [{
-                        label: t(isOwner ? 'capture.correction.title' : 'species.report.action'),
-                        icon: <ScanSearch className="w-5 h-5 text-muted-foreground" />,
-                        onSelect: openPhotoCorrection,
-                      }] : []),
-                      ...(isOwner && cardImage ? [{
-                        label: t('capture.crop.action'),
-                        icon: <CropIcon className="w-5 h-5 text-muted-foreground" />,
-                        onSelect: openPhotoCrop,
-                      }] : []),
-                      ...(isOwner ? [
-                        {
-                          label: t('capture.detail.deleteCapture'),
-                          icon: <Trash2 className="w-5 h-5 text-primary" />,
-                          onSelect: () => { hapticTap(); setConfirmDelete(true); },
-                        },
-                      ] : []),
-                      ...speciesDeleteItems,
-                    ]}
-                  />
-                )}
+                <button
+                  type="button"
+                  aria-label={t('common.moreActions')}
+                  aria-haspopup="menu"
+                  aria-expanded={actionsOpen}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    hapticTap();
+                    setActionsOpen(true);
+                  }}
+                  className="relative ml-auto flex items-center py-2.5 before:absolute before:-inset-2.5 before:content-[''] group"
+                >
+                  <MoreHorizontal className="w-6 h-6 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden="true" />
+                </button>
                 </div>
               </div>
             )}
@@ -1453,6 +1482,12 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
           </Drawer.Content>
         </Drawer.Portal>
       </Drawer.Root>
+      <OverflowMenuSheet
+        open={actionsOpen}
+        onOpenChange={setActionsOpen}
+        label={t('common.moreActions')}
+        items={actionMenuItems}
+      />
       <CaptureLikesSheet key={card.id} captureId={card.id} open={likesOpen} onClose={() => setLikesOpen(false)} onViewProfile={userId => { setLikesOpen(false); onClose(); navigate(`/explorer/${userId}/collection`); }} />
       <ShareCaptureSheet card={card} open={shareOpen} onClose={() => setShareOpen(false)} isOwner={isOwner} />
 

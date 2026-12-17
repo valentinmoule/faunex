@@ -24,37 +24,35 @@ interface OverflowMenuProps {
   title?: string;
 }
 
+interface OverflowMenuSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  label: string;
+  items: OverflowMenuItem[];
+  title?: string;
+}
+
 /**
- * Bouton « ⋯ » ouvrant une fenêtre basse d'actions (Renommer, Supprimer…),
- * fermable d'un swipe vers le bas. Liste à plat, sans encadré.
- * Le panneau est porté au-dessus des fiches plein écran (z 1400/1401).
+ * Panneau bas d'actions (Partager, Recadrer, Libérer…), fermable d'un swipe vers le bas.
+ * Rendu en frère des fiches plein écran (z 1400/1401) pour ne jamais entrer en conflit
+ * avec le geste de glissement d'un tiroir parent.
  */
-export function OverflowMenu({
+export function OverflowMenuSheet({
+  open,
+  onOpenChange,
   label,
   items,
-  triggerClassName,
-  iconClassName,
   title,
-}: OverflowMenuProps) {
-  const [open, setOpen] = useState(false);
-
+}: OverflowMenuSheetProps) {
   return (
-    <Drawer.Root open={open} onOpenChange={setOpen}>
-      <Drawer.Trigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          className={
-            triggerClassName ??
-            'p-2 rounded-full bg-background/70 backdrop-blur-md border border-border/50 hover:bg-background transition-colors'
-          }
-        >
-          <MoreHorizontal className={iconClassName ?? 'w-4 h-4 text-foreground'} aria-hidden="true" />
-        </button>
-      </Drawer.Trigger>
+    <Drawer.Root open={open} onOpenChange={onOpenChange}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-[1400] bg-foreground/40 backdrop-blur-sm" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-[1401] rounded-t-3xl bg-background pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none">
+        <Drawer.Content
+          aria-describedby={undefined}
+          className="fixed inset-x-0 bottom-0 z-[1401] rounded-t-3xl bg-background pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none"
+        >
+          <Drawer.Title className="sr-only">{title ?? label}</Drawer.Title>
           <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-muted" />
           <div className="px-3 py-3">
             {title && (
@@ -65,8 +63,9 @@ export function OverflowMenu({
                 <li key={item.label}>
                   <button
                     type="button"
+                    role="menuitem"
                     onClick={() => {
-                      setOpen(false);
+                      onOpenChange(false);
                       item.onSelect();
                     }}
                     className={`flex w-full select-none items-center gap-3 px-3 py-3.5 text-left text-[15px] font-display font-medium outline-none transition-colors active:bg-muted ${
@@ -83,6 +82,51 @@ export function OverflowMenu({
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>
+  );
+}
+
+/**
+ * Bouton « ⋯ » ouvrant une fenêtre basse d'actions (Renommer, Supprimer…),
+ * fermable d'un swipe vers le bas. Liste à plat, sans encadré.
+ * Le panneau est porté au-dessus des fiches plein écran (z 1400/1401).
+ */
+export function OverflowMenu({
+  label,
+  items,
+  triggerClassName,
+  iconClassName,
+  title,
+}: OverflowMenuProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onPointerDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
+        className={
+          triggerClassName ??
+          'p-2 rounded-full bg-background/70 backdrop-blur-md border border-border/50 hover:bg-background transition-colors'
+        }
+      >
+        <MoreHorizontal className={iconClassName ?? 'w-4 h-4 text-foreground'} aria-hidden="true" />
+      </button>
+      <OverflowMenuSheet
+        open={open}
+        onOpenChange={setOpen}
+        label={label}
+        items={items}
+        title={title}
+      />
+    </>
   );
 }
 

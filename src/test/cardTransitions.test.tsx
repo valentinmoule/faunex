@@ -59,7 +59,9 @@ vi.mock('@/components/OverflowMenu', () => {
   const Menu = ({ label, items }: { label: string; items: Array<{ label: string; onSelect: () => void }> }) => (
     <div><button type="button" aria-label={label} />{items.map((i) => <button key={i.label} type="button" role="menuitem" onClick={i.onSelect}>{i.label}</button>)}</div>
   );
-  return { default: Menu, OverflowMenu: Menu };
+  const Sheet = ({ open, items }: { open: boolean; items: Array<{ label: string; onSelect: () => void }> }) =>
+    open ? <div>{items.map((i) => <button key={i.label} type="button" role="menuitem" onClick={i.onSelect}>{i.label}</button>)}</div> : null;
+  return { default: Menu, OverflowMenu: Menu, OverflowMenuSheet: Sheet };
 });
 vi.mock('vaul', () => ({ Drawer: {
   Root: ({ children, open }: { children: React.ReactNode; open: boolean }) => open ? <>{children}</> : null,
@@ -86,7 +88,7 @@ afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
 describe('Actions sur une photo précise', () => {
   const openMenuItem = async (name: string) => {
     const buttons = await screen.findAllByRole('button', { name: 'common.moreActions' });
-    fireEvent.keyDown(buttons[buttons.length - 1], { key: 'Enter' });
+    fireEvent.click(buttons[buttons.length - 1]);
     fireEvent.click(await screen.findByRole('menuitem', { name }));
   };
   const renderPhotos = (extraPhoto = false) => {
@@ -188,7 +190,7 @@ describe('Suppression de capture', () => {
     );
     const { container, rerender } = render(sheet(card, true));
     const moreBtn = await screen.findByRole('button', { name: 'common.moreActions' });
-    fireEvent.keyDown(moreBtn, { key: 'Enter' });
+    fireEvent.click(moreBtn);
     fireEvent.click(await screen.findByRole('menuitem', { name: 'capture.detail.deleteCapture' }));
     fireEvent.click(screen.getByRole('button', { name: 'capture.detail.deleteBtn' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
