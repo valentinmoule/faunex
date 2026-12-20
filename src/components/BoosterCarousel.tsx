@@ -5,15 +5,17 @@ import { Children, useCallback, useEffect, useRef, type ReactNode } from 'react'
  * démontage pour y revenir quand l'utilisateur revient d'une collection.
  */
 let rememberedActive = 0;
+let rememberedKey = 'all';
 
 /**
  * Carrousel horizontal de boosters : un sachet centré en grand, les voisins
  * réduits de chaque côté ; défilement au doigt avec aimantation.
  */
-const BoosterCarousel = ({ children }: { children: ReactNode }) => {
+const BoosterCarousel = ({ children, resetKey = 'all' }: { children: ReactNode; resetKey?: string }) => {
   const ref = useRef<HTMLDivElement>(null);
+  const previousKey = useRef(resetKey);
   const items = Children.toArray(children);
-  const activeRef = useRef(Math.min(rememberedActive, items.length - 1));
+  const activeRef = useRef(rememberedKey === resetKey ? Math.min(rememberedActive, items.length - 1) : 0);
 
   const update = useCallback(() => {
     const el = ref.current;
@@ -65,8 +67,17 @@ const BoosterCarousel = ({ children }: { children: ReactNode }) => {
   // Retour d'une collection : replacer le carrousel sur le dernier sachet centré.
   const restoredRef = useRef(false);
   useEffect(() => {
+    if (previousKey.current === resetKey) return;
+    previousKey.current = resetKey;
+    rememberedActive = 0;
+    activeRef.current = 0;
+    restoredRef.current = true;
+    if (ref.current) ref.current.scrollLeft = 0;
+    update();
+  }, [resetKey, update]);
+  useEffect(() => {
     const el = ref.current;
-    if (!el || restoredRef.current || rememberedActive <= 0 || rememberedActive >= items.length) return;
+    if (!el || restoredRef.current || rememberedKey !== resetKey || rememberedActive <= 0 || rememberedActive >= items.length) return;
     restoredRef.current = true;
     const raf = requestAnimationFrame(() =>
       requestAnimationFrame(() => {
@@ -76,10 +87,10 @@ const BoosterCarousel = ({ children }: { children: ReactNode }) => {
       }),
     );
     return () => cancelAnimationFrame(raf);
-  }, [items.length]);
+  }, [items.length, resetKey]);
 
   // Mémorise la position au démontage (ouverture d'une collection, autre onglet…).
-  useEffect(() => () => { rememberedActive = activeRef.current; }, []);
+  useEffect(() => () => { rememberedActive = activeRef.current; rememberedKey = previousKey.current; }, []);
 
   // Glisser à la souris (Chrome desktop) : le défilement natif ne répond qu'au tactile.
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);

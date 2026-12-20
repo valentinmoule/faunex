@@ -42,6 +42,13 @@ const renderCarousel = () => {
 };
 
 describe('clic sur un sachet voisin du carrousel de collections', () => {
+  it('returns to the first booster when the filter changes', () => {
+    const { rerender } = render(<BoosterCarousel resetKey="all"><button>A</button><button>B</button></BoosterCarousel>);
+    const track = screen.getByText('A').closest('.booster-carousel')!.firstElementChild as HTMLElement;
+    track.scrollLeft = 300;
+    rerender(<BoosterCarousel resetKey="inProgress"><button>A</button><button>B</button></BoosterCarousel>);
+    expect(track.scrollLeft).toBe(0);
+  });
   it('ouvre la collection quand on clique à la souris', () => {
     const { openSecond, track } = renderCarousel();
     fire(track, 'pointerdown', { pointerType: 'mouse', button: 0, clientX: 300 });

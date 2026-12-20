@@ -130,6 +130,14 @@
       "seeSpecies_other": "Voir {{count}} espèces"
     },
     "collections": {
+      "filterLabel": "Filtrer les collections",
+      "filters": { "all": "Toutes", "inProgress": "En cours", "notStarted": "À commencer", "completed": "Terminées" },
+      "filterEmpty": {
+        "all": "Aucune collection disponible pour le moment.",
+        "inProgress": "Aucune collection en cours. Découvre un animal pour commencer !",
+        "notStarted": "Tu as déjà commencé toutes tes collections débloquées !",
+        "completed": "Aucune collection terminée pour le moment. Continue d'explorer !"
+      },
       "favorites": "Favoris",
       "favoritesEmpty": "Touche le marque-page d'une de tes captures pour l'ajouter ici.",
       "add": "Ajouter",

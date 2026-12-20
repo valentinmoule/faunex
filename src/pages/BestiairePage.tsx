@@ -85,6 +85,7 @@ import MapPage from '@/pages/MapPage';
 import FaunexAchievements from '@/components/FaunexAchievements';
 import CollectionTile from '@/components/CollectionTile';
 import BoosterCarousel from '@/components/BoosterCarousel';
+import { COLLECTION_FILTERS, matchesCollectionFilter, parseCollectionFilter } from '@/lib/collectionProgress';
 import BinderGrid from '@/components/BinderGrid';
 import { useFavorites } from '@/hooks/useFavorites';
 import CategoryChipRow, { CHIP_ALL, CHIP_FAVORITES, Chip as RoundChip } from '@/components/CategoryChipRow';
@@ -250,6 +251,7 @@ const BestiairePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const collectionFilter = parseCollectionFilter(searchParams.get('collectionFilter'));
   // Collection vit entièrement sur /home : l'onglet actif (Captures,
   // Bestiaire, Collections) dépend du paramètre d'adresse, pas de la route,
   // pour que la bascule entre onglets ne recharge jamais la page.
@@ -359,7 +361,12 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     setSelectedCollectionKey(null);
     setSelectedCustomId(null);
     setSelectedZoneId(null);
-    setSearchParams(next === 'mine' ? {} : { tab: next }, { replace: true });
+    setSearchParams(previous => {
+      const params = new URLSearchParams(next === 'mine' ? {} : { tab: next });
+      const filter = previous.get('collectionFilter');
+      if (filter) params.set('collectionFilter', filter);
+      return params;
+    }, { replace: true });
   }, [setSearchParams]);
 
   // Onglets Collection : tout vit sur /home, la bascule change juste la vue
@@ -723,6 +730,8 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     () => [...themedEntries].sort((a, b) => a.minLevel - b.minLevel),
     [themedEntries],
   );
+  const filteredBoosters = boosterEntries.filter(b => matchesCollectionFilter(collectionFilter, b.captured, b.total, !isBoosterUnlocked(b.minLevel, explorerLevel)));
+  const filteredAdvent = visibleAdvent.filter(c => matchesCollectionFilter(collectionFilter, adventDays(c.id), 24));
 
   // Pastille de l'onglet Collections : booster débloqué jamais vu, ou récompense à récupérer.
   const seenKey = levelUid ? `faunex:seen-boosters:${levelUid}` : null;
@@ -2289,14 +2298,31 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
 
           {viewMode === 'collections' && (
             <section className="flex h-[calc(100dvh-243px-env(safe-area-inset-bottom))] flex-col gap-4 overflow-hidden">
-
-              <BoosterCarousel>
-                {visibleAdvent.map(c => {
+              <div role="group" aria-label={t('bestiary.collections.filterLabel')} className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto px-0.5 pb-1">
+                {COLLECTION_FILTERS.map(filter => (
+                  <Button key={filter} variant="ghost" aria-pressed={collectionFilter === filter}
+                    className="game-chip h-9 shrink-0 px-2 text-[11px] sm:px-3 sm:text-xs"
+                    onClick={() => setSearchParams(previous => {
+                      const next = new URLSearchParams(previous);
+                      if (filter === 'all') next.delete('collectionFilter');
+                      else next.set('collectionFilter', filter);
+                      return next;
+                    }, { replace: true })}>
+                    {t(`bestiary.collections.filters.${filter}`)}
+                  </Button>
+                ))}
+              </div>
+              {filteredBoosters.length + filteredAdvent.length === 0 ? (
+                <div role="status" className="flex min-h-0 flex-1 items-center justify-center px-6 text-center text-sm text-muted-foreground">
+                  {t(`bestiary.collections.filterEmpty.${collectionFilter}`)}
+                </div>
+              ) : <BoosterCarousel resetKey={collectionFilter}>
+                {filteredAdvent.map(c => {
                   const open = () => navigate(`/advent/${c.id}`);
                   return <CollectionTile key={c.id} title={themeTitle(c, i18n.language)} event image={adventCover} overlay={getCollectionArt('advent').overlay} captured={adventDays(c.id)} total={24} complete={adventDays(c.id) >= 24} claimed={false} claiming={claimingAdvent === c.id} xp={ADVENT_COMPLETION_XP} onClaim={() => claimAdvent(c.id, themeTitle(c, i18n.language))} onOpen={open} />;
                 })}
                 {/* Boosters Faunex débloqués au fil des niveaux ; les scellés restent visibles */}
-                {boosterEntries.map(({ group, total, captured, cover, minLevel }) => {
+                {filteredBoosters.map(({ group, total, captured, cover, minLevel }) => {
                   const art = getCollectionArt(group.key, group.label);
                   const rewardId = `${COLLECTION_REWARD_PREFIX}${group.key}`;
                   const xp = collectionRewardXp(total);
@@ -2321,7 +2347,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
                     />
                   );
                 })}
-              </BoosterCarousel>
+              </BoosterCarousel>}
             </section>
           )}
 
