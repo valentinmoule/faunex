@@ -131,11 +131,10 @@
     },
     "collections": {
       "filterLabel": "Filtrer les collections",
-      "filters": { "all": "Toutes", "inProgress": "En cours", "notStarted": "À commencer", "completed": "Terminées" },
+      "filters": { "all": "Toutes", "inProgress": "En cours", "completed": "Terminées" },
       "filterEmpty": {
         "all": "Aucune collection disponible pour le moment.",
-        "inProgress": "Aucune collection en cours. Découvre un animal pour commencer !",
-        "notStarted": "Tu as déjà commencé toutes tes collections débloquées !",
+        "inProgress": "Toutes tes collections débloquées sont terminées !",
         "completed": "Aucune collection terminée pour le moment. Continue d'explorer !"
       },
       "favorites": "Favoris",

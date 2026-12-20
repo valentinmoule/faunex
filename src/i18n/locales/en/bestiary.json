@@ -131,11 +131,10 @@
     },
     "collections": {
       "filterLabel": "Filter collections",
-      "filters": { "all": "All", "inProgress": "In progress", "notStarted": "Not started", "completed": "Completed" },
+      "filters": { "all": "All", "inProgress": "In progress", "completed": "Completed" },
       "filterEmpty": {
         "all": "No collections available right now.",
-        "inProgress": "No collections in progress. Discover an animal to get started!",
-        "notStarted": "You've already started all your unlocked collections!",
+        "inProgress": "All your unlocked collections are completed!",
         "completed": "No completed collections yet. Keep exploring!"
       },
       "favorites": "Favorites",

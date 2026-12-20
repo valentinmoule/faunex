@@ -85,7 +85,7 @@ import MapPage from '@/pages/MapPage';
 import FaunexAchievements from '@/components/FaunexAchievements';
 import CollectionTile from '@/components/CollectionTile';
 import BoosterCarousel from '@/components/BoosterCarousel';
-import { COLLECTION_FILTERS, matchesCollectionFilter, parseCollectionFilter } from '@/lib/collectionProgress';
+import { COLLECTION_FILTERS, collectionFilterParams, matchesCollectionFilter, parseCollectionFilter } from '@/lib/collectionProgress';
 import BinderGrid from '@/components/BinderGrid';
 import { useFavorites } from '@/hooks/useFavorites';
 import CategoryChipRow, { CHIP_ALL, CHIP_FAVORITES, Chip as RoundChip } from '@/components/CategoryChipRow';
@@ -2302,12 +2302,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
                 {COLLECTION_FILTERS.map(filter => (
                   <Button key={filter} variant="ghost" aria-pressed={collectionFilter === filter}
                     className="game-chip h-9 shrink-0 px-2 text-[11px] sm:px-3 sm:text-xs"
-                    onClick={() => setSearchParams(previous => {
-                      const next = new URLSearchParams(previous);
-                      if (filter === 'all') next.delete('collectionFilter');
-                      else next.set('collectionFilter', filter);
-                      return next;
-                    }, { replace: true })}>
+                    onClick={() => setSearchParams(previous => collectionFilterParams(previous, filter), { replace: true })}>
                     {t(`bestiary.collections.filters.${filter}`)}
                   </Button>
                 ))}
