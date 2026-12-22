@@ -16,3 +16,7 @@ export const adjacentCaptureIndex = (index: number, total: number, step: number)
   const next = index + step;
   return index >= 0 && step !== 0 && next >= 0 && next < total ? next : null;
 };
+
+/** Beyond 8 photos, dot indicators overflow mobile widths; switch to a compact N / total counter. */
+export const PHOTO_DOTS_MAX = 8;
+export const useCompactPhotoIndicator = (total: number): boolean => total > PHOTO_DOTS_MAX;

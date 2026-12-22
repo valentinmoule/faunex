@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AnimalCard } from '@/data/mockData';
-import { adjacentCaptureIndex, captureNavigationIndex, captureSwipeStep } from './captureNavigation';
+import { adjacentCaptureIndex, captureNavigationIndex, captureSwipeStep, PHOTO_DOTS_MAX, useCompactPhotoIndicator } from './captureNavigation';
 
 describe('Capture navigation', () => {
   it('moves forward on a left swipe and backward on a right swipe', () => {
@@ -20,5 +20,13 @@ describe('Capture navigation', () => {
     const captures = [{ id: 'third' }, { id: 'first' }] as AnimalCard[];
     expect(captureNavigationIndex(captures, captures[1])).toBe(1);
     expect(captureNavigationIndex(captures, { id: 'second' } as AnimalCard)).toBe(-1);
+  });
+  it('keeps dot indicators up to 8 photos and switches to compact counter beyond 8', () => {
+    expect(PHOTO_DOTS_MAX).toBe(8);
+    expect(useCompactPhotoIndicator(1)).toBe(false);
+    expect(useCompactPhotoIndicator(2)).toBe(false);
+    expect(useCompactPhotoIndicator(8)).toBe(false);
+    expect(useCompactPhotoIndicator(9)).toBe(true);
+    expect(useCompactPhotoIndicator(18)).toBe(true);
   });
 });

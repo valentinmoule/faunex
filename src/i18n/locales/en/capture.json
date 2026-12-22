@@ -230,6 +230,8 @@
     "detail": {
       "photoN": "Photo {{n}} of {{total}}",
       "photos": "{{count}} photos",
+      "prevPhoto": "Previous photo",
+      "nextPhoto": "Next photo",
       "undiscoveredTitle": "Undiscovered",
       "favorite": "Favorite",
       "favoritePremium": "Favorites are a Premium feature",

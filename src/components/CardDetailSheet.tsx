@@ -51,7 +51,7 @@ import SpeciesReportActionDialog, { type ReportActionSource } from '@/components
 import { Merge, Volume2, GitBranch } from 'lucide-react';
 import { callLabelKey } from '@/lib/speciesCall';
 import { useCatalogueModeration, deleteBestiarySpecies } from '@/hooks/useCatalogueModeration';
-import { adjacentCaptureIndex, captureSwipeStep } from '@/lib/captureNavigation';
+import { adjacentCaptureIndex, captureSwipeStep, useCompactPhotoIndicator } from '@/lib/captureNavigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { subscribeCaptureImageUpdates } from '@/lib/captureImageUpdates';
 
@@ -1022,21 +1022,58 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
 
             {photoNav && photoNav.total > 1 ? (
               <div className="relative z-10 flex flex-col items-center gap-1.5 px-6 pt-3 pb-10">
-                <div className="flex items-center gap-1.5" role="tablist" aria-label={t('capture.detail.photos', { count: photoNav.total })}>
-                  {Array.from({ length: photoNav.total }).map((_, i) => (
+                {useCompactPhotoIndicator(photoNav.total) ? (
+                  <div className="flex items-center gap-2" role="group" aria-label={t('capture.detail.photos', { count: photoNav.total })}>
                     <button
-                      key={i}
-                      role="tab"
-                      aria-selected={i === photoNav.index}
-                      aria-label={t('capture.detail.photoN', { n: i + 1, total: photoNav.total })}
-                      onClick={() => photoNav.onSelect(i)}
-                      className={`h-2 rounded-full transition-all duration-300 ${i === photoNav.index ? 'w-5 bg-primary' : 'w-2 bg-foreground/25'}`}
-                    />
-                  ))}
-                </div>
-                <span className="text-[11px] font-display font-semibold text-muted-foreground">
-                  {t('capture.detail.photoN', { n: photoNav.index + 1, total: photoNav.total })}
-                </span>
+                      type="button"
+                      disabled={photoNav.index === 0}
+                      aria-label={t('capture.detail.prevPhoto')}
+                      onClick={() => {
+                        const prev = adjacentCaptureIndex(photoNav.index, photoNav.total, -1);
+                        if (prev !== null) { hapticTap(); photoNav.onSelect(prev); }
+                      }}
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-foreground/75 transition-colors hover:bg-foreground/10 disabled:opacity-30"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <span
+                      className="min-w-[3.75rem] rounded-full bg-foreground/10 px-3 py-1 text-center text-xs font-display font-bold tabular-nums text-foreground"
+                      aria-live="polite"
+                    >
+                      {photoNav.index + 1} / {photoNav.total}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={photoNav.index >= photoNav.total - 1}
+                      aria-label={t('capture.detail.nextPhoto')}
+                      onClick={() => {
+                        const next = adjacentCaptureIndex(photoNav.index, photoNav.total, 1);
+                        if (next !== null) { hapticTap(); photoNav.onSelect(next); }
+                      }}
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-foreground/75 transition-colors hover:bg-foreground/10 disabled:opacity-30"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-1.5" role="tablist" aria-label={t('capture.detail.photos', { count: photoNav.total })}>
+                      {Array.from({ length: photoNav.total }).map((_, i) => (
+                        <button
+                          key={i}
+                          role="tab"
+                          aria-selected={i === photoNav.index}
+                          aria-label={t('capture.detail.photoN', { n: i + 1, total: photoNav.total })}
+                          onClick={() => photoNav.onSelect(i)}
+                          className={`h-2 rounded-full transition-all duration-300 ${i === photoNav.index ? 'w-5 bg-primary' : 'w-2 bg-foreground/25'}`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] font-display font-semibold text-muted-foreground">
+                      {t('capture.detail.photoN', { n: photoNav.index + 1, total: photoNav.total })}
+                    </span>
+                  </>
+                )}
               </div>
             ) : (
               <div className="relative z-10 text-center px-6 pt-2 pb-14" />
