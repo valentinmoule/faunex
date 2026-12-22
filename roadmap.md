@@ -124,3 +124,5 @@
 
 ## Boosters grand public (2026-12-17)
 - [x] « Safari de Canapé » (niveau 6) et « Aventurier du Bitume » (niveau 8) ajoutés avec illustration ; paliers suivants décalés (10, 12, 14, 17, 21, 25, 30, 35). Ordre, compteurs x/6, +220 XP et sceaux vérifiés connecté à 411×776.
+
+- [x] Bestiaire 22 décembre : six doublons de races fusionnés, 29 photos transférées ; 243 photos relues sans altération, sources retirées. Progression des 225 explorateurs vérifiée dans la transaction ; relecture ultérieure : un profil +75 XP (cause non vérifiée), aucun niveau changé. Aucune IA payante, interface non testée.
