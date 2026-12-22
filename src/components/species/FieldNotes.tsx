@@ -44,23 +44,12 @@ export function parseIucn(raw?: string | null): (typeof IUCN)[number] | 'DD' | n
   return (m?.[1] as (typeof IUCN)[number] | 'DD') ?? null;
 }
 
-/** Échelle UICN visuelle, statut courant surligné ; texte brut sinon. */
+/** Statut UICN en texte courant (ex. « Préoccupation mineure (LC) »). */
 export function IucnScale({ status }: { status?: string | null }) {
   const { t } = useTranslation();
   const code = parseIucn(status);
-  if (!code || code === 'DD') {
-    return <p className="px-1 text-[15px] text-foreground/85">{code === 'DD' ? t('capture.detail.iucn.DD') : status || t('capture.detail.notSet')}</p>;
-  }
-  return (
-    <div className="space-y-2">
-      <div className="flex gap-1" role="img" aria-label={t(`capture.detail.iucn.${code}`)}>
-        {IUCN.map((c) => (
-          <span key={c} data-active={c === code} data-code={c} className="iucn-step flex h-9 flex-1 items-center justify-center rounded-lg text-[11px] font-display font-black">
-            {c}
-          </span>
-        ))}
-      </div>
-      <p className="px-1 text-sm font-display font-bold text-foreground">{t(`capture.detail.iucn.${code}`)}</p>
-    </div>
-  );
+  const label = code
+    ? `${t(`capture.detail.iucn.${code}`)} (${code})`
+    : status || t('capture.detail.notSet');
+  return <p className="text-sm leading-relaxed text-foreground/85">{label}</p>;
 }
