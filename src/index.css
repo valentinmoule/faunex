@@ -4626,3 +4626,33 @@ html.is-native-android body {
 .recap-scene .recap-share:hover { background: var(--recap-ink); color: var(--recap-paper); }
 .recap-scene .recap-share:focus { box-shadow: none; outline: 2px solid var(--recap-highlight); outline-offset: 2px; }
 @media (max-height:740px) { .recap-body-categories .recap-number { font-size: 36px; } }
+
+/* Carnet de terrain — expedition paper, contour lines and orienteering checkpoints. */
+.journal-page {
+  --journal-paper: 45 35% 97%;
+  --journal-forest: 153 48% 19%;
+  --journal-cover-ink: 55 55% 94%;
+  --journal-trail: 30 70% 39%;
+  background: hsl(var(--journal-paper));
+}
+.journal-cover { position: relative; isolation: isolate; overflow: hidden; border-radius: 28px; padding: 24px; background: hsl(var(--journal-forest)); color: hsl(var(--journal-cover-ink)); box-shadow: 0 5px 0 hsl(var(--journal-forest) / .18); }
+.journal-contours { position: absolute; inset: 0; width: 100%; height: 100%; color: hsl(var(--journal-cover-ink) / .17); pointer-events: none; }
+.journal-kicker { font-size: 10px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: hsl(var(--journal-cover-ink) / .75); }
+.journal-cover-fox { position: absolute; right: -10px; top: 38px; width: 175px; height: 205px; object-fit: contain; z-index: 2; filter: drop-shadow(0 10px 12px hsl(var(--journal-forest) / .35)); }
+.journal-compass-orbit { position: absolute; right: -42px; top: 6px; width: 240px; height: 240px; opacity: .12; transform: rotate(-15deg); }
+.journal-cover-totals { border-top: 1px solid hsl(var(--journal-cover-ink) / .2); }
+.journal-paper { border: 1px solid hsl(var(--border) / .8); background: hsl(var(--card)); border-radius: 20px; box-shadow: 0 3px 0 hsl(var(--border) / .4); }
+.journal-trail-key { display: inline-block; width: 12px; height: 0; border-top: 2px dashed hsl(var(--journal-trail)); }
+.journal-find { overflow: hidden; position: relative; }
+.journal-find-photo { width: 100%; height: 220px; object-fit: cover; }
+.journal-find-placeholder { height: 160px; display: grid; place-items: center; background: hsl(var(--secondary)); }
+.journal-find-caption { padding: 16px 18px 18px; }
+.journal-find-stamp { display: inline-flex; align-items: center; gap: 6px; color: hsl(var(--journal-trail)); font-size: 11px; font-weight: 800; }
+.journal-rose { width: 240px; height: 240px; position: relative; isolation: isolate; }
+.journal-rose::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: repeating-conic-gradient(hsl(var(--border)) 0deg 1deg, transparent 1deg 15deg); -webkit-mask: radial-gradient(transparent 68%, hsl(var(--foreground)) 69%); mask: radial-gradient(transparent 68%, hsl(var(--foreground)) 69%); pointer-events: none; }
+.journal-rose-n { position: absolute; top: -2px; left: calc(50% - 6px); font-size: 10px; font-weight: 800; color: hsl(var(--primary)); background: hsl(var(--card)); padding: 0 3px; }
+.journal-rose-center { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; }
+.journal-waypoint { position: relative; display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 2px solid hsl(var(--journal-trail)); border-radius: 50%; font-size: 11px; font-weight: 800; color: hsl(var(--journal-trail)); }
+.journal-waypoint::after { content: ''; position: absolute; top: calc(100% + 4px); left: 50%; height: 36px; border-left: 1px dashed hsl(var(--journal-trail) / .35); }
+.journal-page .divide-y > :last-child .journal-waypoint::after { display: none; }
+@media (min-width: 640px) { .journal-cover { padding: 28px; } .journal-cover-fox { right: 20px; top: 12px; width: 230px; height: 260px; } .journal-compass-orbit { right: -18px; width: 290px; height: 290px; } .journal-find-photo { height: 280px; } }

@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Crown, Lock, Flame, Loader2, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowLeft, Crown, Lock, Flame, Loader2, TrendingDown, TrendingUp, MapPin, Flag, Compass } from 'lucide-react';
+import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { foxCompass } from '@/assets/mascot';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/PageHeader';
 import { supabase } from '@/integrations/supabase/client';
@@ -14,9 +16,43 @@ import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { thumbUrl } from '@/lib/imageUrl';
 import { computeJournalStats, RARITY_RANK, type JournalCapture } from '@/lib/fieldJournal';
 
-const RARITY_VARS: Record<string, string> = {
-  common: 'hsl(220 9% 60%)', uncommon: 'hsl(152 62% 36%)', rare: 'hsl(210 92% 50%)', very_rare: 'hsl(265 72% 55%)',
-  ultra_rare: 'hsl(220 18% 62%)', illustration_rare: 'hsl(43 95% 52%)', special_rare: 'hsl(33 96% 50%)', hyper_rare: 'hsl(24 98% 50%)',
+const RARITY_VARS = Object.fromEntries(RARITY_RANK.map((r) => [r, `hsl(var(--rarity-${r.replace(/_/g, '-')}))`]));
+const CHART_COLORS = ['hsl(var(--primary))', 'hsl(var(--amber))', 'hsl(var(--rarity-rare))', 'hsl(var(--rarity-very-rare))', 'hsl(var(--rarity-special-rare))', 'hsl(var(--muted-foreground))', 'hsl(var(--rarity-uncommon))', 'hsl(var(--rarity-hyper-rare))', 'hsl(var(--rarity-ultra-rare))'];
+
+/** Decorative contours only: this is not a route or a map of the user's movements. */
+const TerrainContours = () => (
+  <svg aria-hidden="true" className="journal-contours" viewBox="0 0 500 320" fill="none">
+    {[0, 1, 2, 3, 4, 5, 6].map((i) => <path key={i} d="M-80 240C30 100 90 330 220 200S310-50 470 90 620 60 650-40" transform={`translate(${i * -12} ${i * 18})`} stroke="currentColor" />)}
+    <path d="M45 270 115 195 205 238 330 108 438 165" stroke="currentColor" strokeWidth="2" strokeDasharray="5 8" />
+    {[[45, 270], [115, 195], [205, 238], [330, 108], [438, 165]].map(([x,y]) => <circle key={x} cx={x} cy={y} r="9" stroke="currentColor" strokeWidth="2" />)}
+  </svg>
+);
+
+/** Use the same bundled scene, frozen on a canvas for reduced motion. */
+const JournalFox = ({ className }: { className: string }) => {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [still, setStill] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setStill(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
+    if (!still) return;
+    let cancelled = false;
+    const image = new Image();
+    image.onload = () => {
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx || cancelled) return;
+      const scale = Math.min(400 / image.width, 400 / image.height);
+      ctx.clearRect(0, 0, 400, 400);
+      ctx.drawImage(image, (400 - image.width * scale) / 2, (400 - image.height * scale) / 2, image.width * scale, image.height * scale);
+    };
+    image.src = foxCompass;
+    return () => { cancelled = true; };
+  }, [still]);
+  return still ? <canvas ref={canvas} width={400} height={400} aria-hidden="true" className={className} /> : <img src={foxCompass} alt="" className={className} />;
 };
 
 /** Données d'exemple floutées pour les comptes gratuits sans captures. */
@@ -67,25 +103,29 @@ const FieldJournalPage = () => {
   const fmtMonth = (k: string, opts: Intl.DateTimeFormatOptions = { month: 'long' }) => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(lang, opts); };
   const fmtDay = (k: string) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }); };
   const heatMax = Math.max(1, ...s.heat.map((h) => h.count));
-  const monthMax = Math.max(1, ...s.months.map((m) => m.captures));
   const weeks = useMemo(() => { const w: typeof s.heat[] = []; for (let i = 0; i < s.heat.length; i += 7) w.push(s.heat.slice(i, i + 7)); return w; }, [s.heat]);
   const rarityTotal = Object.values(s.rarities).reduce((a, b) => a + b, 0) || 1;
   const catTotal = s.categories.reduce((a, c) => a + c.count, 0) || 1;
+  const j = (key: string) => t(`premiumFeatures.journal.${key}`);
+  const chartMonths = s.months.map((m) => ({ ...m, month: fmtMonth(m.key, { month: 'short' }) }));
+  const chartCategories = s.categories.map((c) => ({ ...c, label: t(`bestiary.categoryNames.${c.key}`, { defaultValue: j('otherCategory') }) }));
 
   return (
-    <div className="min-h-[100dvh] bg-background pb-32">
+    <div className="journal-page min-h-[100dvh] pb-32">
       <PageHeader sticky className="border-b border-border bg-background px-4 py-4">
-        <div className="mx-auto flex max-w-lg items-center gap-3">
+        <div className="mx-auto flex max-w-2xl items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button>
           <h1 className="truncate font-display text-2xl font-bold">{t('premiumFeatures.journal.title')}</h1>
         </div>
       </PageHeader>
-      {q.isLoading ? (
+      {q.isLoading || premiumLoading ? (
         <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+      ) : q.isError ? (
+        <div className="mx-auto max-w-2xl px-6 py-16 text-center"><p className="text-sm text-muted-foreground">{j('loadError')}</p><Button variant="outline" className="mt-4" onClick={() => q.refetch()}>{t('common.retry')}</Button></div>
       ) : s.total === 0 ? (
-        <p className="px-6 py-16 text-center text-sm text-muted-foreground">{t('premiumFeatures.journal.empty')}</p>
+        <div className="mx-auto flex max-w-2xl flex-col items-center px-6 py-12 text-center"><JournalFox className="h-52 w-52 object-contain" /><h2 className="font-display text-xl font-bold">{j('emptyTitle')}</h2><p className="mt-3 max-w-xs text-sm text-muted-foreground">{j('empty')}</p></div>
       ) : (
-        <div className="relative mx-auto max-w-lg space-y-5 px-4 pt-5">
+        <div className="relative mx-auto max-w-2xl space-y-6 px-4 pt-5">
           {locked && (
             <section className="relative overflow-hidden rounded-3xl bg-card p-5 shadow-card">
               <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-amber/30 blur-3xl" />
@@ -98,20 +138,19 @@ const FieldJournalPage = () => {
               </div>
             </section>
           )}
-          {/* Héros : totaux à vie */}
-          <section className={`mission-plate rounded-3xl p-5 ${locked && rows === SAMPLE ? 'pointer-events-none select-none blur-[5px]' : ''}`}>
-            <p className="text-[11px] font-display font-bold uppercase tracking-[0.14em] text-primary">{t('premiumFeatures.journal.lifetime')}</p>
-            <div className="mt-2 flex items-end gap-2">
-              <p className="font-display text-5xl font-black leading-none tabular-nums text-foreground">{s.species}</p>
-              <p className="pb-1 font-display text-sm font-bold text-muted-foreground">{t('premiumFeatures.journal.speciesFound', { count: s.species })}</p>
+          <section className={`journal-cover ${locked && rows === SAMPLE ? 'pointer-events-none select-none blur-[5px]' : ''}`}>
+            <TerrainContours />
+            <div className="relative z-10 pr-28 sm:pr-44">
+              <p className="journal-kicker">{j('expedition')}</p>
+              <p className="mt-2 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{j('coverTitle')}</p>
+              <p className="mt-3 text-xs opacity-80">{j('lifetime')}</p>
+              <p className="mt-1 font-display text-5xl font-extrabold tabular-nums sm:text-6xl">{s.species.toLocaleString(lang)}</p>
+              <p className="mt-1 text-sm font-semibold">{t('premiumFeatures.journal.speciesFound', { count: s.species })}</p>
             </div>
-            <div className="mt-4 grid grid-cols-3 divide-x divide-border/60">
-              {[['captures', s.total], ['places', s.places], ['activeDays', s.activeDays]].map(([k, v]) => (
-                <div key={k as string} className="px-2 first:pl-0">
-                  <p className="font-display text-xl font-black tabular-nums text-foreground">{v}</p>
-                  <p className="text-[11px] font-display font-bold leading-tight text-muted-foreground">{t(`premiumFeatures.journal.${k}`)}</p>
-                </div>
-              ))}
+            <div className="journal-compass-orbit" aria-hidden="true"><Compass className="h-full w-full" strokeWidth={0.4} /></div>
+            <JournalFox className="journal-cover-fox" />
+            <div className="journal-cover-totals relative z-10 mt-6 grid grid-cols-3 gap-3 pt-4">
+              {([['captures', s.total], ['places', s.places], ['activeDays', s.activeDays]] as const).map(([k,v]) => <div key={k}><p className="font-display text-xl font-extrabold tabular-nums">{v.toLocaleString(lang)}</p><p className="mt-1 text-[11px] leading-tight opacity-80">{j(k)}</p></div>)}
             </div>
           </section>
 
@@ -124,31 +163,30 @@ const FieldJournalPage = () => {
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {([['captures', s.thisMonth.captures, s.lastMonth.captures], ['newSpecies', s.thisMonth.newSpecies, s.lastMonth.newSpecies], ['outings', s.thisMonth.days, s.lastMonth.days]] as const).map(([k, v, b]) => (
-                  <div key={k} className="mission-plate rounded-2xl p-3">
+                  <div key={k} className="journal-paper rounded-2xl p-3">
                     <p className="font-display text-2xl font-black tabular-nums">{v}</p>
                     <p className="text-[11px] font-display font-bold leading-tight text-muted-foreground">{t(`premiumFeatures.journal.${k}`)}</p>
                     <Delta now={v} before={b} />
                   </div>
                 ))}
               </div>
-              {/* 6 derniers mois */}
-              <div className="mission-plate mt-2 rounded-3xl p-4">
-                <div className="flex h-28 items-end gap-2">
-                  {s.months.map((m, i) => (
-                    <div key={m.key} className="flex flex-1 flex-col items-center gap-1">
-                      <span className="text-[10px] font-display font-black tabular-nums text-muted-foreground">{m.captures || ''}</span>
-                      <div className="relative w-full overflow-hidden rounded-lg bg-muted" style={{ height: `${Math.max(6, (m.captures / monthMax) * 84)}px` }}>
-                        <div className={`absolute inset-0 ${i === 5 ? 'bg-primary' : 'bg-primary/35'}`} />
-                        {m.newSpecies > 0 && <div className="absolute inset-x-0 bottom-0 bg-amber" style={{ height: `${(m.newSpecies / Math.max(1, m.captures)) * 100}%` }} />}
-                      </div>
-                      <span className="text-[10px] font-display font-bold capitalize text-muted-foreground">{fmtMonth(m.key, { month: 'short' }).replace('.', '')}</span>
-                    </div>
-                  ))}
+              <div className="journal-paper mt-4 p-4 sm:p-5">
+                <h3 className="font-display text-sm font-bold">{j('rhythm')}</h3>
+                <div role="img" aria-label={j('rhythmDescription')} className="mt-4 h-48 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={chartMonths} margin={{ top: 8, right: 5, bottom: 0, left: -28 }}>
+                      <defs><linearGradient id="journalGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.3} /><stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.01} /></linearGradient></defs>
+                      <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeDasharray="3 5" />
+                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                      <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                      <Tooltip contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 12, fontSize: 12 }} />
+                      <Area type="monotone" dataKey="captures" name={j('captures')} stroke="hsl(var(--primary))" strokeWidth={2.5} fill="url(#journalGreen)" isAnimationActive={false} dot={{ r: 3, fill: 'hsl(var(--primary))', strokeWidth: 0 }} />
+                      <Area type="monotone" dataKey="newSpecies" name={j('newSpecies')} stroke="hsl(var(--journal-trail))" strokeWidth={2} strokeDasharray="4 4" fill="transparent" isAnimationActive={false} />
+                    </AreaChart>
+                  </ResponsiveContainer>
                 </div>
-                <div className="mt-3 flex gap-4 text-[11px] text-muted-foreground">
-                  <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-primary" />{t('premiumFeatures.journal.captures')}</span>
-                  <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-amber" />{t('premiumFeatures.journal.newSpecies')}</span>
-                </div>
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" />{j('captures')}</span><span className="flex items-center gap-1.5"><span className="journal-trail-key" />{j('newSpecies')}</span></div>
+                <details className="mt-3 text-xs text-muted-foreground"><summary className="cursor-pointer">{j('chartData')}</summary><table className="mt-2 w-full text-left"><thead><tr><th>{j('month')}</th><th>{j('captures')}</th><th>{j('newSpecies')}</th></tr></thead><tbody>{chartMonths.map((m) => <tr key={m.key}><td className="py-1">{fmtMonth(m.key)}</td><td>{m.captures}</td><td>{m.newSpecies}</td></tr>)}</tbody></table></details>
               </div>
             </section>
 
@@ -156,24 +194,22 @@ const FieldJournalPage = () => {
             <section className="mt-6 space-y-2">
               <h2 className="font-display text-lg font-bold">{t('premiumFeatures.journal.records')}</h2>
               {s.rarest && (
-                <div className="mission-plate flex items-center gap-3 rounded-3xl p-3">
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-muted" style={{ borderColor: RARITY_VARS[s.rarest.rarity ?? 'common'] }}>
-                    {s.rarest.image_url && <img src={thumbUrl(s.rarest.image_url, 160, 72)} alt="" className="h-full w-full object-cover" />}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-display font-bold uppercase tracking-wide text-amber">{t('premiumFeatures.journal.rarest')}</p>
-                    <p className="truncate font-display text-[16px] font-bold">{speciesName(s.rarest.animal_name)}</p>
-                    <RarityBadge rarity={s.rarest.rarity ?? 'common'} plain />
+                <div className="journal-find journal-paper mt-3">
+                  {s.rarest.image_url ? <img src={thumbUrl(s.rarest.image_url, 640, 75)} alt={speciesName(s.rarest.animal_name)} className="journal-find-photo" loading="lazy" /> : <div className="journal-find-placeholder"><Compass className="h-20 w-20 text-primary/30" /></div>}
+                  <div className="journal-find-caption">
+                    <span className="journal-find-stamp"><Flag className="h-3.5 w-3.5" />{j('rarest')}</span>
+                    <p className="mt-3 font-display text-xl font-bold">{speciesName(s.rarest.animal_name)}</p>
+                    <div className="mt-1"><RarityBadge rarity={s.rarest.rarity ?? 'common'} plain /></div>
                   </div>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-2">
-                <div className="mission-plate rounded-2xl p-3">
+                <div className="journal-paper rounded-2xl p-3">
                   <p className="flex items-center gap-1 text-[11px] font-display font-bold text-muted-foreground"><Flame className="h-3.5 w-3.5 text-amber" />{t('premiumFeatures.journal.currentStreak')}</p>
                   <p className="font-display text-xl font-black">{t('premiumFeatures.journal.streakDays', { count: s.currentStreak })}</p>
                   <p className="text-[11px] text-muted-foreground">{t('premiumFeatures.journal.recordStreak', { count: s.longestStreak })}</p>
                 </div>
-                <div className="mission-plate rounded-2xl p-3">
+                <div className="journal-paper rounded-2xl p-3">
                   <p className="text-[11px] font-display font-bold text-muted-foreground">{t('premiumFeatures.journal.bestDay')}</p>
                   <p className="font-display text-xl font-black">{t('premiumFeatures.journal.speciesN', { count: s.bestDay?.species ?? 0 })}</p>
                   <p className="truncate text-[11px] text-muted-foreground">{s.bestDay ? fmtDay(s.bestDay.date) : '—'}</p>
@@ -183,13 +219,13 @@ const FieldJournalPage = () => {
 
             {/* Heatmap 26 semaines */}
             <section className="mt-6 space-y-2">
-              <h2 className="font-display text-lg font-bold">{t('premiumFeatures.journal.activity')}</h2>
-              <div className="mission-plate rounded-3xl p-4">
+              <h2 className="font-display text-lg font-bold">{j('activity')}</h2>
+              <div className="journal-paper p-4">
                 <div className="flex gap-[3px]">
                   {weeks.map((w, wi) => (
                     <div key={wi} className="flex flex-1 flex-col gap-[3px]">
                       {w.map((h) => (
-                        <span key={h.date} title={`${h.date} · ${h.count}`} className={`aspect-square rounded-[3px] ${h.count === 0 ? 'bg-muted' : 'bg-primary'}`} style={h.count ? { opacity: 0.3 + 0.7 * (h.count / heatMax) } : undefined} />
+                        <span key={h.date} title={`${fmtDay(h.date)} · ${t('premiumFeatures.journal.capturesN', { count: h.count })}`} className={`aspect-square rounded-[3px] ${h.count === 0 ? 'bg-muted' : 'bg-primary'}`} style={h.count ? { opacity: 0.3 + 0.7 * (h.count / heatMax) } : undefined} />
                       ))}
                     </div>
                   ))}
@@ -202,18 +238,18 @@ const FieldJournalPage = () => {
               </div>
             </section>
 
-            {/* Biodiversité par catégorie */}
-            <section className="mt-6 space-y-3">
-              <h2 className="font-display text-lg font-bold">{t('premiumFeatures.journal.byCategory')}</h2>
-              {s.categories.map((c) => { const Icon = categoryLineIcon(c.key); const pct = Math.round((c.count / catTotal) * 100); return (
-                <div key={c.key} className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Icon className="h-[18px] w-[18px]" strokeWidth={2} /></span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between"><span className="truncate text-sm font-display font-bold">{c.key}</span><span className="text-xs font-display font-black tabular-nums">{c.count} <span className="font-bold text-muted-foreground">· {pct}%</span></span></div>
-                    <div className="mission-gauge mt-1 h-2 overflow-hidden rounded-full"><div className="mission-gauge-fill h-full rounded-full" style={{ width: `${(c.count / s.categories[0].count) * 100}%` }} /></div>
-                  </div>
+            <section className="mt-7 space-y-3">
+              <h2 className="font-display text-lg font-bold">{j('biodiversity')}</h2>
+              <div className="journal-paper p-4 sm:p-5">
+                <div className="journal-rose mx-auto" role="img" aria-label={j('roseDescription')}>
+                  <span className="journal-rose-n" aria-hidden="true">{j('north')}</span>
+                  <div className="h-full w-full"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={chartCategories} dataKey="count" nameKey="label" cx="50%" cy="50%" innerRadius={72} outerRadius={94} startAngle={90} endAngle={-270} paddingAngle={s.categories.length > 1 ? 3 : 0} stroke="none" isAnimationActive={false}>{chartCategories.map((c,i) => <Cell key={c.key} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}</Pie><Tooltip contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 12, fontSize: 12 }} /></PieChart></ResponsiveContainer></div>
+                  <div className="journal-rose-center"><Compass className="h-6 w-6 text-primary" strokeWidth={1.5} /><p className="mt-1 font-display text-3xl font-extrabold">{s.categories.length}</p><p className="mt-1 max-w-24 text-center text-[11px] text-muted-foreground">{j('categoriesExplored')}</p></div>
                 </div>
-              ); })}
+                <div className="mt-2 space-y-3">
+                  {chartCategories.map((c,i) => { const Icon = categoryLineIcon(c.key); const pct = Math.round(c.count / catTotal * 100); return <div key={c.key} className="flex items-center gap-3"><Icon className="h-5 w-5 shrink-0" style={{ color: CHART_COLORS[i % CHART_COLORS.length] }} /><span className="min-w-0 flex-1 text-sm font-semibold">{c.label}</span><span className="font-display text-sm font-bold tabular-nums">{c.count}</span><span className="w-10 text-right text-xs tabular-nums text-muted-foreground">{pct}%</span></div>; })}
+                </div>
+              </div>
             </section>
 
             {/* Rareté : barre empilée */}
@@ -225,7 +261,7 @@ const FieldJournalPage = () => {
               <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                 {RARITY_RANK.filter((r) => s.rarities[r]).map((r) => (
                   <div key={r} className="flex items-center justify-between gap-2">
-                    <span className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: RARITY_VARS[r] }} /><RarityBadge rarity={r} plain showLabel /></span>
+                    <span className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: RARITY_VARS[r] }} /><RarityBadge rarity={r} plain /></span>
                     <span className="text-sm font-display font-black tabular-nums">{s.rarities[r]}</span>
                   </div>
                 ))}
@@ -238,8 +274,8 @@ const FieldJournalPage = () => {
                 <div className="divide-y divide-border/60">
                   {s.topPlaces.map((p, i) => (
                     <div key={p.key} className="flex items-center gap-3 py-2.5">
-                      <span className="w-5 font-display text-sm font-black text-muted-foreground">{i + 1}</span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-display font-bold">{p.key}</span>
+                      <span className="journal-waypoint" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="min-w-0 flex-1 text-sm font-semibold"><MapPin className="mb-1 h-3.5 w-3.5 text-primary" />{p.key}</span>
                       <span className="text-right"><span className="block text-sm font-display font-black tabular-nums">{t('premiumFeatures.journal.speciesN', { count: p.count })}</span><span className="block text-[10.5px] text-muted-foreground">{t('premiumFeatures.journal.capturesN', { count: p.captures })}</span></span>
                     </div>
                   ))}

@@ -75,7 +75,20 @@
       "speciesN_one": "{{count}} espèce",
       "speciesN_other": "{{count}} espèces",
       "capturesN_one": "{{count}} capture",
-      "capturesN_other": "{{count}} captures"
+      "capturesN_other": "{{count}} captures",
+      "expedition": "Carnet d’expédition",
+      "coverTitle": "Le vivant,\nà ta rencontre.",
+      "rhythm": "Ton rythme d’exploration",
+      "rhythmDescription": "Captures et nouvelles espèces, mois par mois sur les six derniers mois.",
+      "biodiversity": "Ta rose de biodiversité",
+      "roseDescription": "Répartition des espèces découvertes par catégorie. Les chiffres sont détaillés sous le cadran.",
+      "categoriesExplored": "catégories explorées",
+      "chartData": "Voir les chiffres",
+      "month": "Mois",
+      "north": "N",
+      "otherCategory": "Autres",
+      "emptyTitle": "L’aventure commence dehors.",
+      "loadError": "Ton carnet n’a pas pu être chargé. Réessaie dans un instant."
     }
   }
 }

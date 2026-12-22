@@ -130,3 +130,5 @@
 - [x] Modération : localisation optionnelle, choix sauvage/captivité conservé sur demandes et corrections, contexte affiché à l’équipe et transmis aux deux fonctions de contrôle. 17 tests passants, nouveau formulaire mobile et correction existante vérifiés sans envoi réel ni analyse payante. Fonctions déployées, anciennes captures sans contexte préservées ; téléphone natif et réponse réelle de l’IA non testés.
 
 - [x] Fiche espèce : anecdote remontée, sections simples, classification visible en grille et mini-carte mondiale GBIF réelle. Vérifiée connecté à 411×776 et 1280×1800, libellés FR/EN et ouverture/annulation lieu et note ; 22 tests passants. Classification et traduction simulées pendant le contrôle, aucun téléphone natif testé.
+
+- [x] Carnet de terrain : mascotte boussole, contours topographiques décoratifs, courbe mensuelle avec chiffres accessibles, rose de biodiversité, photo remarquable et balises des lieux ; compte réel vérifié à 411×776 et 1280×1800, FR/EN et états gratuit/vide/erreur simulés à 360×780, mascotte figée en animations réduites, cinq tests passants. Accès Premium et calculs inchangés ; téléphone natif non testé.

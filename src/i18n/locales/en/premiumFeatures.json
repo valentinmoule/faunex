@@ -75,7 +75,20 @@
       "speciesN_one": "{{count}} species",
       "speciesN_other": "{{count}} species",
       "capturesN_one": "{{count}} capture",
-      "capturesN_other": "{{count}} captures"
+      "capturesN_other": "{{count}} captures",
+      "expedition": "Expedition journal",
+      "coverTitle": "Meet the wild,\none discovery at a time.",
+      "rhythm": "Your exploration rhythm",
+      "rhythmDescription": "Captures and new species, month by month over the last six months.",
+      "biodiversity": "Your biodiversity compass",
+      "roseDescription": "Discovered species by category. Figures are listed below the compass.",
+      "categoriesExplored": "categories explored",
+      "chartData": "See the figures",
+      "month": "Month",
+      "north": "N",
+      "otherCategory": "Other",
+      "emptyTitle": "Adventure starts outdoors.",
+      "loadError": "Your journal could not be loaded. Please try again shortly."
     }
   }
 }
