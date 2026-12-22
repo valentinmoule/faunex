@@ -8,7 +8,7 @@ export function FieldStatStrip({ items }: { items: { label: string; value: React
       {items.map((it) => (
         <div key={it.label} className="flex min-w-0 flex-col items-center gap-1 px-2 py-1 text-center">
           <span className="text-[10px] font-display font-bold uppercase tracking-wider text-muted-foreground">{it.label}</span>
-          <span className="min-w-0 max-w-full truncate text-sm font-display font-extrabold text-foreground">{it.value}</span>
+          <span className="min-w-0 max-w-full text-sm font-display font-extrabold text-foreground">{it.value}</span>
         </div>
       ))}
     </div>
@@ -16,10 +16,13 @@ export function FieldStatStrip({ items }: { items: { label: string; value: React
 }
 
 /** Titre de section du carnet, texte simple sans icône. */
-export function FieldSection({ title, children }: { title: string; children: ReactNode }) {
+export function FieldSection({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="space-y-2.5">
-      <h3 className="field-section-title px-1 text-[13px] font-display font-black uppercase tracking-[0.14em] text-muted-foreground">{title}</h3>
+    <section className="space-y-2">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-display font-bold text-foreground">{title}</h3>
+        {action}
+      </div>
       {children}
     </section>
   );

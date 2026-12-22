@@ -300,7 +300,15 @@
       "timeAgoDay": "{{count}}d",
       "exploreTitle": "Explore nature and photograph this animal to unlock its full sheet.",
       "exploreDesc": "Its habitat, diet and secrets will only be revealed once you've discovered it.",
+      "map": {
+        "observations": "Recorded observations"
+      },
       "sections": {
+        "labelSong": "Song",
+        "labelCries": "Calls",
+        "labelSounds": "Sounds",
+        "description": "Description",
+        "classification": "Classification & measurements",
         "ecology": "Ecology",
         "conservation": "Conservation",
         "sounds": "Sounds & classification",

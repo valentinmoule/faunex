@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Lock, Pause, Play, Volume2, Sparkles } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { callLabelKey, fetchSpeciesCall, type SpeciesCall } from '@/lib/speciesCall';
+import { FieldSection } from '@/components/species/FieldNotes';
 
 // Visible to everyone; playback is Premium-only, others get an upsell modal.
 export default function SpeciesCallRow({ scientificName, category, isPremium }: { scientificName?: string; category?: string; isPremium: boolean }) {
@@ -37,7 +38,8 @@ export default function SpeciesCallRow({ scientificName, category, isPremium }: 
 
   return (
     <>
-      <button type="button" onClick={toggle} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/40">
+      <FieldSection title={t(`capture.detail.sections.${labelKey}`)}>
+      <button type="button" onClick={toggle} className="flex w-full items-center gap-3 py-2 text-left transition-colors hover:bg-muted/40">
         <span className="text-muted-foreground"><Volume2 className="h-4 w-4" /></span>
         <span className="flex-1 min-w-0">
           <span className="block text-sm text-foreground/85">{t(`species.call.${labelKey}`)}</span>
@@ -47,6 +49,7 @@ export default function SpeciesCallRow({ scientificName, category, isPremium }: 
           {!isPremium ? <Lock className="h-3.5 w-3.5" /> : playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-px" />}
         </span>
       </button>
+      </FieldSection>
       <Dialog open={upsell} onOpenChange={setUpsell}>
         <DialogContent className="z-[1410] max-w-sm rounded-3xl" overlayClassName="z-[1400]">
           <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber/20">

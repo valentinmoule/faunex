@@ -300,7 +300,15 @@
       "timeAgoDay": "{{count}}j",
       "exploreTitle": "Explorez la nature et photographiez cet animal pour débloquer sa fiche complète.",
       "exploreDesc": "Son habitat, son alimentation et ses secrets ne seront révélés qu'après votre découverte.",
+      "map": {
+        "observations": "Observations répertoriées"
+      },
       "sections": {
+        "labelSong": "Chant",
+        "labelCries": "Cris",
+        "labelSounds": "Sons",
+        "description": "Description",
+        "classification": "Classification et mensurations",
         "ecology": "Écologie",
         "conservation": "Conservation",
         "sounds": "Sons et classification",

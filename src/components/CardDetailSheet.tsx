@@ -43,8 +43,8 @@ import CommentMentionInput from '@/components/CommentMentionInput';
 import { Button } from '@/components/ui/button';
 import SpeciesNaturalHistory from '@/components/SpeciesNaturalHistory';
 import SpeciesCallRow from '@/components/SpeciesCallRow';
-import DetailRow from '@/components/DetailRow';
-import { FieldEntry, FieldSection, FieldStatStrip, IucnScale } from '@/components/species/FieldNotes';
+import HabitatMap from '@/components/species/HabitatMap';
+import { FieldSection, FieldStatStrip, IucnScale } from '@/components/species/FieldNotes';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { removeCatalogueEntry } from '@/lib/bestiaryCache';
 import SpeciesReportActionDialog, { type ReportActionSource } from '@/components/SpeciesReportActionDialog';
@@ -1279,7 +1279,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
               </div>
 
             ) : !feedView ? (
-              <p className="text-sm text-foreground/80 leading-relaxed text-center">{facts.description}</p>
+              <FieldSection title={t('capture.detail.sections.description')}><p className="text-sm text-foreground/85 leading-relaxed">{facts.description}</p></FieldSection>
             ) : null}
 
             {/* Infos — liste épurée façon iOS */}
@@ -1288,7 +1288,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 <FieldStatStrip items={[
                   { label: t('capture.detail.rarityLabel'), value: <RarityBadge rarity={card.rarity} plain className="detail-rarity-line" /> },
                   { label: t('capture.detail.categoryLabel'), value: categoryLabel(card.category) },
-                  ...(finders !== undefined && finders > 0 ? [{ label: t('capture.detail.capturedByLabel'), value: t('capture.finders.people', { count: finders }) }] : []),
+                  ...(finders !== undefined && finders > 0 ? [{ label: t('capture.detail.capturedByLabel'), value: finders.toLocaleString() }] : []),
                 ]} />
 
 
@@ -1300,38 +1300,47 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                   <LockedField icon={<Shield className="w-4 h-4" />} label={t('capture.detail.conservation')} />
                   <LockedField icon={<Leaf className="w-4 h-4" />} label={t('capture.detail.location')} />
                 </div>
+                <div className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-3.5 text-muted-foreground/60">
+                  <Lock className="w-3.5 h-3.5" />
+                  <p className="text-sm italic">{t('capture.detail.hiddenFact')}</p>
+                </div>
               </div>
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <FieldStatStrip items={[
                   { label: t('capture.detail.rarityLabel'), value: <RarityBadge rarity={card.rarity} plain className="detail-rarity-line" /> },
                   { label: t('capture.detail.categoryLabel'), value: categoryLabel(card.category) },
-                  ...(finders !== undefined && finders > 0 ? [{ label: t('capture.detail.capturedByLabel'), value: t('capture.finders.people', { count: finders }) }] : []),
+                  ...(finders !== undefined && finders > 0 ? [{ label: t('capture.detail.capturedByLabel'), value: finders.toLocaleString() }] : []),
                 ]} />
-                {(facts.habitat || facts.diet) && (
-                  <FieldSection title={t('capture.detail.sections.ecology')}>
-                    <div className="space-y-4">
-                      {facts.habitat && <FieldEntry label={t('capture.detail.habitat')}>{facts.habitat}</FieldEntry>}
-                      {facts.diet && <FieldEntry label={t('capture.detail.diet')}>{facts.diet}</FieldEntry>}
-                    </div>
+                {facts.funFact && (
+                  <section className="detail-funfact !py-4 !px-4">
+                    <h3 className="relative mb-2 text-sm font-display font-bold text-primary">
+                      {t('capture.detail.didYouKnow')}
+                    </h3>
+                    <p className="relative text-sm text-foreground/85 leading-relaxed text-left">{facts.funFact}</p>
+                  </section>
+                )}
+
+                {facts.habitat && (
+                  <FieldSection title={t('capture.detail.habitat')}>
+                    <p className="text-sm leading-relaxed text-foreground/85">{facts.habitat}</p>
+                    <HabitatMap key={card.scientificName} scientificName={card.scientificName} />
                   </FieldSection>
                 )}
+                {facts.diet && (
+                  <FieldSection title={t('capture.detail.diet')}>
+                    <p className="text-sm leading-relaxed text-foreground/85">{facts.diet}</p>
+                  </FieldSection>
+                )}
+                <SpeciesCallRow scientificName={card.scientificName} category={card.category} isPremium={isPremium} />
                 <FieldSection title={t('capture.detail.sections.conservation')}>
                   <IucnScale status={card.conservation} />
                 </FieldSection>
-                <FieldSection title={t('capture.detail.sections.sounds')}>
-                  <div className="divide-y divide-border/60">
-                    <SpeciesCallRow scientificName={card.scientificName} category={card.category} isPremium={isPremium} />
-                    {session && <SpeciesNaturalHistory name={card.name} scientificName={card.scientificName} />}
-                  </div>
-                </FieldSection>
-                <FieldSection title={t('capture.detail.sections.observation')}>
-              <div className="divide-y divide-border/60">
+                {session && <SpeciesNaturalHistory name={card.name} scientificName={card.scientificName} />}
+              <div className="space-y-4 border-t border-border/60 pt-4">
                 {captureDate && (
-                  <DetailRow
-                    icon={<Calendar className="w-4 h-4" />}
-                    label={t('capture.detail.capturedOnLabel')}
-                    value={captureDate}
+                  <FieldSection
+                    title={t('capture.detail.capturedOnLabel')}
                     action={isOwner && !editingLocation && !editingNote ? (
                       <span className="relative inline-flex">
                         <button
@@ -1356,12 +1365,10 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                         />
                       </span>
                     ) : undefined}
-                  />
+                  ><p className="text-sm text-foreground/85">{captureDate}</p></FieldSection>
                 )}
-                <DetailRow
-                  icon={<Leaf className="w-4 h-4" />}
-                  label={t('capture.detail.locationLabel')}
-                  value={location || t('capture.detail.notSet')}
+                <FieldSection
+                  title={t('capture.detail.locationLabel')}
                   action={isOwner && !editingLocation && !editingNote ? (
                     <button
                       onClick={() => { setEditingLocation(true); setLocQuery(''); }}
@@ -1371,7 +1378,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                       <Pencil className="w-4 h-4" />
                     </button>
                   ) : undefined}
-                />
+                ><p className="text-sm text-foreground/85">{location || t('capture.detail.notSet')}</p></FieldSection>
             {/* Location editing (owner only) */}
             {editingLocation && (
               <div className="rounded-2xl border border-border bg-card p-4 space-y-2 my-2 scroll-mt-24">
@@ -1420,14 +1427,8 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
               </div>
             )}
                 {isOwner && (
-                  <DetailRow
-                    icon={<StickyNote className="w-4 h-4" />}
-                    label={t('capture.detail.myNote')}
-                    value={note ? (
-                      <span className="whitespace-pre-wrap">{note}</span>
-                    ) : (
-                      <span className="text-muted-foreground">{t('capture.detail.noNoteYet')}</span>
-                    )}
+                  <FieldSection
+                    title={t('capture.detail.myNote')}
                     action={!editingNote && !editingLocation ? (
                       <button
                         onClick={() => { setNoteDraft(note); setEditingNote(true); }}
@@ -1437,7 +1438,11 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                         <Pencil className="w-4 h-4" />
                       </button>
                     ) : undefined}
-                  />
+                  ><p className="text-sm text-foreground/85 leading-relaxed">{note ? (
+                      <span className="whitespace-pre-wrap">{note}</span>
+                    ) : (
+                      <span className="text-muted-foreground">{t('capture.detail.noNoteYet')}</span>
+                    )}</p></FieldSection>
                 )}
             {/* Note editing (owner only) — même style que l'édition de localisation */}
             {isOwner && editingNote && (
@@ -1473,7 +1478,6 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
               </div>
             )}
               </div>
-                </FieldSection>
               </div>
             )}
 
@@ -1490,25 +1494,6 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
               />
             )}
 
-            {/* Fun Fact — anecdote mise en avant */}
-            {feedView ? null : isUncaptured ? (
-              <div className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-3.5 text-muted-foreground/60">
-                <Lock className="w-3.5 h-3.5" />
-                <p className="text-sm italic">{t('capture.detail.hiddenFact')}</p>
-              </div>
-            ) : (
-              <div className="detail-funfact">
-                <div className="relative mb-2.5 flex items-center justify-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Sparkles className="h-3.5 w-3.5" />
-                  </span>
-                  <p className="text-[11px] font-display font-bold uppercase tracking-[0.14em] text-primary">
-                    {t('capture.detail.didYouKnow')}
-                  </p>
-                </div>
-                <p className="relative text-sm text-foreground/80 leading-relaxed text-center max-w-sm mx-auto">{facts.funFact}</p>
-              </div>
-            )}
 
 
 

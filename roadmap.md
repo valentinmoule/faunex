@@ -128,3 +128,5 @@
 - [x] Bestiaire 22 décembre : six doublons de races fusionnés, 29 photos transférées ; 243 photos relues sans altération, sources retirées. Progression des 225 explorateurs vérifiée dans la transaction ; relecture ultérieure : un profil +75 XP (cause non vérifiée), aucun niveau changé. Aucune IA payante, interface non testée.
 
 - [x] Modération : localisation optionnelle, choix sauvage/captivité conservé sur demandes et corrections, contexte affiché à l’équipe et transmis aux deux fonctions de contrôle. 17 tests passants, nouveau formulaire mobile et correction existante vérifiés sans envoi réel ni analyse payante. Fonctions déployées, anciennes captures sans contexte préservées ; téléphone natif et réponse réelle de l’IA non testés.
+
+- [x] Fiche espèce : anecdote remontée, sections simples, classification visible en grille et mini-carte mondiale GBIF réelle. Vérifiée connecté à 411×776 et 1280×1800, libellés FR/EN et ouverture/annulation lieu et note ; 22 tests passants. Classification et traduction simulées pendant le contrôle, aucun téléphone natif testé.
