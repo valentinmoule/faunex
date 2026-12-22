@@ -299,7 +299,6 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
   const [speciesSearch, setSpeciesSearch] = useState(() => searchParams.get('q') ?? '');
   const [mineSearch, setMineSearch] = useState('');
   const [zoneSearch, setZoneSearch] = useState('');
-  const [collectionDetailSearch, setCollectionDetailSearch] = useState('');
 
 // Pastille de tri choisie au-dessus du Bestiaire : Tout, Favoris ou une grande catégorie.
   const [browseChip, setBrowseChip] = useState<string>(CHIP_ALL);
@@ -318,10 +317,6 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
   const [zoneRarityFilter, setZoneRarityFilter] = useState<Rarity[]>([]);
   const [zonePopularityFilter, setZonePopularityFilter] = useState<PopularityTier[]>([]);
   const [zoneFilterOpen, setZoneFilterOpen] = useState(false);
-  const [collectionSort, setCollectionSort] = useState<SpeciesSort>('number');
-  const [collectionRarityFilter, setCollectionRarityFilter] = useState<Rarity[]>([]);
-  const [collectionPopularityFilter, setCollectionPopularityFilter] = useState<PopularityTier[]>([]);
-  const [collectionFilterOpen, setCollectionFilterOpen] = useState(false);
   const [mineSort, setMineSort] = useState<MineSort>('recent');
   const [customOrder, setCustomOrder] = useState<string[]>([]);
   const [sortOpen, setSortOpen] = useState(false);
@@ -1169,15 +1164,10 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
     [zoneAnimals, zoneSearch, makeSpeciesMatcher, zoneSort, zoneRarityFilter, zonePopularityFilter],
   );
 
-  /** Espèces de la collection après recherche + tri + filtres (rareté, popularité). */
+  /** Toutes les espèces du classeur, dans l’ordre de leur numéro. */
   const visibleCollectionAnimals = useMemo(
-    () =>
-      applySpeciesSortFilter(collectionAnimals.filter(makeSpeciesMatcher(collectionDetailSearch)), {
-        sort: collectionSort,
-        rarities: collectionRarityFilter,
-        popularities: collectionPopularityFilter,
-      }),
-    [collectionAnimals, collectionDetailSearch, makeSpeciesMatcher, collectionSort, collectionRarityFilter, collectionPopularityFilter],
+    () => applySpeciesSortFilter(collectionAnimals, { sort: 'number', rarities: [], popularities: [] }),
+    [collectionAnimals],
   );
 
 
@@ -1870,33 +1860,6 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
         />
 
         <div className="relative z-10 max-w-lg mx-auto px-3 pt-3 space-y-4">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={collectionDetailSearch}
-                onChange={(e) => setCollectionDetailSearch(e.target.value)}
-                placeholder={t('bestiary.categories.searchPlaceholder')}
-                className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-sm font-display placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
-              />
-              {collectionDetailSearch && (
-                <button
-                  onClick={() => setCollectionDetailSearch('')}
-                  aria-label={t('bestiary.common.clearSearch')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted transition"
-                >
-                  <X className="w-3.5 h-3.5 text-muted-foreground" />
-                </button>
-              )}
-            </div>
-            <SpeciesFilterButton
-              onClick={() => setCollectionFilterOpen(true)}
-              active={collectionSort !== 'number' || collectionRarityFilter.length > 0 || collectionPopularityFilter.length > 0}
-              count={collectionRarityFilter.length + collectionPopularityFilter.length}
-            />
-          </div>
-
 {visibleCollectionAnimals.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-4xl mb-3">🔍</p>
@@ -1913,18 +1876,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
           )}
         </div>
 
-        <SpeciesSortFilterSheet
-          open={collectionFilterOpen}
-          onOpenChange={setCollectionFilterOpen}
-          sort={collectionSort}
-          onSortChange={(s) => setCollectionSort(s as SpeciesSort)}
-          rarities={collectionRarityFilter}
-          onRaritiesChange={setCollectionRarityFilter}
-          popularities={collectionPopularityFilter}
-          onPopularitiesChange={setCollectionPopularityFilter}
-          resultCount={visibleCollectionAnimals.length}
-          onReset={() => { setCollectionRarityFilter([]); setCollectionPopularityFilter([]); }}
-        />
+
 
         <CardDetailSheet card={selectedCard} open={!!selectedCard} onClose={() => setSelectedCard(null)} communityFinders={selectedFinders} onDeleted={removeCaptureLocally} onUseCollectionCover={usePersonalCover} />
         {flyingCardOverlay}
