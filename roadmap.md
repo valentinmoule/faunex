@@ -126,3 +126,5 @@
 - [x] « Safari de Canapé » (niveau 6) et « Aventurier du Bitume » (niveau 8) ajoutés avec illustration ; paliers suivants décalés (10, 12, 14, 17, 21, 25, 30, 35). Ordre, compteurs x/6, +220 XP et sceaux vérifiés connecté à 411×776.
 
 - [x] Bestiaire 22 décembre : six doublons de races fusionnés, 29 photos transférées ; 243 photos relues sans altération, sources retirées. Progression des 225 explorateurs vérifiée dans la transaction ; relecture ultérieure : un profil +75 XP (cause non vérifiée), aucun niveau changé. Aucune IA payante, interface non testée.
+
+- [x] Modération : localisation optionnelle, choix sauvage/captivité conservé sur demandes et corrections, contexte affiché à l’équipe et transmis aux deux fonctions de contrôle. 17 tests passants, nouveau formulaire mobile et correction existante vérifiés sans envoi réel ni analyse payante. Fonctions déployées, anciennes captures sans contexte préservées ; téléphone natif et réponse réelle de l’IA non testés.

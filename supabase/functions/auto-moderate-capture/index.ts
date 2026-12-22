@@ -1,3 +1,4 @@
+import { observationContextPrompt } from '../_shared/observation-context.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { logDatasetEvent as writeDatasetEvent, type ServerDatasetEvent } from '../_shared/dataset.ts'
@@ -124,7 +125,7 @@ Deno.serve(async (req) => {
     // Sélection des captures à examiner.
     let query = supabase
       .from('captures')
-      .select('id, user_id, animal_name, scientific_name, description, image_url, location')
+      .select('id, user_id, animal_name, scientific_name, description, image_url, location, observation_context')
       .eq('status', 'pending_review')
       .is('correction_requested_at', null)
       .order('created_at', { ascending: true })
@@ -331,6 +332,7 @@ async function examine(
       ? `Description de l'observateur : "${String(capture.description).slice(0, 1500)}".`
       : "L'observateur n'a pas fourni de description.",
     capture.location ? `Lieu d'observation : ${capture.location}.` : null,
+          observationContextPrompt(capture.observation_context),
     'Vérifie si le nom proposé correspond à la photo, puis rédige la fiche.',
   ].filter(Boolean).join('\n')
 

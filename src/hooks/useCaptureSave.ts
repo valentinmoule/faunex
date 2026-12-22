@@ -222,7 +222,7 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
   );
 
   const submitManualEntry = useCallback(
-    async (entry: { name: string; species: string; description: string }) => {
+    async (entry: { name: string; species: string; description: string; observationContext?: 'wild' | 'captive' }) => {
       if (!photo || !userId) return false;
       if (isPlaceholderName(entry.name)) return false;
       setSaving(true);
@@ -247,6 +247,7 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
             shared: defaultShare,
             caption: null,
             location: geo.name || null,
+            observation_context: entry.observationContext ?? null,
             taken_at: takenAt,
             latitude: geo.coords?.lat || null,
             longitude: geo.coords?.lng || null,

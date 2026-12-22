@@ -49,4 +49,20 @@ describe('existing capture correction location', () => {
     await expect(requestCaptureCorrection('photo', 'Lynx boréal', '', '', 'Lyon')).rejects.toThrow('Cannot save location');
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
+  it('saves captive context without clearing unchanged coordinates', async () => {
+    await requestCaptureCorrection('photo', 'Rhinocéros blanc', '', '', undefined, 'captive');
+    expect(mocks.update).toHaveBeenCalledWith({ observation_context: 'captive' });
+    expect(mocks.eq).toHaveBeenCalledWith('user_id', 'owner');
+    expect(mocks.single.mock.invocationCallOrder[0]).toBeLessThan(mocks.rpc.mock.invocationCallOrder[0]);
+  });
+  it('allows sending a wild observation without a location', async () => {
+    await requestCaptureCorrection('photo', 'Renard roux', '', '', '', 'wild');
+    expect(mocks.update).toHaveBeenCalledWith({ location: null, latitude: null, longitude: null, observation_context: 'wild' });
+    expect(mocks.rpc).toHaveBeenCalledOnce();
+  });
+  it('does not send a correction when context cannot be saved', async () => {
+    mocks.single.mockResolvedValue({ error: new Error('Context not saved') });
+    await expect(requestCaptureCorrection('photo', 'Rhinocéros blanc', '', '', undefined, 'captive')).rejects.toThrow('Context not saved');
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
 });

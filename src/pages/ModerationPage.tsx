@@ -26,6 +26,7 @@ interface PendingCapture {
   scientific_name: string | null;
   image_url: string;
   location: string | null;
+  observation_context?: string | null;
   created_at: string;
   user_id: string;
   description: string | null;
@@ -141,7 +142,7 @@ const ModerationPage = () => {
     setLoading(true);
     const { data, error } = await supabase
       .from('captures')
-      .select('id, animal_name, scientific_name, image_url, location, created_at, user_id, description, caption, correction_name, correction_scientific_name, correction_note')
+      .select('id, animal_name, scientific_name, image_url, location, observation_context, created_at, user_id, description, caption, correction_name, correction_scientific_name, correction_note')
       .eq('status', 'pending_review')
       .order('created_at', { ascending: true });
 
@@ -608,6 +609,10 @@ const ModerationPage = () => {
                           </>
                         )}
                       </div>
+
+                      <p className="text-xs font-semibold text-muted-foreground">
+                        {t('capture.observation.label')} : {t(capture.observation_context === 'captive' ? 'capture.observation.captive' : capture.observation_context === 'wild' ? 'capture.observation.wild' : 'capture.observation.notProvided')}
+                      </p>
 
                       {(capture.description || capture.caption) && (
                         <div className="rounded-xl bg-muted/60 border border-border/60 p-3">

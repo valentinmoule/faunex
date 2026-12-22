@@ -1,3 +1,4 @@
+import { observationContextPrompt } from '../_shared/observation-context.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { logDatasetEvent } from '../_shared/dataset.ts'
 import { CatalogueLookupError, matchCatalogueSpecies, isTransientDbError } from '../_shared/species-matching.ts'
@@ -223,7 +224,7 @@ Deno.serve(async (req) => {
 
     const { data: capture, error: capErr } = await supabase
       .from('captures')
-      .select('id, animal_name, description, image_url, location, user_id, correction_note')
+      .select('id, animal_name, description, image_url, location, observation_context, user_id, correction_note')
       .eq('id', captureId)
       .maybeSingle()
 
@@ -286,6 +287,7 @@ Deno.serve(async (req) => {
             ? `Description de l'observateur (contexte utile pour la fiche) : "${String(capture.description).slice(0, 1500)}".`
             : null,
           capture.location ? `Lieu d'observation : ${capture.location}.` : null,
+          observationContextPrompt(capture.observation_context),
           "Rédige la fiche documentaire complète de cette espèce sans remettre en cause le nom.",
         ].filter(Boolean).join('\n')
       : [
@@ -297,6 +299,7 @@ Deno.serve(async (req) => {
             ? `Description de l'observateur (indices de terrain à prendre en compte pour l'identification) : "${String(capture.description).slice(0, 1500)}".`
             : "L'observateur n'a pas fourni de description : appuie-toi uniquement sur la photo et le nom proposé.",
           capture.location ? `Lieu d'observation : ${capture.location}.` : null,
+          observationContextPrompt(capture.observation_context),
           "Croise la photo, le nom proposé et la description avant de conclure, puis produis la fiche complète de cet animal et la boîte englobante du sujet sur la photo.",
         ].filter(Boolean).join('\n')
 

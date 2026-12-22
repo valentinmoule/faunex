@@ -501,6 +501,7 @@ export type Database = {
           location: string | null
           longitude: number | null
           note: string | null
+          observation_context: string | null
           rarity: string
           scientific_name: string | null
           shared: boolean
@@ -536,6 +537,7 @@ export type Database = {
           location?: string | null
           longitude?: number | null
           note?: string | null
+          observation_context?: string | null
           rarity?: string
           scientific_name?: string | null
           shared?: boolean
@@ -570,6 +572,7 @@ export type Database = {
           location?: string | null
           longitude?: number | null
           note?: string | null
+          observation_context?: string | null
           rarity?: string
           scientific_name?: string | null
           shared?: boolean

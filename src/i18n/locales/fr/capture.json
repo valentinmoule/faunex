@@ -1,5 +1,13 @@
 {
   "capture": {
+    "observation": {
+      "label": "Contexte d’observation",
+      "locationOptional": "Localisation (optionnelle)",
+      "wild": "Milieu sauvage",
+      "captive": "Captivité / Parc",
+      "notProvided": "Non renseigné",
+      "hint": "Captivité : parc animalier, zoo, élevage, aquarium ou animal de compagnie."
+    },
     "nature": {
       "nativeHd": "Photo HD avec l'appareil du téléphone",
       "macro": { "label": "Macro", "on": "Macro activée : approche-toi doucement du sujet", "off": "Macro désactivée" },

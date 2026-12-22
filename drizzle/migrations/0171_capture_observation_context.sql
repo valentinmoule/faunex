@@ -1,0 +1,3 @@
+ALTER TABLE public.captures ADD COLUMN observation_context text;
+ALTER TABLE public.captures ADD CONSTRAINT captures_observation_context_check CHECK (observation_context IS NULL OR observation_context IN ('wild','captive'));
+COMMENT ON COLUMN public.captures.observation_context IS 'Observer-declared wild or captive context; NULL means not provided (including historical captures). Does not attest species identity.';

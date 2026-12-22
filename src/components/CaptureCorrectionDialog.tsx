@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { requestCaptureCorrection } from '@/lib/captureCorrection';
 import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
+import { ObservationContextField, type ObservationContext } from '@/components/capture/ObservationContextField';
 
 type ReportType = 'wrong_species' | 'does_not_exist' | 'internet_image';
 
@@ -35,6 +36,8 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
   const [location, setLocation] = useState('');
+  const [observationContext, setObservationContext] = useState<ObservationContext>('wild');
+  const [originalContext, setOriginalContext] = useState<string | null>(null);
   const [originalLocation, setOriginalLocation] = useState<string | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState(false);
@@ -45,11 +48,13 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
     let cancelled = false;
     setLocationLoading(true);
     setLocationError(false);
-    supabase.from('captures').select('location').eq('id', captureId).single().then(({ data, error }) => {
+    supabase.from('captures').select('location, observation_context').eq('id', captureId).single().then(({ data, error }) => {
       if (cancelled) return;
       setLocationError(Boolean(error));
       setOriginalLocation(data?.location ?? null);
       setLocation(data?.location ?? '');
+      setOriginalContext(data?.observation_context ?? null);
+      setObservationContext(data?.observation_context === 'captive' ? 'captive' : 'wild');
       setLocationLoading(false);
     });
     return () => { cancelled = true; };
@@ -87,7 +92,8 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
       }
       if (!captureId) return;
       const result = await requestCaptureCorrection(captureId, name, scientific, note,
-        location.trim() !== (originalLocation ?? '').trim() ? location : undefined);
+        location.trim() !== (originalLocation ?? '').trim() ? location : undefined,
+        observationContext !== originalContext ? observationContext : undefined);
       if (result.success || result.reason === 'already_pending') {
         toast({ title: t(result.success ? 'capture.toasts.verificationRequested' : 'capture.correction.alreadyPending') });
         onSubmitted();
@@ -168,14 +174,18 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
                 />
               </label>
               {!isReport && (
+                <>
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('capture.detail.locationLabel')}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('capture.observation.locationOptional')}</span>
                   <Input value={location} onChange={e => setLocation(e.target.value)} maxLength={200}
                     disabled={locationLoading || sending || locationError} placeholder={t('capture.detail.locationSearchPlaceholder')}
                     onFocus={e => e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })}
                     className={`${fieldClass} text-base`} />
                   {locationError && <span className="text-sm text-destructive">{t('capture.detail.toastRetry')}</span>}
                 </label>
+                <ObservationContextField value={observationContext} onChange={setObservationContext}
+                  disabled={locationLoading || sending || locationError} />
+                </>
               )}
             </div>
 

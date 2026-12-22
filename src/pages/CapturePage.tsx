@@ -36,6 +36,7 @@ import type { AnimalResult } from '@/types/capture';
 import { useSpeciesName, useSpeciesFacts } from '@/hooks/useSpeciesLocale';
 import { isPlaceholderName, cleanScientificName } from '@/lib/placeholderNames';
 import { moderationLocation } from '@/lib/moderationLocation';
+import { ObservationContextField, type ObservationContext } from '@/components/capture/ObservationContextField';
 
 /** Rangée d'information de l'écran de résultat — même design que la fiche espèce (DetailRow). */
 const ResultInfoRow = ({ icon, label, value }: { icon: ReactNode; label: string; value: ReactNode }) => (
@@ -117,6 +118,7 @@ const [manualMode, setManualMode] = useState(false);
   const [manualSpecies, setManualSpecies] = useState('');
   const [manualDescription, setManualDescription] = useState('');
   const [manualLocation, setManualLocation] = useState<string | null>(null);
+  const [manualObservationContext, setManualObservationContext] = useState<ObservationContext>('wild');
 
 
   const camera = useCamera({
@@ -249,6 +251,7 @@ const quota = useCaptureQuota(session?.user?.id);
     setCapturedPhoto(dataUrl);
     setPhotoTakenAt(exifTakenAt ?? null);
     setManualLocation(null);
+    setManualObservationContext('wild');
 
 setAnimalResult(null);
     setSaved(false);
@@ -464,6 +467,7 @@ setManualMode(false);
     setManualDescription('');
     geo.reset();
     setManualLocation(null);
+    setManualObservationContext('wild');
     resetReveal();
     resumePreview();
   };
@@ -548,6 +552,7 @@ setManualMode(false);
         name: trimmedName,
         species: trimmedSpecies,
         description: `${trimmedDesc}${aiNote}`,
+        observationContext: manualObservationContext,
       });
       if (!ok) {
         // Rien n'a été enregistré : le slot débité est rendu.
@@ -1343,13 +1348,15 @@ setManualMode(false);
               />
               <p className="text-primary-foreground/70 text-[10px] text-right">{t('capture.manual.charCount', { count: manualDescription.length })}</p>
               <label className="block space-y-1.5">
-                <span className="flex items-center gap-2 text-sm text-primary-foreground"><MapPin className="size-4" />{t('capture.detail.locationLabel')}</span>
+                <span className="flex items-center gap-2 text-sm text-primary-foreground"><MapPin className="size-4" />{t('capture.observation.locationOptional')}</span>
                 <input type="text" value={manualLocation ?? geo.name ?? ''}
                   onChange={e => setManualLocation(e.target.value)} maxLength={200} disabled={manualSubmitting || saving}
                   placeholder={t('capture.detail.locationSearchPlaceholder')}
                   onFocus={e => e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })}
                   className="w-full rounded-xl bg-primary-foreground/10 px-4 py-3 text-base text-primary-foreground placeholder:text-primary-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/30" />
               </label>
+              <ObservationContextField value={manualObservationContext} onChange={setManualObservationContext}
+                disabled={manualSubmitting || saving} onPhoto />
             </div>
           </div>
         )}
