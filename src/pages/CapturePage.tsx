@@ -13,6 +13,7 @@ import { IS_NATIVE_APP } from '@/lib/platform';
 import { pickNativeGalleryPhoto, takeNativeCameraPhoto } from '@/lib/nativeGallery';
 import { BLUR_THRESHOLD, sharpestIndex, sharpnessOfDataUrl } from '@/lib/photoSharpness';
 import { useCamera } from '@/hooks/useCamera';
+import { isPhotoTooDark } from '@/lib/photoBrightness';
 import { useGeoTag } from '@/hooks/useGeoTag';
 import { useAnimalIdentification, type RejectionKind } from '@/hooks/useAnimalIdentification';
 import { useCaptureSave } from '@/hooks/useCaptureSave';
@@ -118,7 +119,10 @@ const [manualMode, setManualMode] = useState(false);
   const [manualLocation, setManualLocation] = useState<string | null>(null);
 
 
-  const camera = useCamera({ paused: !!capturedPhoto });
+  const camera = useCamera({
+    paused: !!capturedPhoto,
+    onTorchUnavailable: () => toast.info(t('capture.errors.flashUnavailable')),
+  });
   const geo = useGeoTag();
   const { identifying, stage: identifyStage, identify } = useAnimalIdentification();
   /** Compteur de secondes pour rassurer l'utilisateur pendant l'analyse. */
@@ -186,7 +190,7 @@ const quota = useCaptureQuota(session?.user?.id);
 
   const {
     videoRef, canvasRef, cameraActive, facingMode, switchCamera,
-    flash, setFlash, zoomLevel, maxZoom, supportsNativeZoom, applyZoom,
+    flash, supportsTorch, toggleFlash, zoomLevel, maxZoom, supportsNativeZoom, applyZoom,
     focusMode, focusPoint, focusAnimating, toggleFocusMode,
     handleTouchStart, handleTouchMove, handleTouchEnd, handleTapToFocus,
     grabFrame, captureStill, macro, toggleMacro, exposureLocked, toggleExposureLock, resumePreview,
@@ -233,6 +237,13 @@ const quota = useCaptureQuota(session?.user?.id);
     if (!dataUrl) {
       identifyingRef.current = false;
       toast.error(t('capture.errors.imageUnreadable'));
+      return;
+    }
+    // Photo noire (objectif masqué, aucune lumière) : rien à identifier, et
+    // l'analyse ne doit pas être débitée.
+    if (await isPhotoTooDark(dataUrl)) {
+      identifyingRef.current = false;
+      toast.error(t('capture.errors.photoTooDark'));
       return;
     }
     setCapturedPhoto(dataUrl);
@@ -895,8 +906,10 @@ setManualMode(false);
             {!capturedPhoto && (
               <>
                 <button
-                  onClick={() => setFlash(!flash)}
-                  className={`p-3 rounded-full transition-colors ${flash ? 'bg-amber text-amber-dark' : 'bg-primary-foreground/10 text-primary-foreground/70'}`}
+                  onClick={toggleFlash}
+                  aria-label={t('capture.flash')}
+                  aria-pressed={flash}
+                  className={`p-3 rounded-full transition-colors ${flash ? 'bg-amber text-amber-dark' : 'bg-primary-foreground/10 text-primary-foreground/70'} ${supportsTorch ? '' : 'opacity-40'}`}
                 >
                   <Zap className="w-5 h-5" />
                 </button>

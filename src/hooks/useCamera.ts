@@ -4,13 +4,15 @@ import { toast } from 'sonner';
 interface UseCameraOptions {
   /** When true (e.g. a photo is being reviewed) gestures are ignored. */
   paused: boolean;
+  /** Appelé quand l'appareil ou le navigateur ne peut pas allumer la lampe. */
+  onTorchUnavailable?: () => void;
 }
 
 /**
  * Encapsulates all MediaStream concerns: stream lifecycle, facing mode,
  * torch, zoom (native + digital), tap-to-focus and frame grabbing.
  */
-export const useCamera = ({ paused }: UseCameraOptions) => {
+export const useCamera = ({ paused, onTorchUnavailable }: UseCameraOptions) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -21,6 +23,9 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
   const [cameraActive, setCameraActive] = useState(false);
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
   const [flash, setFlash] = useState(false);
+  const [supportsTorch, setSupportsTorch] = useState(false);
+  const torchUnavailableRef = useRef(onTorchUnavailable);
+  torchUnavailableRef.current = onTorchUnavailable;
   const [zoomLevel, setZoomLevel] = useState(1);
   const [maxZoom, setMaxZoom] = useState(5);
   const [supportsNativeZoom, setSupportsNativeZoom] = useState(false);
@@ -68,6 +73,7 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
 
       const track = stream.getVideoTracks()[0];
       const capabilities = track.getCapabilities?.() as any;
+      setSupportsTorch(!!capabilities?.torch);
 
       // Si la piste obtenue est plus basse que ce que le capteur sait faire, on
       // remonte à son maximum (cas fréquent sur Android/WebView).
@@ -165,14 +171,37 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
     const track = streamRef.current.getVideoTracks()[0];
     if (!track) return;
     const capabilities = track.getCapabilities?.() as any;
-    if (capabilities?.torch) {
-      try {
-        (track as any).applyConstraints({ advanced: [{ torch: flash } as any] });
-      } catch (e) {
-        console.warn('Torch not supported', e);
-      }
+    if (!capabilities?.torch) {
+      // Caméra frontale ou navigateur sans lampe : le bouton ne reste pas allumé.
+      if (flash) setFlash(false);
+      return;
     }
+    // applyConstraints est asynchrone : un refus arrive par la promesse.
+    Promise.resolve()
+      .then(() => (track as any).applyConstraints({ advanced: [{ torch: flash } as any] }))
+      .catch((e: unknown) => {
+        console.warn('Torch not supported', e);
+        if (flash) {
+          setFlash(false);
+          setSupportsTorch(false);
+          torchUnavailableRef.current?.();
+        }
+      });
   }, [flash, cameraActive]);
+
+  /** Allume/éteint la lampe ; prévient si l'appareil ne peut pas l'allumer. */
+  const toggleFlash = useCallback(() => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    // Relu au clic : certains Android n'exposent la lampe qu'après le démarrage.
+    const available = !!(track?.getCapabilities?.() as any)?.torch;
+    setSupportsTorch(available);
+    if (!available) {
+      setFlash(false);
+      torchUnavailableRef.current?.();
+      return;
+    }
+    setFlash((on) => !on);
+  }, []);
 
   const applyZoom = useCallback(
     (newZoom: number) => {
@@ -334,7 +363,9 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
     const track = streamRef.current?.getVideoTracks().find((t) => t.readyState === 'live');
     const IC = (window as any).ImageCapture;
     const digitalCrop = !supportsNativeZoom && zoomLevel > 1;
-    if (track && IC && facingMode === 'environment' && !digitalCrop) {
+    // Lampe allumée : on garde l'image du flux, éclairée telle qu'à l'écran ;
+    // la photo fixe peut éteindre la lampe au déclenchement.
+    if (track && IC && facingMode === 'environment' && !digitalCrop && !flash) {
       try {
         const blob: Blob = await Promise.race([
           new IC(track).takePhoto(),
@@ -353,7 +384,7 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
       }
     }
     return grabFrame();
-  }, [facingMode, supportsNativeZoom, zoomLevel, grabFrame]);
+  }, [facingMode, supportsNativeZoom, zoomLevel, grabFrame, flash]);
 
   /** Macro : zoom ×2 au centre + mise au point la plus proche possible. */
   const toggleMacro = useCallback(() => {
@@ -415,6 +446,8 @@ export const useCamera = ({ paused }: UseCameraOptions) => {
     switchCamera,
     flash,
     setFlash,
+    supportsTorch,
+    toggleFlash,
     zoomLevel,
     maxZoom,
     supportsNativeZoom,

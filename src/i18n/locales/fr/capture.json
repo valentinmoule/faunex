@@ -49,7 +49,10 @@
       "premiumPauseToast": "Pause de sécurité pour protéger le service contre les abus. Tu pourras reprendre à {{time}}.",
       "premiumPauseFallback": "Pause de sécurité pour protéger le service contre les abus. Réessaie un peu plus tard."
     },
+    "flash": "Lampe",
     "errors": {
+      "photoTooDark": "Photo trop sombre : on ne distingue aucun animal. Reprends-la avec plus de lumière.",
+      "flashUnavailable": "Lampe indisponible sur cet appareil ou ce navigateur",
       "cameraReset": "La caméra se réinitialise, réessaie dans un instant",
       "imageUnreadable": "Cette image n'a pas pu être lue. Réessaie avec une autre photo (JPEG ou PNG).",
       "galleryUnreadable": "Impossible de lire cette photo. Réessaie avec une autre image.",
