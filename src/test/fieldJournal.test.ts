@@ -31,4 +31,11 @@ describe('field journal dashboard', () => {
     expect(computeJournalStats([c('2026-11-23'), c('2026-11-24')], new Date(2026, 10, 25)).currentStreak).toBe(2);
     expect(computeJournalStats([c('2026-11-20'), c('2026-11-21')], new Date(2026, 10, 25)).currentStreak).toBe(0);
   });
+  it('merges "(monde)" categories into their main category', () => {
+    const s = computeJournalStats([
+      { animal_name: 'Renard', category: 'Mammifères', rarity: 'common', location: 'Lyon', created_at: '2026-11-01T10:00:00' },
+      { animal_name: 'Lion', category: 'Mammifères (monde)', rarity: 'rare', location: 'Zoo', created_at: '2026-11-02T10:00:00' },
+    ], new Date(2026, 10, 25));
+    expect(s.categories).toEqual([{ key: 'Mammifères', count: 2 }]);
+  });
 });

@@ -34,6 +34,19 @@ describe('Mon année avec Faunex', () => {
     expect(r.busiestMonth).toEqual({ month: 6, photos: 2 });
   });
 
+  it('fusionne les catégories "(monde)" avec leur catégorie principale sans doublons', () => {
+    const r = computeYearRecap([
+      { animal_name: 'Renard roux', category: 'Mammifères', rarity: 'common', created_at: '2026-03-02T10:00:00Z' },
+      { animal_name: 'Lion', category: 'Mammifères (monde)', rarity: 'rare', created_at: '2026-04-02T10:00:00Z' },
+      { animal_name: 'Merle noir', category: 'Oiseaux', rarity: 'common', created_at: '2026-05-02T10:00:00Z' },
+      { animal_name: 'Toucan vitellin', category: 'Oiseaux (monde)', rarity: 'very_rare', created_at: '2026-06-02T10:00:00Z' },
+    ], 2026);
+    expect(r.categories).toEqual([
+      { category: 'Mammifères', species: 2 },
+      { category: 'Oiseaux', species: 2 },
+    ]);
+  });
+
   it('uses the explorer level instead of the photo count in the final statistics', () => {
     const r = computeYearRecap([{ animal_name: 'Renard roux', created_at: '2026-03-02T10:00:00Z' }], 2026, 23);
     const t = ((key: string) => key) as TFunction;

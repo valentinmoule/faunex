@@ -1,4 +1,5 @@
 import { RARITY_RANK, normalizeRarity, type Rarity } from '@/data/mockData';
+import { normalizeCategory } from '@/lib/bestiary';
 
 /** Une capture approuvée, telle que lue pour le récap. */
 export interface RecapCapture {
@@ -59,7 +60,7 @@ const toSpecies = (c: RecapCapture): RecapSpecies => ({
   scientificName: c.scientific_name || '',
   image: c.image_url || '',
   rarity: normalizeRarity(c.rarity),
-  category: c.category || '',
+  category: normalizeCategory(c.category || '').trim(),
   location: c.location || '',
   date: c.created_at,
 });
@@ -78,7 +79,10 @@ export const computeYearRecap = (captures: RecapCapture[], year: number, level =
   }
   const species = [...firstBySpecies.values()];
   const catCounts = new Map<string, number>();
-  species.forEach(s => { const k = s.category || ''; if (k) catCounts.set(k, (catCounts.get(k) || 0) + 1); });
+  species.forEach(s => {
+    const k = normalizeCategory(s.category || '').trim();
+    if (k) catCounts.set(k, (catCounts.get(k) || 0) + 1);
+  });
   const categories = [...catCounts.entries()].map(([category, n]) => ({ category, species: n }))
     .sort((a, b) => b.species - a.species);
   const rarest = species.slice().sort((a, b) =>

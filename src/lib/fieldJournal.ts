@@ -1,3 +1,5 @@
+import { normalizeCategory } from '@/lib/bestiary';
+
 export interface JournalCapture { animal_name: string; category: string | null; rarity: string | null; location: string | null; created_at: string; image_url?: string | null }
 
 export const RARITY_RANK = ['common', 'uncommon', 'rare', 'very_rare', 'ultra_rare', 'illustration_rare', 'special_rare', 'hyper_rare'];
@@ -53,7 +55,7 @@ export function computeJournalStats(rows: JournalCapture[], now = new Date()) {
   for (const r of sortedRows) if (!rarest || RARITY_RANK.indexOf(r.rarity ?? 'common') > RARITY_RANK.indexOf(rarest.rarity ?? 'common')) rarest = r;
 
   const speciesCount = firstSeen.size;
-  const categories = count([...firstSeen.values()].map((r) => r.category || 'Autres'));
+  const categories = count([...firstSeen.values()].map((r) => normalizeCategory(r.category || '').trim() || 'Autres'));
   const monthsCount = count(sortedRows.map((r) => r.created_at.slice(0, 7)));
   const placeSpecies = new Map<string, Set<string>>();
   for (const r of sortedRows) { const p = r.location?.trim(); if (!p) continue; if (!placeSpecies.has(p)) placeSpecies.set(p, new Set()); placeSpecies.get(p)!.add(r.animal_name.toLowerCase()); }
