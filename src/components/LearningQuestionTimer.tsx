@@ -34,12 +34,9 @@ export default function LearningQuestionTimer({ attempt, index, type, active, pr
     return () => { stopped = true; clearInterval(interval); };
   }, [attempt, index, active, preview, duration, retry]);
   const seconds = Math.ceil(remaining / 1000);
-  return <div className="academy-clock" data-urgent={active && seconds <= 5}>
-    <div className="flex items-center justify-between gap-3 text-xs font-semibold">
-      <span className="flex items-center gap-1.5"><Timer className="h-3.5 w-3.5" />{t('learning.timeRemaining')}</span>
-      {failed ? <button type="button" onClick={() => setRetry(r => r + 1)} className="text-destructive underline">{t('learning.retry')}</button>
-        : <span role="timer" aria-label={t('learning.timeRemaining')} className="font-display tabular-nums">{seconds} s</span>}
-    </div>
-    <div className="academy-clock-track mt-2"><div style={{ width: `${remaining / (duration * 1000) * 100}%` }} /></div>
+  return <div className="quiz-clock" data-level={seconds <= 5 ? 'urgent' : seconds <= 10 ? 'warn' : 'ok'} data-running={active} data-urgent={active && seconds <= 5}>
+    <div className="quiz-clock-track"><div style={{ width: `${remaining / (duration * 1000) * 100}%` }} /></div>
+    {failed ? <button type="button" onClick={() => setRetry(r => r + 1)} className="text-xs font-bold text-destructive underline">{t('learning.retry')}</button>
+      : <span role="timer" aria-label={t('learning.timeRemaining')} className="quiz-clock-count font-display"><Timer className="h-4 w-4" />{seconds} s</span>}
   </div>;
 }

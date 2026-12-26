@@ -102,6 +102,7 @@
     "leaveTitle_other": "Wait, just {{count}} questions left!",
     "leaveLine": "If you quit now, you lose this step's XP.",
     "quit": "Quit",
+    "bestStreak": "Best streak",
     "accuracy": "Accuracy",
     "fieldSession": "Field session",
     "questionCount_one": "{{count}} question",

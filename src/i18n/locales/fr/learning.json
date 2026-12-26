@@ -102,6 +102,7 @@
     "leaveTitle_other": "Attends, plus que {{count}} questions !",
     "leaveLine": "Si tu quittes maintenant, tu perds les XP de cette étape.",
     "quit": "Quitter",
+    "bestStreak": "Meilleure série",
     "accuracy": "Précision",
     "fieldSession": "Session de terrain",
     "questionCount_one": "{{count}} question",

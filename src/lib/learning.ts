@@ -41,3 +41,10 @@ export async function startQuestionTimer(attempt: string, index: number): Promis
   if (error) throw error;
   return data as unknown as { remaining_ms: number; duration: number };
 }
+
+/** Runs of consecutive right answers: `current` ends on the last answered question, `best` is the longest of the step. */
+export function learningStreaks(answers: number[], questions: { correct?: number }[]): { current: number; best: number } {
+  let current = 0, best = 0;
+  answers.forEach((answer, i) => { current = questions[i]?.correct !== undefined && answer === questions[i].correct ? current + 1 : 0; best = Math.max(best, current); });
+  return { current, best };
+}

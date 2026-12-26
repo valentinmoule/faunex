@@ -129,7 +129,7 @@ export default function LearningPage() {
   }
   function refresh() { void client.invalidateQueries({ queryKey: ['learning', session?.user.id] }); }
 
-  if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onRetry={() => { const { id } = attempt.lesson; setAttempt(null); void open(id); }} />;
+  if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} biome={Math.max(0, path?.chapters.findIndex(chapter => chapter.lessons.some(lesson => lesson.id === attempt.lesson?.id)) ?? 0)} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onRetry={() => { const { id } = attempt.lesson; setAttempt(null); void open(id); }} />;
 
   return <main ref={world} className="learning-world min-h-screen bg-background pb-[40svh]">
     <PageHeader sticky className="border-b border-border bg-background px-4 py-4">
