@@ -4,14 +4,14 @@ import { Drawer } from 'vaul';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, Lock, Sprout, Loader2, Star, Play, RotateCcw, Target, X } from 'lucide-react';
+import { ArrowLeft, Camera, Check, ChevronRight, Lock, Sprout, Loader2, Star, Play, RotateCcw, Target, X } from 'lucide-react';
 import CaptureQuotaBadge from '@/components/CaptureQuotaBadge';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
-import { learningStatus, startLesson, learningText, type LearningAttempt } from '@/lib/learning';
+import { learningStatus, startLesson, startNotebookQuiz, learningText, type LearningAttempt } from '@/lib/learning';
 import LearningPlayer from '@/components/LearningPlayer';
 import sideForest from '@/assets/learning/side-forest.webp';
 import sideGarden from '@/assets/learning/side-garden.webp';
@@ -34,7 +34,8 @@ export default function LearningPage() {
   useEffect(() => {
     if (!attempt) setQuotaOpen(quota);
   }, [quota, attempt]);
-  const target = current ?? lessons[lessons.length - 1]; const reviewing = Boolean(target && !current); const offerPremium = quota && data?.limit === 3;
+  const target = current ?? lessons[lessons.length - 1]; const reviewing = Boolean(target && !current); const offerPremium = quota && data?.premium === false;
+  const notebookMissing = data?.notebook ? Math.max(0, data.notebook.required - data.notebook.species) : 0; const [notebookBusy, setNotebookBusy] = useState(false);
   const currentNode = useRef<HTMLDivElement>(null);
   const [farFromStep, setFarFromStep] = useState(false);
   const arrivalId = current?.id ?? lessons[lessons.length - 1]?.id;
@@ -55,15 +56,22 @@ export default function LearningPage() {
     if (attempt || !node) return;
     // Le bouton de retour n'apparaît que quand l'étape en cours sort de la zone utile
     // de l'écran (sous l'en-tête ou au-dessus du bandeau du bas).
-    const observer = new IntersectionObserver(([entry]) => setFarFromStep(!entry.isIntersecting), { rootMargin: '-72px 0px -132px 0px' });
+    const observer = new IntersectionObserver(([entry]) => setFarFromStep(!entry.isIntersecting), { rootMargin: '-136px 0px -132px 0px' });
     observer.observe(node);
     return () => observer.disconnect();
   }, [path?.id, arrivalId, attempt]);
   async function open(id: string) { if (!path) return; if (quota && !completed.has(id)) { setQuotaOpen(true); return; } setBusy(true); setError(''); try { setAttempt(await startLesson(path.id, id)); } catch (e) { const message = String((e as { message?: string }).message); if (message.includes('DAILY_LIMIT')) { setQuotaOpen(true); refresh(); } else setError(t(message.includes('LESSON_LOCKED') ? 'learning.locked' : 'learning.error')); } finally { setBusy(false); } }
+  async function openNotebook() { if (busy || notebookBusy || notebookMissing > 0) return; setNotebookBusy(true); setError(''); try { setAttempt(await startNotebookQuiz()); } catch (e) { setError(t(String((e as { message?: string }).message).includes('NOTEBOOK_TOO_SMALL') ? 'learning.notebook.tooSmall' : 'learning.error')); } finally { setNotebookBusy(false); } }
   function refresh() { void client.invalidateQueries({ queryKey: ['learning', session?.user.id] }); }
-  if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onRetry={() => { const id = attempt.lesson.id; setAttempt(null); void open(id); }} />;
+  if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onRetry={() => { const { id, notebook } = attempt.lesson; setAttempt(null); void (notebook ? openNotebook() : open(id)); }} />;
   return <main className="learning-world min-h-screen bg-background pb-[50svh]">
-    <PageHeader sticky className="border-b border-border bg-background px-4 py-4"><div className="mx-auto flex max-w-lg items-center gap-3"><Button variant="ghost" size="icon" onClick={() => navigate('/defis')} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button><h1 className="min-w-0 truncate font-display text-2xl font-bold">{t('learning.title')}</h1><div className="ml-auto flex items-center gap-4"><CaptureQuotaBadge userId={session?.user?.id} isPremium={isPremium} premiumLoading={premiumLoading} /></div></div></PageHeader>
+    <PageHeader sticky className="border-b border-border bg-background px-4 py-4"><div className="mx-auto max-w-lg"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" onClick={() => navigate('/defis')} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button><h1 className="min-w-0 truncate font-display text-2xl font-bold">{t('learning.title')}</h1><div className="ml-auto flex items-center gap-4"><CaptureQuotaBadge userId={session?.user?.id} isPremium={isPremium} premiumLoading={premiumLoading} /></div></div>
+      {data?.notebook && <button type="button" onClick={() => void openNotebook()} disabled={busy || notebookBusy} aria-disabled={notebookMissing > 0} className="mt-3 flex w-full items-center gap-3 border-t border-border pt-3 text-left">
+        <Camera className={`h-5 w-5 shrink-0 ${notebookMissing > 0 ? 'text-muted-foreground' : 'text-primary'}`} />
+        <span className="min-w-0 flex-1"><span className="block font-display text-sm font-bold">{t('learning.notebook.title')}</span><span className="block truncate text-xs text-muted-foreground">{notebookMissing > 0 ? t('learning.notebook.locked', { count: notebookMissing }) : t('learning.notebook.entry')}</span></span>
+        {notebookBusy ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" /> : notebookMissing > 0 ? <Lock className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />}
+      </button>}
+    </div></PageHeader>
     <div className="mx-auto max-w-lg px-4 pt-4">
       {status.isPending && <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}
       {status.isError && <><p role="alert" className="text-destructive">{t('learning.error')}</p><Button variant="ghost" onClick={() => void status.refetch()}>{t('learning.retry')}</Button></>}

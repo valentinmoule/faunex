@@ -1226,6 +1226,13 @@
       "when": 1798289821998,
       "tag": "0172_academy_personal_questions_and_timing",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1798292416224,
+      "tag": "0173_academy_notebook_quiz",
+      "breakpoints": true
     }
   ]
 }

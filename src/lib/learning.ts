@@ -1,10 +1,10 @@
 import { supabase } from '@/integrations/supabase/client';
 
 export type LearningQuestion = { type: 'mcq' | 'boolean' | 'visual' | 'duel' | 'intruder' | 'audio' | 'zoom'; prompt: string; prompt_en: string; options: string[]; options_en: string[]; correct?: number; explanation?: string; explanation_en?: string; image?: string; images?: string[]; audio?: string; credit?: string; personal?: boolean; game?: 'memory' | 'duel' | 'fact' | 'zoom'; capture_id?: string; capture_ids?: string[]; observed_at?: string; subject_bbox?: { x: number; y: number; w: number; h: number } };
-export type LearningLesson = { id: string; title: string; title_en: string; intro: string; intro_en: string; special?: boolean; review?: boolean; personalised?: number; chapter_title?: string; chapter_title_en?: string; questions?: LearningQuestion[] };
+export type LearningLesson = { id: string; title: string; title_en: string; intro: string; intro_en: string; special?: boolean; review?: boolean; notebook?: boolean; chapter_title?: string; chapter_title_en?: string; questions?: LearningQuestion[] };
 export type LearningChapter = { title: string; title_en: string; lessons: LearningLesson[] };
 export type LearningPath = { id: string; title: string; title_en: string; chapters: LearningChapter[] };
-export type LearningStatus = { paths: LearningPath[]; completed: { path_id: string; lesson_id: string }[]; used: number; limit: number; reset_at: string };
+export type LearningStatus = { paths: LearningPath[]; completed: { path_id: string; lesson_id: string }[]; used: number; limit: number; premium?: boolean; notebook?: { species: number; required: number }; reset_at: string };
 export type LearningAttempt = { id: string; lesson: LearningLesson & { questions: LearningQuestion[] }; answers: number[]; finished: boolean; result: { score: number; total: number; passed: boolean; reward: number; balance_delta: number } | null };
 export function learningText(item: { [key: string]: unknown }, key: string, english: boolean): string {
   return String((english && item[`${key}_en`]) || item[key] || '');
@@ -16,6 +16,12 @@ export async function learningStatus(): Promise<LearningStatus> {
 }
 export async function startLesson(path: string, lesson: string): Promise<LearningAttempt> {
   const { data, error } = await supabase.rpc('learning_start', { p_path: path, p_lesson: lesson });
+  if (error) throw error;
+  return data as unknown as LearningAttempt;
+}
+/** Replayable quiz built only from the caller's own approved photos; grants nothing. */
+export async function startNotebookQuiz(): Promise<LearningAttempt> {
+  const { data, error } = await supabase.rpc('learning_notebook_start');
   if (error) throw error;
   return data as unknown as LearningAttempt;
 }

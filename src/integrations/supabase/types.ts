@@ -1771,6 +1771,7 @@ export type Database = {
           created_at: string
           finished: boolean
           id: string
+          kind: string
           lesson_id: string
           path_id: string
           question_started_at: string | null
@@ -1784,6 +1785,7 @@ export type Database = {
           created_at?: string
           finished?: boolean
           id?: string
+          kind?: string
           lesson_id: string
           path_id: string
           question_started_at?: string | null
@@ -1796,6 +1798,7 @@ export type Database = {
           created_at?: string
           finished?: boolean
           id?: string
+          kind?: string
           lesson_id?: string
           path_id?: string
           question_started_at?: string | null
@@ -4261,8 +4264,16 @@ export type Database = {
       }
       learning_attempt_view: { Args: { p_id: string }; Returns: Json }
       learning_finish: { Args: { p_attempt: string }; Returns: Json }
-      learning_personalise: {
+      learning_lesson_snapshot: {
         Args: { p_chapter: Json; p_lesson: Json }
+        Returns: Json
+      }
+      learning_notebook_questions: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      learning_notebook_start: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       learning_question_start: {

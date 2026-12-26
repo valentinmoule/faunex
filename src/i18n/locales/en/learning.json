@@ -108,7 +108,7 @@
     "questionCount_one": "{{count}} question",
     "questionCount_other": "{{count}} questions",
     "timeBudget": "20 s · 30 s for audio",
-    "reviewIntro": "Review with fresh questions without changing your progress or earning extra XP.",
+    "reviewIntro": "Review this step without changing your progress or earning extra XP.",
     "launchLesson": "Start the lesson",
     "timeRemaining": "Time remaining",
     "timeUp": "Time is up",
@@ -125,6 +125,18 @@
       "duel": "Field notes duel",
       "fact": "Did you know?",
       "zoom": "Mystery close-up"
+    },
+    "notebook": {
+      "title": "My field notes quiz",
+      "entry": "Five questions on your own captures",
+      "locked_one": "Capture {{count}} more species to unlock it",
+      "locked_other": "Capture {{count}} more species to unlock it",
+      "launch": "Start the quiz",
+      "complete": "Quiz completed",
+      "replay": "Play again",
+      "leave": "Leave the quiz?",
+      "note": "Replay as often as you like, with no XP: a fresh draw every time.",
+      "tooSmall": "Your captures cannot make up a full quiz yet. Add a few species and try again."
     }
   }
 }

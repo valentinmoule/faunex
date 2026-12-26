@@ -27,31 +27,37 @@ beforeAll(async () => {
     CREATE TABLE public.species_natural_history(animal_id uuid,family text);`);
   await db.exec(readFileSync('drizzle/migrations/0061_learning_paths_and_atomic_seed_rewards.sql', 'utf8'));
   await db.exec(readFileSync('scripts/academy/personalised-lessons.sql', 'utf8'));
+  await db.exec(readFileSync('scripts/academy/notebook-quiz.sql', 'utf8'));
   await db.query('SELECT set_config($1,$2,false)', ['request.jwt.claim.sub', user]);
   await db.query('INSERT INTO learning_paths(id,title,title_en,published,content) VALUES($1,$2,$3,true,$4)', [path, 'Parcours', 'Path', { chapters: [chapter] }]);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 9; i++) {
     const animal = `00000000-0000-4000-8000-${String(10 + i).padStart(12, '0')}`;
-    await db.query('INSERT INTO animals VALUES($1,$2,$3,$4,$5,$6,$7)', [animal, `Oiseau ${i}`, `Genus species${i}`, `Bird ${i}`, 'Oiseaux', ['common', 'rare', 'uncommon', 'very_rare', 'common'][i], 'LC']);
+    await db.query('INSERT INTO animals VALUES($1,$2,$3,$4,$5,$6,$7)', [animal, `Oiseau ${i}`, `Genus species${i}`, `Bird ${i}`, 'Oiseaux', ['common', 'rare', 'uncommon', 'very_rare', 'common', 'rare', 'uncommon', 'common', 'rare'][i], 'LC']);
     await db.query('INSERT INTO species_natural_history VALUES($1,$2)', [animal, `Family${i}`]);
-    if (i < 4) await db.query('INSERT INTO captures VALUES(gen_random_uuid(),$1,$2,$3,$4,$5,now(),now(),$6)', [user, `Oiseau ${i}`, `Genus species${i}`, `https://example.test/own-${i}.jpg`, 'approved', { x: .2, y: .2, w: .3, h: .3 }]);
+    if (i < 8) await db.query('INSERT INTO captures VALUES(gen_random_uuid(),$1,$2,$3,$4,$5,now(),now(),$6)', [user, `Oiseau ${i}`, `Genus species${i}`, `https://example.test/own-${i}.jpg`, 'approved', { x: .2, y: .2, w: .3, h: .3 }]);
   }
-  await db.query("INSERT INTO captures VALUES(gen_random_uuid(),$1,'Oiseau 4','Genus species4','https://example.test/STRANGER.jpg','approved',now(),now(),NULL)", [stranger]);
+  await db.query("INSERT INTO captures VALUES(gen_random_uuid(),$1,'Oiseau 8','Genus species8','https://example.test/STRANGER.jpg','approved',now(),now(),NULL)", [stranger]);
 }, 30_000);
 afterAll(() => db.close());
 
-describe('Personal questions integrated into existing lessons', () => {
-  it('keeps five questions, replaces one or two, supports all four mechanics with only owner photos', async () => {
+describe('Lessons stay faithful and the notebook quiz carries the personal games', () => {
+  it('never injects a personal photo into a lesson, even for an explorer with captures', async () => {
+    for (let i = 0; i < 10; i++) {
+      const generated = await scalar('SELECT learning_lesson_snapshot($1,$2) v', [lesson, chapter]);
+      expect(generated.questions).toHaveLength(5);
+      expect(generated.questions.some((q: any) => q.personal || q.image || q.images)).toBe(false);
+    }
+  });
+  it('draws five notebook questions from the owner’s photos only, covering the four games', async () => {
     await db.exec('SELECT setseed(0.123)');
     const games = new Set<string>();
-    for (let i = 0; i < 50; i++) {
-      const generated = await scalar('SELECT learning_personalise($1,$2) v', [lesson, chapter]);
-      expect(generated.questions).toHaveLength(5);
-      const personal = generated.questions.filter((q: any) => q.personal);
-      const captureIds = personal.flatMap((q: any) => q.capture_ids ?? [q.capture_id]);
+    for (let i = 0; i < 40; i++) {
+      const questions = await scalar('SELECT learning_notebook_questions() v');
+      expect(questions).toHaveLength(5);
+      const captureIds = questions.flatMap((q: any) => q.capture_ids ?? [q.capture_id]);
       expect(new Set(captureIds).size).toBe(captureIds.length);
-      expect(personal.length).toBeGreaterThanOrEqual(1); expect(personal.length).toBeLessThanOrEqual(2);
-      for (const q of personal) {
-        games.add(q.game);
+      for (const q of questions) {
+        games.add(q.game); expect(q.personal).toBe(true);
         expect(q.options).toHaveLength(q.options_en.length);
         expect(q.correct).toBeGreaterThanOrEqual(0); expect(q.correct).toBeLessThan(q.options.length);
         for (const url of q.images ?? [q.image]) expect(url).toMatch(/own-/);
@@ -59,13 +65,36 @@ describe('Personal questions integrated into existing lessons', () => {
     }
     expect([...games].sort()).toEqual(['duel', 'fact', 'memory', 'zoom']);
   });
-  it('falls back to chapter text without using someone else’s images when no captures exist', async () => {
+  it('replays the notebook quiz at will without XP, completion or daily slot', async () => {
+    const before = await scalar('SELECT learning_status() v');
+    expect(before.premium).toBe(false); expect(before.notebook).toEqual({ species: 8, required: 5 });
+    const first = await scalar('SELECT learning_notebook_start() v');
+    expect(first.lesson.notebook).toBe(true);
+    expect(first.lesson.questions.every((q: any) => q.correct === undefined)).toBe(true);
+    expect((await scalar('SELECT learning_notebook_start() v')).id).toBe(first.id);
+    for (let i = 0; i < 5; i++) {
+      const correct = await scalar<number>("SELECT (snapshot->'questions'->($2::int)->>'correct')::int v FROM learning_attempts WHERE id=$1", [first.id, i]);
+      await scalar('SELECT learning_answer($1,$2,$3) v', [first.id, i, correct]);
+    }
+    const finished = await scalar('SELECT learning_finish($1) v', [first.id]);
+    expect(finished.result).toMatchObject({ score: 5, total: 5, reward: 0 });
+    expect(await scalar('SELECT count(*)::int v FROM xp')).toBe(0);
+    expect(await scalar('SELECT count(*)::int v FROM learning_completions WHERE user_id=$1', [user])).toBe(0);
+    expect((await scalar('SELECT learning_status() v')).used).toBe(before.used);
+    const again = await scalar('SELECT learning_notebook_start() v');
+    expect(again.id).not.toBe(first.id);
+    await db.query('DELETE FROM learning_attempts WHERE id=$1', [again.id]);
+  });
+  it('refuses the notebook quiz to an explorer without enough captures', async () => {
     await db.query('SELECT set_config($1,$2,false)', ['request.jwt.claim.sub', '00000000-0000-4000-8000-000000000099']);
-    const visual = { ...lesson, questions: [{ ...q, type: 'visual', image: 'https://example.test/external.jpg', credit: 'Author' }, ...lesson.questions.slice(1)] };
-    const generated = await scalar('SELECT learning_personalise($1,$2) v', [visual, { ...chapter, lessons: [visual] }]);
-    expect(generated.questions).toHaveLength(5); expect(generated.personalised).toBe(0);
-    expect(JSON.stringify(generated)).not.toContain('external.jpg');
+    await expect(scalar('SELECT learning_notebook_start() v')).rejects.toThrow('NOTEBOOK_TOO_SMALL');
     await db.query('SELECT set_config($1,$2,false)', ['request.jwt.claim.sub', user]);
+  });
+  it('still replaces externally sourced photographs with chapter text', async () => {
+    const visual = { ...lesson, questions: [{ ...q, type: 'visual', image: 'https://example.test/external.jpg', credit: 'Author' }, ...lesson.questions.slice(1)] };
+    const generated = await scalar('SELECT learning_lesson_snapshot($1,$2) v', [visual, { ...chapter, lessons: [visual] }]);
+    expect(generated.questions).toHaveLength(5);
+    expect(JSON.stringify(generated)).not.toContain('external.jpg');
   });
   it('resumes the same attempt and hides correct answers before submitting', async () => {
     const first = await scalar('SELECT learning_start($1,$2) v', [path, 'one']);
@@ -79,7 +108,9 @@ describe('Personal questions integrated into existing lessons', () => {
     await db.query('SELECT set_config($1,$2,false)', ['request.jwt.claim.sub', stranger]);
     await expect(scalar('SELECT learning_question_start($1,0) v', [attempt.id])).rejects.toThrow('NOT_FOUND');
     await db.query('SELECT set_config($1,$2,false)', ['request.jwt.claim.sub', user]);
-    expect(await scalar("SELECT has_function_privilege('authenticated','learning_personalise(jsonb,jsonb)','EXECUTE') v")).toBe(false);
+    expect(await scalar("SELECT has_function_privilege('authenticated','learning_lesson_snapshot(jsonb,jsonb)','EXECUTE') v")).toBe(false);
+    expect(await scalar("SELECT has_function_privilege('authenticated','learning_notebook_questions()','EXECUTE') v")).toBe(false);
+    expect(await scalar("SELECT has_function_privilege('anon','learning_notebook_start()','EXECUTE') v")).toBe(false);
     expect(await scalar("SELECT has_function_privilege('anon','learning_question_start(uuid,integer)','EXECUTE') v")).toBe(false);
   });
   it('allows timed-out answers without blocking completion; retries cannot multiply answers', async () => {

@@ -56,6 +56,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const stars = result ? quizStars(result.score, result.total) : 0;
   const zoom = question?.type === 'zoom' && !question.subject_bbox ? { scale: 2, origin: '50% 50%' } : learningZoom(question?.subject_bbox);
   const isReview = Boolean(attempt.lesson.review);
+  const isNotebook = Boolean(attempt.lesson.notebook);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [intro]);
   const markReady = () => setAudioReadyIndex(index);
@@ -101,7 +102,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   return <main className={`academy-session min-h-[100dvh] ${checked && !attempt.finished ? 'pb-8' : 'pb-12'}`}>
     <PageHeader sticky className="border-b border-border/60 bg-background px-5 py-3"><div className="mx-auto flex max-w-lg items-center gap-3">
       <Button variant="ghost" size="icon" onClick={back} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button>
-      <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{t(preview ? 'learning.preview' : isReview ? 'learning.review' : 'learning.title')}</span>
+      <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{t(preview ? 'learning.preview' : isNotebook ? 'learning.notebook.title' : isReview ? 'learning.review' : 'learning.title')}</span>
       {!intro && !attempt.finished && <span className="font-display text-sm font-semibold tabular-nums">{index + 1}<span className="text-muted-foreground"> / {questions.length}</span></span>}
     </div></PageHeader>
     <div className="mx-auto max-w-lg px-5 py-6">
@@ -110,25 +111,25 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
           <div aria-hidden className="academy-contours" />
           <span className="academy-coordinate">FAUNEX · {t('learning.fieldSession')}</span>
           <div className="academy-intro-art" aria-hidden>
-            <img src={reducedMotion ? foxStill : personalImage ? foxPhoto : foxCompass} className="academy-intro-fox" alt="" />
+            <img src={reducedMotion ? foxStill : isNotebook || personalImage ? foxPhoto : foxCompass} className="academy-intro-fox" alt="" />
           </div>
-          <div className="relative z-10"><p className="text-xs font-semibold uppercase tracking-[.18em] opacity-75">{text(attempt.lesson, 'chapter_title') || t('learning.fieldSession')}</p>
+          <div className="relative z-10"><p className="text-xs font-semibold uppercase tracking-[.18em] opacity-75">{text(attempt.lesson, 'chapter_title') || t(isNotebook ? 'learning.yourNotebook' : 'learning.fieldSession')}</p>
             <h1 className="mt-3 font-display text-3xl font-bold leading-tight">{text(attempt.lesson, 'title')}</h1></div>
         </div>
         <div className="mt-5"><p className="academy-intro-description text-sm leading-relaxed text-foreground/85">{text(attempt.lesson, 'intro')}</p>
           <div className="my-4 flex items-center gap-5 border-y border-border py-3 text-sm font-semibold"><span className="flex items-center gap-2"><Compass className="h-4 w-4 text-primary" />{t('learning.questionCount', { count: questions.length })}</span><span className="flex items-center gap-2"><Timer className="h-4 w-4 text-primary" />{t('learning.timeBudget')}</span></div>
-          {isReview && <p className="text-xs leading-relaxed text-muted-foreground">{t('learning.reviewIntro')}</p>}
-          <Button className="game-button mt-4 h-14 w-full justify-between px-5 text-base" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t('learning.launchLesson')}<ArrowRight className="h-5 w-5" /></Button>
+          {(isReview || isNotebook) && <p className="text-xs leading-relaxed text-muted-foreground">{t(isNotebook ? 'learning.notebook.note' : 'learning.reviewIntro')}</p>}
+          <Button className="game-button mt-4 h-14 w-full justify-between px-5 text-base" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t(isNotebook ? 'learning.notebook.launch' : 'learning.launchLesson')}<ArrowRight className="h-5 w-5" /></Button>
         </div>
       </section> : attempt.finished && result ? <section className="academy-result">
         <div className="academy-result-seal"><Compass className="h-12 w-12" /></div>
-        <p className="mt-6 text-xs font-semibold uppercase tracking-[.18em] text-primary">{t(isReview ? 'learning.revisionSuccess' : 'learning.sessionComplete')}</p>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-[.18em] text-primary">{t(isNotebook ? 'learning.notebook.complete' : isReview ? 'learning.revisionSuccess' : 'learning.sessionComplete')}</p>
         <h1 className="mt-3 font-display text-3xl font-bold">{t(`learning.rank${stars}`)}</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t(`learning.rankLine${stars}`)}</p>
         <div className="mt-5 flex justify-center gap-2" aria-label={`${stars}/3`}>{[0, 1, 2].map(i => <Star key={i} className={`h-7 w-7 ${i < stars ? 'fill-[hsl(var(--amber))] text-[hsl(var(--amber-dark))]' : 'text-muted-foreground/30'}`} />)}</div>
-        <div className="my-8 grid grid-cols-2 divide-x divide-border border-y border-border py-5"><div><p className="font-display text-3xl font-bold">{result.score}<span className="text-lg text-muted-foreground"> / {result.total}</span></p><p className="mt-1 text-xs text-muted-foreground">{t('learning.correctAnswers')}</p></div><div><p className="font-display text-3xl font-bold text-primary">+{result.reward}</p><p className="mt-1 text-xs text-muted-foreground">{t('learning.xpEarned')}</p></div></div>
+        <div className={`my-8 grid divide-x divide-border border-y border-border py-5 ${isNotebook ? 'grid-cols-1' : 'grid-cols-2'}`}><div><p className="font-display text-3xl font-bold">{result.score}<span className="text-lg text-muted-foreground"> / {result.total}</span></p><p className="mt-1 text-xs text-muted-foreground">{t('learning.correctAnswers')}</p></div>{!isNotebook && <div><p className="font-display text-3xl font-bold text-primary">+{result.reward}</p><p className="mt-1 text-xs text-muted-foreground">{t('learning.xpEarned')}</p></div>}</div>
         <Button className="game-button h-14 w-full" onClick={onClose}>{t('learning.backPath')}</Button>
-        <Button variant="ghost" className="mt-3 w-full" onClick={onRetry}><RotateCcw className="mr-2 h-4 w-4" />{t('learning.review')}</Button>
+        <Button variant="ghost" className="mt-3 w-full" onClick={onRetry}><RotateCcw className="mr-2 h-4 w-4" />{t(isNotebook ? 'learning.notebook.replay' : 'learning.review')}</Button>
       </section> : question ? <section>
         <div className="academy-step-progress mb-5" aria-hidden>{questions.map((_, i) => <span key={i} data-state={i < index ? 'done' : i === index ? 'current' : 'next'} />)}</div>
         <LearningQuestionTimer key={index} attempt={attempt.id} index={index} type={question.type} active={!checked && mediaReady && !attempt.finished} preview={preview} onExpire={() => void pick(-1)} />
@@ -158,8 +159,8 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
       {error && <div role="alert" className="mt-5 text-sm text-destructive"><p>{error}</p><Button variant="ghost" className="mt-2" onClick={() => checked ? void next() : void pick(choice ?? -1)}>{t('learning.retry')}</Button></div>}
     </div>
     {leaving && createPortal(<div className="fixed inset-0 z-[1400] flex items-end bg-foreground/40" onClick={() => setLeaving(false)}>
-      <div role="dialog" aria-modal="true" aria-label={t('learning.leaveSession')} className="w-full rounded-t-3xl bg-card px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5" onClick={e => e.stopPropagation()}><div className="mx-auto max-w-lg">
-        <div className="mx-auto mb-6 h-1 w-10 rounded-full bg-muted" /><h2 className="font-display text-xl font-semibold">{t('learning.leaveSession')}</h2>
+      <div role="dialog" aria-modal="true" aria-label={t(isNotebook ? 'learning.notebook.leave' : 'learning.leaveSession')} className="w-full rounded-t-3xl bg-card px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5" onClick={e => e.stopPropagation()}><div className="mx-auto max-w-lg">
+        <div className="mx-auto mb-6 h-1 w-10 rounded-full bg-muted" /><h2 className="font-display text-xl font-semibold">{t(isNotebook ? 'learning.notebook.leave' : 'learning.leaveSession')}</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t('learning.leaveSessionNote')}</p>
         <Button className="game-button mt-6 h-12 w-full" onClick={() => setLeaving(false)}>{t('learning.next')}</Button>
         <Button variant="ghost" className="mt-3 w-full" onClick={onClose}>{t('learning.quit')}</Button>
