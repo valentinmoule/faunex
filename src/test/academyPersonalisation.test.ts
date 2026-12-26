@@ -30,6 +30,7 @@ beforeAll(async () => {
   await db.exec(readFileSync('scripts/academy/notebook-quiz.sql', 'utf8'));
   await db.exec(readFileSync('scripts/academy/unified-path.sql', 'utf8'));
   await db.exec(readFileSync('scripts/academy/unified-path-client-flag.sql', 'utf8'));
+  await db.exec(readFileSync('scripts/academy/unified-chapter-games.sql', 'utf8'));
   await db.query('SELECT set_config($1,$2,false)', ['request.jwt.claim.sub', user]);
   await db.query('INSERT INTO learning_paths(id,title,title_en,published,content) VALUES($1,$2,$3,true,$4)', [path, 'Parcours', 'Path', { chapters: [chapter] }]);
   for (let i = 0; i < 9; i++) {
@@ -81,6 +82,14 @@ describe('One path: thematic lessons carry the personal games, finished lessons 
     }
     expect([...counts].sort()).toEqual([1, 2]);
   });
+  it('keeps a species chapter’s personal games among its animals', async () => {
+    const questions = await scalar('SELECT learning_notebook_questions($1::text[]) v', [['Oiseau 0', 'Oiseau 1', 'Oiseau 2']]);
+    for (const q of questions) {
+      for (const url of q.images ?? [q.image]) expect(url).toMatch(/own-[012]\.jpg/);
+    }
+    expect(questions.length).toBeGreaterThan(0);
+    expect(await scalar('SELECT learning_notebook_questions($1::text[]) v', [['Not captured']])).toEqual([]);
+  });
   it('keeps the authored lesson for app versions that cannot display the personal games', async () => {
     const a = await scalar('SELECT learning_start($1,$2) v', [path, 'one']);
     expect(a.lesson.questions.some((q: any) => q.personal || q.image)).toBe(false);
@@ -117,8 +126,8 @@ describe('One path: thematic lessons carry the personal games, finished lessons 
     await expect(scalar('SELECT learning_question_start($1,0) v', [attempt.id])).rejects.toThrow('NOT_FOUND');
     await db.query('SELECT set_config($1,$2,false)', ['request.jwt.claim.sub', user]);
     expect(await scalar("SELECT has_function_privilege('authenticated','learning_lesson_snapshot(jsonb,jsonb)','EXECUTE') v")).toBe(false);
-    expect(await scalar("SELECT has_function_privilege('authenticated','learning_notebook_questions()','EXECUTE') v")).toBe(false);
-    expect(await scalar("SELECT has_function_privilege('authenticated','learning_personal_mix(jsonb)','EXECUTE') v")).toBe(false);
+    expect(await scalar("SELECT has_function_privilege('authenticated','learning_notebook_questions(text[])','EXECUTE') v")).toBe(false);
+    expect(await scalar("SELECT has_function_privilege('authenticated','learning_personal_mix(jsonb,text[])','EXECUTE') v")).toBe(false);
     expect(await scalar("SELECT has_function_privilege('anon','learning_question_start(uuid,integer)','EXECUTE') v")).toBe(false);
   });
   it('allows timed-out answers without blocking completion; retries cannot multiply answers', async () => {

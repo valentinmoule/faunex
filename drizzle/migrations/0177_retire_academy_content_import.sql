@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.learning_content_import IS 'DEPRECATED: one-off thematic Academy content import; content is now in learning_paths. No app grants.';

@@ -4291,10 +4291,13 @@ export type Database = {
         Returns: Json
       }
       learning_notebook_questions: {
-        Args: Record<PropertyKey, never>
+        Args: { p_species?: string[] }
         Returns: Json
       }
-      learning_personal_mix: { Args: { p_lesson: Json }; Returns: Json }
+      learning_personal_mix: {
+        Args: { p_lesson: Json; p_species?: string[] }
+        Returns: Json
+      }
       learning_question_start: {
         Args: { p_attempt: string; p_index: number }
         Returns: Json

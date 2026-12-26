@@ -598,6 +598,41 @@ L("La ville en chiffres", "The city in numbers",
     "About 200 g against 300 g. The kestrel hunts voles, not pigeons: those are the peregrine's business.")),
 ]
 
+# Editorial corrections after checking the primary studies: do not turn debated
+# findings into established facts. All answers below are grounded in those sources.
+GARDEN[4]['questions'][1] = M(
+    "« Grande bavette noire, Moineau domestique dominant » : peut-on s'y fier ?",
+    "“Big black bib, dominant house sparrow”: can we rely on that?",
+    ["Pas comme règle générale : le lien n'est pas confirmé par l'ensemble des études", "Oui, c'est un indicateur fiable dans toutes les populations", "Oui, mais uniquement chez les femelles"],
+    ["Not as a general rule: the link is not confirmed across all studies", "Yes, it is reliable in every population", "Yes, but only in females"],
+    "Une méta-analyse publiée en 2018 remet en cause cet exemple classique de signal de statut. Une belle corrélation ne suffit pas : il faut qu'elle se répète.",
+    "A 2018 meta-analysis challenges this textbook example of a status signal. One neat correlation is not enough: it must replicate.")
+GARDEN[7]['questions'][0] = M(
+    "Le test du miroir chez la Pie bavarde a donné des résultats contradictoires. Quelle conclusion est la plus rigoureuse ?",
+    "The magpie mirror test has produced conflicting results. Which conclusion is the most rigorous?",
+    ["La reconnaissance de soi reste à confirmer", "Toutes les pies se reconnaissent avec certitude", "Aucune pie ne peut jamais se reconnaître"],
+    ["Self-recognition still needs confirmation", "All magpies certainly recognise themselves", "No magpie can ever recognise itself"],
+    "Deux pies ont réussi un test en 2008, mais une réplication en 2020 n'a pas confirmé ce résultat. Ni preuve universelle, ni réfutation définitive.",
+    "Two magpies passed in 2008, but a 2020 replication did not confirm the finding. Neither universal proof nor definitive disproof.")
+GARDEN[5]['questions'][0]['explanation'] = "Dans une expérience, les pies se sont montrées méfiantes face aux objets nouveaux, brillants ou non. La légende peut tenir à notre biais d'observation."
+GARDEN[5]['questions'][0]['explanation_en'] = "In an experiment magpies were wary of novel objects, shiny or not. The legend may reflect our observation bias."
+CITY[1]['questions'][0] = M(
+    "Hors reproduction, quel record de vol sans se poser a-t-on mesuré chez des Martinets noirs équipés de capteurs ?",
+    "Outside breeding, what record of flight without landing has been measured in swifts carrying sensors?",
+    ["Environ dix mois", "Environ dix jours", "Environ deux mois"],
+    ["About ten months", "About ten days", "About two months"],
+    "Une étude de 2016 a suivi des martinets entre deux saisons de nidification : certains n'ont jamais touché terre pendant dix mois. D'autres ont fait de brèves haltes.",
+    "A 2016 study tracked swifts between breeding seasons: some never touched down for ten months. Others made brief stops.")
+CITY[1]['questions'][1] = M(
+    "Les Martinets noirs restent en vol nuit après nuit. Qu'en conclure sur leur sommeil ?",
+    "Swifts remain airborne night after night. What does that tell us about their sleep?",
+    ["Le sommeil en vol est probable, mais leur activité cérébrale n'a pas été mesurée en vol", "Le sommeil en vol a été directement mesuré dans leur cerveau", "Ils peuvent certainement se passer de sommeil pendant dix mois"],
+    ["Sleep in flight is likely, but their brain activity has not been measured aloft", "Sleep in flight has been measured directly in their brains", "They can certainly go without sleep for ten months"],
+    "Ne pas se poser n'est pas une mesure du sommeil. La preuve directe par électroencéphalogramme a été obtenue chez la Frégate du Pacifique, pas chez le martinet.",
+    "Not landing is not a sleep measurement. Direct EEG evidence has been obtained in great frigatebirds, not swifts.")
+CITY[9]['questions'][0]['explanation'] = "Plus de 110 km/h ont été mesurés dans ces poursuites. Attention aux records : comparer vol horizontal et piqué n'a pas de sens."
+CITY[9]['questions'][0]['explanation_en'] = "Over 110 km/h has been measured during these chases. Beware of records: comparing level flight and a dive is meaningless."
+
 def export(lessons, rng):
     out = []
     for lesson in lessons:
