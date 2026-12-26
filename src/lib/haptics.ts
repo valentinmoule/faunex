@@ -37,3 +37,15 @@ export function hapticDiscovery() {
     /* unsupported */
   }
 }
+
+/** Double coup sourd — mauvaise réponse au quiz. */
+export function hapticError() {
+  try {
+    if (canVibrate()) navigator.vibrate([30, 50, 30]);
+    void import('@capacitor/haptics')
+      .then(({ Haptics, NotificationType }) => Haptics.notification({ type: NotificationType.Error }))
+      .catch(() => {});
+  } catch {
+    /* unsupported */
+  }
+}

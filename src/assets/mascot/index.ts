@@ -8,3 +8,6 @@ export { default as foxBinoculars } from './fox-binoculars.webp';
 export { default as foxCompass } from './fox-compass.webp';
 export { default as foxJump } from './fox-jump.webp';
 export { default as foxScratch } from './fox-scratch.webp';
+/** Réactions du quiz : bandes d'images tirées de fox-jump et fox-scratch, jouées en CSS pour démarrer à l'instant du verdict. */
+export { default as foxCheerSprite } from './fox-cheer-sprite.webp';
+export { default as foxPuzzledSprite } from './fox-puzzled-sprite.webp';

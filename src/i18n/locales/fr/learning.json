@@ -16,6 +16,7 @@
     "next": "Continuer",
     "finish": "Terminer",
     "correct": "Bien observé !",
+    "praise": ["Bien observé !", "Œil de lynx !", "Dans le mille !", "Exact !", "Joli coup d’œil !"],
     "incorrect": "Pas tout à fait…",
     "success": "Une nouvelle pousse !",
     "revisionSuccess": "Bien révisé !",

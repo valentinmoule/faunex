@@ -16,6 +16,7 @@
     "next": "Continue",
     "finish": "Finish",
     "correct": "Well observed!",
+    "praise": ["Well observed!", "Eagle-eyed!", "Spot on!", "Exactly!", "Sharp eye!"],
     "incorrect": "Not quite…",
     "success": "A new seedling!",
     "revisionSuccess": "Great revision!",

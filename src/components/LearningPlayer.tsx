@@ -4,7 +4,8 @@ import { Check, X, Loader2, Play, Pause, Star, Lightbulb, Camera, Compass, Timer
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/PageHeader';
-import { foxCompass, foxJump, foxPhoto } from '@/assets/mascot';
+import { foxCheerSprite, foxCompass, foxJump, foxPhoto, foxPuzzledSprite } from '@/assets/mascot';
+import { hapticError, hapticSuccess } from '@/lib/haptics';
 import { answerLesson, finishLesson, learningStreaks, learningText, quizStars, type LearningAttempt, type LearningQuestion } from '@/lib/learning';
 import { thumbUrl } from '@/lib/imageUrl';
 import { learningZoom } from '@/lib/learningTimer';
@@ -62,6 +63,8 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const isReview = Boolean(attempt.lesson.review);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const streaks = learningStreaks(attempt.answers, questions);
+  const praiseList = t('learning.praise', { returnObjects: true });
+  const praise = Array.isArray(praiseList) && praiseList.length ? praiseList as string[] : [t('learning.correct')];
   const playing = !intro && !attempt.finished && Boolean(question);
   const showVerdict = playing && checked;
   useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [intro]);
@@ -76,6 +79,8 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
     return () => observer.disconnect();
   }, [showVerdict, index]);
   useEffect(() => { if (verdictHeight) document.querySelector('.quiz-question [data-state="right"]')?.scrollIntoView?.({ block: 'nearest' }); }, [verdictHeight]);
+  // Decode both reaction sprites up front so the mascot answers on the same frame as the verdict.
+  useEffect(() => { for (const src of [foxCheerSprite, foxPuzzledSprite]) new Image().src = src; }, []);
   const markReady = () => setAudioReadyIndex(index);
   // Start timing only once media has decoded; never charge a slow photo download.
   useEffect(() => {
@@ -95,7 +100,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
     try {
       const next = preview ? { ...attempt, answers: [...attempt.answers, i] } : await answerLesson(attempt.id, index, i);
       setAttempt(next);
-      navigator.vibrate?.(next.answers[index] === next.lesson.questions[index]?.correct ? 15 : [30, 50, 30]);
+      if (next.answers[index] === next.lesson.questions[index]?.correct) hapticSuccess(); else hapticError();
     } catch { setError(t('learning.error')); setChoice(i); }
     finally { lock.current = false; setBusy(false); }
   }
@@ -117,12 +122,12 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const back = () => !attempt.finished && attempt.answers.length > 0 ? setLeaving(true) : onClose();
   const TagIcon = question?.personal ? Camera : (question && TYPE_ICONS[question.type as keyof typeof TYPE_ICONS]) || Compass;
 
-  return <main className="quiz-session" style={{ paddingBottom: verdictHeight + 32 }}>
+  return <main className="quiz-session" style={{ paddingBottom: verdictHeight + (verdictHeight ? 84 : 32) }}>
     <PageHeader sticky className="bg-background px-4 pb-3">
       <div className="mx-auto flex max-w-lg items-center gap-3">
         <button type="button" onClick={back} aria-label={t('common.back')} className="quiz-close"><X className="h-6 w-6" /></button>
         {playing ? <>
-          <div role="progressbar" aria-label={t('learning.question', { number: index + 1, total: questions.length })} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={attempt.answers.length} className="quiz-progress"><span style={{ width: `${attempt.answers.length / questions.length * 100}%` }} /></div>
+          <div role="progressbar" aria-label={t('learning.question', { number: index + 1, total: questions.length })} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={attempt.answers.length} className="quiz-progress"><span style={{ width: `${attempt.answers.length / questions.length * 100}%` }}><i key={attempt.answers.length} aria-hidden="true" /></span></div>
           <span key={streaks.current} className="quiz-streak font-display" data-on={streaks.current >= 2} aria-label={t('learning.combo', { count: streaks.current })}><Flame className="h-5 w-5" />{streaks.current}</span>
         </> : <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{t(preview ? 'learning.preview' : isReview ? 'learning.review' : 'learning.title')}</span>}
       </div>
@@ -177,17 +182,27 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
       </section> : null}
       {error && <div role="alert" className="mt-5 text-sm text-destructive"><p>{error}</p><Button variant="ghost" className="mt-2" onClick={() => checked ? void next() : void pick(choice ?? -1)}>{t('learning.retry')}</Button></div>}
     </div>
-    {showVerdict && question && createPortal(<div key={index} ref={verdict} role="status" className="quiz-verdict" data-correct={correct}><div className="quiz-verdict-content mx-auto max-w-lg">
-      <div className="flex items-center gap-3">
-        <span className="quiz-verdict-emblem" aria-hidden="true">{correct && !reducedMotion && <span className="quiz-verdict-sparks">{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</span>}<span className="quiz-verdict-icon">{correct ? <Check className="h-6 w-6" /> : timedOut ? <Timer className="h-6 w-6" /> : <X className="h-6 w-6" />}</span></span>
-        <div className="min-w-0 flex-1">
-          <p className="quiz-verdict-title font-display">{t(correct ? streaks.current >= 3 ? 'learning.milestone' : 'learning.correct' : timedOut ? 'learning.timeUp' : 'learning.incorrect', { count: streaks.current })}</p>
-          {!correct && question.correct !== undefined && <p className="mt-0.5 text-sm font-bold">{t('learning.answerWas', { answer: options[question.correct] })}</p>}
+    {showVerdict && question && createPortal(<>
+      <div key={`flash-${index}`} aria-hidden="true" className="quiz-flash" data-correct={correct} />
+      <div key={index} ref={verdict} role="status" className="quiz-verdict" data-correct={correct}>
+        <div aria-hidden="true" className="quiz-verdict-mascot">
+          <span className="quiz-fox" data-mood={correct ? 'cheer' : 'puzzled'} style={{ backgroundImage: `url(${correct ? foxCheerSprite : foxPuzzledSprite})` }} />
+          <span className="quiz-verdict-icon">{correct ? <Check className="h-4 w-4" /> : timedOut ? <Timer className="h-4 w-4" /> : <X className="h-4 w-4" />}</span>
         </div>
+        {correct && !reducedMotion && <span aria-hidden="true" className="quiz-burst">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i, '--d': `${(i * 37) % 70}px` } as CSSProperties} />)}</span>}
+        <div className="quiz-verdict-panel"><div className="mx-auto max-w-lg">
+          <div className="quiz-verdict-head">
+            <div className="min-w-0 flex-1">
+              <p className="quiz-verdict-title font-display">{correct ? streaks.current >= 3 ? t('learning.milestone', { count: streaks.current }) : praise[index % praise.length] : t(timedOut ? 'learning.timeUp' : 'learning.incorrect')}</p>
+              {!correct && question.correct !== undefined && <p className="mt-0.5 text-sm font-bold">{t('learning.answerWas', { answer: options[question.correct] })}</p>}
+            </div>
+            {correct && streaks.current >= 2 && <span className="quiz-combo font-display" aria-label={t('learning.combo', { count: streaks.current })}><Flame className="h-4 w-4" />×{streaks.current}</span>}
+          </div>
+          {text(question, 'explanation') && <p className="quiz-verdict-text"><Lightbulb className="mr-1 inline h-4 w-4 align-[-3px]" />{text(question, 'explanation')}</p>}
+          <Button className={`quiz-verdict-cta game-button mt-4 h-14 w-full text-base uppercase tracking-wide ${correct ? '' : 'game-button-danger'}`} disabled={busy} onClick={() => void next()}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t(index === questions.length - 1 ? 'learning.finish' : 'learning.next')}</Button>
+        </div></div>
       </div>
-      {text(question, 'explanation') && <p className="quiz-verdict-text"><Lightbulb className="mr-1 inline h-4 w-4 align-[-3px]" />{text(question, 'explanation')}</p>}
-      <Button className={`game-button mt-4 h-14 w-full text-base uppercase tracking-wide ${correct ? '' : 'game-button-danger'}`} disabled={busy} onClick={() => void next()}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t(index === questions.length - 1 ? 'learning.finish' : 'learning.next')}</Button>
-    </div></div>, document.body)}
+    </>, document.body)}
     {leaving && createPortal(<div className="fixed inset-0 z-[1400] flex items-end bg-foreground/40" onClick={() => setLeaving(false)}>
       <div role="dialog" aria-modal="true" aria-label={t('learning.leaveSession')} className="w-full rounded-t-3xl bg-card px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5" onClick={e => e.stopPropagation()}><div className="mx-auto max-w-lg">
         <div className="mx-auto mb-6 h-1 w-10 rounded-full bg-muted" /><h2 className="font-display text-xl font-semibold">{t('learning.leaveSession')}</h2>
