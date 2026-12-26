@@ -4698,7 +4698,7 @@ html.is-native-android body {
   .quiz-expedition-trail circle { fill: hsl(var(--chapter-color)); stroke: hsl(var(--card)); stroke-width: 3; }
   .quiz-cover-fox { position: absolute; z-index: 2; bottom: 18px; left: 50%; width: clamp(200px, 29dvh, 260px); height: clamp(200px, 29dvh, 260px); object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 10px 8px hsl(var(--chapter-base) / .22)); animation: quiz-expedition-arrive .65s cubic-bezier(.2, .9, .3, 1.2) both; }
   .quiz-expedition-stars { position: absolute; z-index: 3; bottom: 14px; left: 50%; display: flex; gap: 8px; align-items: center; transform: translateX(-50%); }
-  .quiz-expedition-stars svg { width: 24px; height: 24px; fill: hsl(var(--amber)); color: hsl(var(--amber-dark)); filter: drop-shadow(0 2px 0 hsl(var(--chapter-base) / .25)); animation: quiz-star-in .5s cubic-bezier(.3, 1.5, .5, 1) .35s both; }
+  .quiz-expedition-stars svg { width: 24px; height: 24px; fill: hsl(var(--amber)); color: hsl(var(--amber-dark)); filter: drop-shadow(0 2px 0 hsl(var(--chapter-base) / .25)); animation: learning-star-in .5s cubic-bezier(.3, 1.5, .5, 1) .35s both; }
   .quiz-expedition-stars svg:nth-child(2) { width: 30px; height: 30px; animation-delay: .45s; }
   .quiz-expedition-stars svg:nth-child(3) { animation-delay: .55s; }
   .quiz-expedition-leaves { position: absolute; z-index: 3; bottom: 0; width: 80px; height: 105px; transform-origin: bottom center; animation: quiz-leaves-sway 5s ease-in-out infinite alternate; }
