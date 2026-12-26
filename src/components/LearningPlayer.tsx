@@ -37,7 +37,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const { t, i18n } = useTranslation();
   const english = i18n.language.startsWith('en');
   const [attempt, setAttempt] = useState(initial);
-  const [intro, setIntro] = useState(initial.answers.length === 0 && !initial.finished);
+  const [intro, setIntro] = useState(!initial.finished);
   const [leaving, setLeaving] = useState(false);
   const [index, setIndex] = useState(Math.min(initial.answers.length, initial.lesson.questions.length - 1));
   const [choice, setChoice] = useState<number | null>(null);
