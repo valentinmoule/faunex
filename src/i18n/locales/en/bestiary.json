@@ -88,6 +88,9 @@
       "leaderboard": "Leaderboard"
     },
     "mine": {
+      "discoverTitle": "To discover",
+      "discoverCount_one": "{{count}} species",
+      "discoverCount_other": "{{count}} species",
       "searchPlaceholder": "Search my catches…",
       "sort": "Sort",
       "title": "My catches",

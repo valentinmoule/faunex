@@ -256,6 +256,13 @@
       "toastBadgeUnlocked": "\"Community member\" badge unlocked! +{{xp}} XP 🎉"
     },
     "contest": {
+      "railEnter": "Enter",
+      "railEntered": "My photo",
+      "railWinners": "Winners",
+      "backToFeed": "Back to feed",
+      "storyClose": "Close",
+      "storyViewCard": "View card",
+      "storyCounter": "Winning photo {{n}} of {{total}}",
       "tabFeed": "Feed",
       "tabContest": "Discover",
       "voteTitle": "Capture of the week",

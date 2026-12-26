@@ -16,6 +16,7 @@ import { learningStatus, learningText } from '@/lib/learning';
 import { usePendingQuestRewards } from '@/hooks/usePendingQuestRewards';
 import { foxBinoculars as foxThink } from '@/assets/mascot';
 import { useUnreadNotifications } from '@/hooks/useHeaderData';
+import { challengesViewParams, parseChallengesView, type ChallengesTab, type LeaderboardBoard } from '@/lib/leaderboardBoard';
 
 
 /** Onglet « Défis » : Académie mise en avant, puis les quêtes. */
@@ -26,9 +27,8 @@ export default function ChallengesPage() {
   const { isPremium, loading: premiumLoading } = useSubscription(session?.user?.id);
   const unreadCount = useUnreadNotifications(session?.user?.id);
   const [searchParams, setSearchParams] = useSearchParams();
-  const rawTab = searchParams.get('tab');
-  const tab: 'challenges' | 'league' | 'leaderboard' = rawTab === 'league' || rawTab === 'leaderboard' ? rawTab : 'challenges';
-  const setTab = (next: 'challenges' | 'league' | 'leaderboard') => setSearchParams(next === 'challenges' ? {} : { tab: next }, { replace: true });
+  const { tab, board } = parseChallengesView(searchParams.get('tab'), searchParams.get('board'));
+  const setView = (nextTab: ChallengesTab, nextBoard: LeaderboardBoard = 'league') => setSearchParams(challengesViewParams(nextTab, nextBoard), { replace: true });
   const [headerHidden, setHeaderHidden] = useState(false);
   const pendingRewards = usePendingQuestRewards();
 
@@ -74,18 +74,23 @@ export default function ChallengesPage() {
         <div className="game-tabs flex items-center w-full" role="tablist">
           {([
             { key: 'challenges' as const, label: t('nav.challenges') },
-            { key: 'league' as const, label: t('social.leaderboard.tabLeague') },
-            { key: 'leaderboard' as const, label: t('nav.leaderboard') },
+            { key: 'leaderboard' as const, label: t('challenges.tabRankings') },
           ]).map(({ key, label }) => (
-            <Button key={key} variant="ghost" role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className="game-tab min-w-0 flex-1 h-10 px-2 text-xs">
+            <Button key={key} variant="ghost" role="tab" aria-selected={tab === key} onClick={() => setView(key)} className="game-tab min-w-0 flex-1 h-10 px-2 text-xs">
               <span className="relative truncate">{label}</span>
               {key === 'challenges' && pendingRewards > 0 && <span aria-hidden className="ml-1 h-2 w-2 shrink-0 rounded-full bg-destructive" />}
             </Button>
           ))}
         </div>
       </div>
-      {tab !== 'challenges' ? (
-        <div className="mx-auto max-w-lg">{tab === 'league' ? <LeagueWeekRecap userId={session?.user?.id}><ExplorersLeaderboard key={tab} mode={tab === 'league' ? 'league' : 'honors'} /></LeagueWeekRecap> : <ExplorersLeaderboard key={tab} mode="honors" />}</div>
+      {tab === 'leaderboard' ? (
+        <div className="mx-auto max-w-lg">
+          <ExplorersLeaderboard
+            board={board}
+            onBoardChange={(next) => setView('leaderboard', next)}
+            renderLeague={(node) => <LeagueWeekRecap userId={session?.user?.id}>{node}</LeagueWeekRecap>}
+          />
+        </div>
       ) : (
       <div className="mx-auto max-w-lg px-4 pt-1 space-y-4">
         <h1 className="sr-only">{t('nav.challenges')}</h1>

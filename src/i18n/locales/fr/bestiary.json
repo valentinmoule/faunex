@@ -88,6 +88,9 @@
       "leaderboard": "Classement"
     },
     "mine": {
+      "discoverTitle": "À découvrir",
+      "discoverCount_one": "{{count}} espèce",
+      "discoverCount_other": "{{count}} espèces",
       "searchPlaceholder": "Rechercher dans mes captures…",
       "sort": "Tri",
       "title": "Mes captures",

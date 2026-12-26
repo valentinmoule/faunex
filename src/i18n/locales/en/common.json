@@ -74,6 +74,7 @@
     "notifications": "Notifications"
   },
   "challenges": {
+    "tabRankings": "Rankings",
     "academyTitle": "Academy",
     "academyDesc": "Continue your nature path and earn XP.",
     "chapter": "Chapter {{n}}",

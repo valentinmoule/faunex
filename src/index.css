@@ -4656,3 +4656,10 @@ html.is-native-android body {
 .journal-waypoint::after { content: ''; position: absolute; top: calc(100% + 4px); left: 50%; height: 36px; border-left: 1px dashed hsl(var(--journal-trail) / .35); }
 .journal-page .divide-y > :last-child .journal-waypoint::after { display: none; }
 @media (min-width: 640px) { .journal-cover { padding: 28px; } .journal-cover-fox { right: 20px; top: 12px; width: 230px; height: 260px; } .journal-compass-orbit { right: -18px; width: 290px; height: 290px; } .journal-find-photo { height: 280px; } }
+
+@layer components {
+  /* Anneau doré de la pastille « Primées » en tête du fil. */
+  .contest-rail-gold {
+    background: conic-gradient(from 210deg, hsl(var(--amber-light)), hsl(var(--amber)), hsl(var(--amber-dark)), hsl(var(--amber-light)), hsl(var(--amber)), hsl(var(--amber-light)));
+  }
+}

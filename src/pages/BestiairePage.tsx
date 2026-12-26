@@ -35,7 +35,6 @@ import { useContestWinnerCaptures } from '@/hooks/usePhotoContest';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
 import FavoriteTileHeart from '@/components/FavoriteTileHeart';
 import MyCapturesGrid from '@/components/MyCapturesGrid';
-import EmptyCaptureState from '@/components/EmptyCaptureState';
 
 import NavigationSkeleton from '@/components/NavigationSkeleton';
 import { useHeaderProfile } from '@/hooks/useHeaderData';
@@ -85,6 +84,7 @@ import MapPage from '@/pages/MapPage';
 import FaunexAchievements from '@/components/FaunexAchievements';
 import CollectionTile from '@/components/CollectionTile';
 import BoosterCarousel from '@/components/BoosterCarousel';
+import { discoverSortFor, resolveCollectionTab, undiscoveredSpecies } from '@/lib/mergedBestiary';
 import { COLLECTION_FILTERS, collectionFilterParams, matchesCollectionFilter, parseCollectionFilter } from '@/lib/collectionProgress';
 import BinderGrid from '@/components/BinderGrid';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -259,7 +259,7 @@ const BestiairePage = () => {
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedBreedGroup, setSelectedBreedGroup] = useState<string | null>(null);
-  type ViewMode = 'mine' | 'map' | 'badges' | 'categories' | 'collections' | 'leaderboard';
+  type ViewMode = 'mine' | 'map' | 'badges' | 'collections' | 'leaderboard';
 
   /** Catégories d'animaux proposées dans l'onglet Classement. */
   const LEADERBOARD_CATEGORIES = ['Mammifères', 'Oiseaux', 'Insectes', 'Poissons', 'Reptiles', 'Amphibiens', 'Arachnides', 'Mollusques', 'Crustacés'];
@@ -274,8 +274,9 @@ const BestiairePage = () => {
     }
   }
   const requestedTab = searchParams.get('tab');
-  const ALL_TABS: ViewMode[] = ['mine', 'map', 'badges', 'categories', 'collections', 'leaderboard'];
-  const initialView: ViewMode = requestedTab && ALL_TABS.includes(requestedTab as ViewMode) ? requestedTab as ViewMode : 'mine';
+  // Captures et Bestiaire ne font plus qu'une vue : l'ancien `tab=categories` y mène.
+  const ALL_TABS: ViewMode[] = ['mine', 'map', 'badges', 'collections', 'leaderboard'];
+  const initialView: ViewMode = resolveCollectionTab(requestedTab, ALL_TABS);
   const [viewMode, setViewMode] = useState<ViewMode>(initialView);
   // L'en-tête replié libère sa place : les barres d'onglets collées montent avec lui.
   const [headerHidden, setHeaderHidden] = useState(false);
@@ -297,7 +298,7 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
   const [deptSearch, setDeptSearch] = useState('');
   const [collectionSearch, setCollectionSearch] = useState('');
   const [speciesSearch, setSpeciesSearch] = useState(() => searchParams.get('q') ?? '');
-  const [mineSearch, setMineSearch] = useState('');
+  const [mineSearch, setMineSearch] = useState(() => searchParams.get('q') ?? '');
   const [zoneSearch, setZoneSearch] = useState('');
 
 // Pastille de tri choisie au-dessus du Bestiaire : Tout, Favoris ou une grande catégorie.
@@ -329,8 +330,7 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
   const [userDisplayName, setUserDisplayName] = useState('');
 
   useEffect(() => {
-    const tab = searchParams.get('tab') as ViewMode | null;
-    setViewMode(tab && ALL_TABS.includes(tab) ? tab : 'mine');
+    setViewMode(resolveCollectionTab(searchParams.get('tab'), ALL_TABS));
     // Ferme les vues détail (catégorie, territoire, collection) quand on
     // change d'onglet depuis la barre de navigation.
     setSelectedCategory(null);
@@ -348,6 +348,7 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     if (q === appliedQuery.current) return;
     appliedQuery.current = q;
     setSpeciesSearch(q);
+    setMineSearch(q);
   }, [searchParams]);
 
   const changeView = useCallback((next: ViewMode) => {
@@ -365,13 +366,13 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
   }, [setSearchParams]);
 
   // Onglets Collection : tout vit sur /home, la bascule change juste la vue
-  const switchHubTab = useCallback((next: 'mine' | 'categories' | 'collections') => {
+  const switchHubTab = useCallback((next: 'mine' | 'collections') => {
     changeView(next);
   }, [changeView]);
 
   // Suit l'onglet demandé dans l'adresse (barre du bas : Collection ↔ Terrain)
   useEffect(() => {
-    const want: ViewMode = requestedTab && ALL_TABS.includes(requestedTab as ViewMode) ? requestedTab as ViewMode : 'mine';
+    const want: ViewMode = resolveCollectionTab(requestedTab, ALL_TABS);
     setViewMode((cur) => {
       if (cur === want) return cur;
       setSelectedCategory(null); setSelectedCollectionKey(null); setSelectedCustomId(null); setSelectedZoneId(null);
@@ -1048,26 +1049,6 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
     minePopularityFilter.length +
     mineLocationFilter.length;
 
-  /** Catégories réellement présentes dans mes captures, avec compteur. */
-  const mineCategoryData = useMemo(() => {
-    const counts = new Map<string, number>();
-    myCaptures.forEach((c) => {
-      const cat = normalizeCategory(c.category || '');
-      if (!cat) return;
-      counts.set(cat, (counts.get(cat) ?? 0) + 1);
-    });
-    const list = Array.from(counts.entries())
-      .map(([name, total]) => ({ name, total }))
-      .sort((a, b) => b.total - a.total);
-    return list.map((c) => c.name);
-  }, [myCaptures]);
-
-  // Compteurs par rareté et popularité pour la modale « mes captures »
-  const mineRarityCountData = useMemo(() => countByRarity(myCaptures), [myCaptures]);
-  const minePopularityCountData = useMemo(
-    () => countByPopularity(myCaptures.map((c) => ({ finders: findersByName.get(c.name.toLowerCase()) ?? 0 }))),
-    [myCaptures, findersByName],
-  );
   const mineLocationCountData = useMemo(() => countByLocation(myCaptures), [myCaptures]);
 
   // Flat list of my own captures (one entry per capture), filtered + trié selon le mode choisi
@@ -1136,6 +1117,18 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
     }
     return list.sort((a, b) => +new Date(b.discoveredAt || 0) - +new Date(a.discoveredAt || 0));
   }, [favoriteIds, favoriteSpeciesKeys, myCaptures, mineRarityFilter, mineChip, minePopularityFilter, mineLocationFilter, findersByName, mineSearch, mineSort, customOrder]);
+
+  /** Suite du Bestiaire : les espèces pas encore capturées, sous les captures, avec les mêmes pastilles, recherche et filtres. */
+  const discoverAnimals = useMemo(() => {
+    const capturedNames = new Set(myCaptures.map((c) => c.name.trim().toLowerCase()));
+    const list = undiscoveredSpecies(animals, {
+      chip: mineChip,
+      isFavorite: (name) => favoriteSpeciesKeys.has(speciesFavoriteKey(name)),
+      capturedNames,
+      capturesOnly: mineLocationFilter.length > 0,
+    }).filter(makeSpeciesMatcher(mineSearch));
+    return applySpeciesSortFilter(list, { sort: discoverSortFor(mineSort), rarities: mineRarityFilter, popularities: minePopularityFilter });
+  }, [animals, myCaptures, mineChip, favoriteSpeciesKeys, mineLocationFilter, makeSpeciesMatcher, mineSearch, mineSort, mineRarityFilter, minePopularityFilter]);
 
 
 
@@ -1888,7 +1881,6 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
 
   // Category grid view
   if (!selectedCategory) {
-    const showMineControls = myCapturedAnimals.length > 0 || mineSearch.trim().length > 0 || mineActiveFilterCount > 0 || mineChip !== CHIP_ALL;
     return (
       <main className={`min-h-screen bg-background ${viewMode === 'collections' ? 'overflow-hidden pb-0' : 'pb-24'}`}>
          {/* Badges & quêtes : en-tête titre + retour, comme la page Notifications */}
@@ -1942,13 +1934,12 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
 
           {/* View toggle — floating gamified tab bar */}
           {viewMode !== 'leaderboard' && viewMode !== 'badges' && viewMode !== 'map' && (
-          <div className={`hub-tabbar sticky z-30 -mx-4 px-4 pt-1.5 pb-2 ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'} ${viewMode === 'mine' && !showMineControls ? '' : 'bg-gradient-to-b from-background via-background/95 to-transparent'}`}>
+          <div className={`hub-tabbar sticky z-30 -mx-4 px-4 pt-1.5 pb-2 ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'} bg-gradient-to-b from-background via-background/95 to-transparent`}>
             <div className="game-tabs flex items-center w-full" role="tablist">
               {([
-                { key: 'mine' as const, label: t('bestiary.tabs.mine'), icon: Images },
-                { key: 'categories' as const, label: t('bestiary.tabs.categories'), icon: PawPrint },
-                { key: 'collections' as const, label: t('bestiary.tabs.collections'), icon: Layers },
-              ]).map(({ key, label, icon: Icon }) => {
+                { key: 'mine' as const, label: t('bestiary.tabs.categories') },
+                { key: 'collections' as const, label: t('bestiary.tabs.collections') },
+              ]).map(({ key, label }) => {
                 const active = viewMode === key;
                 return (
                   <Button variant="ghost" role="tab" aria-selected={active}
@@ -1970,13 +1961,12 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
           {viewMode === 'mine' && (
             <section>
               <YearRecapCard userId={session?.user?.id} />
-              {onboardingPending && !onboardingOpen && myCapturedAnimals.length > 0 && (
+              {onboardingPending && !onboardingOpen && (
                 <OnboardingCard onOpen={() => setOnboardingOpen(true)} onDismiss={finishOnboarding} />
               )}
               <OnboardingTour open={onboardingOpen} onClose={finishOnboarding} />
-              {showMineControls && (
-                <>
-                  <CategoryChipRow categories={mineCategoryData} value={mineChip} onChange={setMineChip} />
+              <>
+                  <CategoryChipRow categories={browseChipCategories} value={mineChip} onChange={setMineChip} />
                   {/* Recherche + bouton tri */}
                   <div className="flex items-center gap-2 mb-3">
                     <div className="relative flex-1">
@@ -1985,7 +1975,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
                         type="text"
                         value={mineSearch}
                         onChange={(e) => setMineSearch(e.target.value)}
-                        placeholder={t('bestiary.mine.searchPlaceholder')}
+                        placeholder={t('bestiary.categories.searchPlaceholder')}
                         className="game-input w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-sm font-display placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
                       />
                       {mineSearch && (
@@ -2041,48 +2031,58 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
                     </div>
                   )}
 
+              </>
+
+              {myCapturedAnimals.length > 0 && (
+                <>
                   <div className="flex items-center justify-between mb-3">
                     <h2 className="text-sm font-display font-bold text-foreground uppercase tracking-wide">{t('bestiary.mine.title')}</h2>
                     <span className="text-[11px] font-display text-muted-foreground tabular-nums">
                       {t('bestiary.mine.count', { count: myCapturedAnimals.length })}
                     </span>
                   </div>
+                  <MyCapturesGrid
+                    items={myCapturedAnimals}
+                    isFavorite={(c) => favoriteIds.has(c.id) || favoriteSpeciesKeys.has(speciesFavoriteKey(c.name))}
+                    onSelect={setSelectedCard}
+                    onReorder={handleReorder}
+                  />
                 </>
               )}
 
-              {myCapturedAnimals.length === 0 ? (
-                mineSearch.trim() || mineActiveFilterCount > 0 || mineChip !== CHIP_ALL ? (
-                  <div className="text-center py-12 rounded-2xl border border-dashed border-border">
-                    <p className="text-3xl mb-2">🔍</p>
-                    <p className="text-xs font-display text-muted-foreground px-6">
-                      {mineSearch.trim()
-                        ? t('bestiary.mine.noMatchSearch', { query: mineSearch.trim() })
-                        : mineChip === CHIP_FAVORITES && mineActiveFilterCount === 0
-                          ? t('bestiary.chips.favoritesEmptyMine')
-                          : t('bestiary.mine.noneForFilters')}
-                    </p>
-                    {mineSearch.trim() && (
-                      <button onClick={() => navigate(`/home?tab=categories&q=${encodeURIComponent(mineSearch.trim())}`)} className="mt-3 text-xs font-display font-bold text-primary">
-                        {t('bestiary.mine.searchInBestiary', { query: mineSearch.trim() })}
-                      </button>
-                    )}
+              {/* Le reste du Bestiaire, juste sous les captures */}
+              {discoverAnimals.length > 0 && (
+                <div className={myCapturedAnimals.length > 0 ? 'mt-7' : undefined}>
+                  <div className="flex items-center justify-between mb-3">
+                    <h2 className="text-sm font-display font-bold text-foreground uppercase tracking-wide">{t('bestiary.mine.discoverTitle')}</h2>
+                    <span className="text-[11px] font-display text-muted-foreground tabular-nums">
+                      {t('bestiary.mine.discoverCount', { count: discoverAnimals.length })}
+                    </span>
                   </div>
-                ) : (
-                  <EmptyCaptureState
-                    userName={userDisplayName}
-                    onCapture={() => navigate('/capture')}
-                    header={onboardingPending && !onboardingOpen ? (
-                      <OnboardingCard onOpen={() => setOnboardingOpen(true)} onDismiss={finishOnboarding} />
-                    ) : undefined}
+                  <VirtualSpeciesGrid
+                    items={discoverAnimals}
+                    columns={3}
+                    gap={8}
+                    aspectRatio={3 / 4}
+                    getKey={(animal) => animal.name}
+                    renderItem={(animal) => (
+                      <BrowseSpeciesCard isFavorite={favoriteSpeciesKeys.has(speciesFavoriteKey(animal.name))} animal={animal} onSelect={handleSelectBrowseAnimal} />
+                    )}
                   />
-                )
-              ) : (
-                <MyCapturesGrid
-                  items={myCapturedAnimals}
-                  isFavorite={(c) => favoriteIds.has(c.id) || favoriteSpeciesKeys.has(speciesFavoriteKey(c.name))}
-                  onSelect={setSelectedCard}
-                  onReorder={handleReorder}
-                />
+                </div>
+              )}
+
+              {myCapturedAnimals.length === 0 && discoverAnimals.length === 0 && (
+                <div className="text-center py-12 rounded-2xl border border-dashed border-border">
+                  <p className="text-3xl mb-2">🔍</p>
+                  <p className="text-xs font-display text-muted-foreground px-6">
+                    {mineSearch.trim()
+                      ? t('bestiary.categories.noMatch')
+                      : mineChip === CHIP_FAVORITES && mineActiveFilterCount === 0
+                        ? t('bestiary.chips.favoritesEmpty')
+                        : t('bestiary.categories.noMatch')}
+                  </p>
+                </div>
               )}
 
 
@@ -2096,8 +2096,8 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
                   label: MINE_SORT_LABELS[mode],
                 }))}
                 onSortChange={(s) => applySort(s as MineSort)}
-                availableRarities={mineRarityCountData}
-                availablePopularities={minePopularityCountData}
+                availableRarities={rarityCountData}
+                availablePopularities={popularityCountData}
                 availableLocations={mineLocationCountData}
                 rarities={mineRarityFilter}
                 onRaritiesChange={setMineRarityFilter}
@@ -2105,8 +2105,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
                 onPopularitiesChange={setMinePopularityFilter}
                 locations={mineLocationFilter}
                 onLocationsChange={setMineLocationFilter}
-                resultCount={myCapturedAnimals.length}
-                confirmLabel={t('bestiary.mine.count', { count: myCapturedAnimals.length })}
+                resultCount={myCapturedAnimals.length + discoverAnimals.length}
                 onReset={() => {
                   setMineRarityFilter([]);
                   setMinePopularityFilter([]);
@@ -2128,125 +2127,6 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
             </section>
           )}
 
-
-          {viewMode === 'categories' && (
-            <section>
-              <CategoryChipRow categories={browseChipCategories} value={browseChip} onChange={setBrowseChip} />
-              {/* Recherche + bouton filtres */}
-              <div className="flex items-center gap-2 mb-3">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input
-                    type="text"
-                    value={speciesSearch}
-                    onChange={(e) => setSpeciesSearch(e.target.value)}
-                    placeholder={t('bestiary.categories.searchPlaceholder')}
-                    className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-sm font-display placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
-                  />
-                  {speciesSearch && (
-                    <button
-                      onClick={() => setSpeciesSearch('')}
-                      aria-label={t('bestiary.common.clearSearch')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted transition"
-                    >
-                      <X className="w-3.5 h-3.5 text-muted-foreground" />
-                    </button>
-                  )}
-                </div>
-<SpeciesFilterButton
-                  onClick={() => setFilterOpen(true)}
-                  active={activeFilterCount > 0 || browseSort !== 'number'}
-                  count={activeFilterCount}
-                />
-              </div>
-
-{/* Chips des filtres actifs */}
-              {popularityFilter.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 mb-3">
-{popularityFilter.map(tier => {
-                    const { Icon } = POPULARITY_LABELS[tier];
-                    return (
-                    <Button variant="chip" size="sm" aria-pressed={true}
-                      key={tier}
-                      onClick={() => setPopularityFilter(prev => prev.filter(t => t !== tier))}
-                      className="h-8 gap-1 px-2 text-[11px]"
-                    >
-                      <Icon className="w-3 h-3" />
-                      {POPULARITY_LABELS[tier].label}
-                      <X className="w-3 h-3" />
-                    </Button>
-                    );
-                  })}
-                  <button
-                    onClick={() => setPopularityFilter([])}
-                    className="px-2 py-1 rounded-full text-[11px] font-display font-semibold text-muted-foreground hover:text-foreground transition"
-                  >
-                    {t('bestiary.categories.clearAll')}
-                  </button>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-display font-bold text-foreground uppercase tracking-wide">
-                  {speciesQuery ? t('bestiary.results') : t('bestiary.allSpecies')}
-                </h2>
-                <span className="text-[11px] font-display text-muted-foreground tabular-nums">
-                  {t('bestiary.categories.speciesCount', { captured: browseCounts.captured, total: browseCounts.total })}
-                </span>
-              </div>
-
-              {browseAnimals.length === 0 ? (
-                <div className="text-center py-12 rounded-2xl border border-dashed border-border">
-                  <p className="text-3xl mb-2">🔍</p>
-                  <p className="text-xs font-display text-muted-foreground px-6">
-                    {browseFavOnly && !speciesQuery && activeFilterCount === 0
-                      ? t('bestiary.chips.favoritesEmpty')
-                      : t('bestiary.categories.noMatch')}
-                  </p>
-                </div>
-              ) : (
-                <VirtualSpeciesGrid
-                  items={browseAnimals}
-                  columns={3}
-                  gap={8}
-                  aspectRatio={3 / 4}
-                  getKey={(animal) => animal.name}
-                  scrollToIndex={shelveTargetIndex}
-                  onScrollComplete={() => setShelveScrollDone(true)}
-                  renderItem={(animal) => (
-                    <div
-                      data-shelve-slot={animal.name.toLowerCase()}
-                      data-shelve-sci={animal.scientific_name?.trim().toLowerCase() || undefined}
-                      className={isFlashing(animal.name, animal.scientific_name) ? 'shelve-slot-flash rounded-xl' : undefined}
-                      style={isHidden(animal.name, animal.scientific_name) ? { visibility: 'hidden' } : undefined}
-                    >
-                      <BrowseSpeciesCard isFavorite={favoriteSpeciesKeys.has(speciesFavoriteKey(animal.name))} animal={animal} onSelect={handleSelectBrowseAnimal} />
-                    </div>
-                  )}
-                />
-              )}
-
-
-              {/* Modale de filtres */}
-              <SpeciesSortFilterSheet
-                open={filterOpen}
-                onOpenChange={setFilterOpen}
-                sort={browseSort}
-                onSortChange={(s) => setBrowseSort(s as SpeciesSort)}
-                availableRarities={rarityCountData}
-                availablePopularities={popularityCountData}
-                rarities={rarityFilter}
-                onRaritiesChange={setRarityFilter}
-                popularities={popularityFilter}
-                onPopularitiesChange={setPopularityFilter}
-                resultCount={browseTotal}
-                onReset={() => {
-                  setRarityFilter([]);
-                  setPopularityFilter([]);
-                }}
-              />
-            </section>
-          )}
 
           {viewMode === 'collections' && (
             <section className="flex h-[calc(100dvh-243px-env(safe-area-inset-bottom))] flex-col gap-4 overflow-hidden">

@@ -74,6 +74,7 @@
     "notifications": "Notifications"
   },
   "challenges": {
+    "tabRankings": "Classements",
     "academyTitle": "Académie",
     "academyDesc": "Continue ton parcours nature et gagne de l’XP.",
     "chapter": "Chapitre {{n}}",

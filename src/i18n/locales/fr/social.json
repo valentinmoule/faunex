@@ -256,6 +256,13 @@
       "toastBadgeUnlocked": "Badge « Membre de la communauté » débloqué ! +{{xp}} XP 🎉"
     },
     "contest": {
+      "railEnter": "Participer",
+      "railEntered": "Ma photo",
+      "railWinners": "Primées",
+      "backToFeed": "Retour au fil",
+      "storyClose": "Fermer",
+      "storyViewCard": "Voir la carte",
+      "storyCounter": "Photo primée {{n}} sur {{total}}",
       "tabFeed": "Fil",
       "tabContest": "Découvrir",
       "voteTitle": "Capture de la semaine",
