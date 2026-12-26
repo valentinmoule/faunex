@@ -138,13 +138,26 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
     <div className="mx-auto w-full max-w-lg flex-1 px-5 pb-2 pt-3">
       {intro ? <section className="quiz-intro">
         <div className={`quiz-cover learning-chapter learning-biome-${biome % 4}`}>
-          <div aria-hidden className="quiz-cover-contours" />
-          <img aria-hidden src={reducedMotion ? foxStill : personalImage ? foxPhoto : foxCompass} className="quiz-cover-fox" alt="" />
-          <p className="quiz-cover-kicker">{text(attempt.lesson, 'chapter_title') || t('learning.fieldSession')}</p>
-          <h1 className="relative mt-2 font-display text-[28px] font-bold leading-tight">{text(attempt.lesson, 'title')}</h1>
+          <div aria-hidden="true" className="quiz-expedition-scene">
+            <div className="quiz-cover-contours" />
+            <div className="quiz-expedition-sun" />
+            <div className="quiz-expedition-orbit"><span>N</span><Compass /></div>
+            <div className="quiz-expedition-hill quiz-expedition-hill-back" />
+            <div className="quiz-expedition-hill quiz-expedition-hill-front" />
+            <svg className="quiz-expedition-trail" viewBox="0 0 360 280" fill="none"><path d="M170 280C310 238 74 220 180 175S282 108 244 80" /><circle cx="244" cy="80" r="5" /></svg>
+            <div className="quiz-expedition-leaves" data-side="left"><i /><i /><i /></div>
+            <div className="quiz-expedition-leaves" data-side="right"><i /><i /><i /></div>
+            <div className="quiz-expedition-motes">{Array.from({ length: 6 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>
+            <img src={reducedMotion ? foxStill : personalImage ? foxPhoto : foxCompass} className="quiz-cover-fox" alt="" />
+            <div className="quiz-expedition-stars"><Star /><Star /><Star /></div>
+          </div>
+          <div className="quiz-expedition-heading">
+            <p className="quiz-cover-kicker">{text(attempt.lesson, 'chapter_title') || t('learning.fieldSession')}</p>
+            <h1 className="font-display">{text(attempt.lesson, 'title')}</h1>
+          </div>
         </div>
-        <p className="mt-6 text-[15px] leading-relaxed text-foreground/85">{text(attempt.lesson, 'intro')}</p>
-        <div className="my-5 flex items-center gap-6 border-y border-border py-3 text-sm font-bold"><span className="flex items-center gap-2"><Compass className="h-4 w-4 text-primary" />{t('learning.questionCount', { count: questions.length })}</span><span className="flex items-center gap-2"><Timer className="h-4 w-4 text-primary" />{t('learning.timeBudget')}</span></div>
+        <div className="quiz-expedition-brief"><p className="quiz-expedition-invitation"><Compass className="h-4 w-4" />{t('learning.expeditionInvite')}</p><p>{text(attempt.lesson, 'intro')}</p></div>
+        <div className="quiz-expedition-meta"><span><Target className="h-4 w-4" />{t('learning.questionCount', { count: questions.length })}</span><span><Timer className="h-4 w-4" />{t('learning.timeBudget')}</span></div>
         {isReview && <p className="text-xs leading-relaxed text-muted-foreground">{t('learning.reviewIntro')}</p>}
         <div className="quiz-intro-launch"><Button className="game-button h-14 w-full text-base uppercase tracking-wide" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t('learning.launchLesson')}</Button></div>
       </section> : attempt.finished && result ? <section className="quiz-result">
