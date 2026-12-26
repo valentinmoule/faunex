@@ -6,7 +6,7 @@ import HeaderLevelPill from '@/components/HeaderLevelPill';
 import { notifyCaptureInteraction } from '@/lib/notifyCaptureInteraction';
 import CommentMentionInput from '@/components/CommentMentionInput';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Bell, Heart, MessageCircle, Send, UserPlus, UserCheck, X, Users, Clock, Check as CheckIcon, XCircle, ArrowLeft, UserX, UserMinus } from 'lucide-react';
+import { Search, Bell, Heart, MessageCircle, Send, UserPlus, UserCheck, X, Users, Clock, Check as CheckIcon, XCircle, ArrowLeft, Newspaper, Compass, UserX, UserMinus } from 'lucide-react';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import CardDetailSheet from '@/components/CardDetailSheet';
 import { type AnimalCard, type Rarity } from '@/data/mockData';
@@ -30,9 +30,7 @@ import { ProfileButton } from '@/components/ProfileDrawer';
 import CaptureQuotaBadge from '@/components/CaptureQuotaBadge';
 import { useSubscription } from '@/hooks/useSubscription';
 import PhotoContestTab from '@/components/social/PhotoContestTab';
-import ContestRail from '@/components/social/ContestRail';
-import ContestWinnerStories from '@/components/social/ContestWinnerStories';
-import { parseContestPanel, useContestOverview, useContestWinnerCaptures, type ContestPanel, type ContestWinner } from '@/hooks/usePhotoContest';
+import { useContestWinnerCaptures } from '@/hooks/usePhotoContest';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
 import { useExplorerData, type FeedCapture, type SearchUser } from '@/hooks/useExplorerData';
 import { useUnreadNotifications } from '@/hooks/useHeaderData';
@@ -69,11 +67,8 @@ const ExplorersPage = () => {
 
   // View mode: 'feed' (default) or 'search' (search/followers/following)
   const [view, setView] = useState<'feed' | 'search'>('feed');
-  // Concours : ouvert depuis les pastilles du fil et gardé dans l'adresse (retour arrière, anciens liens).
-  const contestPanel = parseContestPanel(searchParams.get('contest'), searchParams.get('tab'));
-  const { data: contestOverview } = useContestOverview(userId);
-  const openContest = (panel: ContestPanel) => setSearchParams((prev) => { const next = new URLSearchParams(prev); next.delete('tab'); next.set('contest', panel); return next; });
-  const closeContest = () => setSearchParams((prev) => { const next = new URLSearchParams(prev); next.delete('tab'); next.delete('contest'); return next; }, { replace: true });
+  const [feedTab, setFeedTab] = useState<'feed' | 'contest'>(() => (searchParams.get('tab') === 'contest' ? 'contest' : 'feed'));
+  const [headerHidden, setHeaderHidden] = useState(false);
   // Le classement vit désormais dans Défis : les anciens liens y sont redirigés.
   useEffect(() => { if (searchParams.get('tab') === 'leaderboard') navigate('/defis?tab=leaderboard', { replace: true }); }, [searchParams, navigate]);
   const { data: contestWinners } = useContestWinnerCaptures();
@@ -253,25 +248,6 @@ const ExplorersPage = () => {
       setSearchTab('search');
     }
   }, [searchParams]);
-
-  // Depuis une photo primée : la permission de mouvement est demandée dans le geste, avant tout appel réseau.
-  const openWinnerCard = async (w: ContestWinner) => {
-    primeGyroscopePermission();
-    closeContest();
-    setSelectedCard({
-      id: w.capture_id, name: w.animal_name, scientificName: '', image: w.image_url,
-      rarity: w.rarity as Rarity, category: '', description: '',
-      habitat: '', diet: '', conservation: '', funFact: '', discoveredAt: '', location: '',
-    });
-    const { data: c } = await supabase.from('captures').select('id, animal_name, scientific_name, image_url, subject_bbox, rarity, category, description, habitat, diet, conservation, fun_fact, created_at').eq('id', w.capture_id).maybeSingle();
-    if (!c) return;
-    setSelectedCard((prev) => (prev && prev.id === c.id ? {
-      id: c.id, name: c.animal_name, scientificName: c.scientific_name || '', image: c.image_url,
-      subjectBox: c.subject_bbox as any, rarity: c.rarity as Rarity, category: c.category || '', description: c.description || '',
-      habitat: c.habitat || '', diet: c.diet || '', conservation: c.conservation || '',
-      funFact: c.fun_fact || '', discoveredAt: c.created_at, location: '',
-    } : prev));
-  };
 
   const toAnimalCard = (post: FeedCapture): AnimalCard => ({
     id: post.id, name: post.animal_name, scientificName: post.scientific_name || '', image: post.image_url,
@@ -496,7 +472,7 @@ const ExplorersPage = () => {
   // ══════════════════════════════════════════════
   return (
     <main className="min-h-screen bg-background pb-24">
-      <PageHeader sticky autoHide className="bg-background/80 backdrop-blur-xl border-b border-border px-4 py-4">
+      <PageHeader sticky autoHide onHiddenChange={setHeaderHidden} className="bg-background/80 backdrop-blur-xl border-b border-border px-4 py-4">
         <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
           {/* Accès au profil (avatar) à gauche ; compteurs, recherche et notifications à droite */}
           <div className="flex min-w-0 items-center gap-3"><HeaderLevelPill /></div>
@@ -523,19 +499,26 @@ const ExplorersPage = () => {
       </PageHeader>
 
 
-      <div className="max-w-lg mx-auto">
-        {contestPanel === 'vote' || contestPanel === 'entry' ? (
-          <>
-            <div className="px-2 pt-2">
-              <Button variant="ghost" size="sm" onClick={closeContest} className="gap-1.5 px-2 text-sm font-display font-bold">
-                <ArrowLeft className="h-4 w-4" />{t('social.contest.backToFeed')}
+      <div className={`hub-tabbar sticky z-30 max-w-lg mx-auto px-4 pt-2 pb-2 bg-gradient-to-b from-background via-background/95 to-transparent ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'}`}>
+        <div className="game-tabs flex items-center w-full" role="tablist">
+          {([
+            { key: 'feed' as const, label: t('social.contest.tabFeed'), icon: Newspaper },
+            { key: 'contest' as const, label: t('social.contest.tabContest'), icon: Compass },
+          ]).map(({ key, label, icon: Icon }) => {
+            const active = feedTab === key;
+            return (
+              <Button key={key} variant="ghost" role="tab" aria-selected={active} onClick={() => setFeedTab(key)} className="game-tab min-w-0 flex-1 h-10 gap-1.5 px-2 text-xs">
+                <span className="truncate">{label}</span>
               </Button>
-            </div>
-            <PhotoContestTab key={contestPanel} section={contestPanel} />
-          </>
-        ) : (<>
-        <ContestRail overview={contestOverview} onOpen={openContest} />
-        {feedLoading ? (
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="max-w-lg mx-auto">
+        {feedTab === 'contest' ? (
+          <PhotoContestTab />
+        ) : feedLoading ? (
           <ContentSkeleton feed />
         ) : feedError ? (
           <div className="py-8 text-center"><Button variant="ghost" onClick={() => { void retryFeed(); }}>{t('social.common.genericError')}</Button></div>
@@ -670,17 +653,8 @@ const ExplorersPage = () => {
             {feedHasMore && !feedLoadingMore && <div ref={feedSentinelRef} className="h-8" />}
           </div>
         )}
-        </>)}
       </div>
 
-      {contestPanel === 'winners' && !!contestOverview?.winners.length && (
-        <ContestWinnerStories
-          winners={contestOverview.winners}
-          onClose={closeContest}
-          onOpenExplorer={(id) => navigate(`/explorer/${id}/collection`)}
-          onOpenCard={openWinnerCard}
-        />
-      )}
 
       <CardDetailSheet card={selectedCard} open={!!selectedCard} onClose={() => setSelectedCard(null)} />
     </main>

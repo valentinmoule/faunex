@@ -56,7 +56,6 @@ import {
   type ContestWinner,
   contestErrorKey,
   currentContestWeekStart,
-  contestOverviewKey,
 } from '@/hooks/usePhotoContest';
 
 interface MyEntry { capture_id: string; image_url: string; animal_name: string; rarity: string }
@@ -76,8 +75,7 @@ const Tile = ({ image, rarity, name, children, frameless, onOpen }: { image: str
   </div>
 );
 
-/** Un écran du concours : le vote de la semaine, ou sa propre participation au prochain. */
-export default function PhotoContestTab({ section }: { section: 'vote' | 'entry' }) {
+export default function PhotoContestTab() {
   const { t, i18n } = useTranslation();
   const { speciesName } = useSpeciesName();
   const { session } = useAuth();
@@ -129,7 +127,6 @@ export default function PhotoContestTab({ section }: { section: 'vote' | 'entry'
     setLoading(false);
     loadEligible();
     queryClient.invalidateQueries({ queryKey: ['photo-contest-winner-captures'] });
-    queryClient.invalidateQueries({ queryKey: contestOverviewKey(userId) });
   }, [userId, queryClient]);
 
   useEffect(() => { load(); }, [load]);
@@ -198,7 +195,6 @@ export default function PhotoContestTab({ section }: { section: 'vote' | 'entry'
     notifyXpChanged();
     queryClient.invalidateQueries({ queryKey: ['profile'] });
     setBallot((prev) => prev.map((e) => (e.entry_id === entryId ? { ...e, voted_for: true } : e)));
-    queryClient.invalidateQueries({ queryKey: contestOverviewKey(userId) });
   };
 
   const hasVoted = ballot.some((e) => e.voted_for);
@@ -219,7 +215,7 @@ export default function PhotoContestTab({ section }: { section: 'vote' | 'entry'
   return (
     <div className="space-y-8 pt-2 pb-8">
       {/* Jury : deck horizontal, cartes d'exposition */}
-      {section === 'vote' && <section>
+      <section>
         <div className="flex items-center justify-between gap-2 px-4">
           <h2 className="min-w-0 truncate text-xl font-display font-extrabold tracking-tight text-foreground">{t('social.contest.voteTitle')}</h2>
           <VoteCountdown className="shrink-0" />
@@ -283,10 +279,10 @@ export default function PhotoContestTab({ section }: { section: 'vote' | 'entry'
             </div>
           )}
         </>)}
-      </section>}
+      </section>
 
       {/* Ma participation : affiche du prochain concours */}
-      {section === 'entry' && <section className="relative mx-4 overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-lg">
+      <section className="relative mx-4 overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-lg">
         {winners[0]?.image_url && (
           <img src={thumbUrl(winners[0].image_url)} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-150 object-cover opacity-30 blur-2xl" />
         )}
@@ -335,7 +331,31 @@ export default function PhotoContestTab({ section }: { section: 'vote' | 'entry'
           </>)
         )}
         </div>
-      </section>}
+      </section>
+
+      {/* Panthéon des primées */}
+      {winners.length > 0 && (
+        <section>
+          <h2 className="px-4 text-base font-display font-bold text-foreground">{t('social.contest.allWinnersTitle')}</h2>
+          <div className="no-scrollbar mt-3 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-2">
+            {winners.map((w) => {
+              const author = w.display_name || w.username || t('social.common.anonymous');
+              return (
+                <div key={`${w.week_start}-${w.capture_id}`} className="w-44 shrink-0 snap-start space-y-2">
+                  <Tile image={w.image_url} rarity={w.rarity} name={speciesName(w.animal_name)} frameless onOpen={() => openCapture({ id: w.capture_id, name: w.animal_name, image: w.image_url, rarity: w.rarity })} />
+                  <button onClick={() => navigate(`/explorer/${w.user_id}/collection`)} className="flex w-full min-w-0 items-center gap-2">
+                    <PremiumAvatar avatarUrl={w.avatar_url} name={author} size="sm" />
+                    <span className="min-w-0 text-left">
+                      <span className="block truncate text-xs font-display font-semibold text-foreground">{author}</span>
+                      <span className="block truncate text-[11px] text-muted-foreground">{new Date(`${w.week_start}T12:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })} · {t('social.contest.votesCount', { count: w.votes })}</span>
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {xpPop && <RewardBurst xp={5} />}
       <CardDetailSheet card={detailCard} open={!!detailCard} onClose={() => setDetailCard(null)} />
