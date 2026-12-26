@@ -117,7 +117,6 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
         </div>
         <div className="mt-5"><p className="academy-intro-description text-sm leading-relaxed text-foreground/85">{text(attempt.lesson, 'intro')}</p>
           <div className="my-4 flex items-center gap-5 border-y border-border py-3 text-sm font-semibold"><span className="flex items-center gap-2"><Compass className="h-4 w-4 text-primary" />{t('learning.questionCount', { count: questions.length })}</span><span className="flex items-center gap-2"><Timer className="h-4 w-4 text-primary" />{t('learning.timeBudget')}</span></div>
-          {Boolean(attempt.lesson.personalised) && <p className="mb-3 flex items-start gap-2 text-sm text-muted-foreground"><Camera className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{t('learning.personalIntro', { count: attempt.lesson.personalised })}</p>}
           <p className="text-xs leading-relaxed text-muted-foreground">{t(isReview ? 'learning.reviewIntro' : 'learning.timerIntro')}</p>
           <Button className="game-button mt-4 h-14 w-full justify-between px-5 text-base" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t('learning.launchLesson')}<ArrowRight className="h-5 w-5" /></Button>
         </div>

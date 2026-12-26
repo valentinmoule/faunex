@@ -108,8 +108,6 @@
     "questionCount_one": "{{count}} question",
     "questionCount_other": "{{count}} questions",
     "timeBudget": "20 s · 30 s pour les sons",
-    "personalIntro_one": "Une question s’appuie sur tes propres photos.",
-    "personalIntro_other": "{{count}} questions s’appuient sur tes propres photos.",
     "timerIntro": "Le chrono démarre lorsque la question est prête. À la fin du temps, découvre la réponse et poursuis l’étape.",
     "reviewIntro": "Révise avec de nouvelles questions, sans modifier tes progrès ni gagner d’XP supplémentaire.",
     "launchLesson": "Lancer l’étape",
