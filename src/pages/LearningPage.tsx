@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Drawer } from 'vaul';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, Lock, Sprout, Loader2, Star, Play, RotateCcw, Target, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Binoculars, BookOpen, Check, Feather, Flag, Leaf, Loader2, PawPrint, Sprout, Star, X } from 'lucide-react';
 import CaptureQuotaBadge from '@/components/CaptureQuotaBadge';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -19,25 +19,67 @@ import sidePond from '@/assets/learning/side-pond.webp';
 import sideMountain from '@/assets/learning/side-mountain.webp';
 
 const chapterWorlds = [sideGarden, sideForest, sidePond, sideMountain];
+const stepIcons = [Star, Binoculars, Feather, BookOpen, PawPrint, Leaf];
+/** Horizontal sway of the trail, indexed by the step's place in the whole path so the curve never breaks between chapters. */
+const CURVE = [0, 40, 64, 40, 0, -40, -64, -40];
+const ROW = 112;
+/** Room kept above the current step for its floating « Commencer » bubble. */
+const ACTIVE_EXTRA = 44;
+const TRAIL_WIDTH = 320;
+const PAD_TOP = 36;
+const PAD_BOTTOM = 28;
+const MID = TRAIL_WIDTH / 2;
+
+function curve(ax: number, ay: number, bx: number, by: number) {
+  const bend = (by - ay) / 2;
+  return `M ${ax} ${ay} C ${ax} ${ay + bend}, ${bx} ${by - bend}, ${bx} ${by}`;
+}
 
 export default function LearningPage() {
-  const { t, i18n } = useTranslation(); const navigate = useNavigate(); const { session } = useAuth(); const client = useQueryClient(); const { isPremium, loading: premiumLoading } = useSubscription(session?.user?.id);
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const { session } = useAuth();
+  const client = useQueryClient();
+  const { isPremium, loading: premiumLoading } = useSubscription(session?.user?.id);
   const status = useQuery({ queryKey: ['learning', session?.user.id], queryFn: learningStatus, staleTime: 0, refetchOnWindowFocus: true, refetchInterval: 60_000 });
   const [pathId, setPathId] = useState(() => session?.user.id ? localStorage.getItem(`learning-path:${session.user.id}`) ?? '' : '');
-  const [attempt, setAttempt] = useState<LearningAttempt | null>(null); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
-  const data = status.data; const path = data?.paths.find(p => p.id === pathId) ?? data?.paths[0];
+  const [attempt, setAttempt] = useState<LearningAttempt | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const data = status.data;
+  const path = data?.paths.find(p => p.id === pathId) ?? data?.paths[0];
   const text = (item: object, key: string) => learningText(item as Record<string, unknown>, key, i18n.language.startsWith('en'));
-  const lessons = path?.chapters.flatMap(c => c.lessons) ?? [];
+  const lessons = useMemo(() => path?.chapters.flatMap(c => c.lessons) ?? [], [path]);
+  const positions = useMemo(() => new Map(lessons.map((lesson, index) => [lesson.id, index])), [lessons]);
   const completed = new Set(data?.completed.filter(c => c.path_id === path?.id).map(c => c.lesson_id));
-  const current = lessons.find(l => !completed.has(l.id)); const quota = Boolean(data && data.used >= data.limit);
+  const current = lessons.find(l => !completed.has(l.id));
+  const quota = Boolean(data && data.used >= data.limit);
+  const offerPremium = quota && data?.premium === false;
+  const busy = busyId !== null;
   const [quotaOpen, setQuotaOpen] = useState(false);
   useEffect(() => {
     if (!attempt) setQuotaOpen(quota);
   }, [quota, attempt]);
-  const target = current ?? lessons[lessons.length - 1]; const reviewing = Boolean(target && !current); const offerPremium = quota && data?.premium === false;
+
+  const world = useRef<HTMLElement>(null);
   const currentNode = useRef<HTMLDivElement>(null);
-  const [farFromStep, setFarFromStep] = useState(false);
+  const [away, setAway] = useState<'up' | 'down' | null>(null);
   const arrivalId = current?.id ?? lessons[lessons.length - 1]?.id;
+
+  // The chapter banner sticks right under the page header, whatever its real height (safe areas).
+  useEffect(() => {
+    const main = world.current;
+    const header = main?.querySelector('header');
+    if (!main || !header) return;
+    const measure = () => main.style.setProperty('--learning-header-h', `${header.offsetHeight}px`);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [attempt]);
+
   useEffect(() => {
     if (attempt || !arrivalId) return;
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -47,59 +89,143 @@ export default function LearningPage() {
     const frame = requestAnimationFrame(snap);
     // Re-centre while the page transition and images settle, unless the user starts scrolling.
     const timers = [80, 200, 400, 700, 1100].map(ms => window.setTimeout(snap, ms));
-    window.addEventListener('wheel', stop, { passive: true }); window.addEventListener('touchstart', stop, { passive: true });
+    window.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('touchstart', stop, { passive: true });
     return () => { cancelAnimationFrame(frame); timers.forEach(clearTimeout); window.removeEventListener('wheel', stop); window.removeEventListener('touchstart', stop); };
   }, [path?.id, arrivalId, attempt]);
+
   useEffect(() => {
     const node = currentNode.current;
     if (attempt || !node) return;
-    // Le bouton de retour n'apparaît que quand l'étape en cours sort de la zone utile
-    // de l'écran (sous l'en-tête ou au-dessus du bandeau du bas).
-    const observer = new IntersectionObserver(([entry]) => setFarFromStep(!entry.isIntersecting), { rootMargin: '-136px 0px -132px 0px' });
+    // The way back only shows once the current step leaves the useful part of the screen
+    // (under the header and chapter banner, or below the fold).
+    const observer = new IntersectionObserver(([entry]) => {
+      setAway(entry.isIntersecting ? null : entry.boundingClientRect.top < window.innerHeight / 2 ? 'up' : 'down');
+    }, { rootMargin: '-170px 0px -40px 0px' });
     observer.observe(node);
     return () => observer.disconnect();
   }, [path?.id, arrivalId, attempt]);
-  async function open(id: string) { if (!path) return; if (quota && !completed.has(id)) { setQuotaOpen(true); return; } setBusy(true); setError(''); try { setAttempt(await startLesson(path.id, id)); } catch (e) { const message = String((e as { message?: string }).message); if (message.includes('DAILY_LIMIT')) { setQuotaOpen(true); refresh(); } else setError(t(message.includes('LESSON_LOCKED') ? 'learning.locked' : 'learning.error')); } finally { setBusy(false); } }
+
+  useEffect(() => {
+    if (!openId) return;
+    const outside = (event: PointerEvent) => { if (!(event.target as Element | null)?.closest?.('[data-learning-step]')) setOpenId(null); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpenId(null); };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [openId]);
+
+  async function open(id: string) {
+    if (!path) return;
+    if (quota && !completed.has(id)) { setQuotaOpen(true); return; }
+    setBusyId(id); setError(''); setOpenId(null);
+    try {
+      setAttempt(await startLesson(path.id, id));
+    } catch (e) {
+      const message = String((e as { message?: string }).message);
+      if (message.includes('DAILY_LIMIT')) { setQuotaOpen(true); refresh(); }
+      else setError(t(message.includes('LESSON_LOCKED') ? 'learning.locked' : 'learning.error'));
+    } finally { setBusyId(null); }
+  }
   function refresh() { void client.invalidateQueries({ queryKey: ['learning', session?.user.id] }); }
+
   if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onRetry={() => { const { id } = attempt.lesson; setAttempt(null); void open(id); }} />;
-  return <main className="learning-world min-h-screen bg-background pb-[50svh]">
-    <PageHeader sticky className="border-b border-border bg-background px-4 py-4"><div className="mx-auto max-w-lg"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" onClick={() => navigate('/defis')} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button><h1 className="min-w-0 truncate font-display text-2xl font-bold">{t('learning.title')}</h1><div className="ml-auto flex items-center gap-4"><CaptureQuotaBadge userId={session?.user?.id} isPremium={isPremium} premiumLoading={premiumLoading} /></div></div>
-    </div></PageHeader>
-    <div className="mx-auto max-w-lg px-4 pt-4">
-      {status.isPending && <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}
-      {status.isError && <><p role="alert" className="text-destructive">{t('learning.error')}</p><Button variant="ghost" onClick={() => void status.refetch()}>{t('learning.retry')}</Button></>}
+
+  return <main ref={world} className="learning-world min-h-screen bg-background pb-[40svh]">
+    <PageHeader sticky className="border-b border-border bg-background px-4 py-4">
+      <div className="mx-auto flex max-w-lg items-center gap-3">
+        <Button variant="ghost" size="icon" onClick={() => navigate('/defis')} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button>
+        <h1 className="min-w-0 truncate font-display text-2xl font-bold">{t('learning.title')}</h1>
+        <div className="ml-auto flex items-center gap-4"><CaptureQuotaBadge userId={session?.user?.id} isPremium={isPremium} premiumLoading={premiumLoading} /></div>
+      </div>
+    </PageHeader>
+    <div className="mx-auto max-w-lg px-4">
+      {status.isPending && <Loader2 className="mx-auto mt-6 h-6 w-6 animate-spin text-primary" />}
+      {status.isError && <><p role="alert" className="mt-4 text-destructive">{t('learning.error')}</p><Button variant="ghost" onClick={() => void status.refetch()}>{t('learning.retry')}</Button></>}
       {path && data && <>
-        {data.paths.length > 1 && <section className="pb-7 pt-5">
-          {data.paths.length > 1 && <Select value={path.id} onValueChange={id => { setPathId(id); if (session?.user.id) localStorage.setItem(`learning-path:${session.user.id}`, id); }}><SelectTrigger className="h-auto min-h-10 border-0 bg-transparent p-0 text-left font-display text-xl font-bold shadow-none [&>span]:whitespace-normal" aria-label={t('learning.choosePath')}><SelectValue /></SelectTrigger><SelectContent>{data.paths.map(p => <SelectItem key={p.id} value={p.id}>{text(p, 'title')}</SelectItem>)}</SelectContent></Select>}
+        {data.paths.length > 1 && <section className="pb-3 pt-5">
+          <Select value={path.id} onValueChange={id => { setPathId(id); setOpenId(null); if (session?.user.id) localStorage.setItem(`learning-path:${session.user.id}`, id); }}>
+            <SelectTrigger className="h-auto min-h-10 border-0 bg-transparent p-0 text-left font-display text-xl font-bold shadow-none [&>span]:whitespace-normal" aria-label={t('learning.choosePath')}><SelectValue /></SelectTrigger>
+            <SelectContent>{data.paths.map(p => <SelectItem key={p.id} value={p.id}>{text(p, 'title')}</SelectItem>)}</SelectContent>
+          </Select>
         </section>}
-        {path.chapters.map((chapter, ci) => ({ chapter, ci })).reverse().map(({ chapter, ci }) => <section key={ci} className={`learning-chapter ${ci % 2 ? 'learning-chapter-sky' : ''}`}>
-          <div className="learning-chapter-heading flex items-center gap-3 px-4 py-4"><div className="learning-chapter-emblem flex h-11 w-11 shrink-0 items-center justify-center font-display text-xl font-extrabold">{ci + 1}</div><div className="min-w-0"><p className="text-xs font-bold uppercase opacity-80">{t('learning.chapter', { number: ci + 1 })}</p><h2 className="mt-1 font-display text-base font-bold">{text(chapter, 'title')}</h2></div><span className="ml-auto shrink-0 text-sm font-extrabold">{chapter.lessons.filter(l => completed.has(l.id)).length}/{chapter.lessons.length}</span></div>
-          <div className="relative"><div aria-hidden="true" className="learning-side learning-side-left" style={{ backgroundImage: `url(${chapterWorlds[ci % chapterWorlds.length]})` }} /><div aria-hidden="true" className="learning-side learning-side-right" style={{ backgroundImage: `url(${chapterWorlds[ci % chapterWorlds.length]})` }} /><div className="learning-board relative mx-auto max-w-sm pb-8 pt-14">{[...chapter.lessons].reverse().map((lesson, li) => {
-            const position = lessons.findIndex(item => item.id === lesson.id); const done = completed.has(lesson.id); const active = current?.id === lesson.id; const locked = !done && !active;
-            const offset = li % 2 ? 'translate-x-14' : '-translate-x-14';
-            return <div key={lesson.id} ref={lesson.id === arrivalId ? currentNode : undefined} className="learning-stop relative flex h-44 flex-col items-center">
-              {li < chapter.lessons.length - 1 && <svg aria-hidden="true" viewBox="0 0 300 224" preserveAspectRatio="none" className={`learning-trail pointer-events-none absolute left-1/2 top-12 h-44 w-[300px] max-w-none -translate-x-1/2 ${li % 2 ? '-scale-x-100' : ''}`}><path d="M 94 0 C 94 100, 206 100, 206 224" /></svg>}
-              <div className={`relative z-10 flex w-40 flex-col items-center ${offset}`}>
-                <Button variant="ghost" size="icon" disabled={busy || locked} aria-label={`${t('learning.lesson', { number: position + 1 })} · ${t(done ? 'learning.review' : locked ? 'learning.locked' : 'learning.current')}`} onClick={() => void open(lesson.id)} className={`learning-node h-24 w-24 ${done ? 'learning-node-done' : active ? 'learning-node-active' : 'learning-node-locked'}`}>
-                  <span className="learning-node-face">{busy && active ? <Loader2 className="h-9 w-9 animate-spin" /> : done ? <Check className="h-10 w-10" strokeWidth={4} /> : locked ? <Lock className="h-7 w-7" /> : <Star className="h-10 w-10" fill="currentColor" />}<span className="learning-step-number">{position + 1}</span></span>
-                </Button>
+        {path.chapters.map((chapter, ci) => ({ chapter, ci })).reverse().map(({ chapter, ci }) => {
+          const doneCount = chapter.lessons.filter(l => completed.has(l.id)).length;
+          let y = 0;
+          // Latest step first: the path climbs from the bottom of the screen.
+          const stops = [...chapter.lessons].reverse().map((lesson, li) => {
+            const position = positions.get(lesson.id) ?? 0;
+            const done = completed.has(lesson.id);
+            const active = current?.id === lesson.id;
+            const height = ROW + (active ? ACTIVE_EXTRA : 0);
+            const stop = { lesson, position, done, active, locked: !done && !active, milestone: li === 0 || Boolean(lesson.special), x: CURVE[position % CURVE.length], cx: MID + CURVE[position % CURVE.length], cy: y + height - ROW / 2, height };
+            y += height;
+            return stop;
+          });
+          const first = stops[0]; const last = stops[stops.length - 1];
+          const segments = [
+            ...(first ? [{ d: curve(MID, -PAD_TOP - 24, first.cx, first.cy), lit: first.done }] : []),
+            ...stops.slice(1).map((stop, i) => ({ d: curve(stops[i].cx, stops[i].cy, stop.cx, stop.cy), lit: stop.done })),
+            ...(last && ci > 0 ? [{ d: curve(last.cx, last.cy, MID, y + PAD_BOTTOM + 24), lit: !last.locked }] : []),
+          ];
+          const side = chapterWorlds[ci % chapterWorlds.length];
+          return <section key={ci} className={`learning-chapter learning-biome-${ci % 4}`}>
+            <div className="learning-chapter-bar">
+              <div className="learning-chapter-heading px-4 pb-3 pt-3">
+                <div className="flex items-center gap-3">
+                  <div className="learning-chapter-emblem flex h-10 w-10 shrink-0 items-center justify-center font-display text-lg font-extrabold">{ci + 1}</div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wide opacity-80">{t('learning.chapter', { number: ci + 1 })}</p>
+                    <h2 className="truncate font-display text-base font-bold leading-tight">{text(chapter, 'title')}</h2>
+                  </div>
+                  <span className="ml-auto shrink-0 text-sm font-extrabold">{doneCount}/{chapter.lessons.length}</span>
+                </div>
+                <div className="learning-chapter-gauge mt-2.5" aria-hidden="true"><span style={{ width: `${chapter.lessons.length ? (doneCount / chapter.lessons.length) * 100 : 0}%` }} /></div>
               </div>
-            </div>;
-          })}</div></div>
-        </section>)}
+            </div>
+            <div className="relative">
+              <div aria-hidden="true" className="learning-side learning-side-left" style={{ backgroundImage: `url(${side})` }} />
+              <div aria-hidden="true" className="learning-side learning-side-right" style={{ backgroundImage: `url(${side})` }} />
+              <div className="learning-board relative mx-auto max-w-sm" style={{ paddingTop: PAD_TOP, paddingBottom: PAD_BOTTOM }}>
+                <svg aria-hidden="true" className="learning-trail" width={TRAIL_WIDTH} height={y} viewBox={`0 0 ${TRAIL_WIDTH} ${y}`} style={{ top: PAD_TOP }}>
+                  <g className="learning-trail-edges">{segments.map((s, i) => <path key={i} d={s.d} className={s.lit ? 'learning-trail-lit' : undefined} />)}</g>
+                  <g className="learning-trail-fills">{segments.map((s, i) => <path key={i} d={s.d} className={s.lit ? 'learning-trail-lit' : undefined} />)}</g>
+                </svg>
+                {stops.map(({ lesson, position, done, active, locked, milestone, x, height }) => {
+                  const Icon = done ? Check : milestone ? Flag : stepIcons[position % stepIcons.length];
+                  const state = done ? 'done' : active ? 'active' : 'locked';
+                  const opened = openId === lesson.id;
+                  const number = t('learning.lesson', { number: position + 1 });
+                  return <div key={lesson.id} data-learning-step ref={lesson.id === arrivalId ? currentNode : undefined} className={`learning-stop learning-stop-${state}`} style={{ height, '--x': `${x}px` } as CSSProperties}>
+                    <div className="learning-stop-slot">
+                      {active && <span aria-hidden="true" className="learning-start-bubble font-display">{t('learning.start')}</span>}
+                      <button type="button" disabled={busy} aria-expanded={opened} aria-label={`${number} · ${t(done ? 'learning.review' : locked ? 'learning.locked' : 'learning.current')}`} className={`learning-node${milestone ? ' learning-node-milestone' : ''}`} onClick={() => { if (active && quota) { setOpenId(null); setQuotaOpen(true); } else setOpenId(opened ? null : lesson.id); }}>
+                        {busyId === lesson.id ? <Loader2 className="animate-spin" /> : <Icon strokeWidth={done ? 4 : 2.6} fill={!done && Icon === Star ? 'currentColor' : 'none'} />}
+                      </button>
+                    </div>
+                    {opened && <div role="group" aria-label={number} className="learning-pop">
+                      <p className="text-[11px] font-bold uppercase tracking-wide opacity-80">{t('learning.chapter', { number: ci + 1 })} · {text(chapter, 'title')}</p>
+                      <p className="mt-0.5 font-display text-lg font-extrabold leading-tight">{number}</p>
+                      {locked
+                        ? <p className="mt-1.5 text-sm font-semibold">{t('learning.locked')}</p>
+                        : <>
+                          {done && <p className="mt-1 flex items-center gap-1.5 text-sm font-bold"><Check className="h-4 w-4" strokeWidth={4} />{t('learning.done')}</p>}
+                          <button type="button" className="learning-pop-action font-display" disabled={busy} onClick={() => void open(lesson.id)}>{t(done ? 'learning.review' : 'learning.start')}</button>
+                        </>}
+                    </div>}
+                  </div>;
+                })}
+              </div>
+            </div>
+          </section>;
+        })}
       </>}
       {!status.isPending && !status.isError && !path && <div className="py-20 text-center"><Sprout className="mx-auto mb-5 h-16 w-16 text-primary" /><p className="text-muted-foreground">{t('learning.empty')}</p></div>}
       {error && <p role="alert" className="mt-4 text-destructive">{error}</p>}
     </div>
-    {path && farFromStep && createPortal(<button type="button" className="learning-jump font-display" onClick={() => currentNode.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
-      <Target className="h-4 w-4" /><span>{t('learning.backToStep')}</span>
+    {path && away && createPortal(<button type="button" className="learning-jump" aria-label={t('learning.backToStep')} onClick={() => currentNode.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+      {away === 'up' ? <ArrowUp className="h-6 w-6" strokeWidth={3} /> : <ArrowDown className="h-6 w-6" strokeWidth={3} />}
     </button>, document.body)}
-    {path && target && !reviewing && (offerPremium || !quota) && createPortal(<div className="learning-footer">
-      <button type="button" className={`learning-cta${offerPremium ? ' learning-cta-premium' : ''}`} disabled={busy} onClick={() => (offerPremium ? navigate('/premium') : void open(target.id))}>
-        <span className="learning-cta-icon">{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : offerPremium ? <Star className="h-5 w-5" fill="currentColor" /> : reviewing ? <RotateCcw className="h-5 w-5" /> : <Play className="h-5 w-5" fill="currentColor" />}</span>
-        <span className="min-w-0 flex-1"><span className="learning-cta-kicker">{offerPremium ? t('learning.quota') : reviewing ? t('learning.review') : t('learning.start')}</span><span className="learning-cta-title font-display text-base font-extrabold">{offerPremium ? t('learning.premium') : t('learning.lesson', { number: lessons.indexOf(target) + 1 })}</span></span>
-      </button>
-    </div>, document.body)}
     <Drawer.Root open={quotaOpen} onOpenChange={setQuotaOpen}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-[1400] bg-foreground/40 backdrop-blur-sm" />

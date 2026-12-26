@@ -43,6 +43,7 @@ describe('Daily learning limit dialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
     await waitFor(() => expect(screen.getByRole('dialog')).toHaveAttribute('data-state', 'closed'));
     fireEvent.click(screen.getByRole('button', { name: 'learning.lesson · learning.review', hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'learning.review', hidden: true }));
     await screen.findByTestId('revision');
     expect(mocks.start).toHaveBeenCalledWith('path', 'done');
   });
