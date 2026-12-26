@@ -117,7 +117,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
         </div>
         <div className="mt-5"><p className="academy-intro-description text-sm leading-relaxed text-foreground/85">{text(attempt.lesson, 'intro')}</p>
           <div className="my-4 flex items-center gap-5 border-y border-border py-3 text-sm font-semibold"><span className="flex items-center gap-2"><Compass className="h-4 w-4 text-primary" />{t('learning.questionCount', { count: questions.length })}</span><span className="flex items-center gap-2"><Timer className="h-4 w-4 text-primary" />{t('learning.timeBudget')}</span></div>
-          <p className="text-xs leading-relaxed text-muted-foreground">{t(isReview ? 'learning.reviewIntro' : 'learning.timerIntro')}</p>
+          {isReview && <p className="text-xs leading-relaxed text-muted-foreground">{t('learning.reviewIntro')}</p>}
           <Button className="game-button mt-4 h-14 w-full justify-between px-5 text-base" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t('learning.launchLesson')}<ArrowRight className="h-5 w-5" /></Button>
         </div>
       </section> : attempt.finished && result ? <section className="academy-result">
