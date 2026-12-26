@@ -132,8 +132,8 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
         </div>
         <p className="mt-6 text-[15px] leading-relaxed text-foreground/85">{text(attempt.lesson, 'intro')}</p>
         <div className="my-5 flex items-center gap-6 border-y border-border py-3 text-sm font-bold"><span className="flex items-center gap-2"><Compass className="h-4 w-4 text-primary" />{t('learning.questionCount', { count: questions.length })}</span><span className="flex items-center gap-2"><Timer className="h-4 w-4 text-primary" />{t('learning.timeBudget')}</span></div>
-        {isReview && <p className="mb-4 text-xs leading-relaxed text-muted-foreground">{t('learning.reviewIntro')}</p>}
-        <Button className="game-button quiz-intro-launch h-14 w-full text-base uppercase tracking-wide" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t('learning.launchLesson')}</Button>
+        {isReview && <p className="text-xs leading-relaxed text-muted-foreground">{t('learning.reviewIntro')}</p>}
+        <div className="quiz-intro-launch"><Button className="game-button h-14 w-full text-base uppercase tracking-wide" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t('learning.launchLesson')}</Button></div>
       </section> : attempt.finished && result ? <section className="quiz-result">
         {stars >= 2 && !reducedMotion && <div aria-hidden className="quiz-confetti">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>}
         <img aria-hidden src={reducedMotion ? foxStill : stars >= 2 ? foxJump : foxCompass} className="quiz-result-fox" alt="" />
