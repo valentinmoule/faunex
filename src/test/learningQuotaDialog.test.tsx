@@ -37,13 +37,13 @@ describe('Daily learning limit dialog', () => {
     await waitFor(() => expect(screen.getByRole('dialog')).toHaveAttribute('data-state', 'open'));
     expect(mocks.start).not.toHaveBeenCalled();
   });
-  it('never replays a completed step', async () => {
-    mocks.start.mockClear();
+  it('allows revision of a completed step even at the daily cap', async () => {
+    mocks.start.mockResolvedValue({ id: 'revision' });
     mount(); await screen.findByRole('dialog');
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
     await waitFor(() => expect(screen.getByRole('dialog')).toHaveAttribute('data-state', 'closed'));
-    fireEvent.click(screen.getByRole('button', { name: 'Déjà faite · learning.done', hidden: true }));
-    expect(screen.getByRole('button', { name: 'Déjà faite · learning.done', hidden: true })).toBeDisabled();
-    expect(mocks.start).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Déjà faite · learning.review', hidden: true }));
+    await screen.findByTestId('revision');
+    expect(mocks.start).toHaveBeenCalledWith('path', 'done');
   });
 });

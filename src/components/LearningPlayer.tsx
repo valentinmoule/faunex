@@ -1,29 +1,32 @@
-import { shareContent } from '@/lib/share';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Check, X, ArrowLeft, Loader2, Play, Pause, Star, Share2, Flame, Lightbulb } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, X, ArrowLeft, Loader2, Play, Pause, Star, Lightbulb, ArrowRight, Camera, Compass, Timer, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { PageHeader } from '@/components/PageHeader';
-import { foxBinoculars as foxThink, foxJump, foxScratch } from '@/assets/mascot';
+import { foxCompass, foxPhoto } from '@/assets/mascot';
 import { answerLesson, finishLesson, learningText, quizStars, type LearningAttempt, type LearningQuestion } from '@/lib/learning';
+import { thumbUrl } from '@/lib/imageUrl';
+import { learningZoom } from '@/lib/learningTimer';
+import foxStill from '@/assets/learning/fox-photo-still.webp';
+import LearningQuestionTimer from '@/components/LearningQuestionTimer';
 
-const foxHappy = foxJump;
-const foxOops = foxScratch;
-const foxCombo = foxJump;
-const foxWinLoop = foxJump;
-
-function SoundPlayer({ src }: { src: string }) {
+function SoundPlayer({ src, stopped, onReady }: { src: string; stopped: boolean; onReady: () => void }) {
   const { t } = useTranslation();
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
-  useEffect(() => () => audio.current?.pause(), []);
-  const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) void a.play(); else a.pause(); };
-  return <div className="mt-6 flex flex-col items-center rounded-3xl bg-muted/60 px-5 py-8">
-    <audio ref={audio} src={src} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
-    <button type="button" onClick={toggle} aria-label={t(playing ? 'learning.pause' : 'learning.play')} className="game-button flex h-20 w-20 items-center justify-center rounded-full">{playing ? <Pause className="h-8 w-8" /> : <Play className="ml-1 h-8 w-8" />}</button>
-    <div aria-hidden className="mt-5 flex h-8 items-end gap-1">{Array.from({ length: 18 }, (_, i) => <span key={i} className={`learning-wave w-1.5 rounded-full bg-primary ${playing ? 'learning-wave-on' : ''}`} style={{ height: `${30 + ((i * 37) % 70)}%`, animationDelay: `${(i % 6) * 90}ms` }} />)}</div>
-    <p className="mt-3 text-sm font-semibold text-muted-foreground">{t('learning.listen')}</p>
+  const [failed, setFailed] = useState(false);
+  useEffect(() => () => { audio.current?.pause(); }, []);
+  useEffect(() => { if (stopped) audio.current?.pause(); }, [stopped]);
+  const toggle = async () => {
+    const a = audio.current; if (!a) return;
+    try { if (a.paused) await a.play(); else a.pause(); } catch { setFailed(true); onReady(); }
+  };
+  return <div className="academy-sound mt-5">
+    <audio ref={audio} src={src} preload="auto" onCanPlay={onReady} onError={() => { setFailed(true); onReady(); }} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
+    <button type="button" disabled={failed || stopped} onClick={() => void toggle()} aria-label={t(playing ? 'learning.pause' : 'learning.play')} className="game-button flex h-16 w-16 items-center justify-center rounded-full">{playing ? <Pause className="h-6 w-6" /> : <Play className="ml-1 h-6 w-6" />}</button>
+    <div className="min-w-0 flex-1"><div aria-hidden className="flex h-9 items-center gap-1">{Array.from({ length: 22 }, (_, i) => <span key={i} className={`learning-wave w-1.5 rounded-full bg-primary ${playing ? 'learning-wave-on' : ''}`} style={{ height: `${20 + ((i * 37) % 80)}%`, animationDelay: `${(i % 6) * 90}ms` }} />)}</div>
+      <p className="mt-2 text-xs text-muted-foreground">{t(failed ? 'learning.audioUnavailable' : 'learning.listen')}</p></div>
   </div>;
 }
 
@@ -31,146 +34,137 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const { t, i18n } = useTranslation();
   const english = i18n.language.startsWith('en');
   const [attempt, setAttempt] = useState(initial);
+  const [intro, setIntro] = useState(initial.answers.length === 0 && !initial.finished);
   const [leaving, setLeaving] = useState(false);
   const [index, setIndex] = useState(Math.min(initial.answers.length, initial.lesson.questions.length - 1));
   const [choice, setChoice] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
-  const [milestone, setMilestone] = useState<number | null>(null);
-  const shownMilestones = useRef(new Set<number>());
+  const [readyIndex, setReadyIndex] = useState(-1);
+  const [audioReadyIndex, setAudioReadyIndex] = useState(-1);
+  const lock = useRef(false);
   const questions = attempt.lesson.questions;
   const question = questions[index] as LearningQuestion | undefined;
   const checked = index < attempt.answers.length;
   const selected = checked ? attempt.answers[index] : choice;
+  const timedOut = checked && selected === -1;
   const correct = checked && selected === question?.correct;
   const options = english && question?.options_en.length ? question.options_en : question?.options ?? [];
   const text = (item: object, key: string) => learningText(item as Record<string, unknown>, key, english);
-  // Current streak of correct answers, known only for already checked questions.
-  let streak = 0;
-  for (let i = attempt.answers.length - 1; i >= 0 && attempt.answers[i] === questions[i]?.correct; i--) streak++;
   const pictures = question && (question.type === 'duel' || question.type === 'intruder') && question.images?.length === options.length ? question.images : null;
+  const result = attempt.result;
+  const stars = result ? quizStars(result.score, result.total) : 0;
+  const zoom = question?.type === 'zoom' && !question.subject_bbox ? { scale: 2, origin: '50% 50%' } : learningZoom(question?.subject_bbox);
+  const isReview = Boolean(attempt.lesson.review);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [intro]);
+  const markReady = () => setAudioReadyIndex(index);
+  // Start timing only once media has decoded; never charge a slow photo download.
+  useEffect(() => {
+    if (intro || checked || attempt.finished) return;
+    let stopped = false;
+    const urls = pictures ?? (question?.image ? [question.image] : []);
+    void Promise.all(urls.map(src => new Promise<void>(resolve => {
+      const image = new Image(); image.onload = () => resolve(); image.onerror = () => resolve(); image.src = thumbUrl(src, 800, 80);
+    }))).then(() => { if (!stopped) setReadyIndex(index); });
+    return () => { stopped = true; };
+  }, [intro, index, checked, attempt.finished, question]);
+  const mediaReady = readyIndex === index && (question?.type !== 'audio' || audioReadyIndex === index);
 
   async function pick(i: number) {
-    if (checked || busy) return;
-    setChoice(i);
-    setBusy(true); setError('');
+    if (checked || lock.current) return;
+    lock.current = true; setChoice(i); setBusy(true); setError('');
     try {
-      if (preview) setAttempt({ ...attempt, answers: [...attempt.answers, i], lesson: attempt.lesson });
+      if (preview) setAttempt(a => ({ ...a, answers: [...a.answers, i] }));
       else setAttempt(await answerLesson(attempt.id, index, i));
-      navigator.vibrate?.(i === question?.correct || question?.correct === undefined ? 15 : [30, 40, 30]);
-    } catch { setError(t('learning.error')); setChoice(null); } finally { setBusy(false); }
+      navigator.vibrate?.(15);
+    } catch { setError(t('learning.error')); setChoice(i); }
+    finally { lock.current = false; setBusy(false); }
   }
-  function advance() { setMilestone(null); setIndex(index + 1); setChoice(null); window.scrollTo({ top: 0 }); }
+  function advance() { setIndex(index + 1); setChoice(null); window.scrollTo({ top: 0 }); }
   async function next() {
-    if (index < questions.length - 1) {
-      if (correct && (streak === 3 || streak === 5) && !shownMilestones.current.has(streak)) { shownMilestones.current.add(streak); setMilestone(streak); navigator.vibrate?.([20, 40, 20, 40, 60]); return; }
-      advance(); return;
-    }
-    setBusy(true); setError('');
+    if (index < questions.length - 1) { advance(); return; }
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError('');
     try {
       if (preview) {
         const score = attempt.answers.filter((answer, i) => answer === questions[i].correct).length;
-        setAttempt({ ...attempt, finished: true, result: { score, total: questions.length, passed: score * 100 >= questions.length * 80, reward: 0, balance_delta: 0 } });
+        setAttempt(a => ({ ...a, finished: true, result: { score, total: questions.length, passed: true, reward: 0, balance_delta: 0 } }));
       } else { setAttempt(await finishLesson(attempt.id)); onFinished(); }
-    } catch (e) { setError(String((e as { message?: string }).message).includes('DAILY_LIMIT') ? t('learning.quota') : t('learning.error')); } finally { setBusy(false); }
-  }
-  const result = attempt.result;
-  let bestStreak = 0; for (let i = 0, run = 0; i < attempt.answers.length; i++) { run = attempt.answers[i] === questions[i]?.correct ? run + 1 : 0; bestStreak = Math.max(bestStreak, run); }
-  const remaining = questions.length - attempt.answers.length;
-  const stars = result ? quizStars(result.score, result.total) : 0;
-  async function share() {
-    if (!result) return;
-    const message = t('learning.shareText', { title: text(attempt.lesson, 'title'), score: result.score, total: result.total, stars: '⭐'.repeat(stars) || '🦊', rank: t(`learning.rank${stars}`) });
-    const r = await shareContent({ title: 'Faunex', text: message, url: '' });
-    if (r === 'copied') setCopied(true);
+    } catch (e) { setError(String((e as { message?: string }).message).includes('DAILY_LIMIT') ? t('learning.quota') : t('learning.error')); }
+    finally { lock.current = false; setBusy(false); }
   }
   const state = (i: number) => checked ? (question?.correct === i ? 'right' : selected === i ? 'wrong' : 'idle') : selected === i ? 'picked' : 'idle';
+  const personalImage = questions.find(q => q.personal && q.image)?.image;
+  const back = () => !attempt.finished && attempt.answers.length > 0 ? setLeaving(true) : onClose();
 
-  return <main className={`min-h-screen bg-background ${checked && !attempt.finished ? 'pb-72' : 'pb-12'}`}>
-    <PageHeader sticky className="border-b border-border bg-background px-5 py-3"><div className="mx-auto flex max-w-lg items-center gap-3">
-      <Button variant="ghost" size="icon" onClick={() => !attempt.finished && attempt.answers.length > 0 ? setLeaving(true) : onClose()} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button>
-      {attempt.finished ? <h1 className="min-w-0 truncate font-display text-lg font-bold">{preview ? t('learning.preview') : text(attempt.lesson, 'title')}</h1>
-        : <><Progress value={(attempt.answers.length) / questions.length * 100} className="h-3 flex-1" aria-label={t('learning.question', { number: index + 1, total: questions.length })} />
-          <span className={`flex min-w-12 items-center justify-end gap-1 font-display text-sm font-bold ${streak >= 2 ? 'text-accent-foreground' : 'text-muted-foreground'}`}>{streak >= 2 ? <><Flame className="h-4 w-4 text-destructive" />{t('learning.combo', { count: streak })}</> : `${index + 1}/${questions.length}`}</span></>}
+  return <main className={`academy-session min-h-[100dvh] ${checked && !attempt.finished ? 'pb-8' : 'pb-12'}`}>
+    <PageHeader sticky className="border-b border-border/60 bg-background px-5 py-3"><div className="mx-auto flex max-w-lg items-center gap-3">
+      <Button variant="ghost" size="icon" onClick={back} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button>
+      <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{t(preview ? 'learning.preview' : isReview ? 'learning.review' : 'learning.title')}</span>
+      {!intro && !attempt.finished && <span className="font-display text-sm font-semibold tabular-nums">{index + 1}<span className="text-muted-foreground"> / {questions.length}</span></span>}
     </div></PageHeader>
     <div className="mx-auto max-w-lg px-5 py-6">
-      {attempt.finished && result ? <>
-        <section className="flex min-h-[calc(100dvh-12rem)] flex-col items-center justify-center text-center">
-          <img src={foxWinLoop} alt="" width={176} height={176} className="learning-fox h-44 w-44 object-contain" />
-          <div className="mt-2 flex items-end justify-center gap-1.5" aria-label={`${stars}/3`}>{[0, 1, 2].map(i => <Star key={i} style={{ animationDelay: `${i * 160}ms` }} className={`learning-star ${i === 1 ? 'h-10 w-10' : 'mb-0.5 h-8 w-8'} ${i < stars ? 'fill-[hsl(var(--amber))] text-[hsl(var(--amber-dark))]' : 'fill-muted text-muted'}`} />)}</div>
-          <h2 className="mt-4 font-display text-3xl font-black text-primary">{t(`learning.rank${stars}`)}</h2>
-          <p className="mt-2 text-muted-foreground">{t(`learning.rankLine${stars}`)}</p>
-          <div className="mt-8 grid w-full grid-cols-3 gap-3">
-            {[
-              { label: t('learning.xpEarned'), value: String(result.reward), tone: 'amber' },
-              { label: t('learning.bestCombo'), value: `×${bestStreak}`, tone: 'primary' },
-              { label: t('learning.accuracy'), value: `${Math.round(result.score * 100 / Math.max(1, result.total))} %`, tone: 'accent' },
-            ].map(card => <div key={card.label} className={`overflow-hidden rounded-2xl border-2 bg-card ${card.tone === 'amber' ? 'border-[hsl(var(--amber))]' : card.tone === 'primary' ? 'border-primary' : 'border-accent'}`}>
-              <p className={`py-1 text-[10px] font-black uppercase tracking-wider ${card.tone === 'amber' ? 'bg-[hsl(var(--amber))] text-foreground' : card.tone === 'primary' ? 'bg-primary text-primary-foreground' : 'bg-accent text-accent-foreground'}`}>{card.label}</p>
-              <p className={`py-3 font-display text-2xl font-black ${card.tone === 'amber' ? 'text-[hsl(var(--amber-dark))]' : card.tone === 'primary' ? 'text-primary' : 'text-accent-foreground'}`}>{card.value}</p>
-            </div>)}
+      {intro ? <section className="academy-intro">
+        <div className="academy-intro-cover">
+          <div aria-hidden className="academy-contours" />
+          <span className="academy-coordinate">FAUNEX · {t('learning.fieldSession')}</span>
+          <div className="academy-intro-art" aria-hidden>
+            <img src={reducedMotion ? foxStill : personalImage ? foxPhoto : foxCompass} className="academy-intro-fox" alt="" />
           </div>
-        </section>
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
-          <div className="mx-auto flex max-w-lg gap-3">
-            <Button className="h-12 flex-1" onClick={onClose}>{result.reward > 0 ? t('learning.claimXp') : t('learning.next')}</Button>
-          </div>
+          <div className="relative z-10"><p className="text-xs font-semibold uppercase tracking-[.18em] opacity-75">{text(attempt.lesson, 'chapter_title') || t('learning.fieldSession')}</p>
+            <h1 className="mt-3 font-display text-3xl font-bold leading-tight">{text(attempt.lesson, 'title')}</h1></div>
         </div>
-      </> : question ? <>
-        {index === 0 && !checked && <p className="mb-4 text-sm font-semibold text-muted-foreground">{text(attempt.lesson, 'intro')}</p>}
-        <div className="flex items-center gap-3">
-          <img key={index} src={foxThink} alt="" width={64} height={64} className="learning-fox h-16 w-16 shrink-0 object-contain" />
-          <p className="learning-bubble rounded-2xl border-2 border-border bg-card px-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">{t(`learning.${question.type}`)}</p>
+        <div className="mt-5"><p className="academy-intro-description text-sm leading-relaxed text-foreground/85">{text(attempt.lesson, 'intro')}</p>
+          <div className="my-4 flex items-center gap-5 border-y border-border py-3 text-sm font-semibold"><span className="flex items-center gap-2"><Compass className="h-4 w-4 text-primary" />{t('learning.questionCount', { count: questions.length })}</span><span className="flex items-center gap-2"><Timer className="h-4 w-4 text-primary" />{t('learning.timeBudget')}</span></div>
+          {Boolean(attempt.lesson.personalised) && <p className="mb-3 flex items-start gap-2 text-sm text-muted-foreground"><Camera className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{t('learning.personalIntro', { count: attempt.lesson.personalised })}</p>}
+          <p className="text-xs leading-relaxed text-muted-foreground">{t(isReview ? 'learning.reviewIntro' : 'learning.timerIntro')}</p>
+          <Button className="game-button mt-4 h-14 w-full justify-between px-5 text-base" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t('learning.launchLesson')}<ArrowRight className="h-5 w-5" /></Button>
         </div>
-        <h2 className="mt-2 font-display text-2xl font-bold leading-tight">{text(question, 'prompt')}</h2>
-        {question.type === 'visual' && question.image && <img src={question.image} alt="" className="mt-5 aspect-[4/3] w-full rounded-2xl object-cover" />}
-        {question.type === 'audio' && question.audio && <SoundPlayer key={question.audio} src={question.audio} />}
-        {pictures ? <div role="radiogroup" aria-label={text(question, 'prompt')} className={`mt-6 grid gap-3 ${pictures.length === 2 ? 'grid-cols-2' : 'grid-cols-2'}`}>
-          {pictures.map((src, i) => <button key={i} type="button" role="radio" aria-checked={selected === i} aria-label={options[i]} disabled={checked || busy} onClick={() => void pick(i)} data-state={state(i)} className="learning-photo group relative overflow-hidden rounded-2xl text-left">
-            <img src={src} alt="" className={`w-full object-cover ${pictures.length === 2 ? 'aspect-[3/4]' : 'aspect-square'}`} />
-            {(question.type === 'intruder' || checked) && <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/80 to-transparent px-3 pb-2 pt-6 text-sm font-bold text-background">{question.type === 'intruder' ? options[i] : ''}</span>}
-            {state(i) === 'right' && <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-5 w-5" /></span>}
-            {state(i) === 'wrong' && <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-destructive text-destructive-foreground"><X className="h-5 w-5" /></span>}
-          </button>)}
-        </div> : <div role="radiogroup" aria-label={text(question, 'prompt')} className={`mt-6 ${question.type === 'boolean' ? 'grid grid-cols-2 gap-3' : 'space-y-3'}`}>{options.map((option, i) => <Button key={i} role="radio" aria-checked={selected === i} data-correct={checked ? question.correct === i : undefined} variant="outline" disabled={checked || busy} onClick={() => void pick(i)} className={`learning-answer h-auto min-h-14 w-full whitespace-normal rounded-2xl px-4 py-4 ${question.type === 'boolean' ? 'justify-center text-lg font-bold' : 'justify-start text-left'}`}>{question.type !== 'boolean' && <span className="mr-3 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs">{state(i) === 'wrong' ? <X className="h-4 w-4" /> : state(i) === 'right' ? <Check className="h-4 w-4" /> : String.fromCharCode(65 + i)}</span>}<span>{option}</span></Button>)}</div>}
-        {question.credit && <p className="mt-2 break-words text-[10px] leading-snug text-muted-foreground">{question.credit}</p>}
-        {busy && !checked && <Loader2 className="mx-auto mt-5 h-5 w-5 animate-spin text-muted-foreground" />}
-        {checked && correct && <div key={`sticker-${index}`} aria-hidden className="learning-sticker pointer-events-none fixed inset-x-0 top-1/3 z-[70] flex justify-center"><span className="rounded-2xl border-4 border-card bg-[hsl(var(--amber))] px-5 py-2 font-display text-2xl font-black uppercase text-foreground shadow-lg">{streak >= 2 ? t('learning.combo', { count: streak }) : t('learning.perfect')}<small className="mt-0.5 block text-center text-base font-black text-primary">{t('learning.answerXp')}</small></span></div>}
-        {checked && <div role="status" className={`learning-drawer fixed inset-x-0 bottom-0 z-[60] border-t-2 px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-4 ${correct ? 'learning-drawer-right' : 'learning-drawer-wrong'}`}>
-          <div className="mx-auto flex max-w-lg gap-3">
-            <img key={`fox-${index}`} src={`${correct ? foxHappy : foxOops}#${index}`} alt="" width={80} height={80} className={`${correct ? 'learning-fox-jump' : 'learning-fox-shrug'} -mt-12 h-20 w-20 shrink-0 object-contain`} />
-            <div className="min-w-0 flex-1">
-              <p className={`flex items-center gap-2 font-display text-xl font-black ${correct ? 'text-primary' : 'text-destructive'}`}>{correct ? <Check className="h-6 w-6" /> : <X className="h-6 w-6" />}{t(correct ? 'learning.correct' : 'learning.incorrect')}</p>
-              {!correct && question.correct !== undefined && <p className="mt-1 text-sm font-bold text-destructive">{t('learning.answerWas', { answer: options[question.correct] })}</p>}
-              <p className="mt-1 line-clamp-4 text-sm leading-snug text-foreground"><Lightbulb className="mr-1 inline h-3.5 w-3.5 text-[hsl(var(--amber-dark))]" />{text(question, 'explanation')}</p>
-            </div>
-          </div>
-          <Button className={`game-button mx-auto mt-4 flex h-14 w-full max-w-lg text-base uppercase ${correct ? '' : 'learning-button-wrong'}`} disabled={busy} onClick={() => void next()}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t(index === questions.length - 1 ? 'learning.finish' : 'learning.next')}</Button>
+      </section> : attempt.finished && result ? <section className="academy-result">
+        <div className="academy-result-seal"><Compass className="h-12 w-12" /></div>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-[.18em] text-primary">{t(isReview ? 'learning.revisionSuccess' : 'learning.sessionComplete')}</p>
+        <h1 className="mt-3 font-display text-3xl font-bold">{t(`learning.rank${stars}`)}</h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t(`learning.rankLine${stars}`)}</p>
+        <div className="mt-5 flex justify-center gap-2" aria-label={`${stars}/3`}>{[0, 1, 2].map(i => <Star key={i} className={`h-7 w-7 ${i < stars ? 'fill-[hsl(var(--amber))] text-[hsl(var(--amber-dark))]' : 'text-muted-foreground/30'}`} />)}</div>
+        <div className="my-8 grid grid-cols-2 divide-x divide-border border-y border-border py-5"><div><p className="font-display text-3xl font-bold">{result.score}<span className="text-lg text-muted-foreground"> / {result.total}</span></p><p className="mt-1 text-xs text-muted-foreground">{t('learning.correctAnswers')}</p></div><div><p className="font-display text-3xl font-bold text-primary">+{result.reward}</p><p className="mt-1 text-xs text-muted-foreground">{t('learning.xpEarned')}</p></div></div>
+        <Button className="game-button h-14 w-full" onClick={onClose}>{t('learning.backPath')}</Button>
+        <Button variant="ghost" className="mt-3 w-full" onClick={onRetry}><RotateCcw className="mr-2 h-4 w-4" />{t('learning.review')}</Button>
+      </section> : question ? <section>
+        <div className="academy-step-progress mb-5" aria-hidden>{questions.map((_, i) => <span key={i} data-state={i < index ? 'done' : i === index ? 'current' : 'next'} />)}</div>
+        <LearningQuestionTimer key={index} attempt={attempt.id} index={index} type={question.type} active={!checked && mediaReady && !attempt.finished} preview={preview} onExpire={() => void pick(-1)} />
+        <p className="mt-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.12em] text-primary">{question.personal ? <Camera className="h-4 w-4" /> : <Compass className="h-4 w-4" />}{t(question.game ? `learning.game.${question.game}` : `learning.${question.type}`)}</p>
+        <h2 className="mt-3 font-display text-[22px] font-semibold leading-snug">{text(question, 'prompt')}</h2>
+        {question.image && <figure className="academy-photo mt-5">
+          <div className="overflow-hidden rounded-2xl"><img src={thumbUrl(question.image, 800, 80)} alt={t('learning.questionPhoto')} style={question.type === 'zoom' && !checked ? { transform: `scale(${zoom.scale})`, transformOrigin: zoom.origin } as CSSProperties : undefined} className="academy-question-image" /></div>
+          {question.personal && <figcaption className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground"><span>{t('learning.yourPhoto')}</span>{question.observed_at && <span>{new Intl.DateTimeFormat(english ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date(question.observed_at))}</span>}</figcaption>}
+        </figure>}
+        {question.type === 'audio' && question.audio && <SoundPlayer key={question.audio + index} src={question.audio} stopped={checked || leaving} onReady={markReady} />}
+        {pictures ? <div role="radiogroup" aria-label={text(question, 'prompt')} className="mt-5 grid grid-cols-2 gap-3">{pictures.map((src, i) => <button key={i} type="button" role="radio" aria-checked={selected === i} aria-label={options[i]} disabled={checked || busy || !mediaReady} onClick={() => void pick(i)} data-state={state(i)} className="academy-choice-photo">
+          <img src={thumbUrl(src, 800, 80)} alt="" className="aspect-[4/5] w-full object-cover" />
+          <span className="block px-3 py-3 text-sm font-semibold">{options[i]}</span>
+          {state(i) === 'right' && <Check className="absolute right-2 top-2 h-7 w-7 rounded-full bg-primary p-1 text-primary-foreground" />}
+          {state(i) === 'wrong' && <X className="absolute right-2 top-2 h-7 w-7 rounded-full bg-destructive p-1 text-primary-foreground" />}
+        </button>)}</div> : <div role="radiogroup" aria-label={text(question, 'prompt')} className={`mt-5 ${question.type === 'boolean' ? 'grid grid-cols-2 gap-3' : 'space-y-3'}`}>{options.map((option, i) => <button key={i} type="button" role="radio" aria-checked={selected === i} data-state={state(i)} disabled={checked || busy || !mediaReady} onClick={() => void pick(i)} className={`academy-answer ${question.type === 'boolean' ? 'justify-center' : ''}`}>
+          {question.type !== 'boolean' && <span className="academy-answer-letter">{state(i) === 'wrong' ? <X className="h-4 w-4" /> : state(i) === 'right' ? <Check className="h-4 w-4" /> : String.fromCharCode(65 + i)}</span>}<span>{option}</span></button>)}</div>}
+        {question.credit && <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">{question.credit}</p>}
+        {busy && !checked && <Loader2 className="mx-auto mt-5 h-5 w-5 animate-spin text-primary" />}
+        {checked && <div role="status" className="academy-feedback mt-6" data-correct={correct}>
+          <p className={`flex items-center gap-2 font-display text-lg font-semibold ${correct ? 'text-primary' : 'text-destructive'}`}>{correct ? <Check className="h-5 w-5" /> : timedOut ? <Timer className="h-5 w-5" /> : <X className="h-5 w-5" />}{t(correct ? 'learning.correct' : timedOut ? 'learning.timeUp' : 'learning.incorrect')}</p>
+          {!correct && question.correct !== undefined && <p className="mt-2 text-sm font-semibold">{t('learning.answerWas', { answer: options[question.correct] })}</p>}
+          <p className="mt-3 text-sm leading-relaxed text-foreground/85"><Lightbulb className="mr-1 inline h-4 w-4 text-[hsl(var(--amber-dark))]" />{text(question, 'explanation')}</p>
+          <Button className="game-button mt-5 h-12 w-full justify-between px-5" disabled={busy} onClick={() => void next()}>{t(index === questions.length - 1 ? 'learning.finish' : 'learning.next')}{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}</Button>
         </div>}
-        {milestone && <div role="dialog" aria-modal="true" aria-label={t('learning.milestone', { count: milestone })} className="learning-milestone fixed inset-0 z-[80] flex flex-col items-center justify-center bg-foreground px-6 text-center">
-          <span aria-hidden className="learning-bolt" />
-          <span aria-hidden className="learning-glow" />
-          <span aria-hidden className="learning-ring" />
-          <span aria-hidden className="learning-ring learning-ring-2" />
-          <span aria-hidden className="learning-sparks">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</span>
-          <img src={foxCombo} alt="" width={240} height={240} className="learning-fox-flex relative h-60 w-60 object-contain" />
-          <h2 className="learning-milestone-title relative mt-4 font-display text-4xl font-black text-[hsl(var(--amber))]">{t('learning.milestone', { count: milestone })}</h2>
-          <p className="learning-milestone-line relative mt-2 text-background/80">{t('learning.milestoneLine')}</p>
-          <Button className="game-button relative mt-8 h-14 w-full max-w-sm text-base uppercase" onClick={advance}>{t('learning.next')}</Button>
-        </div>}
-      </> : null}
-      {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
+      </section> : null}
+      {error && <div role="alert" className="mt-5 text-sm text-destructive"><p>{error}</p><Button variant="ghost" className="mt-2" onClick={() => checked ? void next() : void pick(choice ?? -1)}>{t('learning.retry')}</Button></div>}
     </div>
-    {leaving && <div className="fixed inset-0 z-[80] flex items-end bg-foreground/40" onClick={() => setLeaving(false)}>
-      <div role="dialog" aria-modal="true" className="learning-drawer w-full rounded-t-3xl bg-card px-6 pb-8 pt-3 text-center" onClick={e => e.stopPropagation()}>
-        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-border" />
-        <img src={foxOops} alt="" width={128} height={128} className="fox-fur mx-auto h-32 w-32 object-contain" />
-        <p className="mt-3 font-display text-xl font-bold">{t('learning.leaveTitle', { count: remaining })}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{t('learning.leaveLine')}</p>
-        <span role="button" tabIndex={0} onClick={() => setLeaving(false)} className="game-button mt-5 flex h-12 w-full items-center justify-center font-display">{t('learning.next')}</span>
-        <Button variant="ghost" className="mt-2 w-full font-display font-black uppercase text-destructive" onClick={onClose}>{t('learning.quit')}</Button>
-      </div>
-    </div>}
+    {leaving && createPortal(<div className="fixed inset-0 z-[1400] flex items-end bg-foreground/40" onClick={() => setLeaving(false)}>
+      <div role="dialog" aria-modal="true" aria-label={t('learning.leaveSession')} className="w-full rounded-t-3xl bg-card px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5" onClick={e => e.stopPropagation()}><div className="mx-auto max-w-lg">
+        <div className="mx-auto mb-6 h-1 w-10 rounded-full bg-muted" /><h2 className="font-display text-xl font-semibold">{t('learning.leaveSession')}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t('learning.leaveSessionNote')}</p>
+        <Button className="game-button mt-6 h-12 w-full" onClick={() => setLeaving(false)}>{t('learning.next')}</Button>
+        <Button variant="ghost" className="mt-3 w-full" onClick={onClose}>{t('learning.quit')}</Button>
+      </div></div>
+    </div>, document.body)}
   </main>;
 }

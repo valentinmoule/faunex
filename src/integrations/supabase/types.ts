@@ -1773,6 +1773,7 @@ export type Database = {
           id: string
           lesson_id: string
           path_id: string
+          question_started_at: string | null
           result: Json | null
           snapshot: NonNullable<Json>
           user_id: string
@@ -1785,6 +1786,7 @@ export type Database = {
           id?: string
           lesson_id: string
           path_id: string
+          question_started_at?: string | null
           result?: Json | null
           snapshot: NonNullable<Json>
           user_id: string
@@ -1796,6 +1798,7 @@ export type Database = {
           id?: string
           lesson_id?: string
           path_id?: string
+          question_started_at?: string | null
           result?: Json | null
           snapshot?: NonNullable<Json>
           user_id?: string
@@ -4258,6 +4261,14 @@ export type Database = {
       }
       learning_attempt_view: { Args: { p_id: string }; Returns: Json }
       learning_finish: { Args: { p_attempt: string }; Returns: Json }
+      learning_personalise: {
+        Args: { p_chapter: Json; p_lesson: Json }
+        Returns: Json
+      }
+      learning_question_start: {
+        Args: { p_attempt: string; p_index: number }
+        Returns: Json
+      }
       learning_start: {
         Args: { p_lesson: string; p_path: string }
         Returns: Json

@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 
-export type LearningQuestion = { type: 'mcq' | 'boolean' | 'visual' | 'duel' | 'intruder' | 'audio'; prompt: string; prompt_en: string; options: string[]; options_en: string[]; correct?: number; explanation?: string; explanation_en?: string; image?: string; images?: string[]; audio?: string; credit?: string };
-export type LearningLesson = { id: string; title: string; title_en: string; intro: string; intro_en: string; special?: boolean; questions?: LearningQuestion[] };
+export type LearningQuestion = { type: 'mcq' | 'boolean' | 'visual' | 'duel' | 'intruder' | 'audio' | 'zoom'; prompt: string; prompt_en: string; options: string[]; options_en: string[]; correct?: number; explanation?: string; explanation_en?: string; image?: string; images?: string[]; audio?: string; credit?: string; personal?: boolean; game?: 'memory' | 'duel' | 'fact' | 'zoom'; capture_id?: string; capture_ids?: string[]; observed_at?: string; subject_bbox?: { x: number; y: number; w: number; h: number } };
+export type LearningLesson = { id: string; title: string; title_en: string; intro: string; intro_en: string; special?: boolean; review?: boolean; personalised?: number; chapter_title?: string; chapter_title_en?: string; questions?: LearningQuestion[] };
 export type LearningChapter = { title: string; title_en: string; lessons: LearningLesson[] };
 export type LearningPath = { id: string; title: string; title_en: string; chapters: LearningChapter[] };
 export type LearningStatus = { paths: LearningPath[]; completed: { path_id: string; lesson_id: string }[]; used: number; limit: number; reset_at: string };
@@ -33,4 +33,10 @@ export async function finishLesson(attempt: string): Promise<LearningAttempt> {
 export function quizStars(score: number, total: number): 0 | 1 | 2 | 3 {
   const missed = total - score;
   return missed <= 0 ? 3 : missed === 1 ? 2 : missed === 2 ? 1 : 0;
+}
+
+export async function startQuestionTimer(attempt: string, index: number): Promise<{ remaining_ms: number; duration: number }> {
+  const { data, error } = await supabase.rpc('learning_question_start', { p_attempt: attempt, p_index: index });
+  if (error) throw error;
+  return data as unknown as { remaining_ms: number; duration: number };
 }
