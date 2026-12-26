@@ -66,7 +66,15 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const showVerdict = playing && checked;
   useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [intro]);
   // The verdict is fixed at the bottom: reserve its height so the answers stay reachable above it.
-  useLayoutEffect(() => { setVerdictHeight(showVerdict ? verdict.current?.offsetHeight ?? 0 : 0); }, [showVerdict, index]);
+  useLayoutEffect(() => {
+    const panel = verdict.current;
+    if (!showVerdict || !panel) { setVerdictHeight(0); return; }
+    const measure = () => setVerdictHeight(panel.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [showVerdict, index]);
   useEffect(() => { if (verdictHeight) document.querySelector('.quiz-question [data-state="right"]')?.scrollIntoView?.({ block: 'nearest' }); }, [verdictHeight]);
   const markReady = () => setAudioReadyIndex(index);
   // Start timing only once media has decoded; never charge a slow photo download.
@@ -149,29 +157,29 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
         <p className="mt-4 text-sm font-semibold text-muted-foreground">{t('learning.score', { score: result.score, total: result.total })}</p>
         <Button className="game-button mt-6 h-14 w-full text-base uppercase tracking-wide" onClick={onClose}>{t('learning.backPath')}</Button>
         <Button variant="ghost" className="mt-3 w-full font-bold" onClick={onRetry}><RotateCcw className="mr-2 h-4 w-4" />{t('learning.review')}</Button>
-      </section> : question ? <section key={index} className="quiz-question">
+      </section> : question ? <section key={index} className="quiz-question" data-feedback={checked ? correct ? 'success' : 'error' : undefined}>
         <p className="quiz-tag" data-personal={Boolean(question.personal)}><TagIcon className="h-4 w-4" />{t(question.game ? `learning.game.${question.game}` : `learning.${question.type}`)}</p>
         <h2 className="mt-3 font-display text-[22px] font-bold leading-snug">{text(question, 'prompt')}</h2>
         {question.image && <figure className="quiz-photo mt-5">
-          <div><img src={thumbUrl(question.image, 800, 80)} alt={t('learning.questionPhoto')} style={question.type === 'zoom' && !checked ? { transform: `scale(${zoom.scale})`, transformOrigin: zoom.origin } as CSSProperties : undefined} className="quiz-question-image" /></div>
+          <div className="quiz-photo-stage" data-zoom={question.type === 'zoom' && !checked}><img aria-hidden="true" alt="" src={thumbUrl(question.image, 800, 80)} className="quiz-photo-backdrop" /><img src={thumbUrl(question.image, 800, 80)} alt={t('learning.questionPhoto')} style={question.type === 'zoom' && !checked ? { transform: `scale(${zoom.scale})`, transformOrigin: zoom.origin } as CSSProperties : undefined} className="quiz-question-image" /></div>
           {question.personal && <figcaption className="mt-3 flex items-center justify-between text-[11px] font-semibold text-muted-foreground"><span>{t('learning.yourPhoto')}</span>{question.observed_at && <span>{new Intl.DateTimeFormat(english ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' }).format(new Date(question.observed_at))}</span>}</figcaption>}
         </figure>}
         {question.type === 'audio' && question.audio && <SoundPlayer key={question.audio + index} src={question.audio} stopped={checked || leaving} onReady={markReady} />}
         {pictures ? <div role="radiogroup" aria-label={text(question, 'prompt')} data-checked={checked} className="quiz-options mt-5 grid grid-cols-2 gap-3">{pictures.map((src, i) => <button key={i} type="button" role="radio" aria-checked={selected === i} aria-label={options[i]} disabled={checked || busy || !mediaReady} onClick={() => void pick(i)} data-state={state(i)} style={{ animationDelay: `${i * 50}ms` }} className="quiz-answer quiz-answer-photo">
-          <img src={thumbUrl(src, 800, 80)} alt="" className="aspect-[4/5] w-full object-cover" />
+          <span className="quiz-duel-stage"><img aria-hidden="true" src={thumbUrl(src, 800, 80)} alt="" className="quiz-photo-backdrop" /><img src={thumbUrl(src, 800, 80)} alt="" className="quiz-duel-image" /></span>
           <span className="block px-3 py-3 text-sm font-bold">{options[i]}</span>
           {state(i) === 'right' && <Check className="quiz-answer-mark bg-primary" />}
           {state(i) === 'wrong' && <X className="quiz-answer-mark bg-destructive" />}
         </button>)}</div> : <div role="radiogroup" aria-label={text(question, 'prompt')} data-checked={checked} className={`quiz-options mt-5 ${question.type === 'boolean' ? 'grid grid-cols-2 gap-3' : 'space-y-3'}`}>{options.map((option, i) => <button key={i} type="button" role="radio" aria-checked={selected === i} data-state={state(i)} disabled={checked || busy || !mediaReady} onClick={() => void pick(i)} style={{ animationDelay: `${i * 50}ms` }} className={`quiz-answer ${question.type === 'boolean' ? 'quiz-answer-bool' : ''}`}>
-          {question.type !== 'boolean' && <span className="quiz-answer-key">{state(i) === 'wrong' ? <X className="h-4 w-4" /> : state(i) === 'right' ? <Check className="h-4 w-4" /> : String.fromCharCode(65 + i)}</span>}<span>{option}</span></button>)}</div>}
+          <span className="quiz-answer-key" data-boolean={question.type === 'boolean'} aria-hidden="true">{state(i) === 'wrong' ? <X className="h-4 w-4" /> : state(i) === 'right' ? <Check className="h-4 w-4" /> : question.type === 'boolean' ? i === 0 ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" /> : String.fromCharCode(65 + i)}</span><span>{option}</span></button>)}</div>}
         {question.credit && <p className="mt-4 text-[10px] leading-relaxed text-muted-foreground">{question.credit}</p>}
         {busy && !checked && <Loader2 className="mx-auto mt-5 h-5 w-5 animate-spin text-primary" />}
       </section> : null}
       {error && <div role="alert" className="mt-5 text-sm text-destructive"><p>{error}</p><Button variant="ghost" className="mt-2" onClick={() => checked ? void next() : void pick(choice ?? -1)}>{t('learning.retry')}</Button></div>}
     </div>
-    {showVerdict && question && createPortal(<div ref={verdict} role="status" className="quiz-verdict" data-correct={correct}><div className="mx-auto max-w-lg">
+    {showVerdict && question && createPortal(<div key={index} ref={verdict} role="status" className="quiz-verdict" data-correct={correct}><div className="quiz-verdict-content mx-auto max-w-lg">
       <div className="flex items-center gap-3">
-        <span className="quiz-verdict-icon">{correct ? <Check className="h-6 w-6" /> : timedOut ? <Timer className="h-6 w-6" /> : <X className="h-6 w-6" />}</span>
+        <span className="quiz-verdict-emblem" aria-hidden="true">{correct && !reducedMotion && <span className="quiz-verdict-sparks">{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</span>}<span className="quiz-verdict-icon">{correct ? <Check className="h-6 w-6" /> : timedOut ? <Timer className="h-6 w-6" /> : <X className="h-6 w-6" />}</span></span>
         <div className="min-w-0 flex-1">
           <p className="quiz-verdict-title font-display">{t(correct ? streaks.current >= 3 ? 'learning.milestone' : 'learning.correct' : timedOut ? 'learning.timeUp' : 'learning.incorrect', { count: streaks.current })}</p>
           {!correct && question.correct !== undefined && <p className="mt-0.5 text-sm font-bold">{t('learning.answerWas', { answer: options[question.correct] })}</p>}
