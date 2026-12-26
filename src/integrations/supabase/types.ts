@@ -1846,10 +1846,28 @@ export type Database = {
           },
         ]
       }
+      learning_content_import: {
+        Row: {
+          content: NonNullable<Json>
+          path_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          path_id: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          path_id?: string
+        }
+        Relationships: []
+      }
       learning_paths: {
         Row: {
           content: NonNullable<Json>
           id: string
+          legacy_content: Json | null
+          legacy_until: string | null
           published: boolean
           sort_order: number
           title: string
@@ -1860,6 +1878,8 @@ export type Database = {
         Insert: {
           content?: NonNullable<Json>
           id?: string
+          legacy_content?: Json | null
+          legacy_until?: string | null
           published?: boolean
           sort_order?: number
           title: string
@@ -1869,6 +1889,8 @@ export type Database = {
         Update: {
           content?: NonNullable<Json>
           id?: string
+          legacy_content?: Json | null
+          legacy_until?: string | null
           published?: boolean
           sort_order?: number
           title?: string
@@ -4272,16 +4294,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
-      learning_notebook_start: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      learning_personal_mix: { Args: { p_lesson: Json }; Returns: Json }
       learning_question_start: {
         Args: { p_attempt: string; p_index: number }
         Returns: Json
       }
       learning_start: {
-        Args: { p_lesson: string; p_path: string }
+        Args: { p_lesson: string; p_path: string; p_personal?: boolean }
         Returns: Json
       }
       learning_status: { Args: Record<PropertyKey, never>; Returns: Json }

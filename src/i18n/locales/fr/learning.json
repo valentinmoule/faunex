@@ -104,7 +104,6 @@
     "quit": "Quitter",
     "accuracy": "Précision",
     "fieldSession": "Session de terrain",
-    "yourNotebook": "Mon carnet",
     "questionCount_one": "{{count}} question",
     "questionCount_other": "{{count}} questions",
     "timeBudget": "20 s · 30 s pour les sons",
@@ -125,18 +124,6 @@
       "duel": "Duel de ton carnet",
       "fact": "Le saviez-vous ?",
       "zoom": "Zoom mystère"
-    },
-    "notebook": {
-      "title": "Quiz de mon carnet",
-      "entry": "Cinq questions sur tes propres captures",
-      "locked_one": "Encore {{count}} espèce à capturer pour le débloquer",
-      "locked_other": "Encore {{count}} espèces à capturer pour le débloquer",
-      "launch": "Lancer le quiz",
-      "complete": "Quiz terminé",
-      "replay": "Rejouer",
-      "leave": "Quitter le quiz ?",
-      "note": "Rejouable à volonté, sans XP : un nouveau tirage à chaque partie.",
-      "tooSmall": "Tes captures ne permettent pas encore de composer un quiz complet. Ajoute quelques espèces et réessaie."
     }
   }
 }

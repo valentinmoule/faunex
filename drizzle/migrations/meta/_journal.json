@@ -1233,6 +1233,20 @@
       "when": 1798292416224,
       "tag": "0173_academy_notebook_quiz",
       "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1798313018750,
+      "tag": "0174_academy_unified_thematic_path",
+      "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1798313106719,
+      "tag": "0175_academy_personal_games_client_flag",
+      "breakpoints": true
     }
   ]
 }
