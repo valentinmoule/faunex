@@ -4,7 +4,7 @@ import { Check, X, Loader2, Play, Pause, Star, Lightbulb, Camera, Compass, Timer
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/PageHeader';
-import { foxCheerSprite, foxCompass, foxJump, foxPhoto, foxPuzzledSprite } from '@/assets/mascot';
+import { foxCheerSprite, foxCompass, foxPhoto, foxPuzzledSprite } from '@/assets/mascot';
 import { hapticError, hapticSuccess } from '@/lib/haptics';
 import { answerLesson, finishLesson, learningStreaks, learningText, quizStars, type LearningAttempt, type LearningQuestion } from '@/lib/learning';
 import { thumbUrl } from '@/lib/imageUrl';
@@ -149,7 +149,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
         <div className="quiz-intro-launch"><Button className="game-button h-14 w-full text-base uppercase tracking-wide" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t('learning.launchLesson')}</Button></div>
       </section> : attempt.finished && result ? <section className="quiz-result">
         {stars >= 2 && !reducedMotion && <div aria-hidden className="quiz-confetti">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>}
-        <img aria-hidden src={reducedMotion ? foxStill : stars >= 2 ? foxJump : foxCompass} className="quiz-result-fox" alt="" />
+        <div aria-hidden="true" className="quiz-result-fox"><span className="quiz-fox" data-mood={stars >= 2 ? 'cheer' : 'puzzled'} style={{ backgroundImage: `url(${stars >= 2 ? foxCheerSprite : foxPuzzledSprite})` }} /></div>
         <div className="mt-2 flex items-end justify-center gap-2" role="img" aria-label={`${stars}/3`}>{[0, 1, 2].map(i => <Star key={i} style={{ animationDelay: `${250 + i * 160}ms` }} className={`quiz-star ${i === 1 ? 'h-12 w-12' : 'h-9 w-9'} ${i < stars ? 'fill-[hsl(var(--amber))] text-[hsl(var(--amber-dark))]' : 'fill-[hsl(var(--learning-muted))] text-[hsl(var(--learning-muted-base))]'}`} />)}</div>
         <p className="mt-5 text-xs font-extrabold uppercase tracking-[.16em] text-primary">{t(isReview ? 'learning.revisionSuccess' : 'learning.sessionComplete')}</p>
         <h1 className="mt-2 font-display text-[28px] font-bold leading-tight">{t(`learning.rank${stars}`)}</h1>
