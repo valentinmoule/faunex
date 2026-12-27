@@ -2126,28 +2126,6 @@ export type Database = {
         }
         Relationships: []
       }
-      rarity_rebalance_backup: {
-        Row: {
-          animal_id: string
-          observation_rarity: string | null
-          rarity: string
-          saved_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          animal_id: string
-          observation_rarity?: string | null
-          rarity: string
-          saved_at?: string
-        }
-        Update: {
-          animal_id?: string
-          observation_rarity?: string | null
-          rarity?: string
-          saved_at?: string
-        }
-        Relationships: []
-      }
       rarity_recompute_queue: {
         Row: {
           created_at: string

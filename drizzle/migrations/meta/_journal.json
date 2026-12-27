@@ -1387,6 +1387,13 @@
       "when": 1798391412642,
       "tag": "0195_drop_unused_stories_table",
       "breakpoints": true
+    },
+    {
+      "idx": 196,
+      "version": "7",
+      "when": 1798391737306,
+      "tag": "0196_drop_unused_rarity_rebalance_backup",
+      "breakpoints": true
     }
   ]
 }
