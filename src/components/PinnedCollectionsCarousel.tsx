@@ -11,7 +11,8 @@ import { useContestWinnerCaptures } from '@/hooks/usePhotoContest';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
 import { BREED_GROUPS, getSpeciesGroup } from '@/lib/breedGroups';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
-import { THEME_PREFIX, themeMatcher, themeTitle, type ThemedCollection } from '@/lib/themedCollections';
+import { useThemeSpeciesCatalogue } from '@/hooks/useThemedCollections';
+import { THEME_PREFIX, themeSlots, themeTitle, type ThemedCollection } from '@/lib/themedCollections';
 import type { AnimalCard } from '@/data/mockData';
 
 interface PinnedCollection {
@@ -52,6 +53,7 @@ export const PinnedCollectionsCarousel = ({
   const { t, i18n } = useTranslation();
   const [themes, setThemes] = useState<ThemedCollection[]>([]);
   const { speciesName } = useSpeciesName();
+  const { data: themeCatalogue = [] } = useThemeSpeciesCatalogue(themes);
   const { data: winners } = useContestWinnerCaptures();
   const [collections, setCollections] = useState<PinnedCollection[]>([]);
   const [items, setItems] = useState<PinnedItem[]>([]);
@@ -134,8 +136,12 @@ export const PinnedCollectionsCarousel = ({
   const standardCardsFor = (key: string) => {
     const theme = themeFor(key);
     if (theme) {
-      const match = themeMatcher(theme);
-      return captures.filter((c) => match({ name: c.name, scientific_name: c.scientificName, category: c.category, rarity: c.rarity }));
+      const rows = [
+        ...themeCatalogue.map((a) => ({ ...a, captured: false, captureData: undefined as AnimalCard | undefined })),
+        ...captures.map((c) => ({ name: c.name, scientific_name: c.scientificName,
+          category: c.category, rarity: c.rarity, captured: true, captureData: c })),
+      ];
+      return themeSlots(theme, rows).flatMap((a) => a.captureData ? [a.captureData] : []);
     }
     return captures.filter((c) =>
       key.startsWith('cat:')

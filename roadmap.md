@@ -1,6 +1,7 @@
 # Roadmap
-- [x] Remplacer les textes évaluatifs de fin d’étape par des encouragements FR/EN.
-- [x] Utiliser le quota confirmé, le sans-faute puis les combos de 3 réponses minimum, sans changer les XP.
-- [x] Vérifier les priorités, les replays et le retour au parcours en aperçu mobile.
+- [x] Valider les cases de boosters par espèce, sans multiplier les cases ni mélanger sauvage et domestique.
+- [x] Appliquer la même correspondance aux collections épinglées sur les profils.
+- [x] Corriger « Choueyte effraie des clochers » avec conservation des captures.
+- [x] Vérifier les règles par tests et les collections dans l’aperçu.
 
-18 tests passent. Les quatre encouragements, les replays et le retour au parcours sont vérifiés en aperçu mobile FR/EN avec réponses simulées, sans modifier les progrès réels. Téléphone natif non testé.
+31 tests passent (dont les récompenses sur la migration appliquée). Cases Lion et Poisson rouge vérifiées dans l’aperçu mobile et ordinateur avec données simulées. Les 87 captures de l’effraie sont conservées avec photos et état XP inchangés. Téléphone natif non testé.

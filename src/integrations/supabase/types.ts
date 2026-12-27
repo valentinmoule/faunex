@@ -4037,6 +4037,10 @@ export type Database = {
           taxon_id: string
         }[]
       }
+      collection_species_key: {
+        Args: { p_name: string; p_scientific: string }
+        Returns: string
+      }
       comment_mention_recipients: {
         Args: { p_actor_id: string; p_capture_id: string; p_content: string }
         Returns: {

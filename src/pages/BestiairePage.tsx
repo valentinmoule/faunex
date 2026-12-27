@@ -73,7 +73,7 @@ import { useThemedCollections } from '@/hooks/useThemedCollections';
 import { useAdventCalendars } from '@/hooks/useAdventCalendars';
 const ADVENT_COMPLETION_XP = 400;
 import adventCover from '@/assets/collections/advent-2026-v2.jpg';
-import { isBoosterUnlocked, THEME_PREFIX, themeMatcher, themeTitle } from '@/lib/themedCollections';
+import { isBoosterUnlocked, THEME_PREFIX, themeSlots, themeTitle } from '@/lib/themedCollections';
 import CategoryLeaderboard, { LeaderboardResetBadge } from '@/components/CategoryLeaderboard';
 import { useSubscription } from '@/hooks/useSubscription';
 import { toast } from 'sonner';
@@ -699,14 +699,9 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
   const themedEntries = useMemo(
     () =>
       themedCollections.map((c) => {
-        const match = themeMatcher(c);
-        let total = 0;
-        let captured = 0;
-        animals.forEach((a) => {
-          if (!match(a)) return;
-          total++;
-          if (a.captured) captured++;
-        });
+        const slots = themeSlots(c, animals);
+        const total = slots.length;
+        const captured = slots.filter((a) => a.captured).length;
         return {
           group: { key: `${THEME_PREFIX}${c.id}`, label: themeTitle(c, i18n.language), emoji: '✨' } as BreedGroup,
           total,
@@ -784,7 +779,7 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     const key = selectedCollection.group.key;
     if (key.startsWith(THEME_PREFIX)) {
       const theme = themedCollections.find((c) => `${THEME_PREFIX}${c.id}` === key);
-      return theme ? animals.filter(themeMatcher(theme)) : [];
+      return theme ? themeSlots(theme, animals) : [];
     }
     const list = key.startsWith('cat:')
       ? animals.filter((a) => normalizeCategory(a.category) === selectedCollection.group.label)
