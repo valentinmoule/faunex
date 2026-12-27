@@ -15,29 +15,15 @@ import { useThemeSpeciesCatalogue } from '@/hooks/useThemedCollections';
 import { THEME_PREFIX, themeSlots, themeTitle, type ThemedCollection } from '@/lib/themedCollections';
 import type { AnimalCard } from '@/data/mockData';
 
-interface PinnedCollection {
-  id: string;
-  name: string;
-  cover_image: string | null;
-  pinned_at: string;
-}
-
-interface PinnedItem {
-  collection_id: string;
-  animal_name: string;
-}
-
 interface PinnedStandard {
   collection_key: string;
   pinned_at: string;
 }
 
-type ShowcaseEntry =
-  | { kind: 'custom'; id: string; label: string; pinnedAt: string }
-  | { kind: 'standard'; key: string; label: string; pinnedAt: string };
+type ShowcaseEntry = { key: string; label: string; pinnedAt: string };
 
 /**
- * Vitrine du profil : collections épinglées (personnalisées et standards),
+ * Vitrine du profil : collections thématiques épinglées,
  * affichées en ronds façon stories au-dessus des captures. Lisible par tous
  * les utilisateurs authentifiés.
  */
@@ -55,8 +41,6 @@ export const PinnedCollectionsCarousel = ({
   const { speciesName } = useSpeciesName();
   const { data: themeCatalogue = [] } = useThemeSpeciesCatalogue(themes);
   const { data: winners } = useContestWinnerCaptures();
-  const [collections, setCollections] = useState<PinnedCollection[]>([]);
-  const [items, setItems] = useState<PinnedItem[]>([]);
   const [standardPins, setStandardPins] = useState<PinnedStandard[]>([]);
   const [coverRefs, setCoverRefs] = useState<Record<string, string>>({});
   const [openId, setOpenId] = useState<string | null>(null);
@@ -66,7 +50,7 @@ export const PinnedCollectionsCarousel = ({
     let cancelled = false;
     (async () => {
       // Seules les collections thématiques actuelles peuvent figurer en vitrine :
-      // les anciennes collections personnalisées ou standards épinglées sont ignorées.
+      // les anciennes collections standards épinglées sont ignorées.
       const [{ data: std }, { data: covers }] = await Promise.all([
         supabase
           .from('pinned_profile_collections')
@@ -87,42 +71,18 @@ export const PinnedCollectionsCarousel = ({
       if (cancelled) return;
       const live = (themeRows as unknown as ThemedCollection[]) || [];
       const liveKeys = new Set(live.map((c) => `${THEME_PREFIX}${c.id}`));
-      const cols: PinnedCollection[] = [];
       setThemes(live);
-      setCollections(cols);
       setStandardPins(((std as PinnedStandard[]) || []).filter((p) => liveKeys.has(p.collection_key)));
       setCoverRefs(Object.fromEntries((covers || []).map((c) => [c.collection_key, c.capture_id])));
-
-      if (!cols?.length) {
-        setItems([]);
-        return;
-      }
-      const { data: rows } = await supabase
-        .from('custom_collection_items')
-        .select('collection_id, animal_name')
-        .in('collection_id', cols.map((c) => c.id))
-        .order('created_at', { ascending: true });
-      if (cancelled) return;
-      setItems((rows as PinnedItem[]) || []);
     })();
     return () => { cancelled = true; };
   }, [userId]);
-
-  const capturesByName = useMemo(() => {
-    const map = new Map<string, AnimalCard>();
-    captures.forEach((c) => { if (!map.has(c.name)) map.set(c.name, c); });
-    return map;
-  }, [captures]);
 
   const capturesById = useMemo(() => {
     const map = new Map<string, AnimalCard>();
     captures.forEach((c) => { if (!map.has(c.id)) map.set(c.id, c); });
     return map;
   }, [captures]);
-
-  const itemsFor = (id: string) => items.filter((i) => i.collection_id === id);
-  const capturedCardsFor = (id: string) =>
-    itemsFor(id).map((i) => capturesByName.get(i.animal_name)).filter((c): c is AnimalCard => !!c);
 
   const themeFor = (key: string) => themes.find((c) => `${THEME_PREFIX}${c.id}` === key);
 
@@ -151,20 +111,10 @@ export const PinnedCollectionsCarousel = ({
   };
 
   const entries = useMemo<ShowcaseEntry[]>(() => {
-    const list: ShowcaseEntry[] = [
-      ...collections.map((c): ShowcaseEntry => ({ kind: 'custom', id: c.id, label: c.name, pinnedAt: c.pinned_at })),
-      ...standardPins.map((p): ShowcaseEntry => ({ kind: 'standard', key: p.collection_key, label: standardLabel(p.collection_key), pinnedAt: p.pinned_at })),
-    ];
+    const list: ShowcaseEntry[] = standardPins.map((p) => ({ key: p.collection_key, label: standardLabel(p.collection_key), pinnedAt: p.pinned_at }));
     return list.sort((a, b) => a.pinnedAt.localeCompare(b.pinnedAt));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [collections, standardPins, themes, i18n.language]);
-
-  const customCoverFor = (col: PinnedCollection) => {
-    if (col.cover_image) return col.cover_image;
-    const first = capturedCardsFor(col.id)[0];
-    if (first) return first.image;
-    return getCollectionArt(`custom:${col.id}`, col.name).image;
-  };
+  }, [standardPins, themes, i18n.language]);
 
   const standardCoverFor = (key: string, label: string) => {
     const themeCover = themeFor(key)?.cover_url;
@@ -178,14 +128,9 @@ export const PinnedCollectionsCarousel = ({
 
   if (entries.length === 0) return null;
 
-  const openEntry = entries.find((e) => (e.kind === 'custom' ? `custom:${e.id}` : `std:${e.key}`) === openId) || null;
-  const openCustom = openEntry?.kind === 'custom' ? collections.find((c) => c.id === openEntry.id) : null;
-  const openCards = !openEntry
-    ? []
-    : openEntry.kind === 'custom'
-      ? capturedCardsFor(openEntry.id)
-      : standardCardsFor(openEntry.key);
-  const openTotal = openEntry?.kind === 'custom' ? itemsFor(openEntry.id).length : 0;
+  const entryId = (e: ShowcaseEntry) => `std:${e.key}`;
+  const openEntry = entries.find((e) => entryId(e) === openId) || null;
+  const openCards = openEntry ? standardCardsFor(openEntry.key) : [];
 
   return (
     <>
@@ -193,15 +138,15 @@ export const PinnedCollectionsCarousel = ({
         <div className="flex gap-4 overflow-x-auto no-scrollbar pb-1" role="list" aria-label={t('bestiary.customCollections.showcase')}>
           {entries.map((entry) => (
             <button
-              key={entry.kind === 'custom' ? `custom:${entry.id}` : `std:${entry.key}`}
+              key={entryId(entry)}
               role="listitem"
-              onClick={() => setOpenId(entry.kind === 'custom' ? `custom:${entry.id}` : `std:${entry.key}`)}
+              onClick={() => setOpenId(entryId(entry))}
               className="flex w-16 shrink-0 flex-col items-center gap-1.5"
             >
               <span className="rounded-full bg-gradient-to-br from-primary to-amber p-[2.5px]">
                 <span className="block h-14 w-14 overflow-hidden rounded-full border-2 border-background">
                   <img
-                    src={thumbUrl(entry.kind === 'custom' ? customCoverFor(collections.find((c) => c.id === entry.id)!) : standardCoverFor(entry.key, entry.label), 160, 70)}
+                    src={thumbUrl(standardCoverFor(entry.key, entry.label), 160, 70)}
                     alt=""
                     className="h-full w-full object-cover"
                     loading="lazy"
@@ -218,22 +163,20 @@ export const PinnedCollectionsCarousel = ({
         <CollectionStory
           key={openId}
           label={openEntry.label}
-          cover={openEntry.kind === 'custom' ? customCoverFor(openCustom!) : standardCoverFor(openEntry.key, openEntry.label)}
-          subtitle={openEntry.kind === 'custom'
-            ? t('bestiary.customCollections.progress', { captured: openCards.length, total: openTotal })
-            : t('bestiary.customCollections.showcaseCapturedCount', { count: openCards.length })}
+          cover={standardCoverFor(openEntry.key, openEntry.label)}
+          subtitle={t('bestiary.customCollections.showcaseCapturedCount', { count: openCards.length })}
           cards={openCards}
           winners={winners}
           onClose={() => setOpenId(null)}
           onNextCollection={() => {
-            const idx = entries.findIndex((e) => (e.kind === 'custom' ? `custom:${e.id}` : `std:${e.key}`) === openId);
+            const idx = entries.findIndex((e) => entryId(e) === openId);
             const next = entries[idx + 1];
-            setOpenId(next ? (next.kind === 'custom' ? `custom:${next.id}` : `std:${next.key}`) : null);
+            setOpenId(next ? entryId(next) : null);
           }}
           onPrevCollection={() => {
-            const idx = entries.findIndex((e) => (e.kind === 'custom' ? `custom:${e.id}` : `std:${e.key}`) === openId);
+            const idx = entries.findIndex((e) => entryId(e) === openId);
             const prev = entries[idx - 1];
-            if (prev) setOpenId(prev.kind === 'custom' ? `custom:${prev.id}` : `std:${prev.key}`);
+            if (prev) setOpenId(entryId(prev));
           }}
           onSelectCard={(card) => { setOpenId(null); onSelectCard(card); }}
         />

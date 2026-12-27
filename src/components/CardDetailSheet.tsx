@@ -65,7 +65,7 @@ interface Props {
   onDeleted?: (captureId: string, replacement?: AnimalCard) => void;
   /** Mode feed : fiche allégée d'une capture d'explorateur — pas de description, ni d'infos. */
   feedView?: boolean;
-  /** Set this own capture as the cover of the currently opened custom collection. */
+  /** Set this own capture as the personal cover of the currently opened collection. */
   onUseCollectionCover?: () => Promise<void>;
   /** Auteur de la capture (mode feed) — en-tête avatar + nom. */
   author?: { id: string; name: string; avatarUrl?: string | null } | null;

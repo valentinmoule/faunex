@@ -1324,6 +1324,13 @@
       "when": 1798389652243,
       "tag": "0186_catalogue_helpers_without_custom_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1798389701101,
+      "tag": "0187_drop_custom_collections",
+      "breakpoints": true
     }
   ]
 }

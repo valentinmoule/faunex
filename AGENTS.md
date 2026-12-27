@@ -103,9 +103,9 @@ Resolve overrides from server-authenticated accounts, never request fields.
 Verify bedbug predictions independently of confidence; failed verification returns uncertainty. Honor advanced moderation vision, keeping forced documentary names economical, because confident visual errors bypass review.
 <!-- LOVABLE:END -->
 
-## Custom collections are species lists, not capture lists
+## Custom collections are retired
 
-Store species names, not capture IDs; name-keyed `species_favorites` allow uncaptured favorites.
+Tables and code are deleted; never recreate. Favorites stay name-keyed in `species_favorites`.
 
 <!-- LOVABLE:BEGIN -->
 ## Canonical species facts

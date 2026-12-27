@@ -200,31 +200,20 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'free_slot_limit' THEN RAISE; END IF;
   END;
-  BEGIN
-    INSERT INTO public.custom_collections(user_id, name) VALUES ((SELECT follower_id FROM security_ctx), 'Refus gratuit');
-    RAISE EXCEPTION 'free_custom_collection_accepted';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-    WHEN raise_exception THEN
-      IF SQLERRM <> 'custom collections require premium' THEN RAISE; END IF;
-  END;
 END $$;
 RESET ROLE;
 
--- Premium lève la limite et conserve la gestion des collections personnalisées.
+-- Premium lève la limite.
 INSERT INTO public.subscriptions(user_id, paddle_subscription_id, paddle_customer_id, product_id, price_id, status, environment, current_period_end)
 VALUES ((SELECT follower_id FROM security_ctx), 'security_' || gen_random_uuid(), 'security_customer', 'faunex_premium', 'faunex_premium_yearly', 'active', 'live', now() + interval '1 year');
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', (SELECT follower_id::text FROM security_ctx), true);
 DO $$
-DECLARE v_collection uuid; v_animal public.animals;
+DECLARE v_animal public.animals;
 BEGIN
   SELECT a.* INTO v_animal FROM public.animals a JOIN security_animals sa ON sa.animal_id = a.id AND sa.rn = 1;
   INSERT INTO public.user_department_subscriptions(user_id, department_code, kind)
   VALUES ((SELECT follower_id FROM security_ctx), 'T5', 'department');
-  INSERT INTO public.custom_collections(user_id, name) VALUES ((SELECT follower_id FROM security_ctx), 'Collection Premium') RETURNING id INTO v_collection;
-  INSERT INTO public.custom_collection_items(collection_id, user_id, animal_name)
-  VALUES (v_collection, (SELECT follower_id FROM security_ctx), v_animal.name);
-  IF v_collection IS NULL THEN RAISE EXCEPTION 'premium_collection_failed'; END IF;
 END $$;
 RESET ROLE;
 

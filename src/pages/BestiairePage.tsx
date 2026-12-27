@@ -9,7 +9,7 @@ import { CollectionHero } from '@/components/CollectionHero';
 import { OverflowMenu } from '@/components/OverflowMenu';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowLeft, Bell, ChevronLeft, PawPrint, Plus, Search, Trash2, X, Building2, Map as MapIcon, Compass, Layers, Loader2, Crown, Globe, Check, Images, Trophy, Users, Lock, FolderPlus, Pencil, Pin, PinOff, CalendarDays, Infinity as InfinityIcon } from 'lucide-react';
+import { ArrowLeft, Bell, ChevronLeft, PawPrint, Plus, Search, Trash2, X, Building2, Map as MapIcon, Compass, Layers, Loader2, Crown, Globe, Images, Trophy, Users, Lock, Pin, PinOff, CalendarDays, Infinity as InfinityIcon } from 'lucide-react';
 import {
   POPULARITY_LABELS,
   SpeciesCategoryIcon,
@@ -55,7 +55,6 @@ rarityTileBorder,
   type ZoneSub,
 } from '@/lib/bestiary';
 import { getCollectionArt, getZoneArt } from '@/lib/collectionArt';
-import { findCollectionTile } from '@/lib/collectionTile';
 import { hapticTap } from '@/lib/haptics';
 
 import { MIN_BREEDS_PER_GROUP, BREED_GROUPS, getBreedGroup, getSpeciesGroup, type BreedGroup } from '@/lib/breedGroups';
@@ -66,7 +65,6 @@ import { type PendingShelve } from '@/lib/shelveAnimation';
 import { VirtualSpeciesGrid } from '@/components/VirtualSpeciesGrid';
 import { useZoneSubscriptions } from '@/hooks/useZoneSubscriptions';
 import { useSpeciesCollections } from '@/hooks/useSpeciesCollections';
-import { useCustomCollections } from '@/hooks/useCustomCollections';
 import { usePinnedProfileCollections } from '@/hooks/usePinnedProfileCollections';
 import { useCollectionCovers } from '@/hooks/useCollectionCovers';
 import { useThemedCollections } from '@/hooks/useThemedCollections';
@@ -291,11 +289,6 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
   const [selectedFinders, setSelectedFinders] = useState<number | undefined>(undefined);
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [selectedCollectionKey, setSelectedCollectionKey] = useState<string | null>(null);
-  const [selectedCustomId, setSelectedCustomId] = useState<string | null>(null);
-  const [renamingCustom, setRenamingCustom] = useState(false);
-  const [customNameDraft, setCustomNameDraft] = useState('');
-  const [creatingCustom, setCreatingCustom] = useState(false);
-  const [newCustomName, setNewCustomName] = useState('');
   const [showDeptPicker, setShowDeptPicker] = useState(false);
   const [pickerMode, setPickerMode] = useState<'hub' | 'explore' | 'species' | 'upsell'>('hub');
   const [pickerTab, setPickerTab] = useState<'department' | 'city'>('department');
@@ -340,7 +333,6 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     // change d'onglet depuis la barre de navigation.
     setSelectedCategory(null);
     setSelectedCollectionKey(null);
-    setSelectedCustomId(null);
     setSelectedZoneId(null);
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [searchParams]);
@@ -359,7 +351,6 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     setViewMode(next);
     setSelectedCategory(null);
     setSelectedCollectionKey(null);
-    setSelectedCustomId(null);
     setSelectedZoneId(null);
     setSearchParams(previous => {
       const params = new URLSearchParams(next === 'mine' ? {} : { tab: next });
@@ -379,7 +370,7 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     const want: ViewMode = requestedTab && ALL_TABS.includes(requestedTab as ViewMode) ? requestedTab as ViewMode : 'mine';
     setViewMode((cur) => {
       if (cur === want) return cur;
-      setSelectedCategory(null); setSelectedCollectionKey(null); setSelectedCustomId(null); setSelectedZoneId(null);
+      setSelectedCategory(null); setSelectedCollectionKey(null); setSelectedZoneId(null);
       return want;
     });
   }, [requestedTab]);
@@ -403,10 +394,10 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
 
   // Scroll to top when entering a category, zone or collection detail view
   useEffect(() => {
-    if (selectedCategory || selectedZoneId || selectedCollectionKey || selectedCustomId) {
+    if (selectedCategory || selectedZoneId || selectedCollectionKey) {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     }
-  }, [selectedCategory, selectedZoneId, selectedCollectionKey, selectedCustomId]);
+  }, [selectedCategory, selectedZoneId, selectedCollectionKey]);
 
   const {
     animals,
@@ -538,7 +529,6 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
       setViewMode('mine');
       setSelectedCategory(null);
       setSelectedCollectionKey(null);
-      setSelectedCustomId(null);
       setSelectedZoneId(null);
       setMineSearch('');
       setMineRarityFilter([]);
@@ -578,7 +568,6 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     () => rawCollectionKeys.filter((k) => !k.startsWith(THEME_PREFIX)),
     [rawCollectionKeys],
   );
-  const customCollections = useCustomCollections(session?.user?.id);
   const { covers: collectionCovers, setCover: setCollectionCover } = useCollectionCovers(session?.user?.id);
   const pinnedStandard = usePinnedProfileCollections(session?.user?.id);
   const personalCoverImage = (key: string) => animals.find(a => a.captureData?.id === collectionCovers[key])?.captureData?.image;
@@ -938,46 +927,6 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     // Par défaut `animals` est déjà trié alphabétiquement au chargement.
     return applySpeciesSortFilter(list, { sort: browseSort, rarities: [], popularities: [] });
   }, [animals, categoryFilter, browseFavOnly, favoriteSpeciesKeys, rarityFilter, matchesPopularity, matchesSearch, browseSort]);
-
-  /** Collection personnalisée ouverte (Premium). */
-  const selectedCustom = useMemo(
-    () => customCollections.collections.find((c) => c.id === selectedCustomId) || null,
-    [customCollections.collections, selectedCustomId],
-  );
-
-  /** Espèces d'une collection perso résolues sur le bestiaire (photo, rareté…). */
-  const customCollectionAnimals = useMemo(() => {
-    if (!selectedCustom) return [] as BestiaryAnimal[];
-    const items = customCollections.itemsFor(selectedCustom.id);
-    const resolved: BestiaryAnimal[] = [];
-    for (const item of items) {
-      const match = findCollectionTile(browseAnimals, item.animal_name, item.scientific_name);
-      resolved.push(
-        match || {
-          name: item.animal_name,
-          scientific_name: item.scientific_name,
-          rarity: 'common',
-          category: '',
-          captured: false,
-        },
-      );
-    }
-    return resolved;
-  }, [selectedCustom, customCollections, browseAnimals]);
-
-  /** Image de couverture d'une collection perso : photo choisie, sinon première espèce capturée. */
-  const customCover = useCallback(
-    (collectionId: string): string | null => {
-      const chosen = customCollections.collections.find((c) => c.id === collectionId)?.cover_image;
-      if (chosen) return chosen;
-      for (const item of customCollections.itemsFor(collectionId)) {
-        const match = findCollectionTile(browseAnimals, item.animal_name, item.scientific_name);
-        if (match?.captured && match.captureData?.image) return match.captureData.image;
-      }
-      return null;
-    },
-    [customCollections, browseAnimals],
-  );
 
   /** Index de la carte à rejoindre pour l'animation de rangement. */
   const shelveTargetIndex = useMemo(() => {
@@ -1686,138 +1635,6 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
   }
 
   // Species collection detail view (races de chien, papillons…)
-  // Vue détaillée d'une collection personnalisée (Premium)
-  if (selectedCustom) {
-    const items = customCollections.itemsFor(selectedCustom.id);
-    const capturedCount = customCollectionAnimals.filter((a) => a.captured).length;
-    const cover = customCover(selectedCustom.id);
-    const art = getCollectionArt(`custom:${selectedCustom.id}`, selectedCustom.name);
-    return (
-      <div className="min-h-screen bg-background pb-8">
-        <CollectionHero
-          image={cover || art.image}
-          overlay={art.overlay}
-          title={selectedCustom.name}
-          subtitle={t('bestiary.customCollections.sectionTitle')}
-          captured={capturedCount}
-          total={items.length}
-          onBack={() => { setSelectedCustomId(null); setRenamingCustom(false); }}
-          actions={
-            <OverflowMenu
-              label={t('bestiary.customCollections.actions')}
-              items={[
-                {
-                  label: t('bestiary.customCollections.rename'),
-                  icon: <Pencil className="w-4 h-4 shrink-0" aria-hidden="true" />,
-                  onSelect: () => {
-                    hapticTap();
-                    setCustomNameDraft(selectedCustom.name);
-                    setRenamingCustom(true);
-                  },
-                },
-                ...(selectedCustom.cover_image ? [{
-                  label: t('bestiary.customCollections.resetCover'),
-                  icon: <Images className="w-4 h-4 shrink-0" aria-hidden="true" />,
-                  onSelect: () => { void customCollections.setCoverImage(selectedCustom.id, null); },
-                }] : []),
-                {
-                  label: t('bestiary.customCollections.delete'),
-                  icon: <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />,
-                  tone: 'destructive',
-                  onSelect: () => {
-                    hapticTap();
-                    if (window.confirm(t('bestiary.customCollections.deleteConfirm'))) {
-                      customCollections.deleteCollection(selectedCustom.id);
-                      setSelectedCustomId(null);
-                    }
-                  },
-                },
-              ]}
-            />
-          }
-        />
-        <div className="max-w-lg mx-auto px-4 pt-4">
-          {renamingCustom && (
-            <form
-              className="flex items-center gap-2 mb-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                customCollections.renameCollection(selectedCustom.id, customNameDraft);
-                setRenamingCustom(false);
-              }}
-            >
-              <input
-                autoFocus
-                value={customNameDraft}
-                onChange={(e) => setCustomNameDraft(e.target.value)}
-                maxLength={40}
-                className="flex-1 min-w-0 rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-              />
-              <button type="submit" className="p-2 rounded-full bg-primary text-primary-foreground" aria-label={t('bestiary.customCollections.rename')}>
-                <Check className="w-4 h-4" />
-              </button>
-              <button type="button" onClick={() => setRenamingCustom(false)} className="p-2 rounded-full border border-border" aria-label={t('bestiary.customCollections.cancel')}>
-                <X className="w-4 h-4" />
-              </button>
-            </form>
-          )}
-          {items.length === 0 ? (
-            <div className="max-w-sm mx-auto pt-8 pb-4 text-center">
-              <FolderPlus className="w-7 h-7 text-primary mx-auto" aria-hidden="true" />
-              <h2 className="mt-3 font-display font-bold text-[1.05rem] text-foreground leading-tight">
-                {t('bestiary.customCollections.empty')}
-              </h2>
-              <p className="mt-2 text-[0.9rem] font-body text-foreground/80 leading-relaxed">
-                {t('bestiary.customCollections.emptyHint', { name: selectedCustom.name })}
-              </p>
-              <p className="mt-1.5 text-xs font-body text-muted-foreground leading-relaxed">
-                {t('bestiary.customCollections.emptyHint2')}
-              </p>
-              <button
-                onClick={() => {
-                  hapticTap();
-                  setSelectedCustomId(null);
-                  setRenamingCustom(false);
-                  navigate('/home');
-                }}
-                className="mt-6 w-full inline-flex items-center justify-center gap-2 px-4 py-4 rounded-full bg-primary text-primary-foreground font-display font-semibold text-[0.9rem] leading-none shadow-lg shadow-primary/25 active:scale-[0.98] transition-all duration-300"
-              >
-                <PawPrint className="w-[1.05rem] h-[1.05rem] shrink-0" aria-hidden="true" />
-                <span className="whitespace-nowrap">{t('bestiary.customCollections.goFaunex')}</span>
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-3 gap-2">
-              {customCollectionAnimals.map((animal) => (
-                <div key={animal.name} className="relative">
-                  <BrowseSpeciesCard isFavorite={favoriteSpeciesKeys.has(speciesFavoriteKey(animal.name))} animal={animal} onSelect={handleSelectBrowseAnimal} />
-                  <button
-                    onClick={() => customCollections.removeItem(selectedCustom.id, animal.name)}
-                    aria-label={t('bestiary.customCollections.removeSpecies')}
-                    className="absolute -top-1.5 -right-1.5 z-10 p-1 rounded-full bg-background border border-border text-muted-foreground hover:text-destructive transition-colors"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        <CardDetailSheet
-          card={selectedCard}
-          open={!!selectedCard}
-          onClose={() => setSelectedCard(null)}
-          communityFinders={selectedFinders}
-          onDeleted={removeCaptureLocally}
-          onUseCollectionCover={selectedCard?.image ? async () => {
-            await customCollections.setCoverImage(selectedCustom.id, selectedCard.image);
-            setSelectedCard(null);
-          } : undefined}
-        />
-      </div>
-    );
-  }
-
   if (selectedCollection) {
     return (
       <main className="min-h-screen bg-background pb-24">
