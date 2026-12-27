@@ -119,7 +119,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const TagIcon = question?.personal ? Camera : (question && TYPE_ICONS[question.type as keyof typeof TYPE_ICONS]) || Compass;
 
   return <main className="quiz-session" style={{ paddingBottom: verdictHeight + (verdictHeight ? 84 : 32) }}>
-    <PageHeader sticky className="bg-background px-4 pb-3">
+    {!attempt.finished && <PageHeader sticky className="bg-background px-4 pb-3">
       <div className="mx-auto flex max-w-lg items-center gap-3">
         {!attempt.finished && <button type="button" onClick={back} aria-label={t('common.back')} className="quiz-close"><X className="h-6 w-6" /></button>}
         {playing ? <>
@@ -128,7 +128,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
         </> : <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{t(preview ? 'learning.preview' : isReview ? 'learning.review' : 'learning.title')}</span>}
       </div>
       {playing && <p className="mx-auto mt-2 max-w-lg truncate pl-[52px] text-xs font-semibold text-muted-foreground">{text(attempt.lesson, 'chapter_title') || text(attempt.lesson, 'title')}</p>}
-    </PageHeader>
+    </PageHeader>}
     <div className="mx-auto w-full max-w-lg flex-1 px-5 pb-2 pt-3">
       {attempt.finished && result ? <section className="quiz-result">
         {stars >= 2 && !reducedMotion && <div aria-hidden className="quiz-confetti">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>}
