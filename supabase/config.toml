@@ -18,7 +18,7 @@ project_id = "pakwuooxumrghsbwczwx"
   [functions.notify-capture-interaction]
     verify_jwt = true
   [functions.generate-daily-quests]
-    verify_jwt = true
+    verify_jwt = false
   [functions.send-inactivity-push]
     verify_jwt = false
   [functions.send-inactivity-email]

@@ -26,3 +26,9 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 - [x] Identification : audit vitesse (recherche de fiche indexée, journal non bloquant, appel IA en moins sur les petits sujets) ; ~8 s → ~4 s côté serveur mesuré en production.
 - [x] Identification : banc d'essai précision sur 275 photos vérifiées ; seuils de la passe profonde conservés, faute de gain démontré.
 
+
+- [x] Audit perf/legacy, lot 1 : carte (Terrain) chargée à part de Mon Faunex (fichier 418 → 47 Ko compressé), 18 Mo d'images inutilisées retirées, 2 composants et 1 dépendance morts supprimés. Chargement d'une seule langue essayé puis abandonné (aucun gain mesuré, démarrage morcelé en 70 fichiers).
+- [x] Audit perf/legacy, lot 2 : automatisme mort des Graines retiré des captures, tirage des quêtes passé sur la clé interne (vérifié : 200 avec la clé, 401 sans).
+- [ ] Supprimer les 8 tables vides marquées obsolètes : attend l'autorisation « migrations non rétrocompatibles » dans les réglages de l'agent.
+- [ ] Test `cardTransitions` « envoie la correction de la photo sélectionnée » : échouait déjà avant ce lot, à examiner.
+- [ ] Lot 3 (à valider) : rétention de ml_dataset_events / identify_cache / snapshots, tables Graines, connexions 70/90.

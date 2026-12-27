@@ -1,7 +1,7 @@
 import CategoryChipIcon from '@/components/CategoryChipIcon';
 import { createPortal } from 'react-dom';
 import { gridThumbUrl } from '@/lib/imageUrl';
-import { useState, useMemo, useCallback, useEffect, useRef, memo } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef, memo, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/PageHeader';
 import HeaderLevelPill from '@/components/HeaderLevelPill';
@@ -81,7 +81,9 @@ import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { localizedSpeciesName } from '@/lib/speciesI18n';
-import MapPage from '@/pages/MapPage';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { loadMapPage } from '@/lib/routePreload';
+import LoadingScreen from '@/components/LoadingScreen';
 import FaunexAchievements from '@/components/FaunexAchievements';
 import CollectionTile from '@/components/CollectionTile';
 import BoosterCarousel from '@/components/BoosterCarousel';
@@ -103,6 +105,9 @@ import {
   collectionRewardXp,
   useCollectionRewards,
 } from '@/hooks/useCollectionRewards';
+
+// La carte embarque le moteur cartographique : chargée à l'ouverture de l'onglet Terrain.
+const MapPage = lazyWithRetry(loadMapPage);
 
 
 /** Zones + collections combinées, limite gratuite. */
@@ -2113,7 +2118,9 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
 
           {viewMode === 'map' && (
             <section className="-mx-1">
-              <MapPage embedded />
+              <Suspense fallback={<LoadingScreen />}>
+                <MapPage embedded />
+              </Suspense>
             </section>
           )}
 

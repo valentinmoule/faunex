@@ -1,13 +1,17 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { loadCronSecret } from "../_shared/cronSecret.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Enforce that only an admin user (user_roles.role = 'admin') can invoke this function.
+// Only the scheduled job (shared secret kept in the database) or an admin user can invoke this function.
 async function requireAdmin(req: Request, adminClient: any): Promise<Response | null> {
+  const cronSecret = req.headers.get("x-cron-secret");
+  const expectedCronSecret = await loadCronSecret();
+  if (expectedCronSecret && cronSecret === expectedCronSecret) return null;
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });

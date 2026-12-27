@@ -20,8 +20,16 @@ export function loadTab(path: TabPath) {
 export function prefetchRoute(path: string) {
   if (Object.prototype.hasOwnProperty.call(loaders, path)) void loadTab(path as TabPath).catch(() => {});
 }
+/** La carte (Terrain) embarque tout le moteur cartographique : chargée à part de Mon Faunex. */
+let mapRequest: Promise<typeof import('@/pages/MapPage')> | null = null;
+export function loadMapPage() {
+  mapRequest ??= import('@/pages/MapPage').catch((error) => { mapRequest = null; throw error; });
+  return mapRequest;
+}
 export function prefetchTabs() {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return;
-  Object.keys(loaders).forEach((path, index) => window.setTimeout(() => prefetchRoute(path), index * 400));
+  const paths = Object.keys(loaders);
+  paths.forEach((path, index) => window.setTimeout(() => prefetchRoute(path), index * 400));
+  window.setTimeout(() => { void loadMapPage().catch(() => {}); }, paths.length * 400);
 }
