@@ -4084,6 +4084,52 @@ html.is-native-android body {
   --booster-foil-v: var(--booster-foil-gold-v);
   --booster-foil-v-bottom: var(--booster-foil-gold-v-bottom);
 }
+.collection-booster-gold .collection-booster-volume {
+  box-shadow: inset 0 0 0 2px hsl(var(--amber-light) / .85), inset 0 0 14px hsl(var(--amber) / .28);
+}
+.collection-booster-gold .collection-booster-gloss {
+  background: linear-gradient(112deg, transparent 24%, hsl(var(--amber-light) / .12) 38%, hsl(var(--booster-paper) / .3) var(--booster-light-position, 50%), hsl(var(--amber-light) / .12) 62%, transparent 76%);
+}
+.collection-booster-medal {
+  color: hsl(var(--amber-dark));
+  background: radial-gradient(circle at 32% 25%, hsl(var(--booster-paper)), hsl(var(--amber-light)) 35%, hsl(var(--amber)) 72%, hsl(var(--amber-dark)));
+  border: 1px solid hsl(var(--amber-light));
+  box-shadow: inset 0 0 0 3px hsl(var(--amber-dark) / .22), inset 0 0 0 4px hsl(var(--amber-light) / .8), 0 3px 8px hsl(var(--booster-ink) / .35);
+}
+.collection-booster-completion-label {
+  color: hsl(var(--booster-ink));
+  background: var(--booster-foil-gold);
+  border-radius: 3px;
+  box-shadow: 0 2px 6px hsl(var(--booster-ink) / .25);
+}
+.collection-booster-ready::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 14px;
+  pointer-events: none;
+  box-shadow: 0 0 20px hsl(var(--amber) / .4);
+  animation: booster-ready-glow 3s ease-in-out infinite;
+}
+.collection-booster-progress {
+  background: hsl(var(--booster-paper) / .22);
+  box-shadow: inset 0 1px 2px hsl(var(--booster-ink) / .3);
+}
+.collection-booster-progress-fill {
+  background: hsl(var(--booster-paper) / .9);
+  transition: width 400ms ease-out;
+}
+.collection-booster-gold .collection-booster-progress-fill {
+  background: var(--booster-foil-gold);
+}
+@keyframes booster-ready-glow {
+  0%, 100% { opacity: .4; }
+  50% { opacity: .85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-booster-ready::before { animation: none; opacity: .65; }
+  .collection-booster-progress-fill { transition: none; }
+}
 .collection-booster-face {
   border-radius: 7px;
   color: hsl(var(--booster-paper));

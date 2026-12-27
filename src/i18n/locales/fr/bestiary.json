@@ -132,17 +132,8 @@
       "seeSpecies_other": "Voir {{count}} espèces"
     },
     "collections": {
-      "filterLabel": "Filtrer les collections",
-      "filters": {
-        "all": "Toutes",
-        "inProgress": "En cours",
-        "completed": "Terminées"
-      },
-      "filterEmpty": {
-        "all": "Aucune collection disponible pour le moment.",
-        "inProgress": "Toutes tes collections débloquées sont terminées !",
-        "completed": "Aucune collection terminée pour le moment. Continue d'explorer !"
-      },
+      "noneAvailable": "Aucune collection disponible pour le moment.",
+      "progressLabel": "Progression de {{title}}",
       "favorites": "Favoris",
       "favoritesEmpty": "Touche le marque-page d'une de tes captures pour l'ajouter ici.",
       "add": "Ajouter",

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Collections : filtres retirés, finition collector dorée et sceau pour les terminées, halo pour les récompenses à récupérer, progression intégrée ; carrousel contrôlé en mobile/ordinateur avec états simulés, animations réduites et ouverture conservée (14 tests verts).
 - [x] Valider les cases de boosters par espèce, sans multiplier les cases ni mélanger sauvage et domestique.
 - [x] Appliquer la même correspondance aux collections épinglées sur les profils.
 - [x] Corriger « Choueyte effraie des clochers » avec conservation des captures.

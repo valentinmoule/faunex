@@ -1,4 +1,4 @@
-import { Check, Gift, Lock, Sparkles } from 'lucide-react';
+import { Check, Gift, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useBoosterTint } from '@/lib/dominantColor';
@@ -47,6 +47,7 @@ const CollectionTile = ({
   const readyToClaim = complete && !claimed;
   const gold = readyToClaim || claimed;
   const tint = useBoosterTint(image);
+  const progress = total > 0 ? Math.min(100, Math.max(0, captured / total * 100)) : 0;
   // Scellages métalliques teintés par la couleur dominante de l'illustration
   // (le doré de complétion reste prioritaire).
   const tintStyle = !gold && !event && tint
@@ -58,11 +59,11 @@ const CollectionTile = ({
     : undefined;
 
   return (
-    <div className={`collection-booster relative w-full rounded-[7px] ${lockedLevel ? 'collection-booster-locked' : ''} ${gold ? 'collection-booster-gold' : ''} ${event ? 'collection-booster-event' : ''}`} style={tintStyle}>
+    <div className={`collection-booster relative w-full rounded-[7px] ${lockedLevel ? 'collection-booster-locked' : ''} ${gold ? 'collection-booster-gold' : ''} ${readyToClaim && !lockedLevel ? 'collection-booster-ready' : ''} ${event ? 'collection-booster-event' : ''}`} style={tintStyle}>
       <Button
         variant="ghost"
         onClick={onOpen}
-        aria-label={`${title} ${captured}/${total}`}
+        aria-label={`${title} ${captured}/${total}${gold ? ` — ${t('bestiary.collections.completed')}` : ''}`}
         className="collection-booster-face relative block h-auto w-full aspect-[0.56] overflow-hidden p-0 text-left whitespace-normal hover:bg-transparent [&_svg]:size-3"
       >
         {/* Illustration pleine largeur */}
@@ -87,11 +88,15 @@ const CollectionTile = ({
 
 
 
-        {(claimed || readyToClaim) && (
-          <span className="absolute right-2.5 top-[8%] inline-flex items-center gap-1 rounded-full bg-amber px-2 py-0.5 text-[9px] font-display font-bold text-background shadow">
-            {claimed ? <Check className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
-            {t('bestiary.collections.completed')}
-          </span>
+        {gold && !lockedLevel && (
+          <div className="collection-booster-completion absolute right-[7%] top-[10%] z-10 flex flex-col items-center gap-1">
+            <span aria-hidden="true" className="collection-booster-medal flex h-11 w-11 items-center justify-center rounded-full">
+              <Check className="!h-6 !w-6" strokeWidth={3} />
+            </span>
+            <span className="collection-booster-completion-label px-2 py-1 font-display text-[9px] font-extrabold uppercase tracking-wider">
+              {t('bestiary.collections.completed')}
+            </span>
+          </div>
         )}
 
         {lockedLevel && (
@@ -111,6 +116,18 @@ const CollectionTile = ({
             </span>
             {xp ? <span className="collection-booster-xp inline-flex items-center rounded-full px-1.5 py-px font-display text-[10px] font-extrabold">{claimed ? '✓ ' : ''}+{xp} XP</span> : null}
           </div>
+          {!lockedLevel && total > 0 && (
+            <div
+              role="progressbar"
+              aria-label={t('bestiary.collections.progressLabel', { title })}
+              aria-valuemin={0}
+              aria-valuemax={total}
+              aria-valuenow={Math.min(total, Math.max(0, captured))}
+              className="collection-booster-progress mx-1 mt-1.5 h-1 overflow-hidden rounded-full"
+            >
+              <div className="collection-booster-progress-fill h-full rounded-full" style={{ width: `${progress}%` }} />
+            </div>
+          )}
         </div>
 
         {/* Scellage bas : aluminium serti + bord cranté */}
