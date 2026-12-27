@@ -4910,3 +4910,49 @@ html.is-native-android body {
 @media (prefers-reduced-motion: reduce) {
   .streak-flame svg, .streak-day, .streak-card[data-celebrate=true], .streak-card[data-celebrate=true] .streak-flame, .streak-card[data-celebrate=true] .streak-count, .streak-card[data-celebrate=true] .streak-day { animation: none !important; }
 }
+
+/* Collection terminée : intro (renard sur bande lumineuse) puis bilan (cartes d'XP, bouton). */
+.collect-screen { position: fixed; inset: 0; z-index: 105; overflow: hidden; background: hsl(var(--background)); animation: collect-fade .22s ease-out both; -webkit-tap-highlight-color: transparent; }
+.collect-band { position: absolute; left: -25%; right: -25%; top: 44%; height: 250px; margin-top: -125px; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 120px, hsl(var(--card) / .35) 120px 150px), linear-gradient(180deg, hsl(var(--learning-green) / .22), hsl(var(--forest-light) / .3)); transform: skewY(-11deg); animation: collect-band-in .42s cubic-bezier(.2, .9, .3, 1) .04s both; transition: opacity .35s ease, transform .5s cubic-bezier(.22, 1, .36, 1); }
+.collect-hero { position: absolute; left: 50%; top: 44%; width: 250px; height: 250px; transform: translate(-50%, -50%); transform-origin: 50% 0; transition: top .65s cubic-bezier(.22, 1, .36, 1), transform .65s cubic-bezier(.22, 1, .36, 1); }
+.collect-glow, .collect-rays { position: absolute; left: 50%; top: 50%; width: 480px; height: 480px; margin: -240px 0 0 -240px; border-radius: 9999px; pointer-events: none; }
+.collect-glow { background: radial-gradient(circle, hsl(var(--amber-light) / .6), hsl(var(--amber) / .14) 45%, transparent 70%); animation: levelup-glow 3.2s ease-in-out infinite; }
+.collect-rays { background: repeating-conic-gradient(hsl(var(--amber) / .22) 0 9deg, transparent 9deg 30deg); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 66%); mask-image: radial-gradient(circle, #000 20%, transparent 66%); animation: levelup-rays 16s linear infinite; }
+.collect-pack { position: absolute; left: 50%; top: 50%; z-index: 0; width: 116px; height: 164px; margin: -128px 0 0 8px; border: 3px solid hsl(var(--amber)); border-radius: 14px; object-fit: cover; box-shadow: 0 0 0 2px hsl(var(--card)), 0 14px 26px -8px hsl(var(--amber) / .7); animation: collect-pack-in .6s cubic-bezier(.3, 1.6, .5, 1) .2s both; }
+.collect-fox { position: relative; z-index: 1; width: 100%; height: 100%; filter: drop-shadow(0 10px 10px hsl(var(--learning-shadow) / .2)); animation: collect-fox-in .62s cubic-bezier(.2, .9, .3, 1.5) .1s both; }
+.collect-shout { position: absolute; left: 16px; right: 16px; top: calc(44% + 138px); margin: 0; text-align: center; color: hsl(var(--amber-dark)); font-size: 2.35rem; font-weight: 900; line-height: 1.05; text-shadow: 0 3px 0 hsl(var(--card)), 0 0 22px hsl(var(--amber-light) / .7); pointer-events: none; animation: collect-shout-in .55s cubic-bezier(.3, 1.7, .5, 1) .38s both; transition: opacity .25s ease, transform .3s ease; }
+.collect-confetti { position: absolute; inset: 0; pointer-events: none; }
+.collect-confetti i { position: absolute; opacity: 0; animation: collect-confetti 1.7s cubic-bezier(.2, .8, .4, 1) var(--d) both; }
+.collect-summary { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; max-width: 400px; margin: 0 auto; padding: 24px 24px calc(28px + env(safe-area-inset-bottom)); text-align: center; visibility: hidden; }
+.collect-kicker { color: hsl(var(--amber-dark)); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.collect-tile { --tile: var(--amber-dark); --tile-base: 30 84% 34%; padding: 2px; border-radius: 18px; background: hsl(var(--tile)); box-shadow: 0 5px 0 hsl(var(--tile-base)); opacity: 0; }
+.collect-tile[data-tone=done] { --tile: var(--learning-green); --tile-base: var(--learning-green-base); }
+.collect-tile > p:first-child { padding: 6px 4px; color: hsl(var(--primary-foreground)); font-size: 11px; font-weight: 800; letter-spacing: .06em; line-height: 1.2; text-transform: uppercase; }
+.collect-tile > p:last-child { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 16px 4px; border-radius: 16px; background: hsl(var(--card)); color: hsl(var(--tile-base)); font-size: 26px; font-weight: 900; white-space: nowrap; }
+.collect-tile[data-tone=xp] { position: relative; }
+.collect-tile[data-tone=xp]::after { content: ''; position: absolute; inset: -2px; border-radius: 20px; pointer-events: none; }
+.collect-rise { opacity: 0; }
+
+.collect-screen[data-stage=summary] { cursor: default; }
+.collect-screen[data-stage=summary] .collect-band { opacity: 0; transform: skewY(-11deg) scaleY(.2); }
+.collect-screen[data-stage=summary] .collect-shout { opacity: 0; transform: translateY(-14px) scale(.9); }
+.collect-screen[data-stage=summary] .collect-hero { top: max(calc(env(safe-area-inset-top) + 12px), calc(100dvh - 590px - env(safe-area-inset-bottom))); transform: translate(-50%, 0) scale(.85); }
+.collect-screen[data-stage=summary] .collect-summary { visibility: visible; }
+.collect-screen[data-stage=summary] .collect-rise { opacity: 1; animation: levelup-rise .5s cubic-bezier(.22, 1, .36, 1) calc(var(--d, 0s) + .25s) both; }
+.collect-screen[data-stage=summary] .collect-tile { opacity: 1; animation: collect-tile-in .55s cubic-bezier(.3, 1.7, .5, 1) calc(var(--d, 0s) + .25s) both; }
+.collect-screen[data-stage=summary] .collect-tile[data-tone=xp]::after { animation: levelup-medal-ring 1s ease-out 1.65s both; }
+
+@keyframes collect-fade { from { opacity: 0; } }
+@keyframes collect-band-in { from { transform: skewY(-11deg) translateX(-110%); } }
+@keyframes collect-fox-in { 0% { opacity: 0; transform: scale(.25) translateY(60px) rotate(-14deg); } 65% { opacity: 1; transform: scale(1.12) rotate(4deg); } 100% { transform: none; } }
+@keyframes collect-pack-in { 0% { opacity: 0; transform: scale(.4) rotate(-30deg) translateX(-40px); } 70% { opacity: 1; transform: scale(1.08) rotate(16deg); } 100% { transform: rotate(12deg); } }
+@keyframes collect-shout-in { 0% { opacity: 0; transform: scale(.3); } 65% { opacity: 1; transform: scale(1.12); } 100% { transform: none; } }
+@keyframes collect-confetti { 0% { opacity: 0; transform: scale(.2) translateY(26px); } 14% { opacity: 1; transform: scale(1.15) translateY(0); } 100% { opacity: 0; transform: translateY(110px) rotate(var(--spin)) scale(.7); } }
+@keyframes collect-tile-in { 0% { opacity: 0; transform: translateY(26px) scale(.6); } 60% { opacity: 1; transform: translateY(-4px) scale(1.07); } 100% { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .collect-screen, .collect-band, .collect-glow, .collect-rays, .collect-pack, .collect-fox, .collect-shout, .collect-tile[data-tone=xp]::after { animation: none !important; }
+  .collect-hero, .collect-band, .collect-shout { transition: none; }
+  .collect-screen[data-stage=summary] .collect-rise, .collect-screen[data-stage=summary] .collect-tile { opacity: 1; animation: none; opacity: 1; }
+  .collect-pack { transform: rotate(12deg); }
+}

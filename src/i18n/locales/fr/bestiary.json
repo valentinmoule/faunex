@@ -145,11 +145,16 @@
       "rewardClaimed": "+{{xp}} XP gagnés",
       "rewardHint": "+{{xp}} XP à la fin",
       "celebrationTag": "Collection complète !",
-      "celebrationDesc": "Tu as récolté {{xp}} XP. Continue d'explorer pour compléter d'autres collections !",
       "limitedEdition": "Édition limitée",
       "completeReward": "Complète-la : +{{xp}} XP",
       "unlockAtLevel": "Niveau {{level}}",
-      "lockedToast": "Atteins le niveau {{level}} pour ouvrir « {{title}} »."
+      "lockedToast": "Atteins le niveau {{level}} pour ouvrir « {{title}} ».",
+      "celebrationLine": "Les {{count}} espèces sont dans ta collection. Rien ne t'a échappé !",
+      "celebrationLineAdvent": "{{count}} jours sur {{count}} relevés. Le calendrier est complet !",
+      "celebrationXp": "XP gagnés",
+      "celebrationSpecies": "Espèces",
+      "celebrationDays": "Jours",
+      "celebrationCta": "Récupérer mes XP"
     },
     "seo": {
       "title": "mon faunex — Toutes les espèces à découvrir · Faunex",

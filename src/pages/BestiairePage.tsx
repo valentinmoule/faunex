@@ -571,7 +571,7 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     else toast.error(t('bestiary.customCollections.coverSaveError'));
   } : undefined;
   const { isClaimed, claimReward, claiming: claimingReward } = useCollectionRewards(session?.user?.id);
-  const [celebratedReward, setCelebratedReward] = useState<{ title: string; xp: number } | null>(null);
+  const [celebratedReward, setCelebratedReward] = useState<{ title: string; xp: number; total: number; image?: string; kind: 'collection' | 'advent' } | null>(null);
 
   const [claimingAdvent, setClaimingAdvent] = useState<string | null>(null);
   const claimAdvent = useCallback(async (id: string, title: string) => {
@@ -581,15 +581,15 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     setClaimingAdvent(null);
     if (error) { toast.error(t('advent.error')); return; }
     setAdventClaimed(prev => [...(prev || []), id]);
-    if ((data as number) > 0) setCelebratedReward({ title, xp: data as number });
+    if ((data as number) > 0) setCelebratedReward({ title, xp: data as number, total: 24, image: adventCover, kind: 'advent' });
   }, [claimingAdvent, t]);
 
   /** Récompense XP d'une collection/zone terminée (une seule fois). */
   const handleClaimCollectionReward = useCallback(
-    async (rewardId: string, xp: number, title: string) => {
+    async (rewardId: string, xp: number, title: string, total: number, image?: string) => {
       const gained = await claimReward(rewardId, xp);
       if (gained > 0) {
-        setCelebratedReward({ title, xp: gained });
+        setCelebratedReward({ title, xp: gained, total, image, kind: 'collection' });
       }
     },
     [claimReward],
@@ -2091,7 +2091,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
                       onOpen={() => locked
                         ? toast(t('bestiary.collections.lockedToast', { level: minLevel, title: group.label }))
                         : setSelectedCollectionKey(group.key)}
-                      onClaim={() => handleClaimCollectionReward(rewardId, xp, group.label)}
+                      onClaim={() => handleClaimCollectionReward(rewardId, xp, group.label, total, cover || art.image)}
                     />
                   );
                 })}
@@ -2193,6 +2193,9 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
           <RewardCelebration
             title={celebratedReward.title}
             xp={celebratedReward.xp}
+            total={celebratedReward.total}
+            image={celebratedReward.image}
+            kind={celebratedReward.kind}
             onClose={() => setCelebratedReward(null)}
           />
         )}

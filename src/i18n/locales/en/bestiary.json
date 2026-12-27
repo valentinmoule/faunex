@@ -145,11 +145,16 @@
       "rewardClaimed": "+{{xp}} XP earned",
       "rewardHint": "+{{xp}} XP when complete",
       "celebrationTag": "Collection complete!",
-      "celebrationDesc": "You earned {{xp}} XP. Keep exploring to complete more collections!",
       "limitedEdition": "Limited edition",
       "completeReward": "Complete it: +{{xp}} XP",
       "unlockAtLevel": "Level {{level}}",
-      "lockedToast": "Reach level {{level}} to open “{{title}}”."
+      "lockedToast": "Reach level {{level}} to open “{{title}}”.",
+      "celebrationLine": "All {{count}} species are in your collection. Nothing got past you!",
+      "celebrationLineAdvent": "{{count}} of {{count}} days done. The calendar is complete!",
+      "celebrationXp": "XP earned",
+      "celebrationSpecies": "Species",
+      "celebrationDays": "Days",
+      "celebrationCta": "Claim my XP"
     },
     "seo": {
       "title": "my faunex — Every species to discover · Faunex",
