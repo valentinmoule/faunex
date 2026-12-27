@@ -31,7 +31,7 @@ Genus/family tiles with no photo, favourite, collection entry or redirect. Eight
 
 ## Left for the owner / later passes
 
-- Tiles with a photo but no real species: Aucune idee (Papillon couleurs cuivre), Nageoires sanglantes, Arengnier, Malaise noire, Airaine francaise, Penicillium roqueforti (a mould), Punaise des tomates (scientific name of the tomato plant), Poux de platane (scientific name of a fungus).
+- Done after owner approval (`bestiary-non-species-2026-12-27`): the eight tiles with a photo but no real species (Papillon couleurs cuivre/« Aucune idee », Nageoires sanglantes, Arengnier, Malaise noire, Airaine francaise, Penicillium roqueforti, Punaise des tomates, Poux de platane) were removed and their eight photos sent back to human moderation as corrections with an explanatory note; XP untouched. Declining such a correction would re-approve the photo under a name that no longer has a tile, so moderators must assign a real name.
 - Name/scientific-name mismatches needing a look at the photos: Azuré des coronilles [Polyommatus coridon], Phalène soufrée [Emmelia trabealis], Thécla de l'Amarel [Satyrium spini], Étoile de mer bleue [Asterias vulgaris], Garrulaxe à joues blanches/grises, Blattes des jardins, Guepe/Guèpe à papier (two species, both misspelt), Grillion, Carassin commun [carassius], Dinde [Meleagris gallopavo], Crevette d'eau douce [Caridina multidentata] vs Crevette d'Amano.
 - About 1,100 genus/family/order tiles (≈10,000 photos) still need the photo-by-photo review required by the owner's rule; not touched here beyond exact duplicate labels.
 - Subspecies, colour morphs, domestic breeds, hybrids and the owner-kept forms (Tigre blanc, Panthère noire, Loup noir, Dendrobate bleu…) were deliberately kept.

@@ -20,5 +20,5 @@
 Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplacées ; 84/84 préservées, 70/70 comptes XP/niveau inchangés), 9 raretés et 9 noms anglais corrigés. Fiches génériques et cas ambigus conservés. Vérification en données, sans contrôle visuel.
 
 - [x] Bestiaire : 212 doublons fusionnés, 92 noms scientifiques corrigés, 16 fiches de groupe vides retirées (photos et XP conservés).
-- [ ] Bestiaire : décider du sort des 8 fiches sans espèce réelle qui portent une photo (attend la réponse de Valentin).
+- [x] Bestiaire : 8 photos de fiches sans espèce réelle renvoyées en vérification (note pour la modération), fiches retirées.
 - [ ] Bestiaire : revue photo par photo des fiches de genre/famille restantes (≈1 100 fiches).
