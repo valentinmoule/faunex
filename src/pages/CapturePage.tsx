@@ -19,6 +19,7 @@ import { useAnimalIdentification, type RejectionKind } from '@/hooks/useAnimalId
 import { useCaptureSave } from '@/hooks/useCaptureSave';
 import { useCaptureReveal } from '@/hooks/useCaptureReveal';
 import RevealStage from '@/components/capture/RevealStage';
+import IdentificationProgress from '@/components/capture/IdentificationProgress';
 import CropPhotoDialog from '@/components/capture/CropPhotoDialog';
 import { Crop as CropIcon } from 'lucide-react';
 import ManualSpeciesSuggestions from '@/components/capture/ManualSpeciesSuggestions';
@@ -127,17 +128,6 @@ const [manualMode, setManualMode] = useState(false);
   });
   const geo = useGeoTag();
   const { identifying, stage: identifyStage, identify } = useAnimalIdentification();
-  /** Compteur de secondes pour rassurer l'utilisateur pendant l'analyse. */
-  const [elapsed, setElapsed] = useState(0);
-  useEffect(() => {
-    if (!identifying) {
-      setElapsed(0);
-      return;
-    }
-    const started = Date.now();
-    const t = window.setInterval(() => setElapsed(Math.round((Date.now() - started) / 1000)), 1000);
-    return () => window.clearInterval(t);
-  }, [identifying]);
 
 const quota = useCaptureQuota(session?.user?.id);
 
@@ -976,23 +966,7 @@ setManualMode(false);
         {/* AI Result overlay */}
         {identifying && (
           <div className="relative z-20 flex-1 flex items-center justify-center px-8">
-            <div className="text-center max-w-xs">
-              <Loader2 className="w-10 h-10 text-primary animate-spin mx-auto mb-3" />
-              <p className="text-primary-foreground font-display text-sm">
-                {identifyStage === 'compressing'
-                  ? t('capture.identify.preparing')
-                  : identifyStage === 'retrying'
-                    ? t('capture.identify.retrying')
-                    : t('capture.identify.analyzing')}
-              </p>
-              <p className="text-primary-foreground/60 text-xs mt-2">
-                {elapsed < 6
-                  ? t('capture.identify.hintShort')
-                  : elapsed < 15
-                    ? t('capture.identify.hintMedium', { elapsed })
-                    : t('capture.identify.hintLong', { elapsed })}
-              </p>
-            </div>
+            <IdentificationProgress stage={identifyStage} />
           </div>
         )}
 

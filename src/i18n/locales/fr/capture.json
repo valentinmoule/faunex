@@ -99,9 +99,30 @@
       "preparing": "Préparation de la photo…",
       "retrying": "Nouvelle tentative d’identification…",
       "analyzing": "Identification en cours…",
-      "hintShort": "L’IA compare ta photo aux espèces connues.",
-      "hintMedium": "Analyse un peu plus longue que d’habitude… ({{elapsed}}s)",
-      "hintLong": "Toujours en cours, ne quitte pas l’écran ({{elapsed}}s)",
+      "preparingHint": "Ta photo se prépare pour l’analyse.",
+      "retryingHint": "La connexion hésite, on reprend l’identification.",
+      "beats": {
+        "0": {
+          "title": "Observation de la photo…",
+          "hint": "Repérage de l’animal et de ses détails clés."
+        },
+        "1": {
+          "title": "Analyse des traits…",
+          "hint": "Couleurs, silhouette, plumage ou carapace : chaque détail compte."
+        },
+        "2": {
+          "title": "Comparaison des espèces…",
+          "hint": "Des indices pour distinguer les espèces proches."
+        },
+        "3": {
+          "title": "Affinage de l’identification…",
+          "hint": "Un regard attentif pour éviter les confusions."
+        },
+        "4": {
+          "title": "Chaque détail compte…",
+          "hint": "Certaines photos demandent un peu plus d’attention. L’analyse continue."
+        }
+      },
       "analysisInProgress": "Analyse en cours",
       "legendary": "✨ Quelque chose de légendaire…",
       "exceptional": "💎 Découverte exceptionnelle…",

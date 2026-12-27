@@ -53,17 +53,16 @@ describe('human identification rejection', () => {
   it.each([false, true])('never retries or caches a Premium quota refusal (daily=%s)', async (daily) => {
     const refusal = { success: false, reason: 'daily_limit', premium_safety_pause: true,
       premium_daily_limit: daily, retry_at: '2026-11-27T21:00:00Z' };
-    invoke.mockResolvedValueOnce({ data: { reason: 'cache_miss' }, error: null });
     invoke.mockResolvedValue({ data: refusal, error: null });
     const { result, unmount } = renderHook(() => useAnimalIdentification());
     await act(async () => {
       expect((await result.current.identify(`quota-${daily}`)).status).toBe('error');
     });
-    expect(invoke).toHaveBeenCalledTimes(2);
+    expect(invoke).toHaveBeenCalledTimes(1);
     await act(async () => {
       expect((await result.current.identify(`quota-${daily}`)).status).toBe('error');
     });
-    expect(invoke).toHaveBeenCalledTimes(3);
+    expect(invoke).toHaveBeenCalledTimes(2);
     unmount();
   });
 });

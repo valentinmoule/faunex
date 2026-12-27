@@ -99,9 +99,30 @@
       "preparing": "Preparing the photo…",
       "retrying": "Retrying identification…",
       "analyzing": "Identifying…",
-      "hintShort": "The AI is comparing your photo to known species.",
-      "hintMedium": "Analysis taking a bit longer than usual… ({{elapsed}}s)",
-      "hintLong": "Still working, don't leave the screen ({{elapsed}}s)",
+      "preparingHint": "Getting your photo ready for analysis.",
+      "retryingHint": "The connection is unsteady. Resuming identification.",
+      "beats": {
+        "0": {
+          "title": "Observing your photo…",
+          "hint": "Looking for the animal and its key details."
+        },
+        "1": {
+          "title": "Examining its features…",
+          "hint": "Colours, shape, feathers or shell: every detail matters."
+        },
+        "2": {
+          "title": "Comparing species…",
+          "hint": "Clues that help tell similar species apart."
+        },
+        "3": {
+          "title": "Refining the identification…",
+          "hint": "A careful look to avoid confusion."
+        },
+        "4": {
+          "title": "Every detail matters…",
+          "hint": "Some photos need a little more attention. Analysis is still underway."
+        }
+      },
       "analysisInProgress": "Analyzing",
       "legendary": "✨ Something legendary…",
       "exceptional": "💎 Exceptional discovery…",
