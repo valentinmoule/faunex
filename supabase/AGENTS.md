@@ -24,3 +24,6 @@ Outside identify-animal, set new tiles from GBIF observations + IUCN (`hybrid_ra
 
 ## Scheduled-job key lives in the database
 Edge functions read it via `_shared/cronSecret.ts` (`internal_cron_secret()`, service-only) and jobs via `internal_function_headers()`; never write it in SQL or code, because migrations are readable.
+
+## Group-rank scientific names reach a tile only when unique
+`match_animal` and identify-animal refuse a family/genus/order name shared by several tiles (moderation instead), because picking the oldest tile filed vague answers under an unrelated name.

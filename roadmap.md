@@ -5,3 +5,6 @@
 - [x] Vérifier les règles par tests et les collections dans l’aperçu.
 
 31 tests passent (dont les récompenses sur la migration appliquée). Cases Lion et Poisson rouge vérifiées dans l’aperçu mobile et ordinateur avec données simulées. Les 87 captures de l’effraie sont conservées avec photos et état XP inchangés. Téléphone natif non testé.
+
+- [x] Identification : réponses de groupe ambiguës en vérification, consigne œdipodes corrigée (migration + déploiement)
+- [x] Regrouper les deux photos de Valentin (Œdipode, Sauterelle marron) dans sa fiche Criquet égyptien

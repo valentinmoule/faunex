@@ -5,7 +5,7 @@ import { identificationAttemptTimeoutMs } from "./attemptPolicy.ts";
 import { generateChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.15";
 import { imageBytes, imageDigest, issueAiProof } from '../_shared/economyProof.ts';
 import { CatalogueLookupError, matchCatalogueSpecies, matchCatalogueWithIdentityRecheck } from '../_shared/species-matching.ts';
-import { MORPHOLOGY_RULE, isGenericDomesticChicken, breedFallbackName, fallbackScientific, isConfidentGenericDomestic, isBeeGroupLabel, needsDeepPass } from '../_shared/visual-identification-policy.ts';
+import { MORPHOLOGY_RULE, isGenericDomesticChicken, breedFallbackName, fallbackScientific, isConfidentGenericDomestic, isBeeGroupLabel, needsDeepPass, isVagueTaxon } from '../_shared/visual-identification-policy.ts';
 import { COLLECTIBLE_VARIANT_RULE } from '../_shared/collectible-variants.ts';
 import { cropToSubject, shouldZoomOnSubject, zoomIsBetter } from '../_shared/subject-crop.ts';
 import { isReclassificationGroupLabel, RECLASSIFICATION_SPECIES_RULE } from '../_shared/generic-capture-groups.ts';
@@ -267,7 +267,7 @@ const DEEP_ANNEX = `
 CRITÈRES DIAGNOSTIQUES (cas ambigus) :
 - Cervidés : Chevreuil petit/compact, museau court noir, miroir blanc en cœur, bois ≤ 3 pointes. Cerf-Biche grand, corps allongé, encolure épaisse, museau long (grande femelle sans bois = Biche). Daim tacheté, longue queue à raie noire, bois palmés.
 - Coccinelles : 22 points jaune vif 3-4 mm · Asiatique 6-8 mm pronotum blanc en M · 7 points rouge exactement 7 · 14 points damier jaune.
-- Œdipodes : Oedipoda germanica = Œdipode germanique, ailes postérieures rouges/orangées avec bande sombre ; Oedipoda caerulescens = Œdipode turquoise, ailes bleues avec bande sombre ; Sphingonotus caerulans = Œdipode aigue-marine, plus élancé, ailes bleues à la base sans bande sombre. Corps camouflé et ailes fermées seuls ne suffisent pas : sans critères diagnostiques visibles, reste au genre sûr et baisse la confiance, ne devine pas l'espèce.
+- Œdipodes : noms imposés une fois l'espèce établie : Oedipoda germanica = Œdipode germanique (ailes postérieures rouges/orangées à bande sombre) ; Oedipoda caerulescens = Œdipode turquoise (ailes bleues à bande sombre) ; Sphingonotus caerulans = Œdipode aigue-marine (plus élancé, ailes bleues à la base sans bande sombre). Ces espèces ne se séparent qu'aux ailes postérieures visibles ; ne devine pas l'espèce sans elles. Un criquet brun ou gris aux ailes fermées n'est pas un œdipode par défaut : ce genre n'est jamais un choix de repli.
 - Chats : face ronde Persan/British, triangulaire Siamois/Oriental, en cœur Birman ; pelage, oreilles, queue, motifs. Défaut "Chat Européen".
 - Même rigueur pour mésanges, pouillots, goélands/mouettes, hirondelles/martinets, lézards, bourdons/abeilles, corvidés.
 - Oiseaux : juvénile, femelle et plumage d'hiver diffèrent du mâle adulte ; vérifie bec, barres alaires, couleur des pattes avant de trancher.
@@ -1073,6 +1073,27 @@ serve(async (req) => {
       } catch (e) {
         console.error("dedup lookup failed", e);
         return await catalogueFailure(e);
+      }
+    }
+
+    // Réponse au rang d'un groupe (famille, genre…) que plusieurs fiches
+    // partagent : aucune n'est désignée par la photo, donc aucune n'est choisie.
+    if (!knownInBestiary && animalData?.animal_name && animalData.animal_name.toLowerCase() !== "inconnu") {
+      const groupSci = String(animalData.scientific_name ?? "").trim();
+      if (isVagueTaxon(groupSci) && /^[A-Za-z]+( spp?\.?)?$/.test(groupSci)) {
+        const { data: sharing, error: sharingError } = await admin.from("animals").select("name").ilike("scientific_name", groupSci).limit(2);
+        if (sharingError) return await catalogueFailure(sharingError);
+        if ((sharing?.length ?? 0) >= 2) {
+          await logRaw(null, "rejected_ambiguous_group");
+          await refundQuota();
+          const rank = String(animalData.scientific_rank ?? "");
+          return await finish({
+            success: false,
+            reason: "unverified_species",
+            hint: `Identification probable : ${RANK_FR[rank] ?? "groupe"} ${groupSci}. L'espèce précise ne peut pas être confirmée sur la photo. Propose-la en modération pour vérification.`,
+            suggestion: { scientific_name: groupSci, rank: rank || null },
+          }, "unverified_species");
+        }
       }
     }
 
