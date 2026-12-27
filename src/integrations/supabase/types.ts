@@ -3959,6 +3959,27 @@ export type Database = {
         Returns: number
       }
       cast_contest_vote: { Args: { p_entry_id: string }; Returns: boolean }
+      catalogue_fix_tile_identity: {
+        Args: {
+          p_batch: string
+          p_name: string
+          p_new_name?: string
+          p_new_sci: string
+          p_old_sci: string
+        }
+        Returns: string
+      }
+      catalogue_merge_duplicate_tile: {
+        Args: {
+          p_batch: string
+          p_keep_source_rarity?: boolean
+          p_new: string
+          p_new_sci: string
+          p_old: string
+          p_old_sci: string
+        }
+        Returns: number
+      }
       catalogue_name_for_binomial: {
         Args: { p_scientific: string }
         Returns: string
