@@ -3609,6 +3609,15 @@ export type Database = {
         }
         Returns: Json
       }
+      bind_capture_proof: {
+        Args: {
+          p_capture: string
+          p_proof: string
+          p_url: string
+          p_user: string
+        }
+        Returns: Json
+      }
       binomial_key: { Args: { p_scientific: string }; Returns: string }
       canonical_animal_category: {
         Args: { p_category: string; p_name?: string; p_scientific?: string }
@@ -4164,6 +4173,11 @@ export type Database = {
         Returns: number
       }
       progress_taxon: { Args: { p_taxon_id: string }; Returns: string }
+      purge_identify_cache: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      purge_technical_logs: { Args: Record<PropertyKey, never>; Returns: Json }
       rare_sightings_near: {
         Args: { p_lat: number; p_lng: number; p_radius_km?: number }
         Returns: {

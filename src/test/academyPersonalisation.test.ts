@@ -18,9 +18,7 @@ beforeAll(async () => {
     CREATE SCHEMA auth; CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
     CREATE FUNCTION public.has_role(uuid,text) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
     CREATE FUNCTION public.is_premium(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
-    CREATE TABLE credits (user_id uuid,key text,amount int,unique(user_id,key));
     CREATE TABLE xp (user_id uuid,amount int);
-    CREATE FUNCTION public.eclats_apply(u uuid,k text,t text,n bigint,s text,v integer) RETURNS bigint LANGUAGE plpgsql AS $$ BEGIN INSERT INTO credits VALUES(u,k,n) ON CONFLICT DO NOTHING; IF FOUND THEN RETURN n; END IF; RETURN 0; END $$;
     CREATE FUNCTION public.grant_xp(u uuid,n integer) RETURNS void LANGUAGE sql AS $$ INSERT INTO xp VALUES(u,n) $$;
     CREATE TABLE public.animals(id uuid PRIMARY KEY,name text,scientific_name text,name_en text,category text,rarity text,iucn_status text);
     CREATE TABLE public.captures(id uuid PRIMARY KEY,user_id uuid,animal_name text,scientific_name text,image_url text,status text,created_at timestamptz,taken_at timestamptz,subject_bbox jsonb);

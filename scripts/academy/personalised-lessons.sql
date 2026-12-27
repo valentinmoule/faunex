@@ -244,7 +244,7 @@ BEGIN IF u IS NULL THEN RAISE EXCEPTION 'NOT_AUTHENTICATED'; END IF;
   INSERT INTO public.learning_completions(user_id,path_id,lesson_id) VALUES(u,a.path_id,a.lesson_id);
  END IF;
  key:='lesson:'||a.path_id::text||':'||a.lesson_id;
- IF first_time AND score>0 THEN delta:=public.eclats_apply(u,key,'lesson',score,a.lesson_id,1); END IF;
+ IF first_time AND score>0 THEN delta:=score; END IF;
  IF delta>0 THEN xp:=(delta*5)::integer; PERFORM public.grant_xp(u,xp); END IF;
  r:=jsonb_build_object('score',score,'total',n,'passed',true,'reward',xp,'balance_delta',0);
  UPDATE public.learning_attempts SET finished=true,result=r WHERE id=a.id;

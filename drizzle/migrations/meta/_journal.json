@@ -1338,6 +1338,27 @@
       "when": 1798390162453,
       "tag": "0188_drop_empty_legacy_backup_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1798390722246,
+      "tag": "0189_identify_cache_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1798390781263,
+      "tag": "0190_ml_dataset_raw_events_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1798390912184,
+      "tag": "0191_lessons_and_capture_proofs_without_seeds",
+      "breakpoints": true
     }
   ]
 }

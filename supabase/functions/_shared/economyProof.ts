@@ -33,12 +33,6 @@ export async function issueAiProof(db: SupabaseClient, userId: string, body: Rec
 export async function attestModeratedCapture(db: SupabaseClient, captureId: string, source: 'auto_moderation' | 'human_moderation') {
   const { data: capture, error } = await db.from('captures').select('id,user_id,image_url,animal_name,scientific_name,status').eq('id', captureId).single();
   if (error || !capture || capture.status !== 'approved') return;
-  const { data: existing, error: existingError } = await db.from('eclats_capture_events').select('animal_id').eq('capture_id', capture.id).maybeSingle();
-  if (existingError) throw existingError;
-  if (existing?.animal_id) {
-    const { data: identity } = await db.rpc('eclats_animal_id', { p_name: capture.animal_name, p_scientific: capture.scientific_name });
-    if (identity === existing.animal_id) return;
-  }
   const base = Deno.env.get('SUPABASE_URL');
   if (!base || !capture.image_url.startsWith(`${base}/storage/v1/object/public/captures/${capture.user_id}/`)) return;
   const response = await fetch(capture.image_url, { signal: AbortSignal.timeout(12_000) });
@@ -51,6 +45,6 @@ export async function attestModeratedCapture(db: SupabaseClient, captureId: stri
     image_hash: hash, animal_name: capture.animal_name, scientific_name: capture.scientific_name, source,
   }).select('id').single();
   if (proofError) throw proofError;
-  const { error: updateError } = await db.rpc('bind_capture_eclats', { p_capture: capture.id, p_proof: proof.id, p_user: capture.user_id, p_url: capture.image_url });
+  const { error: updateError } = await db.rpc('bind_capture_proof', { p_capture: capture.id, p_proof: proof.id, p_user: capture.user_id, p_url: capture.image_url });
   if (updateError) throw updateError;
 }

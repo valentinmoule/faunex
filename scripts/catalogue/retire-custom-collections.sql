@@ -231,8 +231,6 @@ BEGIN
    DELETE FROM public.collection_taxa WHERE taxon_id=a.taxon_id;
    UPDATE public.animal_departments SET taxon_id=target_taxon WHERE taxon_id=a.taxon_id;
   END IF;
-  INSERT INTO public.eclats_species_redirects(old_animal_id,new_animal_id,reason) VALUES(a.id,b.id,'report merge') ON CONFLICT(old_animal_id) DO UPDATE SET new_animal_id=excluded.new_animal_id;
-  UPDATE public.eclats_species_redirects SET new_animal_id=b.id WHERE new_animal_id=a.id AND old_animal_id<>b.id;
   UPDATE public.ml_dataset_events SET animal_id=b.id,taxon_id=target_taxon WHERE animal_id=a.id;
  END IF;
  IF n<>a.name THEN
