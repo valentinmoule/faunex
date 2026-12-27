@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, X, Loader2, Play, Pause, Star, Lightbulb, Camera, Compass, Timer, RotateCcw, Flame, Search, Scale, Ear, Swords, Target, Zap } from 'lucide-react';
+import { Check, X, Loader2, Play, Pause, Star, Lightbulb, Camera, Compass, Timer, Flame, Search, Scale, Ear, Swords, Target, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/PageHeader';
@@ -31,7 +31,7 @@ function SoundPlayer({ src, stopped, onReady }: { src: string; stopped: boolean;
   </div>;
 }
 
-export default function LearningPlayer({ initial, onClose, onFinished, onRetry, preview = false, biome = 0 }: { initial: LearningAttempt; onClose: () => void; onFinished: () => void; onRetry: () => void; preview?: boolean; biome?: number }) {
+export default function LearningPlayer({ initial, onClose, onFinished, onRetry, onClaim, preview = false, biome = 0 }: { initial: LearningAttempt; onClose: () => void; onFinished: () => void; onRetry: () => void; onClaim?: (xp: number) => void; preview?: boolean; biome?: number }) {
   const { t, i18n } = useTranslation();
   const english = i18n.language.startsWith('en');
   const [attempt, setAttempt] = useState(initial);
@@ -121,7 +121,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   return <main className="quiz-session" style={{ paddingBottom: verdictHeight + (verdictHeight ? 84 : 32) }}>
     <PageHeader sticky className="bg-background px-4 pb-3">
       <div className="mx-auto flex max-w-lg items-center gap-3">
-        <button type="button" onClick={back} aria-label={t('common.back')} className="quiz-close"><X className="h-6 w-6" /></button>
+        {!attempt.finished && <button type="button" onClick={back} aria-label={t('common.back')} className="quiz-close"><X className="h-6 w-6" /></button>}
         {playing ? <>
           <div role="progressbar" aria-label={t('learning.question', { number: index + 1, total: questions.length })} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={attempt.answers.length} className="quiz-progress"><span style={{ width: `${attempt.answers.length / questions.length * 100}%` }}><i key={attempt.answers.length} aria-hidden="true" /></span></div>
           <span key={streaks.current} className="quiz-streak font-display" data-on={streaks.current >= 2} aria-label={t('learning.combo', { count: streaks.current })}><Flame className="h-5 w-5" />{streaks.current}</span>
@@ -143,8 +143,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
           <div className="quiz-tile" data-tone="streak"><p>{t('learning.bestStreak')}</p><p className="font-display"><Flame className="h-4 w-4 fill-current" />{streaks.best}</p></div>
         </div>
         <p className="mt-4 text-sm font-semibold text-muted-foreground">{t('learning.score', { score: result.score, total: result.total })}</p>
-        <Button className="game-button mt-6 h-14 w-full text-base uppercase tracking-wide" onClick={onClose}>{t('learning.backPath')}</Button>
-        <Button variant="ghost" className="mt-3 w-full font-bold" onClick={onRetry}><RotateCcw className="mr-2 h-4 w-4" />{t('learning.review')}</Button>
+        <Button className="game-button mt-6 h-14 w-full text-base uppercase tracking-wide" onClick={() => onClaim ? onClaim(result.reward) : onClose()}>{t('learning.claimXp')}</Button>
       </section> : question ? <section key={index} className="quiz-question" data-feedback={checked ? correct ? 'success' : 'error' : undefined}>
         <p className="quiz-tag" data-personal={Boolean(question.personal)}><TagIcon className="h-4 w-4" />{t(question.game ? `learning.game.${question.game}` : `learning.${question.type}`)}</p>
         <h2 className="mt-3 font-display text-[22px] font-bold leading-snug">{text(question, 'prompt')}</h2>

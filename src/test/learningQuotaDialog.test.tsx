@@ -4,16 +4,16 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import LearningPage from '@/pages/LearningPage';
 
-const mocks = vi.hoisted(() => ({ start: vi.fn(), limit: 10, premium: true }));
+const mocks = vi.hoisted(() => ({ start: vi.fn(), limit: 10, premium: true, used: null as number | null }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'fr' } }) }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ session: { user: { id: 'user' } } }) }));
 vi.mock('@/hooks/useSubscription', () => ({ useSubscription: () => ({ isPremium: true, loading: false }) }));
 vi.mock('@/components/CaptureQuotaBadge', () => ({ default: () => null }));
-vi.mock('@/components/LearningPlayer', () => ({ default: () => <div data-testid="revision" /> }));
+vi.mock('@/components/LearningPlayer', () => ({ default: ({ onClaim }: { onClaim: (xp: number) => void }) => <div data-testid="revision"><button onClick={() => onClaim(15)}>Collect XP</button></div> }));
 vi.mock('@/lib/learning', () => ({
   learningText: (item: Record<string, string>, key: string) => item[key],
   startLesson: mocks.start,
-  learningStatus: async () => ({ used: mocks.limit, limit: mocks.limit, premium: mocks.premium, reset_at: '2026-10-26T00:00:00Z', completed: [{ path_id: 'path', lesson_id: 'done' }], paths: [{ id: 'path', title: 'Parcours', chapters: [{ title: 'Jardin', lessons: [{ id: 'done', title: 'Déjà faite' }, { id: 'next', title: 'À faire' }] }] }] }),
+  learningStatus: async () => ({ used: mocks.used ?? mocks.limit, limit: mocks.limit, premium: mocks.premium, reset_at: '2026-10-26T00:00:00Z', completed: [{ path_id: 'path', lesson_id: 'done' }], paths: [{ id: 'path', title: 'Parcours', chapters: [{ title: 'Jardin', lessons: [{ id: 'done', title: 'Déjà faite' }, { id: 'next', title: 'À faire' }] }] }] }),
 }));
 
 function mount() {
@@ -23,7 +23,7 @@ function mount() {
 
 describe('Daily learning limit dialog', () => {
   beforeEach(() => {
-    mocks.start.mockReset(); mocks.limit = 10; mocks.premium = true;
+    mocks.start.mockReset(); mocks.limit = 10; mocks.premium = true; mocks.used = null;
     Element.prototype.scrollIntoView = vi.fn();
     vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
   });
@@ -56,6 +56,18 @@ describe('Daily learning limit dialog', () => {
     mocks.limit = 3;
     mount(); await screen.findByRole('dialog');
     expect(screen.queryByRole('button', { name: 'learning.premium' })).not.toBeInTheDocument();
+  });
+  it('returns to the path with the exact result XP animation on collection', async () => {
+    mocks.used = 0;
+    mocks.start.mockResolvedValue({ id: 'result', lesson: { id: 'done' } });
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'learning.lesson · learning.review' }));
+    fireEvent.click(screen.getByRole('button', { name: 'learning.review' }));
+    await screen.findByTestId('revision');
+    fireEvent.click(screen.getByRole('button', { name: 'Collect XP' }));
+    expect(screen.queryByTestId('revision')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('+15 XP');
+    expect(mocks.start).toHaveBeenCalledTimes(1);
   });
   it('writes nothing under the steps: no title, no status', async () => {
     mount(); await screen.findByRole('dialog');

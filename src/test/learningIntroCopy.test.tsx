@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import LearningPlayer from '@/components/LearningPlayer';
 import type { LearningAttempt, LearningQuestion } from '@/lib/learning';
@@ -18,11 +18,11 @@ function attempt(review: boolean): LearningAttempt {
   };
 }
 
-function mount(lesson: LearningAttempt, preview = false) {
+function mount(lesson: LearningAttempt, preview = false, onClaim = vi.fn()) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <LearningPlayer initial={lesson} preview={preview} onClose={() => {}} onFinished={() => {}} onRetry={() => {}} />
+      <LearningPlayer initial={lesson} preview={preview} onClaim={onClaim} onClose={() => {}} onFinished={() => {}} onRetry={() => {}} />
     </QueryClientProvider>,
   );
 }
@@ -68,8 +68,13 @@ describe('Academy direct play', () => {
     finished.finished = true;
     finished.answers = [0, 0];
     finished.result = { score: 2, total: 2, passed: true, reward: 10, balance_delta: 0 };
-    mount(finished);
+    const claim = vi.fn();
+    mount(finished, false, claim);
     expect(screen.getByText('learning.sessionComplete')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'common.back' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'learning.review' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'learning.claimXp' }));
+    expect(claim).toHaveBeenCalledExactlyOnceWith(10);
   });
 
   it('keeps the explanation without repeating the highlighted correct option in the verdict', () => {

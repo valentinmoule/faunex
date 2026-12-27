@@ -13,6 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
 import { learningStatus, startLesson, learningText, type LearningAttempt } from '@/lib/learning';
 import LearningPlayer from '@/components/LearningPlayer';
+import { notifyXpChanged } from '@/lib/xpEvents';
 import sideForest from '@/assets/learning/side-forest.webp';
 import sideGarden from '@/assets/learning/side-garden.webp';
 import sidePond from '@/assets/learning/side-pond.webp';
@@ -43,6 +44,12 @@ export default function LearningPage() {
   const { isPremium, loading: premiumLoading } = useSubscription(session?.user?.id);
   const status = useQuery({ queryKey: ['learning', session?.user.id], queryFn: learningStatus, staleTime: 0, refetchOnWindowFocus: true, refetchInterval: 60_000 });
   const [pathId, setPathId] = useState(() => session?.user.id ? localStorage.getItem(`learning-path:${session.user.id}`) ?? '' : '');
+  const [claimedXp, setClaimedXp] = useState<number | null>(null);
+  useEffect(() => {
+    if (claimedXp === null) return;
+    const timer = window.setTimeout(() => setClaimedXp(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [claimedXp]);
   const [attempt, setAttempt] = useState<LearningAttempt | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -129,7 +136,7 @@ export default function LearningPage() {
   }
   function refresh() { void client.invalidateQueries({ queryKey: ['learning', session?.user.id] }); }
 
-  if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} biome={Math.max(0, path?.chapters.findIndex(chapter => chapter.lessons.some(lesson => lesson.id === attempt.lesson?.id)) ?? 0)} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onRetry={() => { const { id } = attempt.lesson; setAttempt(null); void open(id); }} />;
+  if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} biome={Math.max(0, path?.chapters.findIndex(chapter => chapter.lessons.some(lesson => lesson.id === attempt.lesson?.id)) ?? 0)} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onClaim={xp => { setAttempt(null); setClaimedXp(xp > 0 ? xp : null); notifyXpChanged(); refresh(); }} onRetry={() => { const { id } = attempt.lesson; setAttempt(null); void open(id); }} />;
 
   return <main ref={world} className="learning-world min-h-screen bg-background pb-[40svh]">
     <PageHeader sticky className="border-b border-border bg-background px-4 py-4">
@@ -226,6 +233,10 @@ export default function LearningPage() {
     {path && away && createPortal(<button type="button" className="learning-jump" aria-label={t('learning.backToStep')} onClick={() => currentNode.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
       {away === 'up' ? <ArrowUp className="h-6 w-6" strokeWidth={3} /> : <ArrowDown className="h-6 w-6" strokeWidth={3} />}
     </button>, document.body)}
+    {claimedXp !== null && createPortal(<div className="shelve-xp-reward" role="status" aria-live="polite">
+      <span className="shelve-xp-orb">XP</span><strong>+{claimedXp} XP</strong>
+      <i aria-hidden="true" className="shelve-xp-spark shelve-xp-spark-one" /><i aria-hidden="true" className="shelve-xp-spark shelve-xp-spark-two" /><i aria-hidden="true" className="shelve-xp-spark shelve-xp-spark-three" />
+    </div>, document.body)}
     <Drawer.Root open={quotaOpen} onOpenChange={setQuotaOpen}>
       <Drawer.Portal>
         <Drawer.Overlay className="fixed inset-0 z-[1400] bg-foreground/40 backdrop-blur-sm" />
