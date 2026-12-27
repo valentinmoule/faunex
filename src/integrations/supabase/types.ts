@@ -749,223 +749,6 @@ export type Database = {
           },
         ]
       }
-      eclats_capture_events: {
-        Row: {
-          animal_id: string | null
-          base_awarded: number
-          capture_id: string
-          created_at: string
-          discovery_awarded: number
-          image_hash: string
-          revoked_at: string | null
-          rule_version: number
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          animal_id?: string | null
-          base_awarded?: number
-          capture_id: string
-          created_at?: string
-          discovery_awarded?: number
-          image_hash: string
-          revoked_at?: string | null
-          rule_version: number
-          user_id: string
-        }
-        Update: {
-          animal_id?: string | null
-          base_awarded?: number
-          capture_id?: string
-          created_at?: string
-          discovery_awarded?: number
-          image_hash?: string
-          revoked_at?: string | null
-          rule_version?: number
-          user_id?: string
-        }
-        Relationships: []
-      }
-      eclats_discoveries: {
-        Row: {
-          animal_id: string
-          bonus_awarded: boolean
-          created_at: string
-          first_capture_id: string | null
-          historical: boolean
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          animal_id: string
-          bonus_awarded?: boolean
-          created_at?: string
-          first_capture_id?: string | null
-          historical?: boolean
-          user_id: string
-        }
-        Update: {
-          animal_id?: string
-          bonus_awarded?: boolean
-          created_at?: string
-          first_capture_id?: string | null
-          historical?: boolean
-          user_id?: string
-        }
-        Relationships: []
-      }
-      eclats_historical_names: {
-        Row: {
-          normalized_name: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          normalized_name: string
-          user_id: string
-        }
-        Update: {
-          normalized_name?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      eclats_species_redirects: {
-        Row: {
-          created_at: string
-          new_animal_id: string
-          old_animal_id: string
-          reason: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          new_animal_id: string
-          old_animal_id: string
-          reason: string
-        }
-        Update: {
-          created_at?: string
-          new_animal_id?: string
-          old_animal_id?: string
-          reason?: string
-        }
-        Relationships: []
-      }
-      eclats_transactions: {
-        Row: {
-          actor_id: string | null
-          amount: number
-          balance_after: number
-          balance_delta: number
-          created_at: string
-          debt_delta: number
-          id: string
-          kind: string
-          operation_key: string
-          reason: string | null
-          rule_version: number
-          source_id: string | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          actor_id?: string | null
-          amount: number
-          balance_after: number
-          balance_delta: number
-          created_at?: string
-          debt_delta?: number
-          id?: string
-          kind: string
-          operation_key: string
-          reason?: string | null
-          rule_version: number
-          source_id?: string | null
-          user_id: string
-        }
-        Update: {
-          actor_id?: string | null
-          amount?: number
-          balance_after?: number
-          balance_delta?: number
-          created_at?: string
-          debt_delta?: number
-          id?: string
-          kind?: string
-          operation_key?: string
-          reason?: string | null
-          rule_version?: number
-          source_id?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
-      eclats_wallets: {
-        Row: {
-          balance: number
-          debt: number
-          earned: number
-          reversed: number
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          balance?: number
-          debt?: number
-          earned?: number
-          reversed?: number
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          balance?: number
-          debt?: number
-          earned?: number
-          reversed?: number
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      economy_settings: {
-        Row: {
-          capture_reward: number
-          chapter_reward: number
-          daily_reward: number
-          discovery_reward: number
-          enabled: boolean
-          exercise_reward: number
-          id: number
-          launch_at: string
-          version: number
-        }
-        ComputedFields: never
-        Insert: {
-          capture_reward?: number
-          chapter_reward?: number
-          daily_reward?: number
-          discovery_reward?: number
-          enabled?: boolean
-          exercise_reward?: number
-          id?: number
-          launch_at?: string
-          version?: number
-        }
-        Update: {
-          capture_reward?: number
-          chapter_reward?: number
-          daily_reward?: number
-          discovery_reward?: number
-          enabled?: boolean
-          exercise_reward?: number
-          id?: number
-          launch_at?: string
-          version?: number
-        }
-        Relationships: []
-      }
       email_send_log: {
         Row: {
           created_at: string
@@ -3502,15 +3285,6 @@ export type Database = {
         Args: { p_job_key: string; p_lease_seconds?: number }
         Returns: string
       }
-      admin_adjust_eclats: {
-        Args: {
-          p_amount: number
-          p_operation: string
-          p_reason: string
-          p_user: string
-        }
-        Returns: Json
-      }
       admin_analytics: {
         Args: { _end: string; _excluded: string[]; _start: string }
         Returns: Json
@@ -3562,10 +3336,6 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_revoke_capture_eclats: {
-        Args: { p_capture: string; p_reason: string }
-        Returns: Json
-      }
       advent_badge_progress: { Args: { p_user: string }; Returns: Json }
       advent_day_kind: { Args: { d: Json }; Returns: string }
       advent_day_start: {
@@ -3600,15 +3370,6 @@ export type Database = {
         Returns: string
       }
       apply_hybrid_rarity: { Args: { p_limit?: number }; Returns: number }
-      bind_capture_eclats: {
-        Args: {
-          p_capture: string
-          p_proof: string
-          p_url: string
-          p_user: string
-        }
-        Returns: Json
-      }
       bind_capture_proof: {
         Args: {
           p_capture: string
@@ -3820,23 +3581,6 @@ export type Database = {
         Returns: string
       }
       draw_weekly_quests: { Args: { p_week?: string }; Returns: number }
-      eclats_animal_id: {
-        Args: { p_name: string; p_scientific: string }
-        Returns: string
-      }
-      eclats_apply: {
-        Args: {
-          p_actor?: string
-          p_amount: number
-          p_key: string
-          p_kind: string
-          p_reason?: string
-          p_source: string
-          p_user: string
-          p_version: number
-        }
-        Returns: number
-      }
       enqueue_hybrid_rarity: {
         Args: Record<PropertyKey, never>
         Returns: number

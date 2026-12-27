@@ -29,6 +29,7 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 
 - [x] Audit perf/legacy, lot 1 : carte (Terrain) chargée à part de Mon Faunex (fichier 418 → 47 Ko compressé), 18 Mo d'images inutilisées retirées, 2 composants et 1 dépendance morts supprimés. Chargement d'une seule langue essayé puis abandonné (aucun gain mesuré, démarrage morcelé en 70 fichiers).
 - [x] Audit perf/legacy, lot 2 : automatisme mort des Graines retiré des captures, tirage des quêtes passé sur la clé interne (vérifié : 200 avec la clé, 401 sans).
-- [ ] Supprimer les 8 tables vides marquées obsolètes : attend l'autorisation « migrations non rétrocompatibles » dans les réglages de l'agent.
+- [x] 8 tables vides obsolètes et anciennes collections personnalisées supprimées.
 - [ ] Test `cardTransitions` « envoie la correction de la photo sélectionnée » : échouait déjà avant ce lot, à examiner.
-- [ ] Lot 3 (à valider) : rétention de ml_dataset_events / identify_cache / snapshots, tables Graines, connexions 70/90.
+- [x] Lot 3 : cache d'identification purgé au-delà de 30 jours (276 → 34 Mo), journal d'identification brut gardé 30 jours (604 000 → 223 000 lignes, décisions et corrections gardées à vie), purge nocturne unique ; Graines/Éclats retirées (7 tables, fonctions, tests), XP des leçons inchangé.
+- [ ] Non traité, à décider : sauvegardes d'annulation du catalogue (58 Mo, toutes < 3 mois), journaux e-mails/connexions (servent à l'anti-doublon et aux statistiques), index jamais utilisés, thème, lockfiles.

@@ -1359,6 +1359,20 @@
       "when": 1798390912184,
       "tag": "0191_lessons_and_capture_proofs_without_seeds",
       "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1798391043648,
+      "tag": "0192_drop_seeds_economy",
+      "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1798391158531,
+      "tag": "0193_seeds_wallet_noop_for_old_app_versions",
+      "breakpoints": true
     }
   ]
 }
