@@ -11,6 +11,7 @@ import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import type { RevealPhase } from '@/hooks/useCaptureReveal';
 import { revealTimings } from '@/hooks/useCaptureReveal';
 import { foxScratch } from '@/assets/mascot';
+import MascotScene from '@/components/MascotScene';
 
 type Finish = 'plain' | 'gold' | 'iridescent';
 
@@ -236,7 +237,7 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClo
         )}
         {phase === 'burst' && animal && discoveryFact && (
           <aside className="rv-discovery" aria-label={t('capture.detail.didYouKnow')}>
-            <img src={foxScratch} alt="" aria-hidden className="rv-discovery-fox" />
+            <MascotScene src={foxScratch} className="rv-discovery-fox" />
             <div className="detail-funfact rv-discovery-bubble">
               <p className="relative text-[13px] font-medium leading-snug text-foreground">
                 <strong className="font-bold text-primary">{t('capture.detail.didYouKnow')}</strong>{' '}

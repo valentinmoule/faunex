@@ -22,6 +22,8 @@ import { useTranslation } from 'react-i18next';
 import RarityBadge from '@/components/RarityBadge';
 import { rarityTileBorder } from '@/lib/bestiary';
 import { hapticTap, hapticSuccess } from '@/lib/haptics';
+import { playSfx } from '@/lib/sfx';
+import { useDoubleTap } from '@/hooks/useDoubleTap';
 import { primeGyroscopePermission } from '@/lib/gyroscope';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import CaptureMilestoneCard, { isMilestoneRank } from '@/components/CaptureMilestoneCard';
@@ -200,10 +202,15 @@ const ExplorersPage = () => {
   const isPending = (uid: string) => pendingIds.has(uid);
 
   // ── Feed helpers ──
+  // Cœur du bouton qui rebondit, et grand cœur au centre de la photo après un double appui.
+  const [likePop, setLikePop] = useState<string | null>(null);
+  const [heartBurst, setHeartBurst] = useState<{ id: string; n: number } | null>(null);
   const handleLike = useCallback(async (captureId: string) => {
     if (!session?.user) return;
     const uid = session.user.id;
     const liked = likedPosts.has(captureId);
+    hapticTap();
+    if (!liked) { playSfx('like'); setLikePop(captureId); }
     setLikedPosts(prev => { const n = new Set(prev); if (liked) { n.delete(captureId); } else { n.add(captureId); } return n; });
     setLikeCounts(prev => ({ ...prev, [captureId]: (prev[captureId] || 0) + (liked ? -1 : 1) }));
     if (liked) await supabase.from('feed_likes').delete().eq('user_id', uid).eq('capture_id', captureId);
@@ -212,6 +219,16 @@ const ExplorersPage = () => {
       notifyCaptureInteraction(captureId, uid, 'like');
     }
   }, [session, likedPosts]);
+  // Un appui ouvre la fiche ; deux appuis rapprochés aiment la photo (sans jamais retirer un j'aime).
+  const openPost = useRef<(id: string) => void>(() => {});
+  const tapPhoto = useDoubleTap<string>(
+    (id) => openPost.current(id),
+    (id) => {
+      if (!session?.user) return;
+      setHeartBurst({ id, n: Date.now() });
+      if (likedPosts.has(id)) hapticTap(); else void handleLike(id);
+    },
+  );
 
   const loadComments = useCallback(async (captureId: string) => {
     setLoadingComments(true);
@@ -256,6 +273,7 @@ const ExplorersPage = () => {
     habitat: post.habitat || '', diet: post.diet || '', conservation: post.conservation || '',
     funFact: post.fun_fact || '', discoveredAt: post.created_at, location: '',
   });
+  openPost.current = (id) => { const post = posts.find(p => p.id === id); if (post) setSelectedCard(toAnimalCard(post)); };
 
   const timeAgo = (date: string) => {
     const diff = Date.now() - new Date(date).getTime();
@@ -566,7 +584,7 @@ const ExplorersPage = () => {
                     </div>
                     <button
 
-                      onClick={() => { hapticTap(); primeGyroscopePermission(); setSelectedCard(toAnimalCard(post)); }}
+                      onClick={() => { hapticTap(); primeGyroscopePermission(); tapPhoto(post.id); }}
                       className={`game-tile tile-grid-1 relative block w-full aspect-[4/5] rounded-2xl overflow-hidden text-left active:scale-[0.99] transition-transform ${
                         contestWinners?.has(post.id)
                           ? 'tile-frame-none'
@@ -586,6 +604,11 @@ const ExplorersPage = () => {
                       <div className="absolute top-2.5 right-2.5">
                         <RarityBadge rarity={post.rarity as Rarity} plain className="feed-card-rarity" />
                       </div>
+                      {heartBurst?.id === post.id && (
+                        <span key={heartBurst.n} aria-hidden className="feed-heart-burst" onAnimationEnd={() => setHeartBurst(null)}>
+                          <Heart />
+                        </span>
+                      )}
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 pt-10">
                         <p className="flex items-baseline gap-1 text-sm font-display font-bold text-white leading-tight">
                           <span className="min-w-0 truncate">{speciesName(post.animal_name)}</span>
@@ -604,8 +627,8 @@ const ExplorersPage = () => {
 
                   <div className="flex items-center gap-5 px-4 mt-3">
                     <div className="flex items-center gap-5">
-                      <button onClick={() => handleLike(post.id)} className="flex items-center gap-1.5 group">
-                        <Heart className={`w-5 h-5 transition-all ${isLiked ? 'fill-destructive text-destructive scale-110' : 'text-muted-foreground group-hover:text-destructive'}`} />
+                      <button onClick={() => handleLike(post.id)} aria-pressed={isLiked} aria-label={t('capture.detail.like')} className="flex items-center gap-1.5 group">
+                        <Heart onAnimationEnd={() => setLikePop(null)} className={`w-5 h-5 transition-all ${isLiked ? 'fill-destructive text-destructive scale-110' : 'text-muted-foreground group-hover:text-destructive'} ${isLiked && likePop === post.id ? 'heart-pop' : ''}`} />
                         {likeCount > 0 && <span className={`text-sm ${isLiked ? 'text-destructive font-semibold' : 'text-muted-foreground'}`}>{likeCount}</span>}
                       </button>
                       <button onClick={() => handleOpenComments(post.id)} className="flex items-center gap-1.5 group">

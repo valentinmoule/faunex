@@ -88,7 +88,9 @@
       "chest": "Coffre de la semaine",
       "chestGoal": "Récolte toutes les quêtes pour ouvrir le coffre : +{{xp}} XP",
       "chestReady": "Le coffre est prêt : +{{xp}} XP t'attendent !",
-      "openChest": "Ouvrir le coffre · +{{xp}} XP"
+      "openChest": "Ouvrir le coffre · +{{xp}} XP",
+      "allDoneTitle": "Tout est récupéré !",
+      "allDoneHint": "De nouvelles quêtes arrivent bientôt."
     },
     "badges": {
       "title": "Badges",

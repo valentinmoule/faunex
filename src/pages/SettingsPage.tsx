@@ -3,7 +3,8 @@ import { avatarFallbackStyle } from '@/lib/avatarPalette';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Pencil, KeyRound, Share2, Scale, LogOut, Trash2, Loader2, Camera, Check, X, ChevronRight, Mail, Lock, Bell, Crown, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Pencil, KeyRound, Share2, Scale, LogOut, Trash2, Loader2, Camera, Check, X, ChevronRight, Mail, Lock, Bell, Crown, MessageCircle, Volume2 } from 'lucide-react';
+import { playSfx, setSfxEnabled, sfxEnabled } from '@/lib/sfx';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -32,6 +33,7 @@ const SettingsPage = () => {
   const { session, signOut } = useAuth();
   const navigate = useNavigate();
   
+  const [sounds, setSounds] = useState(sfxEnabled);
   const [section, setSection] = useState<'menu' | 'edit' | 'notifications' | 'delete' | 'language'>('menu');
   const { t } = useTranslation();
   const { locale, isAuto, changeLocale } = useAppLocale();
@@ -240,6 +242,11 @@ const SettingsPage = () => {
             {familyOwner && <MenuItem icon={<Users className="w-5 h-5" />} label={t('family.title')} onClick={() => navigate('/family')} />}
             <MenuItem icon={<Pencil className="w-5 h-5" />} label={t('settings.editProfile')} onClick={() => setSection('edit')} />
             <MenuItem icon={<Bell className="w-5 h-5" />} label={t('settings.notifications')} onClick={() => setSection('notifications')} />
+            <div className="flex w-full items-center gap-3 px-4 py-3.5 text-foreground">
+              <Volume2 className="w-5 h-5" />
+              <span id="settings-sounds" className="flex-1 text-left text-sm font-display font-semibold">{t('settings.sounds')}</span>
+              <NotifToggle on={sounds} label="settings-sounds" onClick={() => { const next = !sounds; setSfxEnabled(next); setSounds(next); if (next) playSfx('claim'); }} />
+            </div>
             <MenuItem icon={<Share2 className="w-5 h-5" />} label={t('settings.shareProfile')} onClick={handleShare} />
             <MenuItem icon={<Languages className="w-5 h-5" />} label={t('language.title')} onClick={() => setSection('language')} />
             <MenuItem icon={<MessageCircle className="w-5 h-5" />} label={t('settings.discord')} onClick={async () => {
@@ -539,10 +546,11 @@ const MenuItem = ({ icon, label, onClick, destructive }: { icon: React.ReactNode
   </button>
 );
 
-const NotifToggle = ({ on, onClick }: { on: boolean; onClick: () => void }) => (
+const NotifToggle = ({ on, onClick, label }: { on: boolean; onClick: () => void; label?: string }) => (
   <button
     onClick={onClick}
     aria-pressed={on}
+    aria-labelledby={label}
     className={`relative w-10 h-5.5 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-muted-foreground/30'}`}
     style={{ width: '2.5rem', height: '1.375rem' }}
   >

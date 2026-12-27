@@ -2,12 +2,19 @@
  * Retour haptique léger (web app + apps natives Android via Vibration API).
  * iOS Safari n'expose pas navigator.vibrate : l'appel est simplement ignoré.
  */
+import { IS_NATIVE_APP } from '@/lib/platform';
 
 const canVibrate = () => typeof navigator !== 'undefined' && 'vibrate' in navigator;
 
-/** Tic bref — clic sur une carte, ouverture d'un détail. */
+/** Tic bref — clic sur une carte, ouverture d'un détail. iOS n'a pas de vibration web : l'app native passe par le moteur haptique. */
 export function hapticTap() {
   try {
+    if (IS_NATIVE_APP) {
+      void import('@capacitor/haptics')
+        .then(({ Haptics, ImpactStyle }) => Haptics.impact({ style: ImpactStyle.Light }))
+        .catch(() => {});
+      return;
+    }
     if (canVibrate()) navigator.vibrate(15);
   } catch {
     /* unsupported */

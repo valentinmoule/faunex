@@ -71,7 +71,8 @@
     "signOut": "Sign out",
     "deleteMyAccount": "Delete my account",
     "signedOut": "Signed out",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "sounds": "App sounds"
   },
   "challenges": {
     "tabRankings": "Rankings",
@@ -109,7 +110,15 @@
         "body": "You drop from the {{from}} League to the {{tier}} League. A few captures are enough to climb back!"
       }
     },
-    "trainingEyebrow": "Nature training"
+    "trainingEyebrow": "Nature training",
+    "streak": {
+      "label": "Streak",
+      "days": "{{count}} day",
+      "days_other": "{{count}} days",
+      "hintDone": "Done for today. See you tomorrow!",
+      "hintKeep": "Capture a species today to keep your streak.",
+      "hintStart": "Capture a species today to start your streak."
+    }
   },
   "header": {
     "level": "Lvl {{level}}",

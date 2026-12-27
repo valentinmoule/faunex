@@ -39,3 +39,9 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 - [x] Filtres, compteurs et actualisation ; motifs de rejet dédiés.
 - [x] Actions des fiches signalées regroupées, sans changement de traitement.
 - [x] Contrôler filtres, confirmations et affichage mobile/ordinateur.
+
+## Finition premium (mascotte et micro-interactions)
+- [x] Lot A : retour haptique natif sur les petits gestes, double-tap et cœur animé dans le fil, renard pendant l'identification, compteur XP animé.
+- [x] Lot B : passage de niveau lumineux avec le renard, renard dans les états vides, image fixe quand les animations sont réduites.
+- [x] Lot C : série de jours mise en avant dans les Défis, sons d'interface désactivables (activés par défaut).
+- [x] Contrôlé dans l'aperçu mobile (393 px) avec écritures simulées ; 20 tests ajoutés. Non contrôlé : vibrations et sons sur un vrai téléphone, app native.

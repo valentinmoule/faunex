@@ -22,6 +22,7 @@ import { CollectorEditionMark } from '@/components/social/CollectorEdition';
 import { WinnerHoloEffect } from '@/components/social/WinnerHoloEffect';
 import { useContestWinnerCaptures } from '@/hooks/usePhotoContest';
 import { hapticTap } from '@/lib/haptics';
+import { playSfx } from '@/lib/sfx';
 import { toast } from '@/hooks/use-toast';
 import { Trash2, Share2, Bookmark, MoreHorizontal } from 'lucide-react';
 import { OverflowMenuSheet, type OverflowMenuItem } from '@/components/OverflowMenu';
@@ -638,9 +639,12 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     return () => { cancelled = true; };
   }, [card, open, showComments]);
 
+  const [likePop, setLikePop] = useState(false);
   const handleLike = useCallback(async () => {
     if (!session?.user || !card) return;
     const wasLiked = liked;
+    hapticTap();
+    if (!wasLiked) { playSfx('like'); setLikePop(true); }
     setLiked(!wasLiked);
     setLikeCount(prev => prev + (wasLiked ? -1 : 1));
 
@@ -1142,7 +1146,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                   title={t('capture.detail.like')}
                   className="group h-10 w-8 rounded-none p-0 hover:bg-transparent [&_svg]:size-6"
                 >
-                  <Heart className={`w-6 h-6 transition-all ${liked ? 'fill-destructive text-destructive scale-110' : 'text-muted-foreground group-hover:text-destructive'}`} />
+                  <Heart onAnimationEnd={() => setLikePop(false)} className={`w-6 h-6 transition-all ${liked ? 'fill-destructive text-destructive scale-110' : 'text-muted-foreground group-hover:text-destructive'} ${liked && likePop ? 'heart-pop' : ''}`} />
                 </Button>
                   {likeCount > 0 && (
                     <Button variant="ghost" onClick={() => { hapticTap(); setLikesOpen(true); }} aria-label={t('capture.detail.viewLikes', { count: likeCount })} className={`h-10 rounded-none px-1 text-sm font-display font-semibold hover:bg-transparent ${liked ? 'text-destructive' : 'text-muted-foreground'}`}>{likeCount}</Button>

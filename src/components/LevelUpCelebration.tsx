@@ -1,21 +1,91 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Trophy, Star } from 'lucide-react';
+import { useState, useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { waitForShelveIdle } from '@/lib/shelveAnimation';
+import { hapticDiscovery } from '@/lib/haptics';
+import { playSfx } from '@/lib/sfx';
+import MascotScene from '@/components/MascotScene';
+import { foxJump } from '@/assets/mascot';
+
+const CONFETTI = ['--amber', '--primary', '--forest-light', '--amber-light', '--learning-rust'];
+
+/** Écran lumineux du passage de niveau : le renard saute, la médaille du niveau se pose, puis le message. */
+export const LevelUpScreen = ({ level, reward, leaving, onClose }: { level: number; reward: string; leaving: boolean; onClose: () => void }) => {
+  const { t } = useTranslation();
+  // Tirage figé : les confettis ne changent pas de place quand l'écran se redessine.
+  const pieces = useMemo(() => Array.from({ length: 34 }, (_, i) => ({
+    id: i, left: Math.random() * 100, delay: 0.25 + Math.random() * 0.9, duration: 2.2 + Math.random() * 1.6,
+    drift: (Math.random() - 0.5) * 130, spin: 320 + Math.random() * 520, size: 6 + Math.random() * 7,
+    color: CONFETTI[i % CONFETTI.length], round: i % 3 === 0,
+  })), []);
+  return (
+    <div className={`levelup-screen ${leaving ? 'is-leaving' : ''}`} onClick={onClose}>
+      <div aria-hidden className="levelup-glow" />
+      <div aria-hidden className="levelup-rays" />
+      <div aria-hidden className="levelup-confetti">
+        {pieces.map((p) => (
+          <span key={p.id} className="confetti-piece" style={{
+            left: `${p.left}%`, width: p.size, height: p.round ? p.size : p.size * 0.45,
+            background: `hsl(var(${p.color}))`, borderRadius: p.round ? '50%' : '2px',
+            '--confetti-delay': `${p.delay}s`, '--confetti-duration': `${p.duration}s`,
+            '--confetti-drift': `${p.drift}px`, '--confetti-spin': `${p.spin}deg`,
+          } as CSSProperties} />
+        ))}
+      </div>
+      <div className="levelup-content" role="status" aria-live="polite">
+        <MascotScene src={foxJump} className="fox-fur levelup-fox" />
+        <div className="levelup-medal font-display" data-long={level > 99} aria-label={t('profile.levelUp.level', { level })}>
+          <span aria-hidden>{level}</span>
+        </div>
+        <h2 className="levelup-rise mt-5 font-display text-[1.75rem] font-black leading-tight text-foreground" style={{ '--d': '.62s' } as CSSProperties}>
+          {t('profile.levelUp.title')}
+        </h2>
+        <p className="levelup-rise mt-2 max-w-[280px] text-[0.95rem] leading-snug text-muted-foreground" style={{ '--d': '.74s' } as CSSProperties}>
+          {reward}
+        </p>
+        <button type="button" onClick={onClose} className="levelup-rise game-button mt-7 h-12 w-full max-w-[260px] font-display text-[0.95rem]" style={{ '--d': '.95s' } as CSSProperties}>
+          {t('challenges.continue')}
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const LevelUpCelebration = () => {
   const { t } = useTranslation();
   const { session } = useAuth();
   const [visible, setVisible] = useState(false);
   const [newLevel, setNewLevel] = useState(0);
-  const [phase, setPhase] = useState<'burst' | 'show' | 'out'>('burst');
+  const [leaving, setLeaving] = useState(false);
+  const timers = useRef<number[]>([]);
+  const clearTimers = () => { timers.current.forEach(window.clearTimeout); timers.current = []; };
 
-  const triggerHaptic = useCallback(() => {
-    try {
-      if (navigator.vibrate) navigator.vibrate([100, 50, 200, 50, 100]);
-    } catch {}
+  const dismiss = () => {
+    clearTimers();
+    setLeaving(true);
+    timers.current.push(window.setTimeout(() => setVisible(false), 360));
+  };
+  const show = (level: number) => {
+    clearTimers();
+    setNewLevel(level);
+    setLeaving(false);
+    setVisible(true);
+    hapticDiscovery();
+    playSfx('levelUp');
+    // Les écrans d'information se referment seuls ; « Continuer » ou un appui les ferme plus tôt.
+    timers.current.push(window.setTimeout(dismiss, 6500));
+  };
+  const showRef = useRef(show);
+  showRef.current = show;
+  useEffect(() => clearTimers, []);
+
+  // Aperçu en développement uniquement, pour contrôler l'écran sans gagner de niveau.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const preview = (e: Event) => showRef.current((e as CustomEvent<number>).detail || 12);
+    window.addEventListener('faunex:preview-level-up', preview);
+    return () => window.removeEventListener('faunex:preview-level-up', preview);
   }, []);
 
   useEffect(() => {
@@ -42,18 +112,7 @@ const LevelUpCelebration = () => {
           if (updatedLevel > storedLevel) {
             sessionStorage.setItem(key, String(updatedLevel));
             // Attendre la fin du rangement de la carte dans le bestiaire.
-            void waitForShelveIdle().then(() => {
-              setNewLevel(updatedLevel);
-              setPhase('burst');
-              setVisible(true);
-              triggerHaptic();
-
-              // Phase transitions
-              setTimeout(() => setPhase('show'), 800);
-              // Auto-dismiss after 5s
-              setTimeout(() => setPhase('out'), 5000);
-              setTimeout(() => setVisible(false), 5600);
-            });
+            void waitForShelveIdle().then(() => showRef.current(updatedLevel));
           } else {
             sessionStorage.setItem(key, String(updatedLevel));
           }
@@ -74,95 +133,17 @@ const LevelUpCelebration = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [session, triggerHaptic]);
-
-  const dismiss = () => {
-    setPhase('out');
-    setTimeout(() => setVisible(false), 500);
-  };
+  }, [session]);
 
   if (!visible) return null;
 
-  // XP rewards per level
-  const getLevelReward = (lvl: number): string => {
-    if (lvl === 1) return t('profile.levelUp.reward1');
-    if (lvl <= 3) return t('profile.levelUp.reward3');
-    if (lvl <= 5) return t('profile.levelUp.reward5');
-    if (lvl <= 10) return t('profile.levelUp.reward10');
-    return t('profile.levelUp.rewardMax');
-  };
+  const reward = newLevel === 1 ? t('profile.levelUp.reward1')
+    : newLevel <= 3 ? t('profile.levelUp.reward3')
+    : newLevel <= 5 ? t('profile.levelUp.reward5')
+    : newLevel <= 10 ? t('profile.levelUp.reward10')
+    : t('profile.levelUp.rewardMax');
 
-  return (
-    <div
-      className={`fixed inset-0 z-[110] flex items-center justify-center transition-all duration-500
-        ${phase === 'out' ? 'opacity-0 scale-110 pointer-events-none' : 'opacity-100 scale-100'}`}
-    >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-foreground/90 backdrop-blur-md" onClick={dismiss} />
-
-      {/* Particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {Array.from({ length: 20 }).map((_, i) => (
-          <div
-            key={i}
-            className="levelup-particle absolute"
-            style={{
-              left: `${10 + Math.random() * 80}%`,
-              top: `${10 + Math.random() * 80}%`,
-              animationDelay: `${Math.random() * 0.8}s`,
-              animationDuration: `${1.5 + Math.random() * 1.5}s`,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Content */}
-      <div className={`relative z-10 flex flex-col items-center gap-5 px-8 transition-all duration-700
-        ${phase === 'burst' ? 'scale-50 opacity-0' : 'scale-100 opacity-100'}`}
-      >
-
-        {/* Stars ring */}
-        <div className="relative">
-          <div className="levelup-ring w-32 h-32 rounded-full border-4 border-amber flex items-center justify-center bg-amber/10">
-            <div className="levelup-badge w-24 h-24 rounded-full bg-gradient-to-br from-amber to-amber-dark flex items-center justify-center shadow-glow-amber">
-              <span className="text-5xl font-display font-bold text-foreground">{newLevel}</span>
-            </div>
-          </div>
-          {/* Orbiting stars */}
-          {[0, 1, 2, 3].map((i) => (
-            <Star
-              key={i}
-              className="absolute w-4 h-4 text-amber fill-amber levelup-star"
-              style={{
-                top: `${50 + 45 * Math.sin((i * Math.PI) / 2)}%`,
-                left: `${50 + 45 * Math.cos((i * Math.PI) / 2)}%`,
-                transform: 'translate(-50%, -50%)',
-                animationDelay: `${i * 0.15}s`,
-              }}
-            />
-          ))}
-        </div>
-
-        {/* Title */}
-        <div className="text-center">
-          <p className="text-amber text-sm font-display font-bold uppercase tracking-widest mb-1">
-            {t('profile.levelUp.title')}
-          </p>
-          <h2 className="text-3xl font-display font-bold text-primary-foreground">
-            {t('profile.levelUp.level', { level: newLevel })}
-          </h2>
-        </div>
-
-        {/* Reward */}
-        <div className="flex items-center gap-2.5 bg-primary-foreground/10 rounded-2xl px-5 py-3 max-w-[280px]">
-          <Trophy className="w-5 h-5 text-amber shrink-0" />
-          <p className="text-sm text-primary-foreground/80 font-display leading-snug">
-            {getLevelReward(newLevel)}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
+  return <LevelUpScreen level={newLevel} reward={reward} leaving={leaving} onClose={dismiss} />;
 };
 
 export default LevelUpCelebration;

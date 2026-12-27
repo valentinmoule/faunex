@@ -88,7 +88,9 @@
       "chest": "Weekly chest",
       "chestGoal": "Claim every quest to open the chest: +{{xp}} XP",
       "chestReady": "The chest is ready: +{{xp}} XP awaits!",
-      "openChest": "Open the chest · +{{xp}} XP"
+      "openChest": "Open the chest · +{{xp}} XP",
+      "allDoneTitle": "All rewards collected!",
+      "allDoneHint": "New quests are on their way."
     },
     "badges": {
       "title": "Badges",

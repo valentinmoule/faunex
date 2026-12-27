@@ -22,6 +22,9 @@ import { XP_CHANGED } from '@/lib/xpEvents';
 import { ContentSkeleton } from '@/components/NavigationSkeleton';
 import { pendingRewardsKey } from '@/hooks/usePendingQuestRewards';
 import { hapticSuccess } from '@/lib/haptics';
+import { playSfx } from '@/lib/sfx';
+import MascotScene from '@/components/MascotScene';
+import { foxJump } from '@/assets/mascot';
 
 interface Quest {
   id: string;
@@ -98,6 +101,7 @@ const QuestsInline = () => {
         queryClient.invalidateQueries({ queryKey: pendingRewardsKey(session?.user?.id) });
         notifyXpChanged();
         hapticSuccess();
+        playSfx('claim');
         setBurstXp(quest?.xp_reward ?? 0);
         window.setTimeout(() => setBurstXp(null), 1900);
       }
@@ -160,7 +164,15 @@ const QuestsInline = () => {
       ) : questQuery.isError && !questQuery.data ? (
         <div className="py-8 text-center"><Button variant="ghost" onClick={() => { void questQuery.refetch(); }}>{t('social.common.genericError')}</Button></div>
       ) : sorted.length === 0 ? (
-        <div className="text-center py-8 text-xs text-muted-foreground">{t('profile.quests.emptyShort')}</div>
+quests.length > 0 ? (
+          <div className="flex flex-col items-center py-4 text-center">
+            <MascotScene src={foxJump} className="fox-fur empty-state-fox h-28 w-28" />
+            <p className="mt-1 font-display text-[15px] font-black text-foreground">{t('profile.quests.allDoneTitle')}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t('profile.quests.allDoneHint')}</p>
+          </div>
+        ) : (
+          <div className="text-center py-8 text-xs text-muted-foreground">{t('profile.quests.emptyShort')}</div>
+        )
       ) : (
         <div className="space-y-3">
           {sorted.map((quest, index) => {

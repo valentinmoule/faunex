@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trophy } from 'lucide-react';
+import { hapticSuccess } from '@/lib/haptics';
+import { playSfx } from '@/lib/sfx';
 
 interface ConfettiPiece {
   id: number;
@@ -63,7 +65,8 @@ const RewardCelebration = ({ title, xp, onClose }: RewardCelebrationProps) => {
   const sparks = useMemo(() => Array.from({ length: 14 }, (_, i) => ({ id: i, x: (i / 13 - 0.5) * 220, d: 0.3 + (i % 5) * 0.12 })), []);
 
   useEffect(() => {
-    if (navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 120]);
+    hapticSuccess();
+    playSfx('claim');
   }, []);
 
   return (

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { hapticTap } from '@/lib/haptics';
 import { SwirlAvatarsBackdrop } from '@/components/SwirlAvatarsBackdrop';
 import { Button } from '@/components/ui/button';
+import MascotScene from '@/components/MascotScene';
+import { foxBinoculars } from '@/assets/mascot';
 
 interface ExplorersEmptyStateProps {
   onSearch: () => void;
@@ -16,6 +18,7 @@ export const ExplorersEmptyState = ({ onSearch }: ExplorersEmptyStateProps) => {
     <div className="relative flex flex-col items-center justify-center min-h-[70svh] px-4 text-center">
       <SwirlAvatarsBackdrop />
       <div className="relative z-10 w-full max-w-sm px-2 py-4">
+        <MascotScene src={foxBinoculars} className="fox-fur empty-state-fox mx-auto mb-3 h-36 w-36" />
         <h2 className="text-[1.6rem] font-display font-bold text-foreground leading-tight tracking-tight">
           {t('social.explorers.emptyFeed.title')}
         </h2>

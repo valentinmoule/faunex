@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { hapticTap } from '@/lib/haptics';
 import { SwirlCardsBackdrop } from '@/components/SwirlCardsBackdrop';
 import { Button } from '@/components/ui/button';
+import MascotScene from '@/components/MascotScene';
+import { foxPhoto } from '@/assets/mascot';
 
 interface EmptyCaptureStateProps {
   userName?: string;
@@ -60,6 +62,7 @@ export const EmptyCaptureState = ({ userName, onCapture, header }: EmptyCaptureS
       <SwirlCardsBackdrop />
       {header && <div className="absolute inset-x-0 top-0 z-20 text-left">{header}</div>}
       <div className="relative z-10 w-full max-w-sm px-2 py-4">
+        <MascotScene src={foxPhoto} className="fox-fur empty-state-fox mx-auto mb-3 h-36 w-36" />
         <div className="space-y-2.5 mb-8 min-h-[6.5rem]" aria-live="polite" aria-atomic="false">
           <p className="text-[1.6rem] font-display font-bold text-foreground leading-tight tracking-tight">
             {visible[0]}

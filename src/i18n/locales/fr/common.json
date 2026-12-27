@@ -71,7 +71,8 @@
     "signOut": "Se déconnecter",
     "deleteMyAccount": "Supprimer mon compte",
     "signedOut": "Déconnecté",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "sounds": "Sons de l'app"
   },
   "challenges": {
     "tabRankings": "Classements",
@@ -109,7 +110,15 @@
         "body": "Tu redescends de la Ligue {{from}} à la Ligue {{tier}}. Quelques captures suffisent pour remonter !"
       }
     },
-    "trainingEyebrow": "Entraînement nature"
+    "trainingEyebrow": "Entraînement nature",
+    "streak": {
+      "label": "Série",
+      "days": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "hintDone": "C'est validé pour aujourd'hui. À demain !",
+      "hintKeep": "Capture une espèce aujourd'hui pour garder ta série.",
+      "hintStart": "Capture une espèce aujourd'hui pour lancer ta série."
+    }
   },
   "header": {
     "level": "Niv. {{level}}",

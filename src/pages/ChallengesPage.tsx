@@ -15,6 +15,8 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { learningStatus, learningText } from '@/lib/learning';
 import { usePendingQuestRewards } from '@/hooks/usePendingQuestRewards';
 import { foxBinoculars as foxThink } from '@/assets/mascot';
+import MascotScene from '@/components/MascotScene';
+import StreakCard from '@/components/StreakCard';
 import { useUnreadNotifications } from '@/hooks/useHeaderData';
 import { challengesViewParams, parseChallengesView, type ChallengesTab, type LeaderboardBoard } from '@/lib/leaderboardBoard';
 
@@ -95,6 +97,8 @@ export default function ChallengesPage() {
       <div className="mx-auto max-w-lg px-4 pt-1 space-y-4">
         <h1 className="sr-only">{t('nav.challenges')}</h1>
 
+        <StreakCard userId={session?.user?.id} />
+
         <QuestsInline />
 
         <button
@@ -122,7 +126,7 @@ export default function ChallengesPage() {
               )}
             </div>
             <div className="flex w-14 shrink-0 flex-col items-center gap-1">
-              <img src={foxThink} alt="" width={56} height={56} className="fox-fur h-14 w-14 object-contain" />
+              <MascotScene src={foxThink} className="fox-fur h-14 w-14" />
               <span className="text-[10px] font-display font-black text-amber">+5 XP</span>
             </div>
           </div>

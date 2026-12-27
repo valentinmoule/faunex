@@ -1,4 +1,5 @@
-import { hapticSuccess } from '@/lib/haptics';
+import { hapticSuccess, hapticTap } from '@/lib/haptics';
+import { playSfx } from '@/lib/sfx';
 import { notifyXpChanged } from '@/lib/xpEvents';
 /**
  * Écran de récompense d'un badge : illustration en grand, nom, description,
@@ -70,7 +71,7 @@ const BadgeRewardSheet = ({ entry, onClose, onClaimed }: Props) => {
   }, []);
 
   useEffect(() => {
-    if (navigator.vibrate) navigator.vibrate(10);
+    hapticTap();
   }, []);
 
   const claim = async () => {
@@ -89,6 +90,7 @@ const BadgeRewardSheet = ({ entry, onClose, onClaimed }: Props) => {
     setClaimed(true);
     notifyXpChanged();
     hapticSuccess();
+    playSfx('badge');
     onClaimed(entry);
     window.setTimeout(onClose, reduced ? 200 : 1200);
   };

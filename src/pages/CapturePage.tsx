@@ -20,6 +20,7 @@ import { useCaptureSave } from '@/hooks/useCaptureSave';
 import { useCaptureReveal } from '@/hooks/useCaptureReveal';
 import RevealStage from '@/components/capture/RevealStage';
 import IdentificationProgress from '@/components/capture/IdentificationProgress';
+import { foxBinoculars } from '@/assets/mascot';
 import CropPhotoDialog from '@/components/capture/CropPhotoDialog';
 import { Crop as CropIcon } from 'lucide-react';
 import ManualSpeciesSuggestions from '@/components/capture/ManualSpeciesSuggestions';
@@ -53,6 +54,11 @@ const ResultInfoRow = ({ icon, label, value }: { icon: ReactNode; label: string;
 
 const CapturePage = () => {
   const { t, i18n } = useTranslation();
+  // Le renard de l'attente est prêt avant la première photo, pour apparaître sans délai.
+  useEffect(() => {
+    const id = window.setTimeout(() => { new Image().src = foxBinoculars; }, 1200);
+    return () => window.clearTimeout(id);
+  }, []);
   const { speciesName } = useSpeciesName();
   const { session } = useAuth();
   const navigate = useNavigate();
