@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { useHeaderProfile } from '@/hooks/useHeaderData';
 import { useAuth } from '@/contexts/AuthContext';
 import { ProfileButton } from '@/components/ProfileDrawer';
+import { formatHeaderXp, headerXpTotals } from '@/lib/headerXp';
 
 /** Avatar entouré de l'anneau de progression XP, badge de niveau incrusté, XP à côté. */
 export default function HeaderLevelPill() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { session } = useAuth();
   const uid = session?.user?.id;
   const { data } = useHeaderProfile(uid);
@@ -14,6 +15,8 @@ export default function HeaderLevelPill() {
   const xp = data.xp ?? 0;
   const next = Math.max(1, data.xp_to_next ?? 1);
   const pct = Math.min(1, xp / next);
+  const totals = headerXpTotals(level, xp, next);
+  const locale = i18n.resolvedLanguage || i18n.language;
   const r = 22;
   const c = 2 * Math.PI * r;
   return (
@@ -27,9 +30,9 @@ export default function HeaderLevelPill() {
         <div className="absolute inset-0 flex items-center justify-center"><ProfileButton /></div>
         <span aria-hidden className="pointer-events-none absolute -bottom-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-background bg-primary px-1 text-[10px] font-display font-extrabold leading-none text-primary-foreground">{level}</span>
       </div>
-      <div className="leading-tight" aria-label={t('header.levelAria', { level, xp, next })}>
+      <div className="leading-tight" aria-label={t('header.levelAria', { level, xp: totals.total, next: totals.target })}>
         <p className="text-[11px] font-display font-bold uppercase tracking-wide text-muted-foreground">{t('header.level', { level })}</p>
-        <p className="text-[12px] font-display font-extrabold tabular-nums text-foreground">{xp}<span className="text-muted-foreground font-bold">/{next} XP</span></p>
+        <p className="whitespace-nowrap text-[12px] font-display font-extrabold tabular-nums text-foreground">{formatHeaderXp(totals.total, locale)}<span className="text-muted-foreground font-bold"> / {formatHeaderXp(totals.target, locale)} XP</span></p>
       </div>
     </div>
   );
