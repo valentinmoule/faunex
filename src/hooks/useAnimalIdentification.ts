@@ -341,27 +341,10 @@ export const useAnimalIdentification = () => {
       };
 
       const run = async (): Promise<IdentifyOutcome> => {
-        // 2) Sonde par empreinte : on demande d'abord au serveur s'il connaît
-        //    déjà cette photo. Aucun téléversement, aucun quota, aucun appel IA.
-        setStage('analyzing');
-        try {
-          const probe = await withTimeout(
-            supabase.functions.invoke('identify-animal', {
-              body: { imageHash, imageBase64: compressedUrl, probe: true },
-            }),
-            8_000,
-          );
-          const probeData = probe?.data as any;
-          if (!probe?.error && probeData && probeData.reason !== 'cache_miss') {
-            return interpret(probeData);
-          }
-        } catch (err) {
-          console.warn('identify probe skipped', err);
-        }
-
-        // Identifiant stable côté serveur pour le verrou anti-doublon et le
-        // suivi de quota. Une analyse déjà partie n'est jamais dupliquée côté
-        // client : le service renvoie lui-même les erreurs temporaires utiles.
+        // Un seul envoi de la photo : le serveur vérifie déjà son cache avant
+        // de décompter le quota ou d'appeler l'IA, et délivre directement la
+        // preuve d'analyse en cas de cache hit. La sonde `probe` n'est plus
+        // utilisée qu'en reprise après une coupure réseau.
         const requestId = crypto.randomUUID();
         setStage('analyzing');
         let lastError: unknown = null;

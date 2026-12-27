@@ -1305,91 +1305,112 @@ serve(async (req) => {
         console.error("species profile reuse failed", e);
       }
 
-      // 2) Génération unique (texte seul, pas d'image → coût minimal).
-      // Sautée si le budget de la phase IA est presque consommé : mieux vaut
-      // une fiche vide qu'une requête coupée par la plateforme.
-      if (budgetLeft() < 20_000) return;
-      try {
-        const r = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          signal: AbortSignal.timeout(Math.max(8_000, Math.min(30_000, budgetLeft()))),
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: TEXT_MODEL,
-            temperature: 0.2,
-            reasoning_effort: "low",
-            max_tokens: 700,
-            messages: [
-              {
-                role: "system",
-                content:
-                  "Naturaliste francophone. Rédige une fiche d'encyclopédie GÉNÉRIQUE de l'espèce demandée : elle sera lue par tous les explorateurs, indépendamment de toute photo. Interdiction absolue de décrire une image ou un individu précis : jamais \"sur la photo\", \"on voit\", \"l'image\", \"ce spécimen\", \"ici\", \"au premier plan\", \"photographié\", ni de posture, décor ou arrière-plan. Décris l'espèce en général (morphologie typique, dimorphisme, comportement) au présent, de façon factuelle et vérifiée, sans invention. Réponds uniquement via l'appel de fonction species_profile.",
-
-              },
-              {
-                role: "user",
-                content: `Espèce : ${name}${animalData.scientific_name ? ` (${animalData.scientific_name})` : ""}. Catégorie : ${animalData.category || "inconnue"}.`,
-              },
-            ],
-            tools: [
-              {
-                type: "function",
-                function: {
-                  name: "species_profile",
-                  description: "Fiche d'espèce",
-                  parameters: {
-                    type: "object",
-                    properties: {
-                      description: { type: "string", description: "2-3 phrases GÉNÉRIQUES sur l'espèce (physique distinctif typique, comportement). Aucune référence à une photo ou à un individu observé." },
-                      habitat: { type: "string", description: "Habitat et répartition." },
-                      diet: { type: "string", description: "Régime alimentaire." },
-                      conservation: { type: "string", description: "Statut UICN : LC, NT, VU, EN, CR ou 'Domestique'." },
-                      fun_fact: { type: "string", description: "Fait surprenant et vérifié." },
+      // 2) Génération unique en arrière-plan (texte seul, pas d'image) :
+      // ne bloque plus la révélation de la carte ; la fiche est enregistrée
+      // dans species_profiles et rattachée aux captures encore sans texte.
+      const scientific = animalData.scientific_name || null;
+      const category = animalData.category || "inconnue";
+      const generateInBackground = async () => {
+        try {
+          const r = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+            signal: AbortSignal.timeout(25_000),
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${LOVABLE_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              model: TEXT_MODEL,
+              temperature: 0.2,
+              reasoning_effort: "low",
+              max_tokens: 700,
+              messages: [
+                {
+                  role: "system",
+                  content:
+                    "Naturaliste francophone. Rédige une fiche d'encyclopédie GÉNÉRIQUE de l'espèce demandée : elle sera lue par tous les explorateurs, indépendamment de toute photo. Interdiction absolue de décrire une image ou un individu précis : jamais \"sur la photo\", \"on voit\", \"l'image\", \"ce spécimen\", \"ici\", \"au premier plan\", \"photographié\", ni de posture, décor ou arrière-plan. Décris l'espèce en général (morphologie typique, dimorphisme, comportement) au présent, de façon factuelle et vérifiée, sans invention. Réponds uniquement via l'appel de fonction species_profile.",
+                },
+                {
+                  role: "user",
+                  content: `Espèce : ${name}${scientific ? ` (${scientific})` : ""}. Catégorie : ${category}.`,
+                },
+              ],
+              tools: [
+                {
+                  type: "function",
+                  function: {
+                    name: "species_profile",
+                    description: "Fiche d'espèce",
+                    parameters: {
+                      type: "object",
+                      properties: {
+                        description: { type: "string", description: "2-3 phrases GÉNÉRIQUES sur l'espèce (physique distinctif typique, comportement). Aucune référence à une photo ou à un individu observé." },
+                        habitat: { type: "string", description: "Habitat et répartition." },
+                        diet: { type: "string", description: "Régime alimentaire." },
+                        conservation: { type: "string", description: "Statut UICN : LC, NT, VU, EN, CR ou 'Domestique'." },
+                        fun_fact: { type: "string", description: "Fait surprenant et vérifié." },
+                      },
+                      required: ["description", "habitat", "diet", "conservation", "fun_fact"],
+                      additionalProperties: false,
                     },
-                    required: ["description", "habitat", "diet", "conservation", "fun_fact"],
-                    additionalProperties: false,
                   },
                 },
-              },
-            ],
-            tool_choice: { type: "function", function: { name: "species_profile" } },
-          }),
-        });
-        if (!r.ok) {
-          console.error("species profile generation failed", r.status);
-          return;
+              ],
+              tool_choice: { type: "function", function: { name: "species_profile" } },
+            }),
+          });
+          if (!r.ok) {
+            console.error("species profile generation failed", r.status);
+            return;
+          }
+          const d = await r.json();
+          const args = d.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
+          const profile = args ? JSON.parse(args) : null;
+          if (!profile?.description) return;
+          // Garde-fou : l'IA décrit parfois une espèce voisine (ex. « mouette
+          // pygmée » pour une Mouette de Ross). Si le texte cite le nom d'une
+          // autre espèce du Bestiaire, on le jette plutôt que de le propager.
+          if (await mentionsOtherSpecies(String(profile.description))) return;
+
+          // Mise en cache pour toutes les identifications suivantes de l'espèce.
+          await admin.rpc("upsert_species_profile", {
+            p_name: name,
+            p_scientific: scientific,
+            p_description: profile.description,
+            p_habitat: profile.habitat,
+            p_diet: profile.diet,
+            p_conservation: profile.conservation,
+            p_fun_fact: profile.fun_fact,
+          });
+
+          // Si la capture a déjà été rangée pendant la rédaction, on la complète.
+          const backfill = admin
+            .from("captures")
+            .update({
+              description: profile.description,
+              habitat: profile.habitat,
+              diet: profile.diet,
+              conservation: profile.conservation,
+              fun_fact: profile.fun_fact,
+            })
+            .eq("animal_name", name)
+            .eq("status", "approved")
+            .is("description", null);
+          const { error: backfillError } = await (scientific
+            ? backfill.eq("scientific_name", scientific)
+            : backfill);
+          if (backfillError) console.error("species profile backfill failed", backfillError);
+        } catch (e) {
+          console.error("species profile generation error", e);
         }
-        const d = await r.json();
-        const args = d.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
-        const profile = args ? JSON.parse(args) : null;
-        if (!profile?.description) return;
-        // Garde-fou : l'IA décrit parfois une espèce voisine (ex. « mouette
-        // pygmée » pour une Mouette de Ross). Si le texte cite le nom d'une
-        // autre espèce du Bestiaire, on le jette plutôt que de le propager.
-        if (await mentionsOtherSpecies(String(profile.description))) return;
+      };
 
-        animalData.description = profile.description;
-        animalData.habitat = profile.habitat;
-        animalData.diet = profile.diet;
-        animalData.conservation = profile.conservation;
-        animalData.fun_fact = profile.fun_fact;
-        animalData.profile_source = "generated";
-
-        // Mise en cache pour toutes les identifications suivantes de l'espèce.
-        await admin.rpc("upsert_species_profile", {
-          p_name: name,
-          p_scientific: animalData.scientific_name || null,
-          p_description: profile.description,
-          p_habitat: profile.habitat,
-          p_diet: profile.diet,
-          p_conservation: profile.conservation,
-          p_fun_fact: profile.fun_fact,
-        });
-      } catch (e) {
-        console.error("species profile generation error", e);
+      const edgeRuntime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      const task = generateInBackground();
+      if (edgeRuntime?.waitUntil) {
+        edgeRuntime.waitUntil(task);
+      } else {
+        void task;
       }
     };
 
