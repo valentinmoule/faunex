@@ -51,7 +51,7 @@ const QuestsInline = () => {
   const today = new Date().toLocaleDateString('sv-SE');
   const questsKey = ['inline-quests', uid, startOfWeekISO(), today, isPremium] as const;
   const questQuery = useQuery({
-    queryKey: questsKey, enabled: !!uid && !premiumLoading, staleTime: 5 * 60_000, refetchOnWindowFocus: true,
+    queryKey: questsKey, enabled: !!uid && !premiumLoading, staleTime: 5 * 60_000, refetchOnMount: 'always', refetchOnWindowFocus: true,
     queryFn: async () => {
       if (!uid) return [];
       const ensured = await supabase.rpc('ensure_weekly_quests');
@@ -80,7 +80,7 @@ const QuestsInline = () => {
     const channel = supabase
       .channel(`daily-quests-inline-${Math.random().toString(36).slice(2)}`)
       .on('postgres_changes', {
-        event: '*', schema: 'public', table: 'weekly_quests',
+        event: '*', schema: 'public', table: 'daily_quests',
         filter: `user_id=eq.${uid}`,
       }, refresh)
       .subscribe();

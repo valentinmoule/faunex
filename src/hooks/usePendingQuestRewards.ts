@@ -15,6 +15,7 @@ export function usePendingQuestRewards() {
     queryKey: pendingRewardsKey(uid),
     enabled: !!uid,
     staleTime: 30_000,
+    refetchOnMount: 'always',
     queryFn: async () => {
       const { count } = await supabase
         .from('weekly_quests').select('id', { count: 'exact', head: true })
@@ -27,7 +28,7 @@ export function usePendingQuestRewards() {
     if (!uid) return;
     const channel = supabase
       .channel(`pending-rewards-${Math.random().toString(36).slice(2)}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'weekly_quests', filter: `user_id=eq.${uid}` },
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_quests', filter: `user_id=eq.${uid}` },
         () => qc.invalidateQueries({ queryKey: pendingRewardsKey(uid) }))
       .subscribe();
     return () => { supabase.removeChannel(channel); };
