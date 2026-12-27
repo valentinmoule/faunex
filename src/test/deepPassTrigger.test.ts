@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { needsDeepPass, isVagueTaxon } from '../../supabase/functions/_shared/visual-identification-policy';
+import { needsDeepPass, isVagueTaxon, deepPassFollows } from '../../supabase/functions/_shared/visual-identification-policy';
 
 describe('seconde analyse forte', () => {
   it('se lance sous 70 de confiance, quel que soit l’animal', () => {
@@ -14,5 +14,21 @@ describe('seconde analyse forte', () => {
   });
   it('se lance sur une araignée sous 80', () => {
     expect(needsDeepPass({ animal_name: 'Araignée domestique tropicale', scientific_name: 'Heteropoda venatoria', confidence: 75 })).toBe(true);
+  });
+});
+
+describe('recadrage envoyé directement au modèle fort', () => {
+  const real = { is_real_photo: true };
+  it('quand la réponse rapide appelle déjà la seconde analyse', () => {
+    expect(deepPassFollows({ ...real, animal_name: 'Araignée sauteuse', scientific_name: 'Salticidae', confidence: 60 }, false)).toBe(true);
+  });
+  it('pas quand la réponse rapide est une espèce précise et probable : passe économique conservée', () => {
+    expect(deepPassFollows({ ...real, animal_name: 'Renard roux', scientific_name: 'Vulpes vulpes', confidence: 75 }, false)).toBe(false);
+  });
+  it('pas pour une fiche domestique générique cohérente, dont la seconde analyse est sautée', () => {
+    expect(deepPassFollows({ ...real, animal_name: 'Chien domestique', scientific_name: 'Canis familiaris', confidence: 60 }, false)).toBe(false);
+  });
+  it('pas pour le compte de démonstration, qui n’a pas de seconde analyse', () => {
+    expect(deepPassFollows({ ...real, animal_name: 'Araignée sauteuse', scientific_name: 'Salticidae', confidence: 60 }, true)).toBe(false);
   });
 });

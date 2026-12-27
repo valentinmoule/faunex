@@ -22,3 +22,7 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 - [x] Bestiaire : 212 doublons fusionnés, 92 noms scientifiques corrigés, 16 fiches de groupe vides retirées (photos et XP conservés).
 - [x] Bestiaire : 8 photos de fiches sans espèce réelle renvoyées en vérification (note pour la modération), fiches retirées.
 - [ ] Bestiaire : revue photo par photo des fiches de genre/famille restantes (≈1 100 fiches).
+
+- [x] Identification : audit vitesse (recherche de fiche indexée, journal non bloquant, appel IA en moins sur les petits sujets) ; ~8 s → ~4 s côté serveur mesuré en production.
+- [x] Identification : banc d'essai précision sur 275 photos vérifiées ; seuils de la passe profonde conservés, faute de gain démontré.
+

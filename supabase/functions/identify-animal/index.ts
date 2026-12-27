@@ -5,7 +5,7 @@ import { identificationAttemptTimeoutMs } from "./attemptPolicy.ts";
 import { generateChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.15";
 import { imageBytes, imageDigest, issueAiProof } from '../_shared/economyProof.ts';
 import { CatalogueLookupError, matchCatalogueSpecies, matchCatalogueWithIdentityRecheck } from '../_shared/species-matching.ts';
-import { MORPHOLOGY_RULE, isGenericDomesticChicken, breedFallbackName, fallbackScientific, isConfidentGenericDomestic, isBeeGroupLabel, needsDeepPass, isVagueTaxon } from '../_shared/visual-identification-policy.ts';
+import { MORPHOLOGY_RULE, isGenericDomesticChicken, breedFallbackName, fallbackScientific, isConfidentGenericDomestic, isBeeGroupLabel, needsDeepPass, deepPassFollows, isVagueTaxon } from '../_shared/visual-identification-policy.ts';
 import { COLLECTIBLE_VARIANT_RULE } from '../_shared/collectible-variants.ts';
 import { cropToSubject, shouldZoomOnSubject, zoomIsBetter } from '../_shared/subject-crop.ts';
 import { isReclassificationGroupLabel, RECLASSIFICATION_SPECIES_RULE } from '../_shared/generic-capture-groups.ts';
@@ -292,6 +292,14 @@ serve(async (req) => {
   let demoAccount = false;
   let quotaRequestId: string | null = null;
   let quotaConsumed = false;
+  /** Durée de chaque étape (ms) : les optimisations suivent des mesures réelles. */
+  const timings: Record<string, number> = {};
+  let lapAt = Date.now();
+  const lap = (step: string) => {
+    const now = Date.now();
+    timings[step] = (timings[step] ?? 0) + now - lapAt;
+    lapAt = now;
+  };
   const jsonResponse = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), {
       status,
@@ -318,6 +326,7 @@ serve(async (req) => {
     const { data: authenticated, error: authError } = await authClient.auth.getUser(authToken);
     if (authError || !authenticated.user) return jsonResponse({ error: 'Unauthorized' }, 401);
     ({ boostedAccount, demoAccount } = identificationAccountPolicy(authenticated.user.email));
+    lap("auth");
     const { imageBase64, imageFast, requestId, imageHash: clientHash, probe } = await req.json();
     /** Empreinte fournie par le client (SHA-256 des octets de l'image compressée). */
     const providedHash = typeof clientHash === "string" && /^[0-9a-f]{64}$/.test(clientHash)
@@ -390,23 +399,51 @@ serve(async (req) => {
     /** Un verdict « ce n'est pas une vraie photo » est déterministe : on le garde longtemps. */
     const NEGATIVE_TTL_MS = 2 * 60 * 60 * 1000;
     const LONG_LIVED_OUTCOMES = ["success", "not_a_real_photo"];
+    lap("body");
+
+    /** Travail non bloquant : poursuivi après l'envoi de la réponse. */
+    const inBackground = (task: PromiseLike<unknown>) => {
+      const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      const guarded = Promise.resolve(task).catch((e) => console.error("background task failed", e));
+      if (runtime?.waitUntil) runtime.waitUntil(guarded);
+      else void guarded;
+    };
+    /** Trace d'analyse préparée par logRaw, écrite après la réponse avec les durées complètes. */
+    let pendingLog: Record<string, unknown> | null = null;
+    const flushLog = () => {
+      const row = pendingLog;
+      pendingLog = null;
+      if (!row || !cacheDb) return;
+      row.payload = { ...(row.payload as Record<string, unknown>), timings: { ...timings } };
+      inBackground(cacheDb.from("ml_dataset_events").insert(row).then(({ error }: { error: unknown }) => {
+        if (error) console.error("raw identification log failed", error);
+      }));
+    };
 
     /** Réponse finale mise en cache (et mesurée). */
     const finish = async (body: Record<string, unknown>, outcome: string) => {
-      if (cacheDb) {
-        try {
-          await cacheDb.from("identify_cache").upsert({
+      // Cache et preuve d'analyse sont indépendants : écrits en parallèle. Le
+      // cache reste attendu, car la reprise après coupure réseau le relit.
+      const cacheWrite = cacheDb
+        ? Promise.resolve(cacheDb.from("identify_cache").upsert({
             image_hash: imageHash,
             outcome,
             payload: { ...body, __outcome: outcome, __at: Date.now(), __rejection_version: 2 },
             created_at: new Date().toISOString(),
             hits: 0,
-          }, { onConflict: "image_hash" });
-        } catch (e) {
-          console.error("identify cache write failed", e);
-        }
-      }
-      return jsonResponse(cacheDb && verifiedHash ? await issueAiProof(cacheDb, authenticated.user.id, body, verifiedHash) : body);
+          }, { onConflict: "image_hash" })).then(
+            ({ error }: { error: unknown }) => { if (error) console.error("identify cache write failed", error); },
+            (e: unknown) => console.error("identify cache write failed", e),
+          )
+        : Promise.resolve();
+      const [answer] = await Promise.all([
+        cacheDb && verifiedHash ? issueAiProof(cacheDb, authenticated.user.id, body, verifiedHash) : body,
+        cacheWrite,
+      ]);
+      lap("finish");
+      console.log("timings", outcome, JSON.stringify(timings));
+      flushLog();
+      return jsonResponse(answer);
     };
 
     if (cacheDb) {
@@ -458,6 +495,7 @@ serve(async (req) => {
       }
     }
 
+    lap("cache_read");
     // Sonde : aucune analyse n'est déclenchée, aucun quota consommé. Le client
     // enchaîne avec l'analyse complète seulement si le cache est vide.
     if (isProbe) {
@@ -474,9 +512,8 @@ serve(async (req) => {
      */
     if (cacheDb) {
       try {
-        const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-        const { data: userData } = await cacheDb.auth.getUser(token);
-        const userId = userData?.user?.id;
+        // Le compte est déjà vérifié en tête de requête : pas de second aller-retour.
+        const userId = authenticated.user.id;
         if (userId) {
           const stableRequestId = typeof requestId === "string" &&
               /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)
@@ -525,29 +562,9 @@ serve(async (req) => {
     }
     if (!quotaConsumed) return jsonResponse({ error: 'Analysis temporarily unavailable' }, 503);
 
+    lap("quota");
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
-
-    // Effet « première impression » : pour les 2 premières captures d'un
-    // compte, on saute la passe économique et on analyse directement avec le
-    // modèle performant sur l'image pleine résolution. L'utilisateur ne voit
-    // rien — il constate juste que l'app reconnaît bien ses animaux.
-    // (2 et non 4 : le bénéfice perçu est concentré sur la toute première
-    // capture, alors que chaque appel « boosté » coûte plusieurs fois une passe
-    // économique.)
-    let isNewUser = false;
-    if (cacheDb && quotaUserId) {
-      try {
-        const { count } = await cacheDb
-          .from("captures")
-          .select("id", { count: "exact", head: true })
-          .eq("user_id", quotaUserId);
-        isNewUser = typeof count === "number" && count < 2;
-        if (isNewUser) console.log("new user boost", quotaUserId, count);
-      } catch (e) {
-        console.error("new user check failed", e);
-      }
-    }
 
     // Saison hivernale : Flash dès la première passe pour tous les comptes.
     // Le routage boosté évite de repayer le même modèle en seconde passe.
@@ -829,6 +846,7 @@ serve(async (req) => {
     );
 
     let animalData = response?.ok ? await parseAnimal(response, lastAttemptModel ?? FAST_MODEL) : null;
+    lap("ai_fast");
     /** Mesure par passe, pour décider des futurs seuils sur données réelles. */
     const passes: Record<string, unknown> = {
       fast: animalData ? { name: animalData.animal_name, sci: animalData.scientific_name, rank: animalData.scientific_rank ?? null, conf: animalData.confidence ?? null } : null,
@@ -837,12 +855,21 @@ serve(async (req) => {
     // 1 bis) Sujet minuscule et résultat vague : une passe économique sur la
     // photo recadrée (même forfait d'image) remplace souvent la passe profonde.
     let zoomedImage: string | null = null;
+    /** Boîte du sujet mesurée sur la photo entière (jamais celle d'un recadrage). */
+    const fullFrameBbox = animalData?.subject_bbox;
+    // Mesuré : quand la réponse rapide appelle déjà la passe profonde, la
+    // passe économique sur le recadrage ne l'évitait qu'une fois sur sept.
+    // Le recadrage part alors directement au modèle fort : un appel de moins,
+    // même lecteur final.
+    const cropGoesToDeep = deepPassFollows(animalData, boostedAccount);
     if (animalData && shouldZoomOnSubject(animalData) && budgetLeft() > 25_000) {
       zoomedImage = await cropToSubject(imageUrl, animalData.subject_bbox).catch((e) => {
         console.error("subject crop failed", e);
         return null;
       });
-      if (zoomedImage) {
+      if (zoomedImage && cropGoesToDeep) {
+        passes.crop = "deep";
+      } else if (zoomedImage) {
         const zr = await tryModel(FAST_MODEL, 1, `${ID_PROMPT}\nImage recadrée sur le sujet : identifie au rang le plus précis possible.`, "low", zoomedImage);
         const zoomed = zr?.ok ? await parseAnimal(zr, FAST_MODEL) : null;
         const improved = Boolean(zoomed && zoomIsBetter(animalData, zoomed));
@@ -859,6 +886,7 @@ serve(async (req) => {
     }
 
 
+    lap("ai_zoom");
     // 2) Second passage sur Flash (bon marché, jamais de Pro) avec l'annexe
     // diagnostique ET la photo pleine résolution, uniquement quand Lite échoue
     // ou hésite franchement. Effort de raisonnement modéré : au-delà, les
@@ -900,6 +928,8 @@ serve(async (req) => {
         const deepData = await parseAnimal(deep, DEEP_MODEL);
         passes.deep = deepData ? { name: deepData.animal_name, conf: deepData.confidence ?? null } : null;
         if (deepData) {
+          // Lue sur un recadrage, la boîte renvoyée ne décrit plus la photo.
+          if (zoomedImage && fullFrameBbox) deepData.subject_bbox = fullFrameBbox;
           animalData = deepData;
           response = deep;
         }
@@ -909,6 +939,7 @@ serve(async (req) => {
     }
 
 
+    lap("ai_deep");
     // 3) Contrôle d'authenticité : une illustration, un logo, un dessin ou une
     // capture d'écran représentant un animal n'est jamais une capture valide.
     // Le verdict retenu est celui du dernier modèle exécuté (le modèle profond
@@ -985,30 +1016,26 @@ serve(async (req) => {
 
     /** Trace « best effort » de la réponse brute du modèle + verdict taxonomique. */
     const logRaw = async (verdict: TaxonVerdict | null, outcome: string) => {
-      if (!admin) return;
-      try {
-        await admin.from("ml_dataset_events").insert({
-          event_type: "ai_prediction",
-          source: "server",
-          model: usedModel,
-          predicted_name: animalData?.animal_name ?? null,
-          predicted_scientific_name: animalData?.scientific_name ?? null,
-          predicted_category: animalData?.category ?? null,
-          predicted_rarity: animalData?.rarity ?? null,
-          confidence: typeof animalData?.confidence === "number" ? animalData.confidence : null,
-          subject_bbox: animalData?.subject_bbox ?? null,
-          is_ground_truth: false,
-          payload: {
-            raw_model_output: rawModelOutput,
-            taxon_verdict: verdict,
-            token_usage: tokenUsage,
-            passes,
-            outcome,
-          },
-        });
-      } catch (e) {
-        console.error("raw identification log failed", e);
-      }
+      lap("checks");
+      pendingLog = {
+        event_type: "ai_prediction",
+        source: "server",
+        model: usedModel,
+        predicted_name: animalData?.animal_name ?? null,
+        predicted_scientific_name: animalData?.scientific_name ?? null,
+        predicted_category: animalData?.category ?? null,
+        predicted_rarity: animalData?.rarity ?? null,
+        confidence: typeof animalData?.confidence === "number" ? animalData.confidence : null,
+        subject_bbox: animalData?.subject_bbox ?? null,
+        is_ground_truth: false,
+        payload: {
+          raw_model_output: rawModelOutput,
+          taxon_verdict: verdict,
+          token_usage: { ...tokenUsage },
+          passes,
+          outcome,
+        },
+      };
     };
 
     // Race/sous-espèce peu sûre (tous animaux domestiques) ou libellé vague → fiche générique existante.
@@ -1076,6 +1103,7 @@ serve(async (req) => {
       }
     }
 
+    lap("match");
     // Réponse au rang d'un groupe (famille, genre…) que plusieurs fiches
     // partagent : aucune n'est désignée par la photo, donc aucune n'est choisie.
     if (!knownInBestiary && animalData?.animal_name && animalData.animal_name.toLowerCase() !== "inconnu") {
@@ -1436,6 +1464,7 @@ serve(async (req) => {
     };
 
     await attachProfile();
+    lap("profile");
 
 
     return await finish({ success: true, animal: animalData }, "success");

@@ -1,10 +1,14 @@
+-- Scientific-name lookups of match_animal (and its group-rank count) read this index.
+CREATE INDEX IF NOT EXISTS animals_norm_sci_idx
+  ON public.animals (btrim(public.normalize_animal_label(scientific_name)));
+
 CREATE OR REPLACE FUNCTION public.match_animal(p_name text, p_scientific text DEFAULT NULL::text)
  RETURNS TABLE(id uuid, name text, scientific_name text, category text, rarity text)
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  WITH cfg AS (
+  WITH cfg AS MATERIALIZED (
     SELECT
       btrim(public.normalize_animal_label(p_name)) AS n_name,
       btrim(public.normalize_animal_label(public.canonical_animal_name(p_name))) AS n_mapped,
@@ -32,25 +36,31 @@ AS $function$
         THEN (SELECT count(DISTINCT b.name) FROM public.animals b
               WHERE btrim(public.normalize_animal_label(b.scientific_name)) = btrim(public.normalize_animal_label(p_scientific)))
         ELSE 1 END AS sci_tiles
+  ),
+  -- One indexed lookup per rule instead of a single OR over every tile: the OR
+  -- form scanned the whole catalogue (about 2 s per call) on each identification,
+  -- capture save and dataset log.
+  hits AS (
+    SELECT a.id, a.name, a.scientific_name, a.category, a.rarity, a.created_at
+    FROM cfg JOIN public.animals a ON btrim(public.normalize_animal_label(a.name)) = cfg.n_name
+    UNION ALL
+    -- Former names kept by merges/renames, never across distinct binomials.
+    SELECT a.id, a.name, a.scientific_name, a.category, a.rarity, a.created_at
+    FROM cfg JOIN public.animals a ON btrim(public.normalize_animal_label(a.name)) = cfg.n_mapped
+    WHERE cfg.n_mapped IS DISTINCT FROM cfg.n_name
+      AND (cfg.own_key IS NULL OR public.binomial_key(a.scientific_name) IS NULL OR public.binomial_key(a.scientific_name) = cfg.own_key)
+    UNION ALL
+    SELECT a.id, a.name, a.scientific_name, a.category, a.rarity, a.created_at
+    FROM cfg JOIN public.animals a ON btrim(public.normalize_animal_label(a.scientific_name)) = cfg.n_sci
+    WHERE NOT cfg.sci_ambiguous
+      AND cfg.sci_tiles <= 1
+      AND p_scientific IS NOT NULL
+      AND a.scientific_name IS NOT NULL
   )
-  SELECT a.id, a.name, a.scientific_name, a.category, a.rarity
-  FROM public.animals a, cfg
-  WHERE btrim(public.normalize_animal_label(a.name)) = cfg.n_name
-     OR (
-        -- Former names kept by merges/renames, never across distinct binomials.
-        cfg.n_mapped IS DISTINCT FROM cfg.n_name
-        AND btrim(public.normalize_animal_label(a.name)) = cfg.n_mapped
-        AND (cfg.own_key IS NULL OR public.binomial_key(a.scientific_name) IS NULL OR public.binomial_key(a.scientific_name) = cfg.own_key)
-     )
-     OR (
-        NOT cfg.sci_ambiguous
-        AND cfg.sci_tiles <= 1
-        AND p_scientific IS NOT NULL
-        AND a.scientific_name IS NOT NULL
-        AND btrim(public.normalize_animal_label(a.scientific_name)) = cfg.n_sci
-     )
-  ORDER BY (btrim(public.normalize_animal_label(a.name)) = cfg.n_name) DESC,
-           (btrim(public.normalize_animal_label(a.name)) = cfg.n_mapped) DESC,
-           a.created_at ASC
+  SELECT h.id, h.name, h.scientific_name, h.category, h.rarity
+  FROM hits h, cfg
+  ORDER BY (btrim(public.normalize_animal_label(h.name)) = cfg.n_name) DESC,
+           (btrim(public.normalize_animal_label(h.name)) = cfg.n_mapped) DESC,
+           h.created_at ASC
   LIMIT 1;
 $function$;

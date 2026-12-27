@@ -125,3 +125,12 @@ export function needsDeepPass(data: any): boolean {
   if (isVagueTaxon(data.scientific_name) && confidence < 85) return true;
   return CONFUSABLE_LABEL.test(String(data.animal_name ?? '')) && confidence < 80;
 }
+
+/**
+ * The fast answer already calls for the strong model (and nothing skips it):
+ * a crop of a small subject then goes straight to that model instead of
+ * paying a cheap pass first.
+ */
+export function deepPassFollows(data: any, boostedAccount: boolean): boolean {
+  return !boostedAccount && needsDeepPass(data) && !isConfidentGenericDomestic(data);
+}
