@@ -1,6 +1,6 @@
 # Roadmap
-- [x] Remplacer les secondes par des messages progressifs FR/EN et un repère discret.
-- [x] Préserver la préparation, la reprise et toutes les règles d’identification.
-- [x] Vérifier les transitions et le rendu mobile sans analyse IA payante.
+- [x] Remplacer les textes évaluatifs de fin d’étape par des encouragements FR/EN.
+- [x] Utiliser le quota confirmé, le sans-faute puis les combos de 3 réponses minimum, sans changer les XP.
+- [x] Vérifier les priorités, les replays et le retour au parcours en aperçu mobile.
 
-12 tests passent. Les cinq messages et la sortie de l’attente sont vérifiés sur l’écran Capture en aperçu mobile FR/EN, avec réponse simulée. Téléphones natifs et identification réelle non testés.
+18 tests passent. Les quatre encouragements, les replays et le retour au parcours sont vérifiés en aperçu mobile FR/EN avec réponses simulées, sans modifier les progrès réels. Téléphone natif non testé.

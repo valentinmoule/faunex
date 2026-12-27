@@ -136,7 +136,7 @@ export default function LearningPage() {
   }
   function refresh() { void client.invalidateQueries({ queryKey: ['learning', session?.user.id] }); }
 
-  if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} biome={Math.max(0, path?.chapters.findIndex(chapter => chapter.lessons.some(lesson => lesson.id === attempt.lesson?.id)) ?? 0)} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onClaim={xp => { setAttempt(null); setClaimedXp(xp > 0 ? xp : null); notifyXpChanged(); refresh(); }} onRetry={() => { const { id } = attempt.lesson; setAttempt(null); void open(id); }} />;
+  if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} dailyProgress={data && completed.has(attempt.lesson?.id) ? { used: data.used, limit: data.limit } : undefined} biome={Math.max(0, path?.chapters.findIndex(chapter => chapter.lessons.some(lesson => lesson.id === attempt.lesson?.id)) ?? 0)} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onClaim={xp => { setAttempt(null); setClaimedXp(xp > 0 ? xp : null); notifyXpChanged(); refresh(); }} onRetry={() => { const { id } = attempt.lesson; setAttempt(null); void open(id); }} />;
 
   return <main ref={world} className="learning-world min-h-screen bg-background pb-[40svh]">
     <PageHeader sticky className="border-b border-border bg-background px-4 py-4">
@@ -245,8 +245,8 @@ export default function LearningPage() {
             <div className="mx-auto mb-6 h-1.5 w-10 rounded-full bg-muted" />
             <Drawer.Close asChild><Button variant="ghost" size="icon" className="absolute right-3 top-3" aria-label={t('common.close')}><X className="h-5 w-5" /></Button></Drawer.Close>
             <Sprout className="mx-auto mb-4 h-12 w-12 text-primary" />
-            <Drawer.Title className="font-display text-xl font-bold">{t('learning.quota')}</Drawer.Title>
-            <Drawer.Description className="mt-3 text-base text-muted-foreground">{t('learning.quotaMessage')}</Drawer.Description>
+            <Drawer.Title className="font-display text-xl font-bold">{t('learning.resultDaily', { count: data?.used ?? 0 })}</Drawer.Title>
+            <Drawer.Description className="mt-3 text-base text-muted-foreground">{t('learning.resultDailyLine')}</Drawer.Description>
             {offerPremium && <Button className="mt-6 w-full" onClick={() => navigate('/premium')}>{t('learning.premium')}</Button>}
             <Drawer.Close asChild><Button variant="ghost" className="mt-3 w-full">{t('learning.backPath')}</Button></Drawer.Close>
           </div>

@@ -48,3 +48,19 @@ export function learningStreaks(answers: number[], questions: { correct?: number
   answers.forEach((answer, i) => { current = questions[i]?.correct !== undefined && answer === questions[i].correct ? current + 1 : 0; best = Math.max(best, current); });
   return { current, best };
 }
+
+/** Celebrate facts, not a player's level; daily totals must come from refreshed server status. */
+export function learningResultMessage({ score, total, best, daily, review = false, preview = false }: {
+  score: number; total: number; best: number; daily?: { used: number; limit: number }; review?: boolean; preview?: boolean;
+}) {
+  if (!review && !preview && daily && daily.limit > 0 && daily.used >= daily.limit) {
+    return { title: 'learning.resultDaily', line: 'learning.resultDailyLine', values: { count: daily.used } };
+  }
+  if (total > 0 && score === total) {
+    return { title: 'learning.resultPerfect', line: 'learning.resultPerfectLine', values: { score, total } };
+  }
+  if (best >= 3) {
+    return { title: 'learning.resultCombo', line: 'learning.resultComboLine', values: { count: best } };
+  }
+  return { title: 'learning.resultComplete', line: 'learning.resultCompleteLine', values: {} };
+}

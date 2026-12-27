@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/PageHeader';
 import { foxCheerSprite, foxPuzzledSprite } from '@/assets/mascot';
 import { hapticError, hapticSuccess } from '@/lib/haptics';
-import { answerLesson, finishLesson, learningStreaks, learningText, quizStars, type LearningAttempt, type LearningQuestion } from '@/lib/learning';
+import { answerLesson, finishLesson, learningResultMessage, learningStreaks, learningText, quizStars, type LearningAttempt, type LearningQuestion } from '@/lib/learning';
 import { thumbUrl } from '@/lib/imageUrl';
 import { learningZoom } from '@/lib/learningTimer';
 
@@ -31,7 +31,7 @@ function SoundPlayer({ src, stopped, onReady }: { src: string; stopped: boolean;
   </div>;
 }
 
-export default function LearningPlayer({ initial, onClose, onFinished, onRetry, onClaim, preview = false, biome = 0 }: { initial: LearningAttempt; onClose: () => void; onFinished: () => void; onRetry: () => void; onClaim?: (xp: number) => void; preview?: boolean; biome?: number }) {
+export default function LearningPlayer({ initial, onClose, onFinished, onRetry, onClaim, dailyProgress, preview = false, biome = 0 }: { initial: LearningAttempt; onClose: () => void; onFinished: () => void; onRetry: () => void; onClaim?: (xp: number) => void; dailyProgress?: { used: number; limit: number }; preview?: boolean; biome?: number }) {
   const { t, i18n } = useTranslation();
   const english = i18n.language.startsWith('en');
   const [attempt, setAttempt] = useState(initial);
@@ -60,6 +60,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const isReview = Boolean(attempt.lesson.review);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const streaks = learningStreaks(attempt.answers, questions);
+  const resultMessage = learningResultMessage({ score: result?.score ?? 0, total: result?.total ?? 0, best: streaks.best, daily: dailyProgress, review: isReview, preview });
   const praiseList = t('learning.praise', { returnObjects: true });
   const praise = Array.isArray(praiseList) && praiseList.length ? praiseList as string[] : [t('learning.correct')];
   const playing = !attempt.finished && Boolean(question);
@@ -135,8 +136,8 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
         <div aria-hidden="true" className="quiz-result-fox"><span className="quiz-fox" data-mood={stars >= 2 ? 'cheer' : 'puzzled'} style={{ backgroundImage: `url(${stars >= 2 ? foxCheerSprite : foxPuzzledSprite})` }} /></div>
         <div className="mt-2 flex items-end justify-center gap-2" role="img" aria-label={`${stars}/3`}>{[0, 1, 2].map(i => <Star key={i} style={{ animationDelay: `${250 + i * 160}ms` }} className={`quiz-star ${i === 1 ? 'h-12 w-12' : 'h-9 w-9'} ${i < stars ? 'fill-[hsl(var(--amber))] text-[hsl(var(--amber-dark))]' : 'fill-[hsl(var(--learning-muted))] text-[hsl(var(--learning-muted-base))]'}`} />)}</div>
         <p className="mt-5 text-xs font-extrabold uppercase tracking-[.16em] text-primary">{t(isReview ? 'learning.revisionSuccess' : 'learning.sessionComplete')}</p>
-        <h1 className="mt-2 font-display text-[28px] font-bold leading-tight">{t(`learning.rank${stars}`)}</h1>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{t(`learning.rankLine${stars}`)}</p>
+        <h1 className="mt-2 font-display text-[28px] font-bold leading-tight">{t(resultMessage.title, resultMessage.values)}</h1>
+        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{t(resultMessage.line, resultMessage.values)}</p>
         <div className="mt-6 grid grid-cols-3 gap-3">
           <div className="quiz-tile" data-tone="xp"><p>{t('learning.xpEarned')}</p><p className="font-display"><Zap className="h-4 w-4 fill-current" />+{result.reward}</p></div>
           <div className="quiz-tile" data-tone="accuracy"><p>{t('learning.accuracy')}</p><p className="font-display"><Target className="h-4 w-4" />{Math.round(result.score / Math.max(1, result.total) * 100)} %</p></div>
