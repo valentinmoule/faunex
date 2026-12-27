@@ -4,13 +4,11 @@ import { Check, X, Loader2, Play, Pause, Star, Lightbulb, Camera, Compass, Timer
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/PageHeader';
-import { foxCheerSprite, foxCompass, foxPhoto, foxPuzzledSprite } from '@/assets/mascot';
+import { foxCheerSprite, foxPuzzledSprite } from '@/assets/mascot';
 import { hapticError, hapticSuccess } from '@/lib/haptics';
 import { answerLesson, finishLesson, learningStreaks, learningText, quizStars, type LearningAttempt, type LearningQuestion } from '@/lib/learning';
 import { thumbUrl } from '@/lib/imageUrl';
 import { learningZoom } from '@/lib/learningTimer';
-import foxStill from '@/assets/learning/fox-photo-still.webp';
-import LearningQuestionTimer from '@/components/LearningQuestionTimer';
 
 const TYPE_ICONS = { boolean: Scale, visual: Search, zoom: Search, duel: Swords, intruder: Target, audio: Ear } as const;
 
@@ -37,7 +35,6 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const { t, i18n } = useTranslation();
   const english = i18n.language.startsWith('en');
   const [attempt, setAttempt] = useState(initial);
-  const [intro, setIntro] = useState(!initial.finished);
   const [leaving, setLeaving] = useState(false);
   const [index, setIndex] = useState(Math.min(initial.answers.length, initial.lesson.questions.length - 1));
   const [choice, setChoice] = useState<number | null>(null);
@@ -65,9 +62,9 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const streaks = learningStreaks(attempt.answers, questions);
   const praiseList = t('learning.praise', { returnObjects: true });
   const praise = Array.isArray(praiseList) && praiseList.length ? praiseList as string[] : [t('learning.correct')];
-  const playing = !intro && !attempt.finished && Boolean(question);
+  const playing = !attempt.finished && Boolean(question);
   const showVerdict = playing && checked;
-  useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [intro]);
+  useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
   // The verdict is fixed at the bottom: reserve its height so the answers stay reachable above it.
   useLayoutEffect(() => {
     const panel = verdict.current;
@@ -82,16 +79,16 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   // Decode both reaction sprites up front so the mascot answers on the same frame as the verdict.
   useEffect(() => { for (const src of [foxCheerSprite, foxPuzzledSprite]) new Image().src = src; }, []);
   const markReady = () => setAudioReadyIndex(index);
-  // Start timing only once media has decoded; never charge a slow photo download.
+  // Keep choices unavailable until the question media has loaded.
   useEffect(() => {
-    if (intro || checked || attempt.finished) return;
+    if (checked || attempt.finished) return;
     let stopped = false;
     const urls = pictures ?? (question?.image ? [question.image] : []);
     void Promise.all(urls.map(src => new Promise<void>(resolve => {
       const image = new Image(); image.onload = () => resolve(); image.onerror = () => resolve(); image.src = thumbUrl(src, 800, 80);
     }))).then(() => { if (!stopped) setReadyIndex(index); });
     return () => { stopped = true; };
-  }, [intro, index, checked, attempt.finished, question]);
+  }, [index, checked, attempt.finished, question]);
   const mediaReady = readyIndex === index && (question?.type !== 'audio' || audioReadyIndex === index);
 
   async function pick(i: number) {
@@ -118,7 +115,6 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
     finally { lock.current = false; setBusy(false); }
   }
   const state = (i: number) => checked ? (question?.correct === i ? 'right' : selected === i ? 'wrong' : 'idle') : selected === i ? 'picked' : 'idle';
-  const personalImage = questions.find(q => q.personal && q.image)?.image;
   const back = () => !attempt.finished && attempt.answers.length > 0 ? setLeaving(true) : onClose();
   const TagIcon = question?.personal ? Camera : (question && TYPE_ICONS[question.type as keyof typeof TYPE_ICONS]) || Compass;
 
@@ -131,36 +127,10 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
           <span key={streaks.current} className="quiz-streak font-display" data-on={streaks.current >= 2} aria-label={t('learning.combo', { count: streaks.current })}><Flame className="h-5 w-5" />{streaks.current}</span>
         </> : <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{t(preview ? 'learning.preview' : isReview ? 'learning.review' : 'learning.title')}</span>}
       </div>
-      {playing && question && <div className="mx-auto mt-3 max-w-lg pl-[52px]">
-        <LearningQuestionTimer key={index} attempt={attempt.id} index={index} type={question.type} active={!checked && mediaReady} preview={preview} onExpire={() => void pick(-1)} />
-      </div>}
+      {playing && <p className="mx-auto mt-2 max-w-lg truncate pl-[52px] text-xs font-semibold text-muted-foreground">{text(attempt.lesson, 'chapter_title') || text(attempt.lesson, 'title')}</p>}
     </PageHeader>
     <div className="mx-auto w-full max-w-lg flex-1 px-5 pb-2 pt-3">
-      {intro ? <section className="quiz-intro">
-        <div className={`quiz-cover learning-chapter learning-biome-${biome % 4}`}>
-          <div aria-hidden="true" className="quiz-expedition-scene">
-            <div className="quiz-cover-contours" />
-            <div className="quiz-expedition-sun" />
-            <div className="quiz-expedition-orbit"><span>N</span><Compass /></div>
-            <div className="quiz-expedition-hill quiz-expedition-hill-back" />
-            <div className="quiz-expedition-hill quiz-expedition-hill-front" />
-            <svg className="quiz-expedition-trail" viewBox="0 0 360 280" fill="none"><path d="M170 280C310 238 74 220 180 175S282 108 244 80" /><circle cx="244" cy="80" r="5" /></svg>
-            <div className="quiz-expedition-leaves" data-side="left"><i /><i /><i /></div>
-            <div className="quiz-expedition-leaves" data-side="right"><i /><i /><i /></div>
-            <div className="quiz-expedition-motes">{Array.from({ length: 6 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>
-            <img src={reducedMotion ? foxStill : personalImage ? foxPhoto : foxCompass} className="quiz-cover-fox" alt="" />
-            <div className="quiz-expedition-stars"><Star /><Star /><Star /></div>
-          </div>
-          <div className="quiz-expedition-heading">
-            <p className="quiz-cover-kicker">{text(attempt.lesson, 'chapter_title') || t('learning.fieldSession')}</p>
-            <h1 className="font-display">{text(attempt.lesson, 'title')}</h1>
-          </div>
-        </div>
-        <div className="quiz-expedition-brief"><p className="quiz-expedition-invitation"><Compass className="h-4 w-4" />{t('learning.expeditionInvite')}</p><p>{text(attempt.lesson, 'intro')}</p></div>
-        <div className="quiz-expedition-meta"><span><Target className="h-4 w-4" />{t('learning.questionCount', { count: questions.length })}</span><span><Timer className="h-4 w-4" />{t('learning.timeBudget')}</span></div>
-        {isReview && <p className="text-xs leading-relaxed text-muted-foreground">{t('learning.reviewIntro')}</p>}
-        <div className="quiz-intro-launch"><Button className="game-button h-14 w-full text-base uppercase tracking-wide" onClick={() => { setIntro(false); window.scrollTo({ top: 0 }); }}>{t('learning.launchLesson')}</Button></div>
-      </section> : attempt.finished && result ? <section className="quiz-result">
+      {attempt.finished && result ? <section className="quiz-result">
         {stars >= 2 && !reducedMotion && <div aria-hidden className="quiz-confetti">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}</div>}
         <div aria-hidden="true" className="quiz-result-fox"><span className="quiz-fox" data-mood={stars >= 2 ? 'cheer' : 'puzzled'} style={{ backgroundImage: `url(${stars >= 2 ? foxCheerSprite : foxPuzzledSprite})` }} /></div>
         <div className="mt-2 flex items-end justify-center gap-2" role="img" aria-label={`${stars}/3`}>{[0, 1, 2].map(i => <Star key={i} style={{ animationDelay: `${250 + i * 160}ms` }} className={`quiz-star ${i === 1 ? 'h-12 w-12' : 'h-9 w-9'} ${i < stars ? 'fill-[hsl(var(--amber))] text-[hsl(var(--amber-dark))]' : 'fill-[hsl(var(--learning-muted))] text-[hsl(var(--learning-muted-base))]'}`} />)}</div>
@@ -207,7 +177,6 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
           <div className="quiz-verdict-head">
             <div className="min-w-0 flex-1">
               <p className="quiz-verdict-title font-display">{correct ? streaks.current >= 3 ? t('learning.milestone', { count: streaks.current }) : praise[index % praise.length] : t(timedOut ? 'learning.timeUp' : 'learning.incorrect')}</p>
-              {!correct && question.correct !== undefined && <p className="mt-0.5 text-sm font-bold">{t('learning.answerWas', { answer: options[question.correct] })}</p>}
             </div>
             {correct && streaks.current >= 2 && <span className="quiz-combo font-display" aria-label={t('learning.combo', { count: streaks.current })}><Flame className="h-4 w-4" />×{streaks.current}</span>}
           </div>

@@ -1,7 +1,7 @@
 # Roadmap
-- [x] Académie : un seul parcours, entrée séparée Quiz de mon carnet retirée et pastilles sans texte ; ancien thème visible uniquement après ouverture.
-- [x] Académie : les 404 identifiants d'étapes restent dans leur ordre ; 28 chapitres regroupés par thème multi-espèces ; chapitres déjà thématiques conservés ; Oiseaux du jardin et des villes réécrits à la main (100 questions FR/EN). Autres questions existantes conservées et regroupées conformément au choix sans IA payante.
-- [x] Académie : étapes terminées avant la refonte révisées dans leur version précédente, tentatives entamées intactes, XP/badges/quotas préservés ; 17 tests sur base isolée couvrent règles et sécurité.
-- [x] Académie : photos personnelles limitées aux animaux du chapitre lorsqu'il nomme des espèces ; repli texte sans photo adaptée. Anciennes versions de l'app gardent les questions classiques sans jeux non pris en charge.
-- [x] Académie : parcours et ancienne révision vérifiés avec le vrai compte ; nouvelles introductions et quatre jeux vérifiés en FR et reconnaissance en EN dans l'aperçu avec parties simulées et propres photos chargées, aucune erreur navigateur. Aucune vraie étape achevée par les contrôles ; unique tentative de révision créée retirée. Appareils natifs non testés.
-- [x] Quiz : photos sans déformation avec fond flouté, duels cadrés, retours réussite/erreur animés et panneau adaptatif ; scénario mobile simulé portrait/zoom/duel et réduction des mouvements vérifié, sans écrire de progression réelle.
+- [x] Académie : accès direct au quiz et reprise sans introduction, aucun minuteur ni expiration serveur.
+- [x] Questions de famille personnelles interrogatives avec le nom d’espèce FR/EN, sans modifier les parties enregistrées.
+- [x] Verdict sans répétition de la bonne réponse ; conserver explication et mascotte.
+- [x] Tests des règles et vérification mobile FR/EN.
+
+Contrôles : 38 tests passent ; lancement, reprise à la deuxième question, réussite/erreur et bouton de fin vérifiés en aperçu mobile FR/EN avec parties simulées. Migration réelle chargée dans les tests des nouvelles règles ; aucune progression réelle modifiée. Téléphones natifs non testés.

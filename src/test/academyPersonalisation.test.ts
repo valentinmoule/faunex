@@ -31,6 +31,8 @@ beforeAll(async () => {
   await db.exec(readFileSync('scripts/academy/unified-path.sql', 'utf8'));
   await db.exec(readFileSync('scripts/academy/unified-path-client-flag.sql', 'utf8'));
   await db.exec(readFileSync('scripts/academy/unified-chapter-games.sql', 'utf8'));
+  // Apply the actual shipped untimed/question-template migration, not a separate copy.
+  await db.exec(readFileSync('drizzle/migrations/0178_academy_untimed_named_family_questions.sql', 'utf8'));
   await db.query('SELECT set_config($1,$2,false)', ['request.jwt.claim.sub', user]);
   await db.query('INSERT INTO learning_paths(id,title,title_en,published,content) VALUES($1,$2,$3,true,$4)', [path, 'Parcours', 'Path', { chapters: [chapter] }]);
   for (let i = 0; i < 9; i++) {
@@ -67,6 +69,18 @@ describe('One path: thematic lessons carry the personal games, finished lessons 
       }
     }
     expect([...games].sort()).toEqual(['duel', 'fact', 'memory', 'zoom']);
+  });
+  it('names the species in interrogative family questions in both languages', async () => {
+    let count = 0;
+    for (let i = 0; i < 30; i++) {
+      const generated = await scalar('SELECT learning_notebook_questions() v');
+      for (const question of generated.filter((q: any) => q.game === 'fact' && q.prompt.includes('famille des'))) {
+        expect(question.prompt).toMatch(/^Oiseau \d+ appartient-elle à la famille des Family\d+ \?$/);
+        expect(question.prompt_en).toMatch(/^Does Bird \d+ belong to the family Family\d+\?$/);
+        count++;
+      }
+    }
+    expect(count).toBeGreaterThan(0);
   });
   it('swaps one or two questions of a new lesson for games on the explorer’s own photos', async () => {
     const counts = new Set<number>();
@@ -130,19 +144,20 @@ describe('One path: thematic lessons carry the personal games, finished lessons 
     expect(await scalar("SELECT has_function_privilege('authenticated','learning_personal_mix(jsonb,text[])','EXECUTE') v")).toBe(false);
     expect(await scalar("SELECT has_function_privilege('anon','learning_question_start(uuid,integer)','EXECUTE') v")).toBe(false);
   });
-  it('allows timed-out answers without blocking completion; retries cannot multiply answers', async () => {
+  it('accepts the chosen answer after a legacy deadline; retries cannot multiply answers', async () => {
     const a = await scalar('SELECT learning_start($1,$2) v', [path, 'one']);
     const clock = await scalar('SELECT learning_question_start($1,0) v', [a.id]);
     expect(clock.duration).toBe(20); expect(clock.remaining_ms).toBeGreaterThan(0);
     await db.query("UPDATE learning_attempts SET question_started_at=now()-interval '40 seconds' WHERE id=$1", [a.id]);
     const late = await scalar('SELECT learning_answer($1,0,0) v', [a.id]);
-    expect(late.answers).toEqual([-1]);
-    expect((await scalar('SELECT learning_answer($1,0,1) v', [a.id])).answers).toEqual([-1]);
+    expect(late.answers).toEqual([0]);
+    expect((await scalar('SELECT learning_answer($1,0,1) v', [a.id])).answers).toEqual([0]);
     for (let i = 1; i < 5; i++) await scalar('SELECT learning_answer($1,$2,-1) v', [a.id, i]);
     const finished = await scalar('SELECT learning_finish($1) v', [a.id]);
-    expect(finished.result).toMatchObject({ score: 0, total: 5, passed: true, reward: 0 });
+    expect(finished.result).toMatchObject({ score: 1, total: 5, passed: true, reward: 5 });
   });
-  it('lets a completed account review at the cap without any extra XP, including after a zero score', async () => {
+  it('lets a completed account replay at the cap without any extra XP', async () => {
+    const priorXpRows = await scalar('SELECT count(*)::int v FROM xp');
     await db.query("INSERT INTO learning_completions(user_id,path_id,lesson_id) VALUES($1,$2,'cap-a'),($1,$2,'cap-b')", [user, path]);
     const a = await scalar('SELECT learning_start($1,$2) v', [path, 'one']);
     expect(a.lesson.review).toBe(true);
@@ -152,7 +167,7 @@ describe('One path: thematic lessons carry the personal games, finished lessons 
     }
     const finished = await scalar('SELECT learning_finish($1) v', [a.id]);
     expect(finished.result).toMatchObject({ score: 5, reward: 0, passed: true });
-    expect(await scalar('SELECT count(*)::int v FROM xp')).toBe(0);
+    expect(await scalar('SELECT count(*)::int v FROM xp')).toBe(priorXpRows);
   });
   it('provides thirty seconds for an audio question and keeps its existing deadline on resume', async () => {
     const id = await scalar<string>("INSERT INTO learning_attempts(user_id,path_id,lesson_id,snapshot) VALUES($1,$2,'audio',$3) RETURNING id v", [user, path, { ...lesson, questions: [{ ...q, type: 'audio', audio: 'https://example.test/audio.mp3' }, ...lesson.questions.slice(1)] }]);

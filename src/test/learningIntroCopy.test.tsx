@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import LearningPlayer from '@/components/LearningPlayer';
 import type { LearningAttempt, LearningQuestion } from '@/lib/learning';
@@ -27,37 +27,40 @@ function mount(lesson: LearningAttempt, preview = false) {
   );
 }
 
-describe('Academy step introduction copy', () => {
+describe('Academy direct play', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', vi.fn().mockImplementation((query: string) => ({
       matches: false, media: query, onchange: null,
       addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {},
     })));
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   });
 
-  it('shows no timer explanation on a normal step introduction', () => {
-    mount(attempt(false));
-    expect(screen.getByText('learning.launchLesson')).toBeInTheDocument();
-    expect(screen.queryByText('learning.timerIntro')).not.toBeInTheDocument();
+  it('opens a new step directly on its question without introduction or timer', async () => {
+    mount(attempt(false), true);
+    expect(screen.getByRole('heading', { name: 'Q' })).toBeInTheDocument();
+    expect(screen.queryByText('learning.launchLesson')).not.toBeInTheDocument();
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    expect(screen.queryByText('learning.timeBudget')).not.toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: 'a' })).toBeEnabled();
   });
 
-  it('keeps the revision note on a review introduction', () => {
-    mount(attempt(true));
-    expect(screen.getByText('learning.reviewIntro')).toBeInTheDocument();
-    expect(screen.queryByText('learning.timerIntro')).not.toBeInTheDocument();
+  it('opens replay directly on the question too', async () => {
+    mount(attempt(true), true);
+    expect(screen.getByRole('heading', { name: 'Q' })).toBeInTheDocument();
+    expect(screen.queryByText('learning.reviewIntro')).not.toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: 'a' })).toBeEnabled();
   });
 
-  it('shows context again on a resumed step, then resumes without resetting answers', async () => {
+  it('resumes the next question without resetting existing answers', async () => {
     const resumed = attempt(false);
     resumed.answers = [0];
     resumed.lesson.questions[1] = { ...question, prompt: 'Question suivante' };
     mount(resumed, true);
-    expect(screen.getByRole('heading', { name: 'Titre' })).toBeInTheDocument();
-    expect(screen.queryByText('Question suivante')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText('learning.launchLesson'));
-    expect(await screen.findByText('Question suivante')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Question suivante' })).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+    expect(await screen.findByRole('radio', { name: 'a' })).toBeEnabled();
   });
 
   it('keeps a finished attempt on its result screen', () => {
@@ -67,6 +70,16 @@ describe('Academy step introduction copy', () => {
     finished.result = { score: 2, total: 2, passed: true, reward: 10, balance_delta: 0 };
     mount(finished);
     expect(screen.getByText('learning.sessionComplete')).toBeInTheDocument();
-    expect(screen.queryByText('learning.launchLesson')).not.toBeInTheDocument();
+  });
+
+  it('keeps the explanation without repeating the highlighted correct option in the verdict', () => {
+    const answered = attempt(false);
+    answered.lesson.questions = [{ ...question, explanation: 'Un détail à découvrir.' }];
+    answered.answers = [1];
+    mount(answered, true);
+    const verdict = screen.getByRole('status');
+    expect(verdict).toHaveTextContent('Un détail à découvrir.');
+    expect(verdict).not.toHaveTextContent('learning.answerWas');
+    expect(screen.getByRole('radio', { name: 'a' })).toHaveAttribute('data-state', 'right');
   });
 });
