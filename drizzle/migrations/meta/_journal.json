@@ -1317,6 +1317,13 @@
       "when": 1798389299887,
       "tag": "0185_retire_legacy_capture_trigger_and_cron_token",
       "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1798389652243,
+      "tag": "0186_catalogue_helpers_without_custom_collections",
+      "breakpoints": true
     }
   ]
 }

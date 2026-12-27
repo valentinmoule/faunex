@@ -26,7 +26,6 @@ BEGIN
  UNION ALL SELECT p_batch,'species_profiles',id::text,to_jsonb(z) FROM public.species_profiles z WHERE animal_name IN (a.name,n) OR normalized_name=public.normalize_animal_label(n)
  UNION ALL SELECT p_batch,'species_natural_history',animal_id::text,to_jsonb(z) FROM public.species_natural_history z WHERE animal_id=a.id
  UNION ALL SELECT p_batch,'species_favorites',id::text,to_jsonb(z) FROM public.species_favorites z WHERE animal_name=a.name
- UNION ALL SELECT p_batch,'custom_collection_items',id::text,to_jsonb(z) FROM public.custom_collection_items z WHERE animal_name=a.name
  UNION ALL SELECT p_batch,'animal_departments',department_code||':'||animal_name,to_jsonb(z) FROM public.animal_departments z WHERE animal_name=a.name
  UNION ALL SELECT p_batch,'species_pages',slug,to_jsonb(z) FROM public.species_pages z WHERE animal_name=a.name
  UNION ALL SELECT p_batch,'species_reports',id::text,to_jsonb(z) FROM public.species_reports z WHERE species_name=a.name
@@ -52,7 +51,6 @@ BEGIN
   UPDATE public.themed_collections SET species_names=array_replace(species_names,a.name,n) WHERE a.name=ANY(species_names);
   UPDATE public.species_reports SET species_name=n WHERE species_name=a.name;
  END IF;
- UPDATE public.custom_collection_items SET animal_name=n,scientific_name=s WHERE animal_name=a.name;
  UPDATE public.species_pages SET animal_name=n,scientific_name=s,updated_at=now() WHERE animal_name=a.name;
  UPDATE public.species_reports SET scientific_name=s WHERE species_name=n;
  FOR photo IN SELECT id FROM public.captures WHERE animal_name IN (a.name,n) AND (animal_name<>n OR scientific_name IS DISTINCT FROM s) LOOP

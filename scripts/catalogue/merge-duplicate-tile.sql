@@ -25,7 +25,6 @@ BEGIN
   UNION ALL SELECT p_batch,'reward_catalogue_groups',animal_id::text,to_jsonb(z) FROM public.reward_catalogue_groups z WHERE animal_id IN (a.id,b.id)
   UNION ALL SELECT p_batch,'ml_dataset_events',id::text,to_jsonb(z) FROM public.ml_dataset_events z WHERE animal_id=a.id
   UNION ALL SELECT p_batch,'species_favorites',id::text,to_jsonb(z) FROM public.species_favorites z WHERE animal_name IN (a.name,b.name)
-  UNION ALL SELECT p_batch,'custom_collection_items',id::text,to_jsonb(z) FROM public.custom_collection_items z WHERE animal_name IN (a.name,b.name)
   UNION ALL SELECT p_batch,'animal_departments',department_code||':'||animal_name,to_jsonb(z) FROM public.animal_departments z WHERE animal_name IN (a.name,b.name)
   UNION ALL SELECT p_batch,'species_pages',slug,to_jsonb(z) FROM public.species_pages z WHERE animal_name=a.name
   UNION ALL SELECT p_batch,'species_reports',id::text,to_jsonb(z) FROM public.species_reports z WHERE species_name=a.name
@@ -37,8 +36,6 @@ BEGIN
 
   DELETE FROM public.species_favorites z WHERE animal_name=a.name AND EXISTS(SELECT 1 FROM public.species_favorites t WHERE t.user_id=z.user_id AND lower(btrim(t.animal_name))=lower(btrim(b.name)));
   UPDATE public.species_favorites SET animal_name=b.name WHERE animal_name=a.name;
-  DELETE FROM public.custom_collection_items z WHERE animal_name=a.name AND EXISTS(SELECT 1 FROM public.custom_collection_items t WHERE t.collection_id=z.collection_id AND t.animal_name=b.name);
-  UPDATE public.custom_collection_items SET animal_name=b.name,scientific_name=b.scientific_name WHERE animal_name=a.name;
   INSERT INTO public.animal_departments(animal_name,department_code,created_at,taxon_id) SELECT b.name,department_code,created_at,b.taxon_id FROM public.animal_departments WHERE animal_name=a.name ON CONFLICT DO NOTHING;
   DELETE FROM public.animal_departments WHERE animal_name=a.name;
   UPDATE public.themed_collections SET species_names=ARRAY(SELECT DISTINCT unnest(array_replace(species_names,a.name,b.name))) WHERE a.name=ANY(species_names);
