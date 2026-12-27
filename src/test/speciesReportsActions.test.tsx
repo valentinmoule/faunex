@@ -20,6 +20,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: (table: str
 import SpeciesReportsPanel from '@/components/SpeciesReportsPanel';
 async function confirmDelete() {
  render(<SpeciesReportsPanel />);
+ fireEvent.click(await screen.findByText('social.moderation.correct'));
  fireEvent.click(await screen.findByRole('button', { name: 'species.reportsAdmin.delete' }));
  fireEvent.click(await screen.findByRole('button', { name: 'species.adminDelete.confirm' }));
 }

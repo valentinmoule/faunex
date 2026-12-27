@@ -1,5 +1,52 @@
 {
   "social": {
+    "moderation": {
+      "commonName": "Common name",
+      "scientificName": "Scientific name",
+      "reject": "Reject",
+      "cancel": "Cancel",
+      "customReason": "Other reason: write your own…",
+      "rejectCustom": "Reject with this reason",
+      "reasons": {
+        "not_identifiable": "Species cannot be identified",
+        "duplicate": "Species already collected by this explorer",
+        "dead_animal": "Dead animal or carcass",
+        "internet_image": "Image from the internet",
+        "captured_animal": "Animal caught or fished by a person",
+        "human": "Human in the photo",
+        "development_stage": "Development stage not accepted (egg, larva, cocoon, chrysalis…)"
+      },
+      "title": "Moderation",
+      "pendingCount": "{{count}} pending capture",
+      "pendingCount_other": "{{count}} pending captures",
+      "refresh": "Refresh moderation",
+      "queue": "Captures",
+      "reports": "Reported entries",
+      "filters": "Filter captures",
+      "filtersLabel": {
+        "all": "All",
+        "corrections": "Corrections",
+        "new": "New",
+        "errors": "Errors"
+      },
+      "empty": "All captures have been reviewed",
+      "emptyFilter": "No captures in this filter",
+      "loadError": "Unable to load captures. Please try again.",
+      "enlargePhoto": "Enlarge the photo of {{name}}",
+      "enlarge": "Enlarge",
+      "correction": "Correction requested",
+      "pending": "Pending",
+      "advanced": "Advanced identification",
+      "explorerDescription": "Explorer’s description",
+      "generating": "Generating…",
+      "preview": "Preview with AI",
+      "catalogueTools": "Bestiary tools",
+      "rejectTitle": "Choose a rejection reason",
+      "rejectHint": "The explorer will receive an explanation by email.",
+      "consult": "View",
+      "correct": "Edit",
+      "closeReport": "Close report"
+    },
     "moderationObservations": "Additional observations",
     "common": {
       "loading": "Loading…",

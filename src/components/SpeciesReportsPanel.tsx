@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Loader2, Trash2, X, Pencil, Merge, Check, BookOpen } from 'lucide-react';
+import { Loader2, Trash2, X, Pencil, Merge, Check, BookOpen, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCatalogueModeration, deleteBestiarySpecies } from '@/hooks/useCatalogueModeration';
@@ -22,7 +22,10 @@ interface Report {
 }
 
 /** Reports retain their own actions, separate from personal capture moderation. */
-export default function SpeciesReportsPanel() {
+export default function SpeciesReportsPanel({ refreshVersion = 0, onPendingCountChange }: {
+  refreshVersion?: number;
+  onPendingCountChange?: (count: number) => void;
+}) {
   const { t } = useTranslation();
   const { session } = useAuth();
   const { speciesName } = useSpeciesName();
@@ -57,7 +60,8 @@ export default function SpeciesReportsPanel() {
     if (error) { setLoadError(true); return; }
     setReports(data ?? []);
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [refreshVersion]);
+  useEffect(() => { if (reports) onPendingCountChange?.(reports.length); }, [reports, onPendingCountChange]);
 
   const closeReports = async (ids: string[], status: 'resolved' | 'dismissed') => {
     const { data, error } = await supabase.from('species_reports').update({ status })
@@ -133,11 +137,11 @@ export default function SpeciesReportsPanel() {
   }
 
   return <>
-    <div className="mx-auto max-w-lg divide-y divide-border">
+    <div className="mx-auto max-w-3xl divide-y divide-border">
       {[...groups.values()].map(list => {
         const first = list[0];
         if (!first) return null;
-        return <div key={first.id} className="space-y-3 py-4">
+        return <div key={first.id} className="space-y-3 py-5">
           <div className="flex items-baseline justify-between gap-3">
             <div className="min-w-0">
               <Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left font-display font-bold text-foreground" disabled={!!busy} onClick={() => void openEntry(list)} aria-label={`${t('species.reportsAdmin.view')} : ${first.species_name}`}>{speciesName(first.species_name)}</Button>
@@ -148,16 +152,21 @@ export default function SpeciesReportsPanel() {
             <span className="shrink-0 text-xs text-muted-foreground">{t('species.reportsAdmin.count', { count: list.length })}</span>
           </div>
           {list.filter(report => report.reason).map(report => <p key={report.id} className="break-words text-sm text-muted-foreground">« {report.reason} »</p>)}
-          <div className="flex flex-col items-stretch gap-2">
-            <Button size="sm" variant="outline" className="justify-start" disabled={!!busy} onClick={() => void openEntry(list)}><BookOpen className="mr-2 h-4 w-4 shrink-0" />{t('species.reportsAdmin.description')}</Button>
-            {canDeleteSpecies && <>
-              <Button size="sm" variant="outline" className="justify-start" disabled={!!busy} onClick={() => void editEntry(list, 'vernacular')}><Pencil className="mr-2 h-4 w-4 shrink-0" />{t('species.reportsAdmin.vernacular')}</Button>
-              <Button size="sm" variant="outline" className="justify-start" disabled={!!busy} onClick={() => void editEntry(list, 'scientific')}><Pencil className="mr-2 h-4 w-4 shrink-0" />{t('species.reportsAdmin.scientific')}</Button>
-              <Button size="sm" variant="outline" className="justify-start" disabled={!!busy} onClick={() => void editEntry(list, 'merge')}><Merge className="mr-2 h-4 w-4 shrink-0" />{t('species.reportsAdmin.merge')}</Button>
-              <Button size="sm" variant="outline" className="justify-start text-destructive" disabled={!!busy} onClick={() => void openEntry(list, true)}><Trash2 className="mr-2 h-4 w-4 shrink-0" />{t('species.reportsAdmin.delete')}</Button>
-            </>}
+          <div className="flex flex-wrap items-start gap-2 pt-1">
+            <Button size="sm" variant="outline" className="justify-start" disabled={!!busy} onClick={() => void openEntry(list)}><BookOpen className="mr-2 h-4 w-4 shrink-0" />{t('social.moderation.consult')}</Button>
+            {canDeleteSpecies && <details className="group relative min-w-[140px] flex-1 sm:flex-none">
+              <summary className="cursor-pointer list-none flex h-9 items-center justify-between gap-3 px-3 text-sm font-display font-semibold text-foreground hover:bg-muted rounded-lg"><span className="flex items-center gap-2"><Pencil className="h-4 w-4" />{t('social.moderation.correct')}</span><ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary>
+              <div className="flex flex-col items-stretch gap-0.5 border-l border-border pl-2 mt-2">
+              <Button size="sm" variant="ghost" className="justify-start h-auto min-h-9 py-2 whitespace-normal text-left rounded-lg text-xs" disabled={!!busy} onClick={() => void editEntry(list, 'vernacular')}><Pencil className="mr-2 h-4 w-4 shrink-0" />{t('species.reportsAdmin.vernacular')}</Button>
+              <Button size="sm" variant="ghost" className="justify-start h-auto min-h-9 py-2 whitespace-normal text-left rounded-lg text-xs" disabled={!!busy} onClick={() => void editEntry(list, 'scientific')}><Pencil className="mr-2 h-4 w-4 shrink-0" />{t('species.reportsAdmin.scientific')}</Button>
+              <Button size="sm" variant="ghost" className="justify-start h-auto min-h-9 py-2 whitespace-normal text-left rounded-lg text-xs" disabled={!!busy} onClick={() => void editEntry(list, 'merge')}><Merge className="mr-2 h-4 w-4 shrink-0" />{t('species.reportsAdmin.merge')}</Button>
+              <Button size="sm" variant="ghost" className="justify-start h-auto min-h-9 py-2 whitespace-normal text-left rounded-lg text-xs text-destructive" disabled={!!busy} onClick={() => void openEntry(list, true)}><Trash2 className="mr-2 h-4 w-4 shrink-0" />{t('species.reportsAdmin.delete')}</Button>
+              </div>
+            </details>}
+            <div className="flex flex-wrap gap-2 sm:ml-auto" role="group" aria-label={t('social.moderation.closeReport')}>
             <Button size="sm" className="justify-start" disabled={!!busy} onClick={() => void close(list, 'resolved')}><Check className="mr-2 h-4 w-4" />{t('species.reportsAdmin.resolve')}</Button>
             <Button size="sm" variant="outline" className="justify-start" disabled={!!busy} onClick={() => void close(list, 'dismissed')}><X className="mr-2 h-4 w-4" />{t('species.reportsAdmin.dismiss')}</Button>
+            </div>
           </div>
         </div>;
       })}

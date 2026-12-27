@@ -33,3 +33,9 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 - [ ] Test `cardTransitions` « envoie la correction de la photo sélectionnée » : échouait déjà avant ce lot, à examiner.
 - [x] Lot 3 : cache d'identification purgé au-delà de 30 jours (276 → 34 Mo), journal d'identification brut gardé 30 jours (604 000 → 223 000 lignes, décisions et corrections gardées à vie), purge nocturne unique ; Graines/Éclats retirées (7 tables, fonctions, tests), XP des leçons inchangé.
 - [ ] Non traité, à décider : sauvegardes d'annulation du catalogue (58 Mo, toutes < 3 mois), journaux e-mails/connexions (servent à l'anti-doublon et aux statistiques), index jamais utilisés, thème, lockfiles.
+
+## Refonte de la modération
+- [x] File compacte, photo agrandissable et actions avancées repliables.
+- [x] Filtres, compteurs et actualisation ; motifs de rejet dédiés.
+- [x] Actions des fiches signalées regroupées, sans changement de traitement.
+- [x] Contrôler filtres, confirmations et affichage mobile/ordinateur.

@@ -1,5 +1,52 @@
 {
   "social": {
+    "moderation": {
+      "commonName": "Nom commun",
+      "scientificName": "Nom scientifique",
+      "reject": "Rejeter",
+      "cancel": "Annuler",
+      "customReason": "Autre motif : écris-le toi-même…",
+      "rejectCustom": "Rejeter avec ce motif",
+      "reasons": {
+        "not_identifiable": "Espèce non identifiable",
+        "duplicate": "Doublon avec une espèce que l’utilisateur a déjà",
+        "dead_animal": "Animal mort ou cadavre",
+        "internet_image": "Image provenant d’Internet",
+        "captured_animal": "Animal capturé ou pêché par l’humain",
+        "human": "Humain sur la photo",
+        "development_stage": "Stade de développement non accepté (œuf, larve, cocon, chrysalide…)"
+      },
+      "title": "Modération",
+      "pendingCount": "{{count}} capture en attente",
+      "pendingCount_other": "{{count}} captures en attente",
+      "refresh": "Actualiser la modération",
+      "queue": "Captures",
+      "reports": "Fiches signalées",
+      "filters": "Filtrer les captures",
+      "filtersLabel": {
+        "all": "Toutes",
+        "corrections": "Corrections",
+        "new": "Nouvelles",
+        "errors": "En erreur"
+      },
+      "empty": "Toutes les captures ont été traitées",
+      "emptyFilter": "Aucune capture dans ce filtre",
+      "loadError": "Impossible de charger les captures. Réessaie.",
+      "enlargePhoto": "Agrandir la photo de {{name}}",
+      "enlarge": "Agrandir",
+      "correction": "Correction demandée",
+      "pending": "En attente",
+      "advanced": "Identification avancée",
+      "explorerDescription": "Description de l’explorateur",
+      "generating": "Génération…",
+      "preview": "Prévisualiser avec l’IA",
+      "catalogueTools": "Outils du Bestiaire",
+      "rejectTitle": "Choisir un motif de rejet",
+      "rejectHint": "L’explorateur recevra une explication par e-mail.",
+      "consult": "Consulter",
+      "correct": "Corriger",
+      "closeReport": "Clôturer le signalement"
+    },
     "moderationObservations": "Observations complémentaires",
     "common": {
       "loading": "Chargement…",
