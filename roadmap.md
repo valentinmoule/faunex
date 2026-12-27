@@ -8,3 +8,6 @@
 
 - [x] Identification : réponses de groupe ambiguës en vérification, consigne œdipodes corrigée (migration + déploiement)
 - [x] Regrouper les deux photos de Valentin (Œdipode, Sauterelle marron) dans sa fiche Criquet égyptien
+
+- [x] Corriger la description et l’anecdote de Montagne des Pyrénées avec conservation des 48 captures.
+- [x] Empêcher les descriptions d’une autre race malgré un nom scientifique commun, puis vérifier la fiche et les régressions (7 tests ; capture réelle ouverte dans l’aperçu).
