@@ -11,3 +11,10 @@
 
 - [x] Corriger la description et l’anecdote de Montagne des Pyrénées avec conservation des 48 captures.
 - [x] Empêcher les descriptions d’une autre race malgré un nom scientifique commun, puis vérifier la fiche et les régressions (7 tests ; capture réelle ouverte dans l’aperçu).
+
+- [x] Auditer les fiches chevaux et poneys, distinguer races, doublons et types génériques.
+- [x] Fusionner les doublons certains en préservant photos, favoris et progression.
+- [x] Corriger les raretés domestiques et les noms anglais manifestement génériques.
+- [x] Vérifier les données et documenter les cas à arbitrer.
+
+Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplacées ; 84/84 préservées, 70/70 comptes XP/niveau inchangés), 9 raretés et 9 noms anglais corrigés. Fiches génériques et cas ambigus conservés. Vérification en données, sans contrôle visuel.
