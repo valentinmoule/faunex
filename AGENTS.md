@@ -2,9 +2,9 @@
 
 Rules for working on this codebase.
 
-## Legacy Premium entitlements remain read-only
+## Referral program is fully retired
 
-The referral program is retired; never recreate its code, checkout, or reward flows. Preserve archived entitlements so previously earned Premium access and family validity expire naturally without new rewards.
+The referral program and its tables are deleted; never recreate its code, checkout, rewards or storage. Premium and family access must not read referral data.
 
 ## Family access derives from verified purchases
 

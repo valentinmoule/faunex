@@ -1373,6 +1373,13 @@
       "when": 1798391158531,
       "tag": "0193_seeds_wallet_noop_for_old_app_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1798391295720,
+      "tag": "0194_drop_retired_referral_program",
+      "breakpoints": true
     }
   ]
 }
