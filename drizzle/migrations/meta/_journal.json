@@ -1331,6 +1331,13 @@
       "when": 1798389701101,
       "tag": "0187_drop_custom_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1798390162453,
+      "tag": "0188_drop_empty_legacy_backup_tables",
+      "breakpoints": true
     }
   ]
 }

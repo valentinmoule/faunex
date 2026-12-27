@@ -1,0 +1,8 @@
+DROP TABLE public.animal_departments_backup_20260819;
+DROP TABLE public.animals_backup_20260819;
+DROP TABLE public.animals_phase7_backup_20260819;
+DROP TABLE public.captures_phase7_backup_20260819;
+DROP TABLE public.collection_taxa_phase7_backup_20260819;
+DROP TABLE public.profiles_counters_backup_20260819;
+DROP TABLE public.taxa_phase7_backup_20260819;
+DROP TABLE public.learning_content_import;
