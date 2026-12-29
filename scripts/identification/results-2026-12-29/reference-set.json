@@ -1,0 +1,1922 @@
+[
+  {
+    "id": "91429735-7103-4ee4-8717-f38db1b307a0",
+    "animal_name": "Bellbird",
+    "scientific_name": "Anthornis melanura",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "3e306c530c07920a263603a56a6da8bc82b376f295fe25e5fb44874a7bbc3ab0"
+  },
+  {
+    "id": "d177db8e-ef2b-4db7-8942-ea79f040f9b8",
+    "animal_name": "Pyrale du pêcher africaine",
+    "scientific_name": "Egybolis vaillantina",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "f1004809c72e6364fd58876d6c28a9d2136782b80d7702df999393feabccf57c"
+  },
+  {
+    "id": "122e2254-01e5-44a1-91bb-54d5f90ea9e1",
+    "animal_name": "Chevalier gambette",
+    "scientific_name": "Tringa totanus",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "6ee98e9f26192af1eeace2fea3c7c5ccea58550a2fd06ca23f6655b7182db3ae"
+  },
+  {
+    "id": "dd99521b-b0a0-441d-92ae-4a571f35e6e5",
+    "animal_name": "Cnémidophore ponctué",
+    "scientific_name": "Cnemidophorus gaigei",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "ca5b9a653fdde7925bf6193b04befd0b80ac74e01eb44d9cfdeb52129ac5ee2c"
+  },
+  {
+    "id": "b90a6391-063c-4fbe-aad1-fac9e0d17091",
+    "animal_name": "Noctuelle de la patience",
+    "scientific_name": "Acronicta rumicis",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "3bbe0de4a58d0c24fe411b8818daee8f36e89eb07b558816ec4346014b7bbcf2"
+  },
+  {
+    "id": "b591c751-066c-4c8e-a6b5-9f963ee6375c",
+    "animal_name": "Poisson-ange scribe",
+    "scientific_name": "Chaetodontoplus duboulayi",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "35e880c6429a3612775153c9872bfefcc576e5b33b5feeef00cb8f14eea46836"
+  },
+  {
+    "id": "22b6175f-cda5-4212-ab3a-0a7aab07840b",
+    "animal_name": "Carouge à ventre rouge",
+    "scientific_name": "Hypopyrrhus pyrohypogaster",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "c85aa09ccc5b0b9460e164df22d7043c2920a4d52f9647ec9496c8a1df5f0118"
+  },
+  {
+    "id": "47a4b676-2c8f-4215-b44a-4f18b5594b02",
+    "animal_name": "Ouette d'Égypte",
+    "scientific_name": "Alopochen aegyptiaca",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "7642ffd322f5944536cbfdbcc7b0879c5645e2d1124526b337436de489d5fd8d"
+  },
+  {
+    "id": "fc55a51d-8c74-44da-8cfa-775a1b78c1c9",
+    "animal_name": "Carpe Koï",
+    "scientific_name": "Cyprinus rubrofuscus",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "17504e6e0699cf6648c189735f8201bcccc39d89a40ff7d53e2d28854452f4bc"
+  },
+  {
+    "id": "563f00b1-579d-4701-ac31-f560eb187682",
+    "animal_name": "Crapaud commun",
+    "scientific_name": "Bufo bufo",
+    "category": "Amphibiens",
+    "kind": "correct",
+    "image_sha256": "cb9367722276a8094edfa995f0cdf3aedd12c511234604c17f650a4b8498fc6a"
+  },
+  {
+    "id": "4f4fe618-e9f7-4694-9c47-e23a4334c969",
+    "animal_name": "Limace des bois",
+    "scientific_name": "Lehmannia marginata",
+    "category": "Mollusques",
+    "kind": "correct",
+    "image_sha256": "cbf8d9ee46fc9dce732628f5693f96f0be12ddd0fee028309d60bb9a3866ebc3"
+  },
+  {
+    "id": "ed340613-acf1-4c4f-b212-884a0881b5a3",
+    "animal_name": "Porc-épic d'Afrique subsaharienne",
+    "scientific_name": "Hystrix africaeaustralis",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "bf23a4b9cd16f0bbefa03ed588e2a9a7e769fe55a4654d57858d60b3d9dc7648"
+  },
+  {
+    "id": "329083aa-3b4d-4c3a-b935-95a521ec9180",
+    "animal_name": "Cheval Percheron",
+    "scientific_name": "Equus ferus caballus",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "0264cf951fc067436bcf274d6720d420f20b58b7eea4203944092d47f746fd61"
+  },
+  {
+    "id": "0f41f591-b51e-47d2-9dfd-3ad5aa8c858c",
+    "animal_name": "Chèvre alpine",
+    "scientific_name": "Capra hircus",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "91f4f364e1c92436442bf724af3bfb56a4b6b522dc4894296cb253d0bca2ce90"
+  },
+  {
+    "id": "5b950dbd-972e-49fd-a86f-e525427ac801",
+    "animal_name": "Barbus-requin",
+    "scientific_name": "Balantiocheilos melanopterus",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "fbe335ad00c164a0cd2d3b4b0cf95d97fdb033e3ea0b118d32c357f697940b6f"
+  },
+  {
+    "id": "40432cd2-c407-45a6-b20a-d1a05be96a61",
+    "animal_name": "Sylvaine",
+    "scientific_name": "Ochlodes sylvanus",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "04d78d9be31c8d188e6d719f90d8b8e799723ade52647e43e03b26c490dc2cb1"
+  },
+  {
+    "id": "7a34b88c-890d-4fb6-9bc2-7b5605dae83f",
+    "animal_name": "Cercopithèque de Roloway",
+    "scientific_name": "Cercopithecus roloway",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "07a5f4a60cfc954334a77b96cb136e04b5b80aef1361e3acbb97194ac67c1da5"
+  },
+  {
+    "id": "0c6ddf00-f973-4e89-8eb9-34d86119444a",
+    "animal_name": "Faucheux denté",
+    "scientific_name": "Lacinius dentiger",
+    "category": "Arachnides",
+    "kind": "error",
+    "image_sha256": "47db98868a6a744cdfc7e23501678781176bd0e6417079ae28327d90014ea777"
+  },
+  {
+    "id": "ec0af093-c381-4554-8d30-a31e4e1f2a9d",
+    "animal_name": "Phrygane striée",
+    "scientific_name": "Halesus radiatus",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "8feb316f7ac26941f90ff2ff5ad14bcdb408d090d739dd71f1a51aeb3998223b"
+  },
+  {
+    "id": "e8462b1e-5f51-4799-a766-404559923014",
+    "animal_name": "Lézard voilier des Philippines",
+    "scientific_name": "Hydrosaurus pustulatus",
+    "category": "Reptiles",
+    "kind": "correct",
+    "image_sha256": "bed1a640ebb95aa9e90bee2cc304c4053c14e12ea9bc62f1dc0aab5230d55df5"
+  },
+  {
+    "id": "86a5f51b-10c3-4e62-b6ad-12a74f583cb2",
+    "animal_name": "Cyclosa conica",
+    "scientific_name": "Cyclosa conica",
+    "category": "Arachnides",
+    "kind": "correct",
+    "image_sha256": "0593ed7a2413c9a33ac9805bca6b16aa3276e270377137b43135712e72ada3fb"
+  },
+  {
+    "id": "aae2ed20-d2bb-43bc-8637-08dd64509211",
+    "animal_name": "Araignée épineuse",
+    "scientific_name": "Gasteracantha cancriformis",
+    "category": "Arachnides",
+    "kind": "correct",
+    "image_sha256": "ebad243f1320f43f2179cc4114e040dd056ada32f1ddc2544faec7b755cae07a"
+  },
+  {
+    "id": "8c6764b0-75a7-4ef4-a59c-f86d053c59d0",
+    "animal_name": "Pie bavarde",
+    "scientific_name": "Pica pica",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "03c98fbc8d330d5b2b5c4bc7c6b1e8be7e77836957de22d14988be08b059476a"
+  },
+  {
+    "id": "464b140b-4fe3-424d-a5db-65ac315dd900",
+    "animal_name": "Lémurien vari roux",
+    "scientific_name": "Varecia rubra",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "399ead9c39ee0545c6c6384e73ab57c19b0589ab2b0c7cffef5216ac41d1f8e8"
+  },
+  {
+    "id": "a4a6a550-f7ee-4db7-9f34-dc0ba4991430",
+    "animal_name": "Serpent-roi de Sinaloa",
+    "scientific_name": "Lampropeltis triangulum sinaloae",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "73c8a81ca1794410b66aae6fff70e8f618669551c009e99e368fd08d93136fcc"
+  },
+  {
+    "id": "530f7cde-c44d-4771-9bc3-d5258b5a389d",
+    "animal_name": "Zoropse à pattes épineuses",
+    "scientific_name": "Zoropsis spinimana",
+    "category": "Arachnides",
+    "kind": "error",
+    "image_sha256": "52698b7833796eff4b8c4e384f2e60f248356ad28560dedf4fa80616ae608ada"
+  },
+  {
+    "id": "5a542a13-435d-4a58-ac01-f939329125ac",
+    "animal_name": "Hippocampe à gros ventre",
+    "scientific_name": "Hippocampus abdominalis",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "5d84466c4f0a673bd177312eb12cea607aadcf2eda78da199300cf0b19ab9ab5"
+  },
+  {
+    "id": "d2a51c4d-4e12-4e8e-8ae1-1680c1bc3700",
+    "animal_name": "Glomeris marginata",
+    "scientific_name": "Glomeris marginata",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "864a2c5776c778ac32879a5abbef588177296e6a6e4c737e0f066fc69fa15fd4"
+  },
+  {
+    "id": "cc073182-eb96-4c8c-b759-ede5136e6fe8",
+    "animal_name": "Œdémère podagraire",
+    "scientific_name": "Demera podagrariae",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "d4126e0be455f732b40eed3f6138372bfde84569da4b19158ff796bef9e2556b"
+  },
+  {
+    "id": "56cb9f76-c1a2-4440-b86a-0c8497f12842",
+    "animal_name": "Lézard à deux raies",
+    "scientific_name": "Lacerta bilineata",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "4cbcac183793c43e1f6aa253cc263ef91d7fa2722ed22507e70e896355a6cb7a"
+  },
+  {
+    "id": "a2900284-d3f4-4720-9b46-d46ed142b003",
+    "animal_name": "Kribensis",
+    "scientific_name": "Pelvicachromis pulcher",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "28896d4d2f302766c9bb3cdce4a3c78c43a6ce662bfa687f57ab91dd416bc795"
+  },
+  {
+    "id": "67fa75c1-e814-4b07-9fb5-9642a0c19c4a",
+    "animal_name": "Zèbre de Burchell",
+    "scientific_name": "Equus quagga burchellii",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "332e6c584e32e91ba1b5b70dac1a1f06da385da466359cdd0ce5ba8b3d565a66"
+  },
+  {
+    "id": "4d83040d-60d1-4599-b556-8fa5215ad7b1",
+    "animal_name": "Napoléon",
+    "scientific_name": "Cheilinus undulatus",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "3da14f3473b01d320e15765c8a81cebf14e8e996d2539b2f77ac128b777d5b58"
+  },
+  {
+    "id": "d94b79d1-1249-492d-9364-57315825802c",
+    "animal_name": "Mouton domestique",
+    "scientific_name": "Ovis aries",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "3235e05b5290c9651788f8bb4eab8d47b7cf9c5a3384a208921ae8bfab278d35"
+  },
+  {
+    "id": "8762cd3a-301e-4cd2-bdc0-e52867572852",
+    "animal_name": "Guppy",
+    "scientific_name": "Poecilia reticulata",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "678caa7499a03c216e2f1b864277b16a3bbca23547f9e43bfcab1070a85224a6"
+  },
+  {
+    "id": "ebfdc5cf-c5ff-41e6-8915-19dbaf6f26f1",
+    "animal_name": "Pigeon ramier",
+    "scientific_name": "Columba palumbus",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "4e62f5cb5068054f9ce31d1bff35a7bddf19f3d378ca31f75b361470647e9a25"
+  },
+  {
+    "id": "0e8ec1e0-ed4a-4de6-ba19-f3199d953461",
+    "animal_name": "Morpho helenor",
+    "scientific_name": "Morpho helenor",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "4b7cc5d052ed80ecd8e7093aff28e2708868719ee91c11a59271754546a4b93c"
+  },
+  {
+    "id": "68b90b03-54c0-40c5-8c2a-3eb24b05f3e9",
+    "animal_name": "Bernard-l'ermite terrestre violet",
+    "scientific_name": "Coenobita violascens",
+    "category": "Crustacés",
+    "kind": "error",
+    "image_sha256": "c06a7429836219c91f4b93678433b7400af1d3d7b042677f137734c9d2f09900"
+  },
+  {
+    "id": "406ddacb-125f-42b2-9e44-7655b617566b",
+    "animal_name": "Chèvre du Rove",
+    "scientific_name": "Capra hircus",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "24d5a0e7fa9e87db4ace17e357ac88f7d5cd3068558af9cae3757081aa63581d"
+  },
+  {
+    "id": "00473a64-4888-4cdc-aa91-eb267b10563a",
+    "animal_name": "Elenie siffleuse",
+    "scientific_name": "Elaenia martinica",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "0df428cc40119fc882244fafc8dea941b49f6ac9ba92a9a52451500f11ee0d09"
+  },
+  {
+    "id": "e950b672-c088-497f-ac61-6e2777c36e04",
+    "animal_name": "Longitarsus dorsalis",
+    "scientific_name": "Longitarsus dorsalis",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "7063dc58f26a723eabae258d8f354efb86cc0b3ee763ce4c22ab9c082ef4818f"
+  },
+  {
+    "id": "d29645d3-7ae0-4be6-90fc-ed7f99de349a",
+    "animal_name": "Macaroeris nidicolens",
+    "scientific_name": "Macaroeris nidicolens",
+    "category": "Arachnides",
+    "kind": "error",
+    "image_sha256": "d3a097feacbe5e0c24d048ad065d600255e0205f35ab72d13c0bcf843e80e072"
+  },
+  {
+    "id": "db1e2885-8064-4bbd-b486-fb17399fbfa5",
+    "animal_name": "Mouche grise de la viande",
+    "scientific_name": "Sarcophaga carnaria",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "174a4db6a5f4f0261986573e5e3fb9c8fc8f112ea10deddd360138986d783abd"
+  },
+  {
+    "id": "f9cc59a9-cdad-42fb-aced-0a7defa22519",
+    "animal_name": "Gallinule poule d'eau",
+    "scientific_name": "Gallinula chloropus",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "731eb948880b644740ae8a157f4846f1686b7d39f0b09cfbd88c4f8d3288b281"
+  },
+  {
+    "id": "0ae4f3e5-27e6-4192-a047-826570a8cb95",
+    "animal_name": "Chevreuil",
+    "scientific_name": "Capreolus capreolus",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "f3c7fec4196623f416228074f6cea8868c1a30f2ddc5f81c7f9f053b30713cbd"
+  },
+  {
+    "id": "891ddfb9-bf0d-42fe-ac78-ddec44db1c96",
+    "animal_name": "Crapaud commun",
+    "scientific_name": "Bufo bufo",
+    "category": "Amphibiens",
+    "kind": "correct",
+    "image_sha256": "4dc6cb209d40078bfa7b8994c19d053b7d18a63aa45484cd024bdbe887462246"
+  },
+  {
+    "id": "12ee5be7-39a6-497b-b04c-f368ff936bf6",
+    "animal_name": "Écaille du séneçon",
+    "scientific_name": "Spilosoma lubricipeda",
+    "category": "Insectes",
+    "kind": "correct",
+    "image_sha256": "8f4148ceeb254b4a1b93595385eeb8b78f35ac542ddaa0840fffa1c4637792ad"
+  },
+  {
+    "id": "97c947e6-4638-477c-9ca6-19b14be5cbc5",
+    "animal_name": "Ver de terre commun",
+    "scientific_name": "Lumbricus terrestris",
+    "category": "Mollusques",
+    "kind": "correct",
+    "image_sha256": "0aee52a356ea9b90bad8f96820339dcf8930fe6055f7ab5739879dad468ae84e"
+  },
+  {
+    "id": "759e7b0d-2608-45b4-acbc-ef6ef88edafc",
+    "animal_name": "Sarcelle bariolée",
+    "scientific_name": "Spatula versicolor",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "9b172d42df7291f64d90eee3633921f518a21bb1ab20ea305cf040027a57e2e4"
+  },
+  {
+    "id": "4bfeeb4d-eae3-457f-a4d9-7eaaefbe3c63",
+    "animal_name": "Gecko à queue grasse",
+    "scientific_name": "Hemitheconyx caudicinctus",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "be4af8fec77a89bc8b628ac797232fcdb164f4fc6d98d04f830357cdc5d71543"
+  },
+  {
+    "id": "9ce842d2-0862-486c-899d-f9cfb4bf7799",
+    "animal_name": "Stenie ponctuée",
+    "scientific_name": "Stenia punctalis",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "56d96a3e87b5da10aebbb02aea78037bd5553d15b7145cc69e1c8368bca0bef6"
+  },
+  {
+    "id": "d4506938-9764-437a-b15a-38d699cdb0da",
+    "animal_name": "Python améthyste",
+    "scientific_name": "Simalia amethistina",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "aa1b5c30573684635b78c6c2542dfba2d9663df8101b3be3f2fe1736949df520"
+  },
+  {
+    "id": "3f49e31d-6f41-4d65-9103-a675d0f184d3",
+    "animal_name": "Chèvre naine",
+    "scientific_name": "Capra hircus",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "8088a86e2035bac86806fa95a6a13432adcb0e01f6457261173e1c23e5c8ae60"
+  },
+  {
+    "id": "188535c2-4da7-433e-a9fb-531823f24b8c",
+    "animal_name": "Python tacheté",
+    "scientific_name": "Antaresia maculosa",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "2372f3c43de25650acce65701837a03bf223221cc3aca7a476b9d4359611856f"
+  },
+  {
+    "id": "8cd90502-d9a7-495a-a2dc-83476cd87e47",
+    "animal_name": "Âne sauvage d'Afrique",
+    "scientific_name": "Equus africanus",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "5e583d9be64adb8ea544c2bba28912f0100a909d07cdab2c0ec071a28075d083"
+  },
+  {
+    "id": "928752b5-ea6a-40fc-9fed-9f82d6905977",
+    "animal_name": "Tourterelle à queue carrée",
+    "scientific_name": "Zenaida aurita",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "f88ba41ce61a1fff1c0b3b50327e50b7ad21f1466cd7f219db78cee16627fe33"
+  },
+  {
+    "id": "755526fc-b38a-4b4c-b3e3-ab01b4576e5b",
+    "animal_name": "Dendrobate à trois bandes",
+    "scientific_name": "Ameerega trivittata",
+    "category": "Amphibiens",
+    "kind": "correct",
+    "image_sha256": "a3438dea33f457a98f4f955cbd9972f4b77e936f1e33495c1e7349f90fd40546"
+  },
+  {
+    "id": "42712351-5004-478b-98c6-81301d718217",
+    "animal_name": "Piranha à ventre rouge",
+    "scientific_name": "Pygocentrus nattereri",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "6d265df6ddb6bed4402778ccd80e56c216f70c0489e601d4903a48655c0641b3"
+  },
+  {
+    "id": "b90a6b5c-cd15-40d7-8d7c-fa92ac2cabac",
+    "animal_name": "Grand-duc d'Europe",
+    "scientific_name": "Bubo bubo",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "2b1a56811258aa6d7824a0a841699f60388d40946e863a6cbe9aadfe2629c32c"
+  },
+  {
+    "id": "1edd8389-6111-48ac-b4bc-65c444b0626b",
+    "animal_name": "Caïman nain de Cuvier",
+    "scientific_name": "Paleosuchus palpebrosus",
+    "category": "Reptiles",
+    "kind": "correct",
+    "image_sha256": "0a6859670affe0019c2a4311bd370e391dd4e92123370e47cb5a7193cf159518"
+  },
+  {
+    "id": "19e5b8d0-a13d-4473-971b-9d870bef9bf3",
+    "animal_name": "Merulina ampliata",
+    "scientific_name": "Merulina ampliata",
+    "category": "Mollusques",
+    "kind": "error",
+    "image_sha256": "15c8f895d8f31d7aba1acff4f4064674c9e2d6033e8227c1726817f6ada68dd1"
+  },
+  {
+    "id": "39fc01d8-d386-4c6a-87f1-f8e678cb306f",
+    "animal_name": "Valgus hemipterus",
+    "scientific_name": "Valgus hemipterus",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "89743f92dc2c190c915fc782b1f5d00e5d6b7822d2b7c74675b3a156bc6fc30d"
+  },
+  {
+    "id": "00abbc95-3d01-4f30-9135-b806ae897c9c",
+    "animal_name": "Motmot des Andes",
+    "scientific_name": "Momotus aequatorialis",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "3e381fd4571bac53a88061c37732cabbc69e0341485627fd3825709a25291baa"
+  },
+  {
+    "id": "d3db453b-8a6e-47e9-98ab-f381e2647345",
+    "animal_name": "Fouine",
+    "scientific_name": "Martes foina",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "7ec97cc6310d705b12a098ee8fb79ffa29b7ab0fd234f19fb8c9546851b85f95"
+  },
+  {
+    "id": "659dfcfa-4e78-40a6-9e35-dea5c865995f",
+    "animal_name": "Petrocephalus microphthalmus",
+    "scientific_name": "Petrocephalus microphthalmus",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "ae3061e8f0b55b6d182420280d782070f3d7527c55cff58aaa52fa67d7a346eb"
+  },
+  {
+    "id": "2ddc3450-d128-4515-bb1f-ef18cae81d69",
+    "animal_name": "Hélicelle des dunes",
+    "scientific_name": "Cernuella virgata",
+    "category": "Mollusques",
+    "kind": "error",
+    "image_sha256": "11a04aec127269388dcbb36afdd83473337c17e07c429016dacd37a45b02ac3d"
+  },
+  {
+    "id": "cedf0f2c-b47d-466e-8339-1b92c8ec0094",
+    "animal_name": "Bupreste du tilleul",
+    "scientific_name": "Lamprodila rutilans",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "e77cb7f30f80d371b868e6b5651c60c032e22b66998c2acb6f5d070cfd4b62ad"
+  },
+  {
+    "id": "bba93f3b-51e8-4bce-ac1a-f346cc0508df",
+    "animal_name": "Axolotl",
+    "scientific_name": "Ambystoma mexicanum",
+    "category": "Amphibiens (monde)",
+    "kind": "correct",
+    "image_sha256": "55844748fd1f89dad0414b57d18e622d6c63eea37a9d5489a09710bbd8a48d9f"
+  },
+  {
+    "id": "08e47655-3bff-4bc1-a2f9-7cc38d568320",
+    "animal_name": "Aigrette à face blanche",
+    "scientific_name": "Egretta novaehollandiae",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "e81601da0a478ee7a371e5fcf56b1afac8d4268fc38ac8e3c0a25e3d72a31ff6"
+  },
+  {
+    "id": "180bbedf-3e27-43a2-a410-088367385a2d",
+    "animal_name": "Grand cormoran",
+    "scientific_name": "Phalacrocorax carbo",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "f657f1ed90eeb1b1d38002774191b592931b6700817782d23e9f572ef54a7b0b"
+  },
+  {
+    "id": "43098551-df17-494c-930d-e9895a443922",
+    "animal_name": "Zèbre de Hartmann",
+    "scientific_name": "Equus zebra hartmannae",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "cfff1c37b0ce2b129a92b546352594b4403a036cc76b355d34f741e8b112ca08"
+  },
+  {
+    "id": "15f38687-0b04-4ae0-b92f-4fde30a79fd6",
+    "animal_name": "Chevreuil",
+    "scientific_name": "Capreolus capreolus",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "66690ce5efdcc26500d8712e4bc9097c11103d5067466e6725fe18c6fe5f6817"
+  },
+  {
+    "id": "94612734-c410-4992-a03e-d1ade79b4031",
+    "animal_name": "Xenoophorus captivus",
+    "scientific_name": "Xenoophorus captivus",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "68e83d42a1c5d0d7ab51d1a2eb0f5d2108e3f610b5959a222432afd05c6e02bf"
+  },
+  {
+    "id": "be6d31d3-8423-4f46-bfa1-a1658ffdb471",
+    "animal_name": "Sphinx colibri",
+    "scientific_name": "Hemaris fuciformis",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "fc56947502069677fcaca162e4bf10fb097a8a6a15c48ead9f94723489165951"
+  },
+  {
+    "id": "64e3eff8-769d-4d19-8e0c-6ccde1101953",
+    "animal_name": "Poisson-globe pintade",
+    "scientific_name": "Arothron meleagris",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "94cc18db31f1a06e89c0388795b5706e2791f75059827a64bb36cd1c35bcd3be"
+  },
+  {
+    "id": "f97385c9-d135-4d66-b54d-73e8ccc81e28",
+    "animal_name": "Cardinal à tête rouge",
+    "scientific_name": "Pyrochroa serraticornis",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "ce9f72040618b01b511873b801bd05aa5592432f4783b5c9f732def8fb3911a8"
+  },
+  {
+    "id": "6b288050-6386-43cc-8905-8698d9f16663",
+    "animal_name": "Colin de Californie",
+    "scientific_name": "Callipepla californica",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "893c3b598c3ea5677743bca29f74b55099f8f2dbdec29ef38285926cb8f2fb11"
+  },
+  {
+    "id": "dbbdbea0-25be-4b6f-8f15-4ef24a8c0b8c",
+    "animal_name": "Bourdon des prés",
+    "scientific_name": "Bombus pratorum",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "779cc765aadfb5f014880598f72091334837c2d7f7c49a6a20ac9fc4705423cb"
+  },
+  {
+    "id": "076aa586-a8a0-4cd1-b78a-557dfff13521",
+    "animal_name": "Silure de verre",
+    "scientific_name": "Kryptopterus bicirrhis",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "67fdbdf19da6e989975106b228d8dbf8753bf419fa4775d6c4e755c6c1b39a34"
+  },
+  {
+    "id": "2ef72d82-a613-4ee3-8db0-8b1b27c4aa5c",
+    "animal_name": "Phalène du sureau",
+    "scientific_name": "Ourapteryx sambucaria",
+    "category": "Insectes",
+    "kind": "correct",
+    "image_sha256": "3912f320e792e81be7cb802b14213c4c67ab01a3657715432cd3607fca415220"
+  },
+  {
+    "id": "f721261f-3cc0-407a-a775-0852b05e852b",
+    "animal_name": "Perruche à collier",
+    "scientific_name": "Psittacula krameri",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "ad4293241530cc1a0e441b8f28ee054c8a230104985e37d3690a1b4e12cf3113"
+  },
+  {
+    "id": "390606bb-2767-4276-974e-2d2591acfb8c",
+    "animal_name": "Pie bavarde",
+    "scientific_name": "Pica pica",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "47f4c1d112bfcafb109fc6fe3e42a28d07f34017b5ed6be6d4e1395233de671b"
+  },
+  {
+    "id": "9310dcc4-e975-4722-9a9a-44750cecaefe",
+    "animal_name": "Marabout d'Afrique",
+    "scientific_name": "Leptoptilos crumenifer",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "60baa2ef52d0e882c6419f1f845efbea750656a4ebc7d7ffef855c2b15a62c9d"
+  },
+  {
+    "id": "83301455-1c03-4b99-b617-1ebf8b4b9702",
+    "animal_name": "Ours brun",
+    "scientific_name": "Ursus arctos",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "41bb9f1e6ae74aa1d8e2677f196d8eddf034b83027f16f376a2c5fab12c63817"
+  },
+  {
+    "id": "ba4190aa-ec56-42d9-b78c-a59eb61caf23",
+    "animal_name": "Faisan d'Edwards",
+    "scientific_name": "Lophura edwardsi",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "b378184cce3ee517d7e4ec5771b209998319419590f9f5fbe26f353aa341b8d1"
+  },
+  {
+    "id": "69b3f31f-ff23-4fce-93c4-27c8094ce66f",
+    "animal_name": "Poisson-ange gris",
+    "scientific_name": "Pomacanthus arcuatus",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "28abfe5ee4f05a24e7fb3d414a9d51a0f9a63beed5d74e176eec09259198340f"
+  },
+  {
+    "id": "c5828234-a29c-4d8b-9462-3abbe415e5b4",
+    "animal_name": "Tête de renard des Fidji",
+    "scientific_name": "Siganus uspi",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "79870e7306ef6327e8c8148ce31f03456ca618c5b556b00d1b1e753040a2a24a"
+  },
+  {
+    "id": "a0228233-e194-4e55-a33c-9cd2a439b2fc",
+    "animal_name": "Gorgone jaune",
+    "scientific_name": "Eunicella cavolini",
+    "category": "Mollusques",
+    "kind": "error",
+    "image_sha256": "bb0ceac23e4371a4f790ca281d89a5507c7bc132855bba772545a2e2d94f3ce6"
+  },
+  {
+    "id": "de49824c-b6e7-4188-a985-b6390320af4e",
+    "animal_name": "Paretroplus menarambo",
+    "scientific_name": "Paretroplus menarambo",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "bdd4d0d9a8d55efcb0dd27c3af4918654000a6cdc0b5fed89c842c9cacf13f81"
+  },
+  {
+    "id": "e38d6b4a-307e-42fe-b687-264926c0ab60",
+    "animal_name": "Adèle australienne",
+    "scientific_name": "Adela australis",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "05d3ecd6b5e1cfc79f015d333e7ad282c7322265e2df404575a93e9d6bb15e64"
+  },
+  {
+    "id": "1465d1d1-c3fd-4b1a-b02e-9b8bd659df10",
+    "animal_name": "Fourmi charpentière tachetée",
+    "scientific_name": "Camponotus maculatus",
+    "category": "Arachnides",
+    "kind": "error",
+    "image_sha256": "df37f778aacb28a26523b00c8e57596d381bd3f26be2f3119c8d786d04d03712"
+  },
+  {
+    "id": "94cd77f2-d76d-4632-93ac-b78b7693d596",
+    "animal_name": "Chien domestique",
+    "scientific_name": "Canis familiaris",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "021af959f6752bdef1e2588f0a52c1b16611d6aa07e4f0fa0661520924ca7b97"
+  },
+  {
+    "id": "0776c84e-09fb-4035-ad07-70b222a726a6",
+    "animal_name": "Raie pastenague commune",
+    "scientific_name": "Dasyatis pastinaca",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "35f1e8222535c33257fff68b6709efc8747884c5376d3ed3e7625f119954ab7f"
+  },
+  {
+    "id": "f7b7283d-445b-4f59-a2ca-f3055da7c2b9",
+    "animal_name": "Scolopendre",
+    "scientific_name": "Scolopendra cingulata",
+    "category": "Insectes",
+    "kind": "correct",
+    "image_sha256": "d43723a6af4fadd1154c9e6913cb0230cdea3e0d7864b3800fd4be1f8bd6cb63"
+  },
+  {
+    "id": "67418958-0cad-41b7-bc99-406b01d08852",
+    "animal_name": "Grenouille rieuse",
+    "scientific_name": "Pelophylax ridibundus",
+    "category": "Amphibiens",
+    "kind": "correct",
+    "image_sha256": "661de35c16bf74ef8d6723397d7b4ca5d00621125efd48928464106edb33804d"
+  },
+  {
+    "id": "4981cd27-55f1-44c4-8f88-3117d072c619",
+    "animal_name": "Esturgeon sterlet",
+    "scientific_name": "Acipenser ruthenus",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "6b6e3fe5b492ea59e4ed11f88bc513c824d885eefd3e07b9312895eafa1f4eca"
+  },
+  {
+    "id": "823b26c2-ea6e-48da-a63d-4a6594658d6b",
+    "animal_name": "Baleine à bosse",
+    "scientific_name": "Megaptera novaeangliae",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "52c81a03f904afe076397552cdbde42761febdea36dd23d61d01e6d354c1dc8f"
+  },
+  {
+    "id": "5c75b9e2-03b5-4487-ad55-66e6978beefd",
+    "animal_name": "Opistognathe à front doré",
+    "scientific_name": "Opistognathus orifrons",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "4fe5126b05e501cd358e086ced58dac2df42722bba7ae56197fb962769e6319b"
+  },
+  {
+    "id": "729b83a2-16d1-4680-92b3-f6d98f4cf3b2",
+    "animal_name": "Vivaneau à bandes jaunes",
+    "scientific_name": "Lutjanus apodus",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "b1cb9f485e614c8c52aefd0fbf0eb382c33088edd21956290a622b0f8996bd46"
+  },
+  {
+    "id": "360232d0-6e0c-4d9b-ad74-36dd780b2c7d",
+    "animal_name": "Pénélope à gorge bleue",
+    "scientific_name": "Pipile cumanensis",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "29fff52ba6c2660dd15802f79cda5e57fe5f449ebb8cb77b2933ee7990501198"
+  },
+  {
+    "id": "cb9fb7a2-c993-4a45-997c-f34acc7674e5",
+    "animal_name": "Punaise des graines",
+    "scientific_name": "Rhyparochromus vulgaris",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "704869c03b43e222f61d953833def339525756f90531195646d43423a7488412"
+  },
+  {
+    "id": "a1aa1901-d874-443d-aaae-14632e6b929e",
+    "animal_name": "Marcusenius mento",
+    "scientific_name": "Marcusenius mento",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "7642ab8aade349708528e1f1299f8dbe0116db5d0ae2feede90236eefaad4248"
+  },
+  {
+    "id": "03b3575b-02f4-462a-ab82-026d50d96d11",
+    "animal_name": "Crabe coureur tacheté",
+    "scientific_name": "Grapsus albolineatus",
+    "category": "Crustacés",
+    "kind": "error",
+    "image_sha256": "0389d43a7877ff037779dbd45053044f01c60fff93fd20c59e20d1a93919d142"
+  },
+  {
+    "id": "d684c26c-b7af-4af1-a343-3341ab5d6557",
+    "animal_name": "Autruche",
+    "scientific_name": "Struthio camelus",
+    "category": "Oiseaux (monde)",
+    "kind": "correct",
+    "image_sha256": "a1da6051fbe138006ba441cc66c9aeba5811d6cd9adec39731ae7069c566b8d5"
+  },
+  {
+    "id": "a0b3a5da-ae83-4eea-9c55-f779a6103eb1",
+    "animal_name": "Petit-duc scops",
+    "scientific_name": "Otus scops",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "ab27a0ca10c7f52df307c6d8d11f44968fa54ff9582700b6b91f1c8ba6572497"
+  },
+  {
+    "id": "171881f5-2f46-406a-ae7e-8157ab0b8f77",
+    "animal_name": "Grue royale",
+    "scientific_name": "Balearica regulorum",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "92dfa5c5a58d85aa4df837b0f7ab58b5f921c842b67c9b2bc73ccd299c30e931"
+  },
+  {
+    "id": "f6c18410-266e-46c9-aecd-48b730aef911",
+    "animal_name": "Goéland argenté",
+    "scientific_name": "Larus argentatus",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "96cc92ae4ce9ab0f96c38d75072513e4c3c074411340333ccf0b9d0e2df63868"
+  },
+  {
+    "id": "38f7b5c0-937c-49fc-99e1-0ddf1983278a",
+    "animal_name": "Gorille des plaines",
+    "scientific_name": "Gorilla gorilla",
+    "category": "Mammifères (monde)",
+    "kind": "correct",
+    "image_sha256": "2ce61de3dfd511267a32007c23ed8ef1b4b7c611de962b5524d1dcc532d71381"
+  },
+  {
+    "id": "a6516ff0-d3cc-4dd4-8c65-3df94f832b50",
+    "animal_name": "Chèvre des Fossés",
+    "scientific_name": "Capra hircus",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "e8d0d94288f91cad9df547eefa4d7fed34582b687d099958f81a239df831dcaf"
+  },
+  {
+    "id": "f45cccb3-4d57-4f46-b6b9-88166c06c4b0",
+    "animal_name": "Chevreuil",
+    "scientific_name": "Capreolus capreolus",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "4a61f16bfc27f38a27f208dc16f83bb5f46a69b5e54282fa23e8583f67434a07"
+  },
+  {
+    "id": "2104c405-0573-4ace-a325-a80c6891e556",
+    "animal_name": "Rainette méridionale",
+    "scientific_name": "Hyla meridionalis",
+    "category": "Amphibiens",
+    "kind": "error",
+    "image_sha256": "1eaa63d0b123f4132ec980d6be07a270b45c5b091b0739ca4c2098e7122e427b"
+  },
+  {
+    "id": "1b314653-1402-4900-9a08-2824e7a8fd4b",
+    "animal_name": "Requin chabot ocellé",
+    "scientific_name": "Hemiscyllium ocellatum",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "f1d81b96591a08434763ba81c000c29d697d3f88b3662168b029ddcf98997a39"
+  },
+  {
+    "id": "5b43bd9b-c07f-4072-b175-b207df96eb98",
+    "animal_name": "Œdipode germanique",
+    "scientific_name": "Oedipoda germanica",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "bdadd8e25c65077a6863c09f66c047fd5d164542e5a26fa38646d6646fac97be"
+  },
+  {
+    "id": "595d4cd7-fb43-4e61-823c-68db524d1717",
+    "animal_name": "Poisson-perroquet Feu",
+    "scientific_name": "Sparisoma viride",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "7a093c4bcafc7a17a83d71a0da91a166fa63527c88b21920321fb36ef11b3c9d"
+  },
+  {
+    "id": "e79c5ef8-ef5b-4c58-86f3-a7f885a3b552",
+    "animal_name": "Chouette de l'Oural",
+    "scientific_name": "Strix uralensis",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "f6af77114dfb301666f800d43de3b282a18e062d46cf812eb7ae79d978f20da0"
+  },
+  {
+    "id": "8bf4f38d-234e-42ef-b3e0-a8b6e13b02a5",
+    "animal_name": "Cacatoès rosalbin",
+    "scientific_name": "Eolophus roseicapilla",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "f6a4db8c563cf02bfb3e039ef3fe30fddc0b335f6450c4fd190d94cf93bc02fe"
+  },
+  {
+    "id": "8f8e96e1-eb5d-4e16-805e-faf02d21a0c4",
+    "animal_name": "Homard européen",
+    "scientific_name": "Homarus gammarus",
+    "category": "Crustacés",
+    "kind": "correct",
+    "image_sha256": "4821ea1cfa03868ceaf2611baeb3df70e80983db48afdb4b14627ad75f1face1"
+  },
+  {
+    "id": "07ca0acd-6a72-469b-bbf3-a3bcc602cb11",
+    "animal_name": "Varan malais",
+    "scientific_name": "Varanus salvator",
+    "category": "Reptiles",
+    "kind": "correct",
+    "image_sha256": "6f9aba7997218b9ccb09564e3642706e457093e39f3db9fcc1e4eae7f18028b6"
+  },
+  {
+    "id": "195142f2-9940-4e98-8d62-5cd845fe6f62",
+    "animal_name": "Orvet fragile",
+    "scientific_name": "Anguis fragilis",
+    "category": "Reptiles",
+    "kind": "correct",
+    "image_sha256": "692a25bf6c5f219d176dcc10c9d4fe23dd5a1aa3a6f7011adc58df6d9016f786"
+  },
+  {
+    "id": "01549b9f-2f4f-4fdb-9450-630bc7c97329",
+    "animal_name": "Axolotl",
+    "scientific_name": "Ambystoma mexicanum",
+    "category": "Amphibiens (monde)",
+    "kind": "correct",
+    "image_sha256": "3a83c11f2934d13ff0d721262dc469ae303a5945ab86680bb68e909321d29720"
+  },
+  {
+    "id": "583d74cc-01df-47c3-8bf1-3203189d30df",
+    "animal_name": "Pénélope à gorge bleue",
+    "scientific_name": "Pipile cumanensis",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "81f7f7995f13fdff28dbd3f97248598d7ee6b7a7744d667ffc2c8f4c8edb61c2"
+  },
+  {
+    "id": "c021b8be-eb20-4fdb-86e6-bb81aaf267cf",
+    "animal_name": "Sphinx du liseron",
+    "scientific_name": "Agrius convolvuli",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "f087609cc59981e624c3ae44a41281463f5115d746ab38fe1a270933b1ea68cf"
+  },
+  {
+    "id": "085f7634-0cc0-4165-9bb4-6c36bd61d2f4",
+    "animal_name": "Ortalide de Colombie",
+    "scientific_name": "Ortalis columbiana",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "62095461148662eaa30cc6effef190ceff1917a58112b23de50eef6ae3428fae"
+  },
+  {
+    "id": "6908ad46-54f0-4b16-9136-cbc322be64fb",
+    "animal_name": "Pagure soldat",
+    "scientific_name": "Diogenes pugilator",
+    "category": "Crustacés",
+    "kind": "error",
+    "image_sha256": "c8c61621c5963a393075753914a3b439fe791f0620d4677fbf27ffb92ca682e6"
+  },
+  {
+    "id": "5a604f4c-dc6c-46e2-b0e5-55943c495d7f",
+    "animal_name": "Fourmi moissonneuse",
+    "scientific_name": "Messor barbarus",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "df5c069d2ffe76f4c5302fd829f1f1f26618a479501eec80ac6a3cf921042b7d"
+  },
+  {
+    "id": "908b81bf-47c7-47ee-b6b4-876cc8763ce7",
+    "animal_name": "Tourterelle de Socorro",
+    "scientific_name": "Zenaida graysoni",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "e7693cf970c9384aaa884825e35ff53e3de6340e8180b60820e6b8b7cb1f8f81"
+  },
+  {
+    "id": "34c8b3a5-6174-4831-8ca2-6c1c686ece37",
+    "animal_name": "Gecko demi-deuil",
+    "scientific_name": "Lepidodactylus lugubris",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "ce4b771001056066b38d360a13e27458f06088a1ce85e9c2b0a83c534714ed2e"
+  },
+  {
+    "id": "79be784b-64f9-4381-a421-2b955e2540c3",
+    "animal_name": "Chouette effraie des clochers",
+    "scientific_name": "Tyto alba",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "8815bcd0317f981fe3a709e74a81df98c2bcb1ec42faa644a9182bbaf9c91ca3"
+  },
+  {
+    "id": "86aec195-761b-4447-8079-e092a043e7f8",
+    "animal_name": "Goura couronnée",
+    "scientific_name": "Goura cristata",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "f90de8c8b0cf105661b499dce16069a2bec9d4e42582c7d3540eac9fed8d1f7a"
+  },
+  {
+    "id": "626b7b8d-b11a-4a64-a338-4ff199ed2ce0",
+    "animal_name": "Calao pie",
+    "scientific_name": "Anthracoceros albirostris",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "d4bcffb92f97a3f286bb2be6d10f0ec19b043fa3e50d0e59445aa486614046db"
+  },
+  {
+    "id": "ba0b5831-a993-4b1b-a4c8-64cf1bcbd058",
+    "animal_name": "Chevêche d'Athéna",
+    "scientific_name": "Athene noctua",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "56efd27ac65d79ad7e6b35bde419ff5cec35977790b19febca0ee8c2c92c77f1"
+  },
+  {
+    "id": "fbb59137-172c-4ad9-bc63-f110d0c77407",
+    "animal_name": "Pie bavarde",
+    "scientific_name": "Pica pica",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "688bce7c2df73152240630b408541b300218cdc46560440c5d3d8a5ce2a9e390"
+  },
+  {
+    "id": "66bcbd80-607b-4d5a-af83-8c77be702cea",
+    "animal_name": "Dahlia de mer",
+    "scientific_name": "Urticina felina",
+    "category": "Mollusques",
+    "kind": "error",
+    "image_sha256": "080034f634b1d6b2a5c203eaae16877616b914c0dfbc5e87e4f9eb7acca27f40"
+  },
+  {
+    "id": "e3de47f4-272a-4dfc-8833-4f77c84b40c5",
+    "animal_name": "Petite biche",
+    "scientific_name": "Dorcus parallelipipedus",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "a24cf76d444778d6879904e76fd951513c67772d86574462eb43b0e497ddf43b"
+  },
+  {
+    "id": "07bd6ce6-52dc-4cec-91d6-7cb6a864864c",
+    "animal_name": "Caïman nain de Cuvier",
+    "scientific_name": "Paleosuchus palpebrosus",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "4e92112ecbc869622ef42b9244f66b4096afa2460f5205fd7da65dc620c8d787"
+  },
+  {
+    "id": "d9b469a6-11ac-42d2-b568-af9aa66002e8",
+    "animal_name": "Bécasse des bois",
+    "scientific_name": "Scolopax rusticola",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "57c523ca234f44afad27901ac6877c2dd082b8c3c013aca85c36d2d5b44531f0"
+  },
+  {
+    "id": "650fc80a-de20-4ee5-93b3-2f295de53bf5",
+    "animal_name": "Naïade aux yeux bleus",
+    "scientific_name": "Erythromma lindenii",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "f060e6da8130014ed72e625b271311c1ef4cb60c14ba735b52fb45c1cae9e5e7"
+  },
+  {
+    "id": "a80b12b5-99a5-490c-97af-b467ae2e22a6",
+    "animal_name": "Chèvre du Rove",
+    "scientific_name": "Capra hircus",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "477a1ae60cbedc8dc595a89055035ef021a0bdf7cd98879a107de07ef2f9d99a"
+  },
+  {
+    "id": "f9120094-9394-420b-bb75-b682b9e4ac55",
+    "animal_name": "Megoura viciae",
+    "scientific_name": "Megoura viciae",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "1be3b6ae26efa2d75bfc05ccb734b3c25de387fc54037075142cfe2b761b25a2"
+  },
+  {
+    "id": "975a917f-f706-43d1-8348-8cac9ecc7e85",
+    "animal_name": "Poisson-ange empereur",
+    "scientific_name": "Pomacanthus imperator",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "431897c19519424ced0577643d851d417ba79e614cb855efac2f804cf3b50693"
+  },
+  {
+    "id": "95913871-7af8-4929-ad5b-c0e9fbda5c4d",
+    "animal_name": "Chèvre domestique",
+    "scientific_name": "Capra aegagrus hircus",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "9a5ae5ca3c01db9763a140d056b6d7279b2237d29fd89355d450e601df35b844"
+  },
+  {
+    "id": "aa643265-11d9-4cc2-a4db-814a2051fe94",
+    "animal_name": "Poisson-clown à trois bandes",
+    "scientific_name": "Amphiprion tricinctus",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "77174640b31ae5e6b33b026b63d7073e5fb7de96db0c2ce32cab9a06a0d22573"
+  },
+  {
+    "id": "cecea8bb-922d-4a4e-b59d-607c1771546a",
+    "animal_name": "Coccinelle asiatique",
+    "scientific_name": "Harmonia axyridis",
+    "category": "Insectes",
+    "kind": "correct",
+    "image_sha256": "864d006b024b71252d20323795cfbac3ca07d8550122ca6abade3915cf34b701"
+  },
+  {
+    "id": "3a491f5d-00a2-4556-bab3-a01c7a8e6260",
+    "animal_name": "Requin-léopard",
+    "scientific_name": "Stegostoma tigrinum",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "e68ab3476dd3f4ea1922daa4889e08cdde573d40527f5a2f6856f9ab8cfa7ce8"
+  },
+  {
+    "id": "a52ec0ae-df17-4f26-a7be-d98d4880cd18",
+    "animal_name": "Frontinellina frutetorum",
+    "scientific_name": "Frontinellina frutetorum",
+    "category": "Arachnides",
+    "kind": "error",
+    "image_sha256": "bb583bacb82ab00bffd5bf908e708e8f954930d5af319f5016a512173ebbe19a"
+  },
+  {
+    "id": "57111b0d-bb7a-44c8-add8-45337e0f6a42",
+    "animal_name": "Mexican Bluewing",
+    "scientific_name": "Myscelia ethusa",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "385b995490c6019a3f666709f5fdd74a55dc2ff8f02b6f2ca16df52a6fbac711"
+  },
+  {
+    "id": "0f87ba9b-4306-4fee-a5f7-1ec60e7dbfbd",
+    "animal_name": "Iguane des Petites Antilles",
+    "scientific_name": "Iguana delicatissima",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "354f7e2a4df579e7dae4ea25a539e488abc3bdb18a57340ca5b57a550694903b"
+  },
+  {
+    "id": "2a6cbaa6-f06d-49d4-a7ab-2f03db719b66",
+    "animal_name": "Linariette",
+    "scientific_name": "Calophasia lunula",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "c5c3b21bc69c4b0a569282ee58a92bd01b52934a03c52617fac36919dee1a4bb"
+  },
+  {
+    "id": "f0336036-968d-49de-b21d-774209b0a80c",
+    "animal_name": "Limace à crêpe",
+    "scientific_name": "Leidyula sloanii",
+    "category": "Mollusques",
+    "kind": "error",
+    "image_sha256": "68f99a1f951301078fbd523a0850d1deea1b0babaf25765657793d3bd93c572b"
+  },
+  {
+    "id": "27e91e4a-7173-4335-8177-76e512ff37c9",
+    "animal_name": "Girelle paon",
+    "scientific_name": "Thalassoma pavo",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "f1321e9c12f6a7ec1e5678d20c938e50223a6a6687ed0d85cd2be287a5a36b5d"
+  },
+  {
+    "id": "dda3c9e6-0226-443e-b7e9-427245eb1ce4",
+    "animal_name": "Fourmi charpentière des Galápagos",
+    "scientific_name": "Camponotus macilentus",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "8f4078788489e95f70bf1a82fdc0cc71a41914fbde0ec2adac2fa97872055e9b"
+  },
+  {
+    "id": "630fbeab-21d6-4b1c-b986-1fe8217aed6a",
+    "animal_name": "Machaon",
+    "scientific_name": "Papilio machaon",
+    "category": "Insectes",
+    "kind": "correct",
+    "image_sha256": "9034055e833cd74b12904e3a91559aa77dac2bab4601cf6298a49ade8ca4a48f"
+  },
+  {
+    "id": "b22d4d36-bfbc-476a-8143-85c0488d6c8d",
+    "animal_name": "Iguane vert",
+    "scientific_name": "Iguana iguana",
+    "category": "Reptiles (monde)",
+    "kind": "correct",
+    "image_sha256": "0d6cb995a02c11bff2bba376c8bb8304e46897ae41e336e757c00fa37f4573ce"
+  },
+  {
+    "id": "1995cb3b-8fae-4ca9-b896-35c53c3bc855",
+    "animal_name": "Mouche domestique",
+    "scientific_name": "Musca domestica",
+    "category": "Insectes",
+    "kind": "correct",
+    "image_sha256": "2cc58c57add9b855b9849036dee8baefdc6b0fe5a900ace48a00c19bb8eed503"
+  },
+  {
+    "id": "d9c103ec-5356-43bb-9b00-f8cb5141c4f0",
+    "animal_name": "Raie bouclée",
+    "scientific_name": "Raja clavata",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "29f4cc5c0f4ecd1968421ebe5b7acfcd10a967bdbca6c0d5415c6fed171204f9"
+  },
+  {
+    "id": "122ce419-c771-4a06-8a71-de6768430b91",
+    "animal_name": "Triton palmé",
+    "scientific_name": "Lissotriton helveticus",
+    "category": "Amphibiens",
+    "kind": "correct",
+    "image_sha256": "e937491ca5f2dc947e66b6e9ca972b9a2901d8db29aa93a19a45e84ccb80a8d8"
+  },
+  {
+    "id": "4924d493-ef0c-411e-b13b-3042ea45df99",
+    "animal_name": "Cassique huppé",
+    "scientific_name": "Psarocolius decumanus",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "5a5ba4169bfeb92018a66f4e4edd71e0a528ca3e6c876a90328140dda9734055"
+  },
+  {
+    "id": "a168e07e-a299-4b87-bbfd-15d6c94318e1",
+    "animal_name": "Organiste à calotte bleue",
+    "scientific_name": "Chlorophonia occipitalis",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "8f317673e42bb033582e1e8e6451f389477fa69b6ace1abf137b778206455b70"
+  },
+  {
+    "id": "66141190-5e24-4d21-bcd5-1f22047f685e",
+    "animal_name": "Mamba vert de l'Ouest",
+    "scientific_name": "Dendroaspis viridis",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "48d8f5c179716710c16451cbd7be91a7e3c6bc074e8cf5bbdc106c8eebbae253"
+  },
+  {
+    "id": "da62d668-0d77-4737-be26-77cb5924a520",
+    "animal_name": "Mouche domestique",
+    "scientific_name": "Musca domestica",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "7294d7047522c4c9d46547a052f40963292438e0757b90e08c6116ece2075507"
+  },
+  {
+    "id": "0c676c39-f4ef-431f-8a06-b074ad33cf54",
+    "animal_name": "Atèle noir de Colombie",
+    "scientific_name": "Ateles fusciceps rufiventris",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "e0a29ac4ff4a11fac54e85009c74097f7b4eb4e537970c0b7c91c52377a757e2"
+  },
+  {
+    "id": "d73d4403-54ac-4f3a-9565-b224a5c277f3",
+    "animal_name": "Gibbon à favoris roux",
+    "scientific_name": "Nomascus gabriellae",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "1e0867eadcfcb0127cb15afb8eac5f21b41bb38edae2614e0350fb0b2d4fcd08"
+  },
+  {
+    "id": "55ce4dc7-04e9-4285-ac55-d601f325e524",
+    "animal_name": "Sphinx colibri",
+    "scientific_name": "Hemaris fuciformis",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "b3db8a36055303179fe2c02018c8961fe01f1a2216d77d69631134ad8a9e406b"
+  },
+  {
+    "id": "18dce283-e196-4610-b43f-fd6a945be434",
+    "animal_name": "Araçari à collier",
+    "scientific_name": "Pteroglossus torquatus",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "5832d1a14eef70eb63e954657f529168b2e4cbc2bcb92104c7975240bdaef036"
+  },
+  {
+    "id": "d45de909-f486-44e5-993f-bc76b8bde518",
+    "animal_name": "Babouin hamadryas",
+    "scientific_name": "Papio hamadryas",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "d5fbde0071407c63b31fc6913cb66109e9f76873d4a164c28769da729fdbb2c5"
+  },
+  {
+    "id": "383d7b2e-e72a-408f-8b40-79935f1b90f2",
+    "animal_name": "Âne domestique",
+    "scientific_name": "Equus asinus asinus",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "3aa28c01836fd825ef90a340c8e47b8fd65c2a8de1007234b29a5571c6d9a6a3"
+  },
+  {
+    "id": "50a74f65-58ee-46cf-b0c1-654b85c43107",
+    "animal_name": "Pigeon ramier",
+    "scientific_name": "Columba palumbus",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "cb8de25a1d9b4ed19519c5d23b4be02a3ba77526be5b50f9c34b91ba880fbf50"
+  },
+  {
+    "id": "566cad5e-59c4-4bc4-afee-740551e88427",
+    "animal_name": "Chien domestique",
+    "scientific_name": "Canis familiaris",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "4e4cd6101db7e7d342ab631982f792c55d65c829329e8cbc94b4016931f67d05"
+  },
+  {
+    "id": "6b90e25f-776a-4452-bd1a-3b27e874f6f4",
+    "animal_name": "Tétra à longues nageoires",
+    "scientific_name": "Brycinus longipinnis",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "88839d786b70d65e934684a173174fb73a0d1a33e45237419b6bd9121603fdb6"
+  },
+  {
+    "id": "aaa2e0cc-4cfd-4589-87e8-83dd80b73d80",
+    "animal_name": "Échide carénée",
+    "scientific_name": "Echis carinatus",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "1bb45dcea9294be0cb5c929a7fb31191b026fcc28db7018331cb69deaccd2f3b"
+  },
+  {
+    "id": "2f5d8928-ac67-4a6a-8706-7751710ed48d",
+    "animal_name": "Héron garde-bœufs",
+    "scientific_name": "Bubulcus ibis",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "59772aa5caa62e02fae2188808b8f400dacc99ddbf474cf2af1fe5a51259e68c"
+  },
+  {
+    "id": "f18542df-8839-4a59-8732-b12834384405",
+    "animal_name": "Mouette rieuse",
+    "scientific_name": "Chroicocephalus ridibundus",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "5c944006c8d62ce517b7bfb089d2dc892ad3253166f13b385a08e27d64e0464d"
+  },
+  {
+    "id": "b7dc289a-1233-48f8-a240-7e71f74ce649",
+    "animal_name": "Colobe bai d’Afrique Centrale de Kibale",
+    "scientific_name": "Piliocolobus oustaleti tephrosceles",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "cb17c864de8ccdb049808e6048124a5c8f7bccf7908ea92465700f27a968f898"
+  },
+  {
+    "id": "5a323600-e5e1-4401-afc5-70c12fb0a380",
+    "animal_name": "Chardonneret élégant",
+    "scientific_name": "Carduelis carduelis",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "eb6a1bdbd621c79d203940d08776a7e22df2211c4b343617fc66646bcc9af1e0"
+  },
+  {
+    "id": "c4ffb31c-444e-4507-8927-b910f6b5d71e",
+    "animal_name": "Mamba vert de l'Est",
+    "scientific_name": "Dendroaspis angusticeps",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "ff13193d30e3ac454721f13abc5d398c1ddae6c306f6e661ae06f94b8d65bab3"
+  },
+  {
+    "id": "190c4681-0ae6-4882-b060-fb4e1f4c0784",
+    "animal_name": "Chien domestique",
+    "scientific_name": "Canis familiaris",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "9a3a11cd774be43d75c428eba6c053c5728929a65734b0c50f5e3599d4afdd97"
+  },
+  {
+    "id": "adc6c86b-7687-48e3-80bb-82af0863c45e",
+    "animal_name": "Mouton domestique",
+    "scientific_name": "Ovis aries",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "2df9a746b65aa526b95dd93886a16fde933f2af3a2d05fad4800a30fb743af31"
+  },
+  {
+    "id": "549a1552-6159-4c2d-abcc-07b9be3a1d4c",
+    "animal_name": "Poisson-ange français",
+    "scientific_name": "Pomacanthus paru",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "f02a8f66f7911de20eace227b0ee1b346ece23122d7336dc2b83ce74bd81289c"
+  },
+  {
+    "id": "c1ffcdac-546d-45b4-8ee1-f15e33f80c6e",
+    "animal_name": "Scatophage tacheté",
+    "scientific_name": "Scatophagus argus",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "c024825d66d078b0af83e1423107d4f2179cda8bff88bba98987ae865d16e8d0"
+  },
+  {
+    "id": "f5f45774-d598-45ac-81ff-1882641451e8",
+    "animal_name": "Mésange bleue",
+    "scientific_name": "Cyanistes caeruleus",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "9c4f59fc011c60f9a84b5780d7366bcc3d713830b00c38abc9181ea785570aa6"
+  },
+  {
+    "id": "f797566e-22d5-4a2b-bcfe-ac3786299405",
+    "animal_name": "Urubu à tête noire",
+    "scientific_name": "Coragyps atratus",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "0b106d922823444929a92473cd8e5320e8abbe826f79cd314a950be7a00774af"
+  },
+  {
+    "id": "e47e21f4-add8-43ad-8942-3bf1504f2e10",
+    "animal_name": "Micrommate de Ligurie",
+    "scientific_name": "Micrommata ligurina",
+    "category": "Arachnides",
+    "kind": "error",
+    "image_sha256": "75a81d7fefcc78a4052e05fdb79b45920177a8dbca5854c02c412d551c9bedd2"
+  },
+  {
+    "id": "2f3de799-2317-4c91-bba8-50657ebb1d91",
+    "animal_name": "Sporophile petit louis",
+    "scientific_name": "Sporophila minuta",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "f354ec9a7234f7e383b65359319124532affc1ced24cb0e9c74c9a9e00d31792"
+  },
+  {
+    "id": "73f4d42f-a1dc-443f-a539-9bf729bf7cc1",
+    "animal_name": "Seiche commune",
+    "scientific_name": "Sepia officinalis",
+    "category": "Mollusques",
+    "kind": "error",
+    "image_sha256": "1cae6e7d92564bfe845b1059b4b6357d7eaf3126f2cd1de6b2a72e3f85cbf242"
+  },
+  {
+    "id": "053498dd-781e-4ae6-bd7d-66e886a79ae0",
+    "animal_name": "Poisson chirurgien jaune",
+    "scientific_name": "Zebrasoma flavescens",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "cacec6ac9b35991225b1172ee5362d3b1a91fe4b87efe41611a3f8c8b490bd0b"
+  },
+  {
+    "id": "2db109c5-ba4f-4f00-b618-c6d80df7b727",
+    "animal_name": "Poisson-papillon à bec pincette",
+    "scientific_name": "Chelmon rostratus",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "2fd659af8563441c2219c6f328d13b3ad689cabc0bf69f242cc4391ec7721d91"
+  },
+  {
+    "id": "3dca1cf4-b0a8-4e95-9553-cd2daef05355",
+    "animal_name": "Linotte mélodieuse",
+    "scientific_name": "Linaria cannabina",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "34d3edff72f6e39c749aab13facbc744ba7f861d5d37d63d1ca42b1a0c61287c"
+  },
+  {
+    "id": "308bed8f-9a13-4b10-93dd-b872b3833c21",
+    "animal_name": "Tarente de Mauritanie",
+    "scientific_name": "Tarentola mauritanica",
+    "category": "Reptiles",
+    "kind": "correct",
+    "image_sha256": "940386e64eebec77e2856f4a99fd0e3fdc8040359b27e7edeb858c58a2fdfa5e"
+  },
+  {
+    "id": "a11e3b66-b964-48a9-9cf6-630ea4731e8e",
+    "animal_name": "Pigeon biset",
+    "scientific_name": "Columba livia",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "e7ebd450750b745e61e3f38f1c573f8e0349d919d34b776c36ce4df40bbb06ee"
+  },
+  {
+    "id": "27d85d69-0eef-4418-8898-fe736fc5b07a",
+    "animal_name": "Martin-pêcheur",
+    "scientific_name": "Alcedo atthis",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "738d584d4635d22c5a1654349dbd83f69a9f9d4de4ba51b08d6059955c4c75c5"
+  },
+  {
+    "id": "49cfdc4f-db5c-445d-b55e-bb2fcd16d98d",
+    "animal_name": "Gorille des plaines",
+    "scientific_name": "Gorilla gorilla",
+    "category": "Mammifères (monde)",
+    "kind": "correct",
+    "image_sha256": "65f248e3df457fd84509bdbb87bcbd1dc088f77d117db43852f25aa0caf85a21"
+  },
+  {
+    "id": "4e4240c3-a046-472c-ad8f-80c5e06e0d0b",
+    "animal_name": "Tortue caouanne",
+    "scientific_name": "Caretta caretta",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "577e5eb12f6328ad6757f829b42a8c670c8882b8c5459a3cc276ad94a98e94c3"
+  },
+  {
+    "id": "6cd11cf3-f270-4dbb-b183-fedf4b73040d",
+    "animal_name": "Tarpan",
+    "scientific_name": "Equus ferus ferus",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "cfbd6edc5a935d6cbbeccf946406bf2f1df9b0d4bad1999deb3906ee9763834e"
+  },
+  {
+    "id": "d8e0e655-674f-4151-8d1b-0dda3d45d270",
+    "animal_name": "Pigeon ramier",
+    "scientific_name": "Columba palumbus",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "86a5d194fe476ba4072c43e7935e03c4e9ea05535e8a7ec4c3fdfa69105a95a9"
+  },
+  {
+    "id": "45ade335-fc85-40c6-94ed-c396f42c59f2",
+    "animal_name": "Pie-grièche grise",
+    "scientific_name": "Lanius excubitor",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "4e54309b13b0fc77ca9c85bb22328bd57a176f30582147413fce6815968b8000"
+  },
+  {
+    "id": "fa4ed6f2-7ce8-49eb-bcfc-acedbadc5705",
+    "animal_name": "Quiscale noir",
+    "scientific_name": "Quiscalus lugubris",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "97a1b73480f1e39d140eb0372a8edf4243424dd7c85b0740040486dafe1ada27"
+  },
+  {
+    "id": "5c864343-8c26-43cd-ac20-71955da69ab9",
+    "animal_name": "Mouche à damier",
+    "scientific_name": "Melanophora roralis",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "128f418d970e573730680fb9200faa6af055943b08417588874e86b975ceaaf3"
+  },
+  {
+    "id": "70f715e2-83c3-4805-939e-5fb1a4de07ff",
+    "animal_name": "Crabe fantôme",
+    "scientific_name": "Ocypode quadrata",
+    "category": "Crustacés",
+    "kind": "error",
+    "image_sha256": "12277464610a6521438f58e9819d233c24b2e00c4cf96f83718192f49c624908"
+  },
+  {
+    "id": "15df1b04-21ce-4ca7-8772-554bb033d552",
+    "animal_name": "Citronnelle rouillée",
+    "scientific_name": "Opisthograptis luteolata",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "296dfcc5b3597fda7e2c48cd198a92d75d01843ac5bf8acfb47495a919d0d109"
+  },
+  {
+    "id": "96b848e2-4718-43ef-8149-f2286a5d00eb",
+    "animal_name": "Misumène variable",
+    "scientific_name": "Misumena vatia",
+    "category": "Arachnides",
+    "kind": "correct",
+    "image_sha256": "249af736d92f786c0a691a219ca481114404021765c74a916ed1a74201ff6013"
+  },
+  {
+    "id": "b0e09576-5ebf-4eab-82e4-e76d02ca3ecf",
+    "animal_name": "Punaise scarabée",
+    "scientific_name": "Thyreocoris scarabaeoides",
+    "category": "Insectes",
+    "kind": "correct",
+    "image_sha256": "28c7fac19ef382c7911e1ba38d453927707921dd4e8644fb128136ae97c5644d"
+  },
+  {
+    "id": "284d43e1-61d9-4e4c-b9d4-32cd3f6150bb",
+    "animal_name": "Marmotte des Alpes",
+    "scientific_name": "Marmota marmota",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "27a347a67c994381d491f9022f058bf2188aba0a978e6c3d0d8e68cd8e8be631"
+  },
+  {
+    "id": "f5b4e7b1-c6ba-4562-ab05-e80a9f42c3cc",
+    "animal_name": "Papilio polymnestor",
+    "scientific_name": "Papilio polymnestor",
+    "category": "Insectes",
+    "kind": "correct",
+    "image_sha256": "eea1f43d20474b0e3f0fc905829e0709c6f6534d55441cbcdff646e915126bce"
+  },
+  {
+    "id": "93ac708f-8970-4caf-b3a8-4a0fad29ccd4",
+    "animal_name": "Gazelle de Thomson",
+    "scientific_name": "Eudorcas thomsonii",
+    "category": "Mammifères (monde)",
+    "kind": "correct",
+    "image_sha256": "1e8ec7b8c3f1fb7e4873c04215e952b700afb56ed6c3f7ab2f6b46f8257ee1a2"
+  },
+  {
+    "id": "aa8e08e4-e648-4419-bf31-a53d1ee31735",
+    "animal_name": "Pouillot fitis",
+    "scientific_name": "Phylloscopus trochilus",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "1e718ba691b004baadfe416477474fefed7560cc9464d4e526448c770063000f"
+  },
+  {
+    "id": "68dee536-1553-4b49-a37a-5fcfad928795",
+    "animal_name": "Otarie à crinière",
+    "scientific_name": "Otaria flavescens",
+    "category": "Mammifères",
+    "kind": "error",
+    "image_sha256": "3bcfdfb1b24cfab3cd00e5b51a6b6af159a72bec655ec8eb68c1193ee7f0c8c3"
+  },
+  {
+    "id": "c5e6004f-c23b-4ce5-8871-a067bc52bc59",
+    "animal_name": "Touraco violet",
+    "scientific_name": "Tauraco violaceus",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "a27e1f961cc8ae8ef57e8ee03365a72893d49ae9d8d113372e98f76e43b36f99"
+  },
+  {
+    "id": "7e071dbd-1461-4225-b018-7b5c4eecfcf1",
+    "animal_name": "Talégalle de Latham",
+    "scientific_name": "Alectura lathami",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "b888e51a6a666f5f58ee8265bbb03372455f80aa6dda24079fd2633915c0a60a"
+  },
+  {
+    "id": "2992c2ad-801e-42a9-81e5-71ea7884f04e",
+    "animal_name": "Caille du Japon",
+    "scientific_name": "Coturnix japonica",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "3d891e877726e283c35534c31622461763b4c428be22868983ca049de0d75d91"
+  },
+  {
+    "id": "c0f39693-2307-480c-8482-447a7f39fb44",
+    "animal_name": "Boa imperator",
+    "scientific_name": "Boa imperator",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "3ac016ee69d8f5115fa492bc6c6514a80671610b2e4caec996b59d039235f2d3"
+  },
+  {
+    "id": "6f28f540-bebc-4d4c-8a82-092d905ef925",
+    "animal_name": "Ophion obscuratus",
+    "scientific_name": "Ophion obscuratus",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "9e4a8793a5a336d80226ff5a96bcfe1d3a41c3fad35507f8e3f6406a19e8a1a7"
+  },
+  {
+    "id": "0d121656-c247-4fa0-887f-fd0c4a2c22a0",
+    "animal_name": "Foulque macroule",
+    "scientific_name": "Fulica atra",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "e7243e879b96d942c0464599b07a0134002a1bc3209e2a7723887c37918ea12f"
+  },
+  {
+    "id": "7fb75844-cb46-4b3b-a52f-1546e75c32da",
+    "animal_name": "Lama guanicoe",
+    "scientific_name": "Lama guanicoe",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "f85306ca681b777fa3b7c51260e0456d84e9013704a04da65a5dea6fa4217ab9"
+  },
+  {
+    "id": "da303b93-302a-48c3-bd50-72938354d867",
+    "animal_name": "Cloporte des murs",
+    "scientific_name": "Armadillidium nasatum",
+    "category": "Crustacés",
+    "kind": "correct",
+    "image_sha256": "cae3a39e0cb94d685a6a298d3b830a15885dbada4c4258eaa868ca5c1e7717e2"
+  },
+  {
+    "id": "8c680f08-80a0-4729-adab-5c0bc97b578a",
+    "animal_name": "Manchot de Humboldt",
+    "scientific_name": "Spheniscus humboldti",
+    "category": "Oiseaux",
+    "kind": "correct",
+    "image_sha256": "c2a2b2d1a6de66bb61d43fab4d4525878ba2bdfd403a1a6aa59a31ceacdadcd9"
+  },
+  {
+    "id": "6a03a11f-446c-40fa-8f80-b79a24cc257e",
+    "animal_name": "Hotu",
+    "scientific_name": "Chondrostoma nasus",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "5086dae0dbfbd0c249a7f7d87487e5f88a13ae96e78f3a6649cdfef8c7cf39c5"
+  },
+  {
+    "id": "b10f1232-16d1-4da9-8f24-757d46844e13",
+    "animal_name": "Poisson-lime à franges",
+    "scientific_name": "Acreichthys tomentosus",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "84ce9abadbbdf157553eab7a5f2f87ecf4272214218ef2524a5b0ef3c29dd5c0"
+  },
+  {
+    "id": "7e5fbacf-5378-4107-b86f-0f58f9c4eae9",
+    "animal_name": "Araignée sauteuse tachetée",
+    "scientific_name": "Phidippus regius",
+    "category": "Arachnides",
+    "kind": "error",
+    "image_sha256": "14c374dc7ffbbb50312629699f2c7cd567d0735a44353a17b886748e21ddfa3a"
+  },
+  {
+    "id": "eb8bd8ec-6745-437c-b33b-54209c2852b2",
+    "animal_name": "Cigale rouge",
+    "scientific_name": "Tibicina haematodes",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "735a7c35aab17a7365199826bc954213aca5c9faae2bbc63ebe0868f5980d7b0"
+  },
+  {
+    "id": "4a95734d-ab40-4e57-9e2d-901883ce455a",
+    "animal_name": "Raie d'eau douce",
+    "scientific_name": "Potamotrygon motoro",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "5348bb31ff025f1a5758599c41b0da68af4c2b008cd8acced9527e469f24019f"
+  },
+  {
+    "id": "7cc33a83-607c-40b3-b80a-22ece9e1e28d",
+    "animal_name": "Goujon",
+    "scientific_name": "Gobio gobio",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "4074931defb933d44f72af6a23be3bd0426e142183b195c04b568b53f50f8a64"
+  },
+  {
+    "id": "9b55c9b5-2834-4270-bb39-7a6c39abfffc",
+    "animal_name": "Azuré des anthyllides",
+    "scientific_name": "Cyaniris semiargus",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "0c26dd53b1d879f81ba15bb80e24f68fbd49c09b2e73c142dcff030d57a6e02f"
+  },
+  {
+    "id": "71095937-f784-4e93-b605-74efa2c56958",
+    "animal_name": "Mite des vêtements",
+    "scientific_name": "Tineola bisselliella",
+    "category": "Insectes",
+    "kind": "error",
+    "image_sha256": "4028cf8a0a1f6fe068b29df0451e3e10a48d1762db882de14598ee762d7b9e76"
+  },
+  {
+    "id": "cef66e56-059f-4c51-9e3c-5a4a852e873a",
+    "animal_name": "Suricate",
+    "scientific_name": "Suricata suricatta",
+    "category": "Mammifères (monde)",
+    "kind": "correct",
+    "image_sha256": "0a6efe177aaa0d005e3b20f6370c3aa7678ef89dd2f023c340eb6fa84b10d426"
+  },
+  {
+    "id": "4dffee83-25f7-4af0-815a-d4fd6864b7c9",
+    "animal_name": "Guépard",
+    "scientific_name": "Acinonyx jubatus",
+    "category": "Mammifères (monde)",
+    "kind": "correct",
+    "image_sha256": "df5c1a867c3d3b90a6fc04189ef4d19ad98eb644c8230766ff889378e12cf224"
+  },
+  {
+    "id": "3b4c4482-825b-46ff-b9b9-abcfea8ea670",
+    "animal_name": "Éléphant d'Asie",
+    "scientific_name": "Elephas maximus",
+    "category": "Mammifères (monde)",
+    "kind": "correct",
+    "image_sha256": "14bdce31a7d6299be5a932dbe13a7c37e7a024d277602d84e90d78a549f34883"
+  },
+  {
+    "id": "1e31ad35-eb7c-44de-886d-82f60f59b252",
+    "animal_name": "Seiche commune",
+    "scientific_name": "Sepia officinalis",
+    "category": "Mollusques",
+    "kind": "correct",
+    "image_sha256": "edb5e8c98cc2a47a83aedb1c3f99b2c44b86af8a9e62716a93b4f70640a18815"
+  },
+  {
+    "id": "5d5da849-fa89-4c1b-b48f-b3250aa14478",
+    "animal_name": "Grande sauterelle verte",
+    "scientific_name": "Tettigonia viridissima",
+    "category": "Insectes",
+    "kind": "correct",
+    "image_sha256": "c8f9e1eed1ab04ec32a7af54edf15f2ab2c6edaec970a2c8e874e96ae7a31ad5"
+  },
+  {
+    "id": "7e8f096e-4abb-4c5a-88d0-c5844465aebd",
+    "animal_name": "Pholque de Pluche",
+    "scientific_name": "Holocnemus pluchei",
+    "category": "Arachnides",
+    "kind": "error",
+    "image_sha256": "3b0ccfc05ef1c6ccdc7c5688c6bb7d086ee6f5f48870d62c16d14c7afb175a43"
+  },
+  {
+    "id": "402755dd-d20c-4ff7-b9ea-e5081243766a",
+    "animal_name": "Poisson-coffre tacheté",
+    "scientific_name": "Lactophrys bicaudalis",
+    "category": "Poissons",
+    "kind": "error",
+    "image_sha256": "097d4d0da4977018fa79fc494b4cadcf60df15da17904a86c171bf4ace025464"
+  },
+  {
+    "id": "d8692d8e-a9de-440e-a208-c0b17026cde2",
+    "animal_name": "Petit-gris",
+    "scientific_name": "Cornu aspersum",
+    "category": "Mollusques",
+    "kind": "error",
+    "image_sha256": "fa5fd0574919adf0bdc69cded295c34a0d259f64e35bfcd4d1fd7d17635f642b"
+  },
+  {
+    "id": "1be08347-8754-46ae-b982-0e80d0b8dabe",
+    "animal_name": "Grive draine",
+    "scientific_name": "Turdus viscivorus",
+    "category": "Oiseaux",
+    "kind": "error",
+    "image_sha256": "1b93842d001409ed13fca4e8d5b908d7a7728b450befbb05da0e9037417b379e"
+  },
+  {
+    "id": "f6c8603c-9376-4b97-8915-889bfba3a45a",
+    "animal_name": "Caïman à lunettes",
+    "scientific_name": "Caiman crocodilus",
+    "category": "Reptiles",
+    "kind": "error",
+    "image_sha256": "4ccc0f7dcacc9cd13dcc0c708c84dc4b78b4e849d0abde7f1bb5dddc5d18ce2e"
+  },
+  {
+    "id": "521829f2-7fbb-47d3-b4b4-1d9bb679c087",
+    "animal_name": "Corynactis verte",
+    "scientific_name": "Corynactis viridis",
+    "category": "Mollusques",
+    "kind": "error",
+    "image_sha256": "f748ccc3c78fef8998f2f575fdc40c7288afacdc8644c7441dd5d17941baa38a"
+  },
+  {
+    "id": "ee0202e8-7ea6-4caa-ae34-cbafe2dd1677",
+    "animal_name": "Malmignatte à deux points",
+    "scientific_name": "Steatoda bipunctata",
+    "category": "Arachnides",
+    "kind": "error",
+    "image_sha256": "d4b0e7997375eac853b061536e2e4c6ef2dadc73d78c4e1261eb096f7a03be42"
+  },
+  {
+    "id": "eec692c0-9e2c-410a-ae0f-bc89bd6cfaaa",
+    "animal_name": "Lézard des murailles",
+    "scientific_name": "Podarcis muralis",
+    "category": "Reptiles",
+    "kind": "correct",
+    "image_sha256": "e0f7df8081ad0a27ec2ff3a10b406c89f2da5278f19969ec0cbc1ab29b2eb277"
+  },
+  {
+    "id": "4451da60-56b3-4b16-9b54-742d0666370d",
+    "animal_name": "Lapin domestique",
+    "scientific_name": "Oryctolagus cuniculus domesticus",
+    "category": "Mammifères",
+    "kind": "correct",
+    "image_sha256": "17fe83eaf4d1aa78c1cf34460be7972908b3593fc875d20d86dc90376bdcb336"
+  },
+  {
+    "id": "ce0dc477-4619-409c-b7bf-0df9724778b9",
+    "animal_name": "Tortue peinte",
+    "scientific_name": "Chrysemys picta",
+    "category": "Reptiles",
+    "kind": "correct",
+    "image_sha256": "7cdd28abe12c0616fd85efec12a5ffab81da8b7e48af1746157e8eeb82bbce64"
+  },
+  {
+    "id": "7d8d2f7a-ace8-4c1d-bc6a-3681b65394c6",
+    "animal_name": "Pantherophis obsoletus",
+    "scientific_name": "Pantherophis obsoletus",
+    "category": "Reptiles",
+    "kind": "correct",
+    "image_sha256": "0b2748daa7ada84036ff020a5fdc6a77a0abcfdc4758b4b673150182983c7761"
+  },
+  {
+    "id": "3f5ba508-5a15-4099-801b-bfcf62c4205b",
+    "animal_name": "Poisson-ange duc",
+    "scientific_name": "Pygoplites diacanthus",
+    "category": "Poissons",
+    "kind": "correct",
+    "image_sha256": "1a0c6743b448366fa257574cd29222c22975e5ceb4f24bdc7c183cce89d85afd"
+  }
+]

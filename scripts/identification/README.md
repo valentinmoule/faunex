@@ -22,6 +22,8 @@ Differences of a few photos are noise (strong + context: 21 gained, 16 lost). No
 
 ## Multi-model comparison
 
+Results and limitations: [comparison-2026-12-29.md](comparison-2026-12-29.md). The complete six-model run found no new candidate that improves both latency and agreement with the stored references. Production model selection remains unchanged.
+
 `compare.ts` uses the Gateway SDK's native typed streaming surfaces, the same combined prompt as the original benchmark, the same tool schema, and JPEG 62 / maximum 1024 px for every model. It is offline tooling, not an application endpoint. It never changes captures, rewards, model routing or production functions.
 
 Run from a **private temporary directory** holding `bench.json`, `bench.csv`, `img/<capture-id>.jpg` and `model-catalog.json`:

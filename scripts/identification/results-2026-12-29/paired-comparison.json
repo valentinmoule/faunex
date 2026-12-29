@@ -1,0 +1,44 @@
+[
+  {
+    "model": "anthropic/claude-haiku-5-5",
+    "shared_photos": 240,
+    "gained_vs_flash_lite": 6,
+    "lost_vs_flash_lite": 41,
+    "estimated_cost_ratio": 0.22858905583435532
+  },
+  {
+    "model": "google/gemini-3.1-flash-lite",
+    "shared_photos": 240,
+    "gained_vs_flash_lite": 0,
+    "lost_vs_flash_lite": 0,
+    "estimated_cost_ratio": 1.0
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "shared_photos": 240,
+    "gained_vs_flash_lite": 54,
+    "lost_vs_flash_lite": 26,
+    "estimated_cost_ratio": 3.5643917734423787
+  },
+  {
+    "model": "google/gemini-4-hydrogen",
+    "shared_photos": 240,
+    "gained_vs_flash_lite": 32,
+    "lost_vs_flash_lite": 27,
+    "estimated_cost_ratio": 8.488411418167043
+  },
+  {
+    "model": "openai/gpt-6-luna",
+    "shared_photos": 239,
+    "gained_vs_flash_lite": 7,
+    "lost_vs_flash_lite": 56,
+    "estimated_cost_ratio": 0.13111791012257265
+  },
+  {
+    "model": "openai/gpt-6.1-terra",
+    "shared_photos": 240,
+    "gained_vs_flash_lite": 15,
+    "lost_vs_flash_lite": 51,
+    "estimated_cost_ratio": 1.5424080775857527
+  }
+]
