@@ -126,10 +126,11 @@ export const buildZoneSearchParams = (wkt: string, now: Date = new Date()): URLS
 
 const zoneCache = new Map<string, ZoneSpecies[]>();
 
-export const fetchZoneSpecies = async (geometries: Geometry[], signal?: AbortSignal): Promise<ZoneSpecies[]> => {
+export const fetchZoneSpecies = async (geometries: Geometry[], signal?: AbortSignal, limit = 3): Promise<ZoneSpecies[]> => {
   const wkt = zoneToWkt(geometries);
   if (!wkt) return [];
-  const cached = zoneCache.get(wkt);
+  const cacheKey = `${limit}|${wkt}`;
+  const cached = zoneCache.get(cacheKey);
   if (cached) return cached;
 
   const params = buildZoneSearchParams(wkt);
@@ -143,7 +144,7 @@ export const fetchZoneSpecies = async (geometries: Geometry[], signal?: AbortSig
     .map((c, i) => ({ scientificName: names[i] ?? '', count: c.count }))
     .filter((r) => r.scientificName);
   if (!ranked.length) {
-    zoneCache.set(wkt, []);
+    zoneCache.set(cacheKey, []);
     return [];
   }
 
@@ -161,7 +162,7 @@ export const fetchZoneSpecies = async (geometries: Geometry[], signal?: AbortSig
       rarity: a.rarity,
       species_number: (a as any).species_number ?? null,
     }));
-  const result = pickZoneSpecies(ranked, tiles);
-  zoneCache.set(wkt, result);
+  const result = pickZoneSpecies(ranked, tiles, limit);
+  zoneCache.set(cacheKey, result);
   return result;
 };

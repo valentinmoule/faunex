@@ -40,3 +40,6 @@ verify_jwt = false
 
 [functions.notify-contest-winner]
 verify_jwt = false
+
+[functions.atlas-refresh-presence]
+verify_jwt = false

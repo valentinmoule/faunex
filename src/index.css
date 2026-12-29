@@ -5077,6 +5077,25 @@ html.is-native-android body {
 .calm-seg-item[aria-selected=true] { color: hsl(var(--foreground)); background: hsl(var(--card)); box-shadow: 0 0 0 1px hsl(var(--foreground) / .05), 0 3px 8px -4px hsl(var(--foreground) / .22); }
 .calm-seg-item:active { transform: scale(.97); transition-duration: .08s; }
 
+/* Atlas vivant (Terrain) : bascule Carte / Atlas, légende et frise des mois */
+.atlas-seg { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: hsl(var(--card) / .92); border: 1px solid hsl(var(--border) / .6); box-shadow: var(--shadow-card); backdrop-filter: blur(20px); }
+.atlas-seg-item { height: 36px; padding: 0 16px; border-radius: 999px; font-family: Sora, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: -.01em; color: hsl(var(--muted-foreground)); transition: color .2s, background-color .2s, transform .32s var(--ease-spring); -webkit-tap-highlight-color: transparent; }
+.atlas-seg-item[aria-selected=true] { color: hsl(var(--background)); background: hsl(var(--foreground)); }
+.atlas-seg-item:active { transform: scale(.97); transition-duration: .08s; }
+.atlas-seg-item:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.atlas-legend { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: 16px; background: hsl(var(--card) / .92); border: 1px solid hsl(var(--border) / .6); box-shadow: var(--shadow-card); backdrop-filter: blur(20px); }
+.atlas-legend-title { font-family: Sora, sans-serif; font-size: 11px; font-weight: 700; color: hsl(var(--foreground)); }
+.atlas-legend-scale { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground)); }
+.atlas-legend-scale > i { display: block; width: 96px; height: 6px; border-radius: 999px; }
+.atlas-seasons { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.atlas-season { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.atlas-season-bar { display: flex; align-items: flex-end; width: 100%; height: 44px; border-radius: 6px; background: hsl(var(--foreground) / .05); overflow: hidden; }
+.atlas-season-bar > i { display: block; width: 100%; border-radius: 6px; background: hsl(var(--primary) / .45); }
+.atlas-season[data-now] .atlas-season-bar > i { background: hsl(var(--primary)); }
+.atlas-season-label { font-size: 10px; font-weight: 600; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+.atlas-season[data-now] .atlas-season-label { color: hsl(var(--foreground)); }
+@media (prefers-reduced-motion: reduce) { .atlas-seg-item { transition: none; } }
+
 /* Série : seule la flamme et les jours gagnés prennent la couleur */
 /* Flamme en feutre, même facture que les coffres : éteinte en gris, vivante dès que la série court */
 .streak-card .streak-flame { display: block; width: 64px; height: 64px; flex-shrink: 0; border-radius: 0; background: none; box-shadow: none; object-fit: contain; transform-origin: 50% 92%; opacity: .45; filter: grayscale(1) drop-shadow(0 6px 6px hsl(var(--foreground) / .14)); }

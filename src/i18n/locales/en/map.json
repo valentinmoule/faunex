@@ -105,6 +105,32 @@
       "remaining_one": "{{count}} left",
       "remaining_other": "{{count}} left",
       "unlimited": "Unlimited"
+    },
+    "atlas": {
+      "kicker": "Living atlas",
+      "cellTitle": "Atlas cell",
+      "modeMap": "Map",
+      "modeAtlas": "Atlas",
+      "legend": "Confirmed wild species",
+      "error": "This cell can't be loaded right now.",
+      "figures": {
+        "species_one": "species",
+        "species_other": "species",
+        "observations_one": "observation",
+        "observations_other": "observations",
+        "explorers_one": "explorer",
+        "explorers_other": "explorers"
+      },
+      "mine": "{{got}}/{{total}} confirmed by you",
+      "seasons": "Through the months",
+      "toConfirm": "Never confirmed here",
+      "confirmed": "Confirmed by explorers",
+      "impact": {
+        "firstEver": "{{name}}: first observation in {{place}}",
+        "firstThisMonth": "{{name}}: presence confirmed in {{place}} this month",
+        "confirmed": "{{name}}: observation added to the {{place}} atlas",
+        "description": "Your capture joins the living atlas."
+      }
     }
   }
 }

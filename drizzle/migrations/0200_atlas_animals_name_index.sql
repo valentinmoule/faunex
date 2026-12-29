@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS animals_name_idx ON public.animals (name);

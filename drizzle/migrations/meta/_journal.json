@@ -1401,6 +1401,27 @@
       "when": 1798555934254,
       "tag": "0197_feed_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 198,
+      "version": "7",
+      "when": 1798557229502,
+      "tag": "0198_atlas_living_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 199,
+      "version": "7",
+      "when": 1798557584567,
+      "tag": "0199_atlas_presence_refresh",
+      "breakpoints": true
+    },
+    {
+      "idx": 200,
+      "version": "7",
+      "when": 1798559768240,
+      "tag": "0200_atlas_animals_name_index",
+      "breakpoints": true
     }
   ]
 }

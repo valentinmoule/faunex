@@ -105,6 +105,32 @@
       "remaining_one": "{{count}} restant",
       "remaining_other": "{{count}} restants",
       "unlimited": "Illimité"
+    },
+    "atlas": {
+      "kicker": "Atlas vivant",
+      "cellTitle": "Maille de l'atlas",
+      "modeMap": "Carte",
+      "modeAtlas": "Atlas",
+      "legend": "Espèces sauvages confirmées",
+      "error": "Impossible de charger cette maille pour le moment.",
+      "figures": {
+        "species_one": "espèce",
+        "species_other": "espèces",
+        "observations_one": "observation",
+        "observations_other": "observations",
+        "explorers_one": "explorateur",
+        "explorers_other": "explorateurs"
+      },
+      "mine": "{{got}}/{{total}} confirmées par toi",
+      "seasons": "Au fil des mois",
+      "toConfirm": "Jamais confirmées ici",
+      "confirmed": "Confirmées par les explorateurs",
+      "impact": {
+        "firstEver": "{{name}} : 1ʳᵉ observation à {{place}}",
+        "firstThisMonth": "{{name}} : présence confirmée à {{place}} ce mois-ci",
+        "confirmed": "{{name}} : observation ajoutée à l'atlas de {{place}}",
+        "description": "Ta capture rejoint l'atlas vivant."
+      }
     }
   }
 }

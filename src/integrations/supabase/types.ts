@@ -234,6 +234,106 @@ export type Database = {
           },
         ]
       }
+      atlas_captive_cells: {
+        Row: {
+          lat_c: number
+          lng_c: number
+        }
+        ComputedFields: never
+        Insert: {
+          lat_c: number
+          lng_c: number
+        }
+        Update: {
+          lat_c?: number
+          lng_c?: number
+        }
+        Relationships: []
+      }
+      atlas_countries: {
+        Row: {
+          code: string
+          label: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          label: string
+        }
+        Update: {
+          code?: string
+          label?: string
+        }
+        Relationships: []
+      }
+      atlas_observations: {
+        Row: {
+          animal_name: string
+          capture_id: string
+          country: string | null
+          latitude: number
+          longitude: number
+          observed_on: string
+          place: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          animal_name: string
+          capture_id: string
+          country?: string | null
+          latitude: number
+          longitude: number
+          observed_on: string
+          place?: string | null
+          user_id: string
+        }
+        Update: {
+          animal_name?: string
+          capture_id?: string
+          country?: string | null
+          latitude?: number
+          longitude?: number
+          observed_on?: string
+          place?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atlas_observations_capture_id_fkey"
+            columns: ["capture_id"]
+            isOneToOne: true
+            referencedRelation: "captures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atlas_observations_capture_id_fkey"
+            columns: ["capture_id"]
+            isOneToOne: true
+            referencedRelation: "ml_dataset_captures"
+            referencedColumns: ["capture_id"]
+          },
+        ]
+      }
+      atlas_species_presence: {
+        Row: {
+          checked_at: string
+          countries: string[]
+          scientific_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          countries?: string[]
+          scientific_key: string
+        }
+        Update: {
+          checked_at?: string
+          countries?: string[]
+          scientific_key?: string
+        }
+        Relationships: []
+      }
       background_jobs: {
         Row: {
           consecutive_failures: number
@@ -433,8 +533,9 @@ export type Database = {
           taxon_id: string | null
           user_id: string
           xp_awarded: boolean
+          atlas_capture_verdict: string | null
         }
-        ComputedFields: never
+        ComputedFields: "atlas_capture_verdict"
         Insert: {
           animal_name: string
           caption?: string | null
@@ -3207,6 +3308,54 @@ export type Database = {
         Returns: string
       }
       apply_hybrid_rarity: { Args: { p_limit?: number }; Returns: number }
+      atlas_capture_impact: { Args: { p_capture_id: string }; Returns: Json }
+      atlas_capture_verdict: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["captures"]["Row"],
+            Database["public"]["Tables"]["captures"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      atlas_cell_detail: {
+        Args: { p_q: number; p_r: number; p_size: number }
+        Returns: Json
+      }
+      atlas_cells: {
+        Args: {
+          p_max_lat: number
+          p_max_lng: number
+          p_min_lat: number
+          p_min_lng: number
+          p_size: number
+        }
+        Returns: {
+          fresh: boolean
+          mine: number
+          observations: number
+          q: number
+          r: number
+          species: number
+        }[]
+      }
+      atlas_hex: {
+        Args: { p_lat: number; p_lng: number; p_size: number }
+        Returns: number[]
+      }
+      atlas_is_domestic: {
+        Args: { p_scientific: string; p_taxon: string }
+        Returns: boolean
+      }
+      atlas_missing_species: {
+        Args: { p_limit?: number }
+        Returns: {
+          scientific_key: string
+        }[]
+      }
+      atlas_resync_species: { Args: { p_keys: string[] }; Returns: number }
+      atlas_snap_size: { Args: { p_size: number }; Returns: number }
+      atlas_sync_capture: { Args: { p_id: string }; Returns: undefined }
       bind_capture_proof: {
         Args: {
           p_capture: string

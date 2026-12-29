@@ -31,6 +31,10 @@ import { getCategoryIcon as getBestiaryCategoryIcon } from '@/lib/bestiary';
 import { RarityBadge } from '@/components/RarityBadge';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { hapticTap } from '@/lib/haptics';
+import { useSearchParams } from 'react-router-dom';
+import { AtlasLayer, ATLAS_FILL_LAYER, ATLAS_RAMP } from '@/components/atlas/AtlasLayer';
+import { AtlasCellSheet, type AtlasSelection } from '@/components/atlas/AtlasCellSheet';
+import { hexPolygon } from '@/lib/atlas';
 
 
 interface CaptureMarker {
@@ -245,6 +249,35 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
     }, Math.max(0, 1800 - (Date.now() - started)));
   };
   const [showCaptures, setShowCaptures] = useState(true);
+  // Atlas vivant : inventaire communautaire en mailles, à la place des vignettes personnelles.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const atlasMode = searchParams.get('view') === 'atlas';
+  const [glMap, setGlMap] = useState<maplibregl.Map | null>(null);
+  const atlasSize = useRef(0.02);
+  const rememberAtlasSize = useRef((size: number) => { atlasSize.current = size; }).current;
+  const [atlasCell, setAtlasCell] = useState<AtlasSelection | null>(null);
+  const setAtlasMode = (on: boolean) => {
+    if (on === atlasMode) return;
+    hapticTap();
+    if (on) setRareOpen(false);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (on) next.set('view', 'atlas'); else next.delete('view');
+      return next;
+    }, { replace: true });
+  };
+  const handleAtlasTap = (latlng: L.LatLng) => {
+    const gl = glRef.current;
+    if (!gl || !gl.getLayer(ATLAS_FILL_LAYER)) return;
+    const hit = gl.queryRenderedFeatures(gl.project([latlng.lng, latlng.lat]), { layers: [ATLAS_FILL_LAYER] })[0];
+    if (!hit) return;
+    const q = Number(hit.properties?.q);
+    const r = Number(hit.properties?.r);
+    const size = atlasSize.current;
+    hapticTap();
+    setHighlight([{ type: 'Feature', properties: {}, geometry: hexPolygon(q, r, size) }]);
+    setAtlasCell({ q, r, size });
+  };
   const [hintSeen, setHintSeen] = useState(() => { try { return localStorage.getItem('faunex.map.zoneHint') === '1'; } catch { return false; } });
   const dismissHint = () => { setHintSeen(true); try { localStorage.setItem('faunex.map.zoneHint', '1'); } catch { /* ignore */ } };
 
@@ -494,15 +527,10 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
       {/* Contrôles flottants sous l'en-tête */}
       <div className={`absolute left-0 right-0 z-20 px-4 pointer-events-none ${embedded ? 'top-[calc(env(safe-area-inset-top)+92px)]' : 'top-[max(1rem,env(safe-area-inset-top))]'}`}>
         <div className="max-w-lg mx-auto flex items-start justify-between gap-2">
-          <button
-            onClick={() => { hapticTap(); setShowCaptures((v) => !v); }}
-            aria-pressed={showCaptures}
-            className={`pointer-events-auto press flex items-center gap-1.5 rounded-full backdrop-blur-xl border shadow-card pl-3 pr-3.5 py-2 text-[12.5px] font-display font-bold transition-colors ${showCaptures ? 'bg-card/90 border-border/60 text-foreground' : 'bg-muted/90 border-border/60 text-muted-foreground'}`}
-          >
-            {showCaptures ? <Eye className="w-4 h-4 text-primary" /> : <EyeOff className="w-4 h-4" />}
-            {t('map.controls.myCaptures', { count: captures.length })}
-          </button>
-          <div className="flex items-center gap-2">
+          <div className="atlas-seg pointer-events-auto" role="tablist">
+            <button type="button" role="tab" aria-selected={!atlasMode} onClick={() => setAtlasMode(false)} className="atlas-seg-item">{t('map.atlas.modeMap')}</button>
+            <button type="button" role="tab" aria-selected={atlasMode} onClick={() => setAtlasMode(true)} className="atlas-seg-item">{t('map.atlas.modeAtlas')}</button>
+          </div>
           <button
             onClick={locateMe}
             className="pointer-events-auto press p-2.5 rounded-full bg-card/90 backdrop-blur-xl border border-border/60 shadow-card"
@@ -510,12 +538,32 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
           >
             <Compass className="w-5 h-5 text-foreground" />
           </button>
-          </div>
+        </div>
+        <div className="max-w-lg mx-auto mt-2 flex">
+          {atlasMode ? (
+            <div className="atlas-legend pointer-events-auto" data-testid="atlas-legend">
+              <span className="atlas-legend-title">{t('map.atlas.legend')}</span>
+              <span className="atlas-legend-scale">
+                <span>1</span>
+                <i style={{ background: `linear-gradient(90deg, ${ATLAS_RAMP.map(([, color]) => color).join(', ')})` }} />
+                <span>100+</span>
+              </span>
+            </div>
+          ) : (
+            <button
+              onClick={() => { hapticTap(); setShowCaptures((v) => !v); }}
+              aria-pressed={showCaptures}
+              className={`pointer-events-auto press flex items-center gap-1.5 rounded-full backdrop-blur-xl border shadow-card pl-3 pr-3.5 py-2 text-[12.5px] font-display font-bold transition-colors ${showCaptures ? 'bg-card/90 border-border/60 text-foreground' : 'bg-muted/90 border-border/60 text-muted-foreground'}`}
+            >
+              {showCaptures ? <Eye className="w-4 h-4 text-primary" /> : <EyeOff className="w-4 h-4" />}
+              {t('map.controls.myCaptures', { count: captures.length })}
+            </button>
+          )}
         </div>
       </div>
 
       {/* Capsule radar au-dessus de la barre de navigation */}
-      <div className={`absolute inset-x-0 z-20 px-4 pointer-events-none bottom-[calc(env(safe-area-inset-bottom)+112px)] ${rareOpen ? 'hidden' : ''}`}>
+      <div className={`absolute inset-x-0 z-20 px-4 pointer-events-none bottom-[calc(env(safe-area-inset-bottom)+112px)] ${rareOpen || atlasMode ? 'hidden' : ''}`}>
         <button
           onClick={() => { void startRareScan(); }}
           aria-label={t(scanHere ? 'map.controls.scanAreaTitle' : 'map.controls.scanTitle')}
@@ -549,7 +597,9 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         scrollWheelZoom
         className="h-full w-full z-0"
       >
-        <FaunexBaseLayer onReady={(gl) => { glRef.current = gl; }} />
+        <FaunexBaseLayer onReady={(gl) => { glRef.current = gl; setGlMap(gl); }} />
+        <AtlasLayer gl={glMap} active={atlasMode} onSize={rememberAtlasSize} />
+        {atlasMode && <ZoneTapHandler onTap={handleAtlasTap} />}
 
         <RecenterOnUser position={userPos} animate={animateRecenter} />
         <CenterTracker
@@ -570,7 +620,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
             icon={userIcon}
           />
         )}
-        {showCaptures && !rareOpen && markers}
+        {showCaptures && !rareOpen && !atlasMode && markers}
         {rareOpen && rareState !== 'nolocation' && <RareRadarLayer origin={rareOrigin} items={rareItems} selected={rareSel} onSelect={setRareSel} pulseKey={rarePulse} />}
         <MapResizer dep={rareOpen ? deckH : 0} />
       </MapContainer>
@@ -676,6 +726,8 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
           )}
         </SheetContent>
       </Sheet>
+
+      <AtlasCellSheet cell={atlasMode ? atlasCell : null} onClose={() => { setAtlasCell(null); setHighlight([]); }} />
 
       <Sheet open={!!groupItems} onOpenChange={(o) => !o && setGroupItems(null)}>
         <SheetContent side="bottom" className="max-h-[75vh] overflow-y-auto z-[1200]">

@@ -9,3 +9,7 @@ Keep the original coordinates when the place is unchanged; clear them for a manu
 ## Comments load with their authors in one request
 
 Read a capture's comments through `fetchCaptureComments` (`capture_comments` RPC, caller's RLS), never comments then profiles, because the second round trip left the list empty on mobile networks.
+
+## Atlas cells are binned in the database
+
+`atlas_hex` (SQL) assigns observations to hexagons; `atlas.ts` only draws cells from their `q`/`r` and must keep the same Mercator formula and size ladder, because a second binning in the browser would disagree at cell edges.
