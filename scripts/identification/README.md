@@ -29,6 +29,7 @@ Run from a **private temporary directory** holding `bench.json`, `bench.csv`, `i
 ```sh
 NODE_PATH=/dev-server/node_modules bun /dev-server/scripts/identification/compare.ts google/gemini-3.1-flash-lite 240
 python3 /dev-server/scripts/identification/summarize.py
+NODE_PATH=/dev-server/node_modules bun /dev-server/scripts/identification/routing.ts
 ```
 
 - Candidates: Flash Lite and Flash as controls; Gemini 4 Hydrogen, GPT-6 Luna, GPT-6.1 Terra and Claude Haiku 5.5 as alternatives.
@@ -38,6 +39,7 @@ python3 /dev-server/scripts/identification/summarize.py
 - `summarize.py` reports corrected-photo matches and accepted-photo matches separately, generic/unknown answers, confident mistakes, API failures, latency percentiles and **estimated** Gateway credit costs from measured usage and the discovered catalogue. Costs exclude failed calls without usage; invoices/logs remain authoritative.
 - Matching prefers the species binomial. An identical common name cannot hide two distinct binomials. Subspecies and breeds are not independently scored; taxonomic synonyms can be penalized. `legacy_matched` retains the older permissive metric for context, not for choosing a model.
 - This deliberately difficult set is **not** representative of normal capture traffic: 140 previously corrected photos and 100 accepted photos. Both labels can contain mistakes; accepted photos have not been independently verified. Scores are agreement with stored labels, not the app's overall accuracy.
+- `routing.ts` runs the existing `deepPassFollows` predicate on saved answers, without AI calls. It measures potential requests for the second pass, not actual end-to-end latency: cropping, budget checks, catalogue verification and account overrides are not simulated.
 - The original temporary dataset and per-photo results were not retained. The multi-model run reconstructs the selection from live records with a fixed date cutoff and reruns both controls. Its scores must not be directly compared with the original 102/240 result.
 
 Checks:

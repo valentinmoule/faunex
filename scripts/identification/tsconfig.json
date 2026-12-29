@@ -1,4 +1,4 @@
 {
   "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "skipLibCheck": true, "allowImportingTsExtensions": true, "noEmit": true, "types": ["node"] },
-  "include": ["compare.ts", "generated/models.d.ts"]
+  "include": ["compare.ts", "routing.ts", "generated/models.d.ts"]
 }
