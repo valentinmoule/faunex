@@ -1,3 +1,4 @@
+import ExpeditionContours from '@/components/ExpeditionContours';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -80,21 +81,18 @@ const LeagueHeader = ({ tier, size }: { tier: number; size: number }) => {
     if (box && el) box.scrollLeft = el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2;
   }, [tier]);
   return (
-    <div className="mt-2">
-      <div className="px-1">
-        <p className="text-center text-[24px] font-display font-extrabold leading-tight text-foreground">{t('social.leaderboard.league.name', { tier: t(`social.leaderboard.league.tiers.${tier}`) })}</p>
-        <p className="mx-auto mt-1 w-fit rounded-full bg-amber/15 px-3 py-1 text-[11px] font-display font-extrabold uppercase tracking-wide text-amber-dark">{t('social.leaderboard.league.daysLeft', { time: formatTimeLeft(timeLeft, t) })}</p>
-      </div>
-      <div ref={ref} className="no-scrollbar -mx-4 mt-2 flex items-end gap-3 overflow-x-auto px-[36%] pb-2 pt-3">
+    <div className="xp-panel league-arena mt-3 px-4 pb-4 pt-5">
+      <ExpeditionContours />
+      <p className="xp-kicker text-center">{t('social.leaderboard.league.daysLeft', { time: formatTimeLeft(timeLeft, t) })}</p>
+      <p className="mt-1 text-center font-display text-[26px] font-extrabold leading-tight tracking-tight">{t('social.leaderboard.league.name', { tier: t(`social.leaderboard.league.tiers.${tier}`) })}</p>
+      <div ref={ref} className="no-scrollbar -mx-4 mt-1 flex items-end gap-3 overflow-x-auto px-[36%] pb-2 pt-4">
         {LEAGUE_EMOJI.map((_, i) => (
           <div key={i} data-current={i === tier} className={`flex shrink-0 flex-col items-center ${i === tier ? 'league-trophy-current' : ''}`}>
-            <LeagueTrophy tier={i} size={i === tier ? 92 : 50} locked={i > tier} className={i < tier ? 'opacity-90' : ''} />
-            {i === tier && <span className="mt-1 text-[11px] font-display font-extrabold uppercase tracking-wide text-foreground">{t(`social.leaderboard.league.tiers.${i}`)}</span>}
+            <LeagueTrophy tier={i} size={i === tier ? 104 : 48} locked={i > tier} className={i < tier ? 'opacity-90' : ''} />
           </div>
         ))}
       </div>
-      {size > 0 && <p className="px-1 text-center text-[12px] font-display text-muted-foreground">{t(tier >= 6 ? 'social.leaderboard.league.rulesTop' : 'social.leaderboard.league.rules', { size })}</p>}
-      <div className="mt-3 h-px bg-border" />
+      {size > 0 && <p className="xp-note mx-auto mt-1 max-w-[19rem] text-center">{t(tier >= 6 ? 'social.leaderboard.league.rulesTop' : 'social.leaderboard.league.rules', { size })}</p>}
     </div>
   );
 };

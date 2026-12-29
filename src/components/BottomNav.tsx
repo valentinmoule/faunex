@@ -80,15 +80,16 @@ const BottomNav = () => {
               {tab.path === '/defis' && pendingRewards > 0 && (
                 <span aria-hidden className="absolute top-1.5 right-3.5 z-10 h-2 w-2 rounded-full bg-destructive ring-2 ring-card" />
               )}
+              {active && <span aria-hidden className="nav-capsule" />}
               <Icon
                 key={`${tab.labelKey}-${active ? 'on' : 'off'}`}
                 active={active}
-                className={`w-[26px] h-[26px] transition-colors duration-200 ${
+                className={`relative w-[26px] h-[26px] transition-colors duration-200 ${
                   active ? 'text-primary tab-pop' : 'text-muted-foreground'
                 }`}
               />
               <span
-                className={`text-[10px] font-display tracking-tight transition-colors duration-200 ${
+                className={`relative text-[10px] font-display tracking-tight transition-colors duration-200 ${
                   active ? 'text-primary font-bold' : 'text-muted-foreground font-medium'
                 }`}
               >

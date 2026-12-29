@@ -35,17 +35,17 @@ export default function LeagueWeekRecap({ userId, children }: { userId?: string;
   const tone = outcome === 'promoted' ? 'bg-primary/15 text-primary' : outcome === 'demoted' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground';
 
   return (
-    <section className="flex min-h-[60vh] flex-col items-center justify-center gap-8 px-6 py-8 animate-in fade-in duration-300">
+    <section className="flex flex-col items-center gap-6 px-6 pb-32 pt-4 animate-in fade-in duration-300">
       <p className="text-[13px] font-display font-extrabold uppercase tracking-widest text-muted-foreground">{t('challenges.recap.kicker')}</p>
       <div className="flex flex-col items-center text-center">
-        <div className="relative mb-6 flex items-center justify-center">
-          <span aria-hidden className={`absolute h-56 w-56 rounded-full blur-2xl ${outcome === 'demoted' ? 'bg-muted' : 'bg-amber/25'}`} />
-          <LeagueTrophy tier={data.next_tier} size={176} className={`relative ${outcome === 'promoted' ? 'animate-[bounce_1.2s_ease-out_1]' : ''}`} />
+        <div className="relative mb-4 flex items-center justify-center">
+          <span aria-hidden className={`absolute h-48 w-48 rounded-full blur-2xl ${outcome === 'demoted' ? 'bg-muted' : 'bg-amber/25'}`} />
+          <LeagueTrophy tier={data.next_tier} size={148} className={`relative ${outcome === 'promoted' ? 'animate-[bounce_1.2s_ease-out_1]' : ''}`} />
         </div>
         <span className={`mb-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-display font-bold ${tone}`}>
           <Icon className="h-4 w-4" /> {t('challenges.recap.rank', { rank: data.rank, points: data.points })}
         </span>
-        <h2 className="text-[28px] font-display font-extrabold leading-tight text-foreground">{t(`challenges.recap.${outcome}.title`)}</h2>
+        <h2 className="ds-display">{t(`challenges.recap.${outcome}.title`)}</h2>
         <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-muted-foreground">
           {t(`challenges.recap.${outcome}.body`, { tier: tierName(data.next_tier), from: tierName(data.tier) })}
         </p>

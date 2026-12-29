@@ -180,7 +180,7 @@ quests.length > 0 ? (
             const done = quest.completed;
             const ready = done && !quest.claimed;
             return (
-              <div key={quest.id} data-ready={ready} className={`mission-plate quest-card-enter overflow-hidden rounded-3xl p-4 ${quest.claimed ? 'opacity-60' : ''}`} style={{ animationDelay: `${index * 80}ms` }}>
+              <div key={quest.id} data-ready={ready} className={`mission-plate quest-card-enter overflow-hidden p-4 ${quest.claimed ? 'opacity-60' : ''}`} style={{ animationDelay: `${index * 80}ms` }}>
                 {celebrating === quest.id && (
                   <div aria-hidden className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
                     {Array.from({ length: 10 }).map((_, i) => (
@@ -189,32 +189,32 @@ quests.length > 0 ? (
                     <span className="quest-xp-float font-display text-2xl font-black text-primary">+{quest.xp_reward} XP</span>
                   </div>
                 )}
-                <div className="relative flex items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2 text-[10px] font-display font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
-                      {quest.period === 'premium' ? <span className="inline-flex items-center gap-1 text-amber"><Crown className="h-3 w-3" />{t('premiumFeatures.quest.kicker')}</span> : <span>{quest.period === 'day' ? t('profile.quests.dailyKicker') : t('profile.quests.weeklyKicker')}</span>}
-                      <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{quest.period === 'day' ? dayLeft : endsIn}</span>
-                    </div>
-                    <p className="mt-1 text-[15px] font-display font-black leading-tight text-foreground">{quest.description}</p>
-                    <div className="mt-2 flex items-center gap-2">
-                      <div className="mission-gauge h-2.5 flex-1 overflow-hidden rounded-full">
-                        <div className="mission-gauge-fill h-full rounded-full" style={{ width: `${quest.claimed ? 100 : Math.max(pct, 4)}%` }} />
-                      </div>
-                      <span className="text-[11px] font-display font-black tabular-nums text-foreground">{Math.min(quest.progress, quest.target)}/{quest.target}</span>
-                    </div>
+                <div className="relative flex items-center gap-3.5">
+                  <div className="flex shrink-0 flex-col items-center gap-1.5">
+                    <span className="mission-well"><RelicChest state={quest.claimed ? 'open' : ready ? 'ready' : 'idle'} /></span>
+                    <span className="mission-xp">+{quest.xp_reward} XP</span>
                   </div>
-                  <div className="flex w-14 shrink-0 flex-col items-center gap-0.5">
-                    <RelicChest state={quest.claimed ? 'open' : ready ? 'ready' : 'idle'} />
-                    <span className="text-[10px] font-display font-black text-amber">+{quest.xp_reward} XP</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="mission-kicker flex items-center justify-between gap-2">
+                      {quest.period === 'premium' ? <span className="inline-flex min-w-0 items-center gap-1 text-amber-dark"><Crown className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{t('premiumFeatures.quest.kicker')}</span></span> : <span className="truncate">{quest.period === 'day' ? t('profile.quests.dailyKicker') : t('profile.quests.weeklyKicker')}</span>}
+                      <span className="inline-flex shrink-0 items-center gap-1 normal-case tracking-normal"><Clock className="h-3.5 w-3.5" />{quest.period === 'day' ? dayLeft : endsIn}</span>
+                    </div>
+                    <p className="mission-title mt-1.5">{quest.description}</p>
+                    <div className="mt-3 flex items-center gap-2.5">
+                      <div className="mission-gauge flex-1 overflow-hidden">
+                        <div className="mission-gauge-fill h-full" style={{ width: `${quest.claimed ? 100 : pct > 0 ? Math.max(pct, 9) : 0}%` }} />
+                      </div>
+                      <span className="mission-count">{Math.min(quest.progress, quest.target)}/{quest.target}</span>
+                    </div>
                   </div>
                 </div>
                 {quest.quest_type === 'share_app' && !done && !quest.claimed && (
-                  <Button size="sm" variant="ghost" onClick={() => handleShareApp(quest.id)} className="game-button game-button-outline relative mt-3 h-10 w-full text-sm font-display">
+                  <Button size="sm" variant="ghost" onClick={() => handleShareApp(quest.id)} className="game-button game-button-outline relative mt-4 h-11 w-full text-sm font-display">
                     <Share2 className="h-4 w-4" />{t('profile.quests.share')}
                   </Button>
                 )}
                 {ready && (
-                  <Button size="sm" variant="ghost" onClick={() => claimWithCelebration(quest.id)} disabled={claiming === quest.id} className="game-button quest-claim-pulse relative mt-3 h-10 w-full text-sm font-display">
+                  <Button size="sm" variant="ghost" onClick={() => claimWithCelebration(quest.id)} disabled={claiming === quest.id} className="game-button quest-claim-pulse relative mt-4 h-11 w-full text-sm font-display">
                     {claiming === quest.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}
                     {t('profile.quests.claim')}
                   </Button>
@@ -223,25 +223,25 @@ quests.length > 0 ? (
             );
           })}
           {!isPremium && premiumPreview && (
-            <div className="mission-plate quest-card-enter overflow-hidden rounded-3xl p-4" style={{ animationDelay: `${sorted.length * 80}ms` }}>
-              <div className="relative flex items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-display font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
-                    <span className="inline-flex items-center gap-1 text-amber"><Crown className="h-3 w-3" />{t('premiumFeatures.quest.kicker')}</span>
-                    <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{endsIn}</span>
-                  </div>
-                  <p className="mt-1 text-[15px] font-display font-black leading-tight text-foreground">{premiumPreview.description}</p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <div className="mission-gauge h-2.5 flex-1 overflow-hidden rounded-full" />
-                    <span className="inline-flex items-center gap-1 text-[11px] font-display font-black text-muted-foreground"><Lock className="h-3 w-3" />0/{premiumPreview.target}</span>
-                  </div>
+            <div className="mission-plate quest-card-enter overflow-hidden p-4" style={{ animationDelay: `${sorted.length * 80}ms` }}>
+              <div className="relative flex items-center gap-3.5">
+                <div className="flex shrink-0 flex-col items-center gap-1.5">
+                  <span className="mission-well" data-tone="locked"><RelicChest state="locked" /></span>
+                  <span className="mission-xp" data-locked>+{premiumPreview.xp_reward} XP</span>
                 </div>
-                <div className="flex w-14 shrink-0 flex-col items-center gap-0.5 grayscale">
-                  <RelicChest state="locked" />
-                  <span className="text-[10px] font-display font-black text-muted-foreground">+{premiumPreview.xp_reward} XP</span>
+                <div className="min-w-0 flex-1">
+                  <div className="mission-kicker flex items-center justify-between gap-2">
+                    <span className="inline-flex min-w-0 items-center gap-1 text-amber-dark"><Crown className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{t('premiumFeatures.quest.kicker')}</span></span>
+                    <span className="inline-flex shrink-0 items-center gap-1 normal-case tracking-normal"><Clock className="h-3.5 w-3.5" />{endsIn}</span>
+                  </div>
+                  <p className="mission-title mt-1.5">{premiumPreview.description}</p>
+                  <div className="mt-3 flex items-center gap-2.5">
+                    <div className="mission-gauge flex-1 overflow-hidden" />
+                    <span className="mission-count inline-flex items-center gap-1 text-muted-foreground"><Lock className="h-3 w-3" />0/{premiumPreview.target}</span>
+                  </div>
                 </div>
               </div>
-              <Button size="sm" variant="ghost" onClick={() => navigate('/premium')} className="game-button game-button-outline relative mt-3 h-10 w-full text-sm font-display">
+              <Button size="sm" variant="ghost" onClick={() => navigate('/premium')} className="game-button game-button-outline relative mt-4 h-11 w-full text-sm font-display">
                 <Crown className="h-4 w-4 text-amber" />{t('premiumFeatures.quest.unlock')}
               </Button>
             </div>

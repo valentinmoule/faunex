@@ -104,33 +104,33 @@ export default function ChallengesPage() {
         <button
           type="button"
           onClick={() => navigate('/apprendre')}
-          className="mission-plate quest-card-enter block w-full overflow-hidden rounded-3xl p-4 text-left active:scale-[0.98] transition-transform"
+          className="mission-plate quest-card-enter block w-full overflow-hidden p-4 text-left"
           style={{ animationDelay: '160ms' }}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3.5">
+            <div className="flex shrink-0 flex-col items-center gap-1.5">
+              <span className="mission-well" data-tone="green"><MascotScene src={foxThink} className="fox-fur h-14 w-14" /></span>
+              <span className="mission-xp">+5 XP</span>
+            </div>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2 text-[10px] font-display font-extrabold uppercase tracking-[0.08em] text-muted-foreground">
-                <span className="inline-flex items-center gap-1 text-primary"><Sprout className="h-3 w-3" />{t('challenges.trainingEyebrow')}</span>
-                {chapter && <span>{t('challenges.chapter', { n: chapterIndex + 1 })}</span>}
+              <div className="mission-kicker flex items-center justify-between gap-2">
+                <span className="inline-flex min-w-0 items-center gap-1 text-primary"><Sprout className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{t('challenges.trainingEyebrow')}</span></span>
+                {chapter && <span className="shrink-0">{t('challenges.chapter', { n: chapterIndex + 1 })}</span>}
               </div>
-              <p className="mt-1 text-[15px] font-display font-black leading-tight text-foreground">
+              <p className="mission-title mt-1.5">
                 {chapter ? learningText(chapter as unknown as Record<string, unknown>, 'title', en) : t('challenges.academyDesc')}
               </p>
               {chapter && (
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="mission-gauge h-2.5 flex-1 overflow-hidden rounded-full">
-                    <div className="mission-gauge-fill h-full rounded-full" style={{ width: `${Math.max(pct, 4)}%` }} />
+                <div className="mt-3 flex items-center gap-2.5">
+                  <div className="mission-gauge flex-1 overflow-hidden">
+                    <div className="mission-gauge-fill h-full" style={{ width: `${pct > 0 ? Math.max(pct, 9) : 0}%` }} />
                   </div>
-                  <span className="text-[11px] font-display font-black tabular-nums text-foreground">{chapterDone}/{total}</span>
+                  <span className="mission-count">{chapterDone}/{total}</span>
                 </div>
               )}
             </div>
-            <div className="flex w-14 shrink-0 flex-col items-center gap-1">
-              <MascotScene src={foxThink} className="fox-fur h-14 w-14" />
-              <span className="text-[10px] font-display font-black text-amber">+5 XP</span>
-            </div>
           </div>
-          <span className="game-button relative mt-3 flex h-10 w-full items-center justify-center gap-2 text-sm font-display">
+          <span className="game-button relative mt-4 flex h-11 w-full items-center justify-center gap-2 text-sm font-display">
             <Play className="h-4 w-4 fill-current" />{cta}
           </span>
         </button>
