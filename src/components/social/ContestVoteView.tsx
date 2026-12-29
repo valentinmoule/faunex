@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bookmark, Check, Vote } from 'lucide-react';
+import { Check, Vote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PremiumAvatar } from '@/components/PremiumAvatar';
 import ContestTile from '@/components/social/ContestTile';
@@ -13,10 +13,6 @@ interface ContestVoteViewProps {
   hasVoted: boolean;
   hasEntry: boolean;
   busy: boolean;
-  shortlist: Set<string>;
-  onlyShortlist: boolean;
-  onToggleShortlist: (entryId: string) => void;
-  onToggleOnlyShortlist: (only: boolean) => void;
   onRequestVote: (entry: BallotEntry) => void;
   onOpenCapture: (preview: { id: string; name: string; image: string; rarity: string }) => void;
   onGoToEnter: () => void;
@@ -27,10 +23,6 @@ export default function ContestVoteView({
   hasVoted,
   hasEntry,
   busy,
-  shortlist,
-  onlyShortlist,
-  onToggleShortlist,
-  onToggleOnlyShortlist,
   onRequestVote,
   onOpenCapture,
   onGoToEnter,
@@ -40,8 +32,6 @@ export default function ContestVoteView({
   const navigate = useNavigate();
 
   const votedEntry = ballot.find((e) => e.voted_for);
-  const shortlistCount = ballot.filter((e) => shortlist.has(e.entry_id) && !e.is_mine).length;
-  const visible = onlyShortlist && shortlistCount > 0 ? ballot.filter((e) => shortlist.has(e.entry_id)) : ballot;
 
   if (ballot.length === 0) {
     return (
@@ -67,42 +57,14 @@ export default function ContestVoteView({
           )}
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {shortlistCount > 0 ? (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-pressed={!onlyShortlist}
-                onClick={() => { hapticTap(); onToggleOnlyShortlist(false); }}
-                className="game-chip px-3 py-1.5 text-xs font-display"
-              >
-                {t('social.contest.shortlistAll', { count: ballot.length })}
-              </button>
-              <button
-                type="button"
-                aria-pressed={onlyShortlist}
-                onClick={() => { hapticTap(); onToggleOnlyShortlist(true); }}
-                className="game-chip inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-display"
-              >
-                <Bookmark className="h-3.5 w-3.5 fill-current" />
-                {t('social.contest.shortlistFilter', { count: shortlistCount })}
-              </button>
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">{t('social.contest.shortlistHint')}</p>
-          )}
-          {shortlistCount === 0 && (
-            <span className="text-xs font-display font-semibold text-muted-foreground">
-              {t('social.contest.voteCountLabel', { count: ballot.length })}
-            </span>
-          )}
-        </div>
+        <p className="text-right text-xs font-display font-semibold text-muted-foreground">
+          {t('social.contest.voteCountLabel', { count: ballot.length })}
+        </p>
       )}
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-5">
-        {visible.map((e) => {
+        {ballot.map((e) => {
           const author = e.display_name || e.username || t('social.common.anonymous');
-          const isShortlisted = shortlist.has(e.entry_id);
           return (
             <article key={e.entry_id} className="min-w-0 flex flex-col">
               <ContestTile
@@ -115,17 +77,6 @@ export default function ContestVoteView({
                   <div className="contest-vote-seal pointer-events-none absolute left-2 top-2 flex h-11 w-11 flex-col items-center justify-center rounded-full border-2 border-accent bg-primary text-primary-foreground shadow-md">
                     <Check className="h-4 w-4" strokeWidth={3} />
                   </div>
-                )}
-                {!hasVoted && !e.is_mine && (
-                  <button
-                    type="button"
-                    aria-label={isShortlisted ? t('social.contest.shortlistRemove') : t('social.contest.shortlistAdd')}
-                    aria-pressed={isShortlisted}
-                    onClick={(ev) => { ev.stopPropagation(); hapticTap(); onToggleShortlist(e.entry_id); }}
-                    className={`absolute left-2 top-2 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm transition-transform active:scale-90 ${isShortlisted ? 'bg-accent text-accent-foreground shadow-md' : 'bg-foreground/45 text-background hover:bg-foreground/60'}`}
-                  >
-                    <Bookmark className={`h-4 w-4 ${isShortlisted ? 'fill-current' : ''}`} />
-                  </button>
                 )}
               </ContestTile>
 

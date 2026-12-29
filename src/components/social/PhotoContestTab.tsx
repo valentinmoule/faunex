@@ -57,17 +57,6 @@ function VoteCountdown({ className = '' }: { className?: string }) {
   );
 }
 
-function readShortlist(key: string): Set<string> {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? new Set(parsed.filter((v): v is string => typeof v === 'string')) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
 export default function PhotoContestTab() {
   const { t } = useTranslation();
   const { speciesName } = useSpeciesName();
@@ -79,14 +68,11 @@ export default function PhotoContestTab() {
   const [ballot, setBallot] = useState<BallotEntry[]>([]);
   const [winners, setWinners] = useState<ContestWinner[]>([]);
   const [myEntry, setMyEntry] = useState<MyContestEntry | null>(null);
-  const [weekKey, setWeekKey] = useState<string>('current');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [weekCaptures, setWeekCaptures] = useState<EligibleWeekCapture[] | null>(null);
   const [changing, setChanging] = useState(false);
 
-  const [shortlist, setShortlist] = useState<Set<string>>(() => new Set());
-  const [onlyShortlist, setOnlyShortlist] = useState(false);
   const [confirmEntry, setConfirmEntry] = useState<BallotEntry | null>(null);
   const [xpPop, setXpPop] = useState(false);
   const [detailCard, setDetailCard] = useState<AnimalCard | null>(null);
@@ -134,9 +120,6 @@ export default function PhotoContestTab() {
     ]);
     setBallot((ballotRes.data as BallotEntry[]) ?? []);
     setWinners((winnersRes.data as ContestWinner[]) ?? []);
-    const w = typeof weekRes.data === 'string' ? weekRes.data : 'current';
-    setWeekKey(w);
-    setShortlist(readShortlist(`faunex.contest.shortlist.${w}`));
     const row: any = entryRes.data?.[0];
     setMyEntry(row && row.week_start === weekRes.data && row.captures
       ? { capture_id: row.capture_id, image_url: row.captures.image_url, animal_name: row.captures.animal_name, rarity: row.captures.rarity }
@@ -147,17 +130,6 @@ export default function PhotoContestTab() {
   }, [userId, queryClient, loadEligible]);
 
   useEffect(() => { load(); }, [load]);
-
-  const toggleShortlist = (entryId: string) => {
-    setShortlist((prev) => {
-      const next = new Set(prev);
-      if (next.has(entryId)) next.delete(entryId);
-      else next.add(entryId);
-      try { localStorage.setItem(`faunex.contest.shortlist.${weekKey}`, JSON.stringify([...next])); } catch { /* ignore */ }
-      if (next.size === 0) setOnlyShortlist(false);
-      return next;
-    });
-  };
 
   const submit = async (captureId: string) => {
     if (busy) return;
@@ -208,7 +180,6 @@ export default function PhotoContestTab() {
     queryClient.invalidateQueries({ queryKey: ['profile'] });
     queryClient.invalidateQueries({ queryKey: CONTEST_BALLOT_QUERY_KEY });
     setBallot((prev) => prev.map((e) => (e.entry_id === entryId ? { ...e, voted_for: true } : e)));
-    setOnlyShortlist(false);
   };
 
   const hasVoted = ballot.some((e) => e.voted_for);
@@ -255,10 +226,6 @@ export default function PhotoContestTab() {
           hasVoted={hasVoted}
           hasEntry={Boolean(myEntry)}
           busy={busy}
-          shortlist={shortlist}
-          onlyShortlist={onlyShortlist}
-          onToggleShortlist={toggleShortlist}
-          onToggleOnlyShortlist={setOnlyShortlist}
           onRequestVote={setConfirmEntry}
           onOpenCapture={openCapture}
           onGoToEnter={() => setSubView('enter')}
