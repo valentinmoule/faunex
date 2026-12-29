@@ -33,8 +33,6 @@ import { primeGyroscopePermission } from '@/lib/gyroscope';
 import { playSfx } from '@/lib/sfx';
 import { notifyXpChanged } from '@/lib/xpEvents';
 
-type ContestSubView = 'vote' | 'winners';
-
 function parisVoteEnd(now = new Date()): Date {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(now).map((p) => [p.type, p.value]));
   const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday);
@@ -77,7 +75,7 @@ export default function PhotoContestTab() {
   const userId = session?.user?.id;
   const queryClient = useQueryClient();
 
-  const [subView, setSubView] = useState<ContestSubView>('vote');
+  const [winnersOpen, setWinnersOpen] = useState(false);
   const [ballot, setBallot] = useState<BallotEntry[]>([]);
   const [winners, setWinners] = useState<ContestWinner[]>([]);
   const [myEntry, setMyEntry] = useState<MyContestEntry | null>(null);
@@ -201,40 +199,12 @@ export default function PhotoContestTab() {
 
   if (loading) return <InlineLoader label={t('social.common.loading')} className="py-16" />;
 
-  const subTabs: { key: ContestSubView; label: string }[] = [
-    { key: 'vote', label: t('social.contest.subTabVote') },
-    { key: 'winners', label: t('social.contest.subTabWinners') },
-  ];
+  const latestWinner = winners[0];
 
   return (
     <div className="space-y-5 pt-2 pb-10">
-      <div className="px-4">
-        <div className="contest-navigation relative grid grid-cols-2 border-b border-border" role="tablist" aria-label={t('social.contest.voteTitle')}>
-          {subTabs.map((tab) => {
-            const active = subView === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => { hapticTap(); setSubView(tab.key); }}
-                className={`relative flex h-12 items-center justify-center gap-1.5 rounded-t-lg px-1 text-sm font-display font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-          <span aria-hidden="true" className="contest-navigation-indicator pointer-events-none absolute -bottom-px left-0 h-[3px] w-1/2 px-10"
-            style={{ transform: `translateX(${subTabs.findIndex((tab) => tab.key === subView) * 100}%)` }}>
-            <span className="block h-full rounded-full bg-primary" />
-          </span>
-        </div>
-      </div>
-
-      <div key={subView} className="ds-enter space-y-5">
-        {subView === 'vote' && (
-          <div className="px-4">
+      <div className="ds-enter space-y-5">
+          <div className="space-y-3 px-4">
             <div className="calm-card contest-hero">
               <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
@@ -265,17 +235,28 @@ export default function PhotoContestTab() {
                 </button>
               )}
             </div>
+            {latestWinner && (
+              <button type="button" onClick={() => { hapticTap(); setWinnersOpen(true); }}
+                className="calm-card calm-press contest-winners-row focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span className="notif-card game-tile shrink-0 overflow-hidden">
+                  <img src={thumbUrl(latestWinner.image_url, 160)} alt="" className="h-full w-full object-cover" />
+                </span>
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="calm-kicker block">{t('social.contest.latestWinnerLabel')}</span>
+                  <span className="mt-0.5 block truncate text-sm font-display font-bold text-foreground">{speciesName(latestWinner.animal_name)}</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-muted-foreground">
+                  {t('social.contest.subTabWinners')}<ChevronRight className="h-4 w-4" />
+                </span>
+              </button>
+            )}
           </div>
-        )}
 
-        {subView === 'vote' && (
           <div className="flex items-center justify-between gap-3 px-4">
             <h2 className="ds-section">{t('social.contest.ballotTitle')}</h2>
             <span className="ds-meta shrink-0">{t('social.contest.voteCountLabel', { count: ballot.length })}</span>
           </div>
-        )}
 
-        {subView === 'vote' && (
           <ContestVoteView
             ballot={ballot}
             hasVoted={hasVoted}
@@ -283,11 +264,6 @@ export default function PhotoContestTab() {
             onRequestVote={setConfirmEntry}
             onOpenCapture={openCapture}
           />
-        )}
-
-        {subView === 'winners' && (
-          <ContestWinnersView winners={winners} onOpenCapture={openCapture} />
-        )}
       </div>
 
       <Dialog open={Boolean(confirmEntry)} onOpenChange={(open) => { if (!open && !busy) setConfirmEntry(null); }}>
@@ -337,6 +313,15 @@ export default function PhotoContestTab() {
             onWithdraw={withdraw}
             onOpenCapture={openCapture}
           />
+        </SheetContent>
+      </Sheet>
+
+      <Sheet open={winnersOpen} onOpenChange={setWinnersOpen}>
+        <SheetContent side="bottom" className="h-[92vh] overflow-y-auto rounded-t-[28px] px-0 pb-8">
+          <SheetHeader className="px-4 pb-4 text-left">
+            <SheetTitle className="font-display">{t('social.contest.subTabWinners')}</SheetTitle>
+          </SheetHeader>
+          <ContestWinnersView winners={winners} onOpenCapture={openCapture} />
         </SheetContent>
       </Sheet>
 

@@ -5212,3 +5212,6 @@ button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); 
 .contest-clock-unit small { margin-top: 4px; font-size: 11px; line-height: 1; font-weight: 600; color: hsl(var(--muted-foreground)); }
 .contest-clock-unit[data-live] b { color: hsl(var(--primary)); }
 .contest-hero-entry { display: flex; width: 100%; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid hsl(var(--border)); text-align: left; }
+
+/* Concours — ligne Palmarès sous la carte d'en-tête : ouvre le tiroir des photos primées. */
+.contest-winners-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 10px 14px 10px 12px; }
