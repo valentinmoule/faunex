@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Comparer six modèles vision sur un banc reconstitué de 240 photos, avec modèle actuel relancé, scores séparés, temps et coûts estimés ; aucune modification du modèle de l'app.
+- [ ] Conserver les résultats et les limites du banc pour décider d'un éventuel changement de modèle.
 - [x] Araignées-crabes : Araignée crabe → Misumène variable ; Thomise variable → Thomise enflée, descriptions corrigées, photos et XP conservés.
 - [x] Examiner les 20 photos Thomisidae/Diaea et la correction en attente : pas de fusion certaine ; fiches conservées, correction annotée et toujours en vérification.
 - [x] Collections : filtres retirés, finition collector dorée et sceau pour les terminées, halo pour les récompenses à récupérer, progression intégrée ; carrousel contrôlé en mobile/ordinateur avec états simulés, animations réduites et ouverture conservée (14 tests verts).
