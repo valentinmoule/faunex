@@ -57,7 +57,7 @@ export default function StreakCard({ userId }: { userId?: string }) {
         <ol aria-hidden className="flex shrink-0 gap-1.5">
           {streak.week.map((day) => (
             <li key={day.key} className="flex flex-col items-center gap-1">
-              <span className={`text-[9px] font-display font-extrabold uppercase ${day.today ? 'text-foreground' : 'text-muted-foreground'}`}>{weekday.format(day.date)}</span>
+              <span className={`text-[10px] font-display font-extrabold uppercase ${day.today ? 'text-foreground' : 'text-muted-foreground'}`}>{weekday.format(day.date)}</span>
               <span className="streak-day" data-done={day.done} data-today={day.today} data-future={day.future}>
                 {day.done && <Check className="h-3 w-3" strokeWidth={4} />}
               </span>

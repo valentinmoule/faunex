@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import InlineLoader from '@/components/InlineLoader';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -562,13 +563,13 @@ const ModerationPage = () => {
 
   return (
     <main className="min-h-screen bg-background pb-8">
-      <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
+      <PageHeader sticky className="ds-bar px-5 py-4">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2 max-w-5xl mx-auto">
-          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-muted transition-colors">
+          <button onClick={() => navigate(-1)} className="ds-icon-btn -ml-2">
             <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
           <div className="flex-1 min-w-0">
-            <h1 className="text-xl font-display font-bold text-foreground">{t('social.moderation.title')}</h1>
+            <h1 className="ds-title">{t('social.moderation.title')}</h1>
             <p className="text-[10px] sm:text-xs text-muted-foreground">{t('social.moderation.pendingCount', { count: captures.length })}</p>
           </div>
           <Button variant="ghost" size="icon" aria-label={t('social.moderation.refresh')}
@@ -617,10 +618,7 @@ const ModerationPage = () => {
 
 
             {loading ? (
-              <div className="text-center py-16">
-                <Loader2 className="w-6 h-6 text-primary animate-spin mx-auto mb-2" />
-                <p className="text-muted-foreground font-display text-sm">Chargement…</p>
-              </div>
+              <InlineLoader label="Chargement…" className="py-16" />
             ) : loadError ? (
               <div className="text-center py-12 space-y-3">
                 <p className="text-sm text-muted-foreground">{t('social.moderation.loadError')}</p>

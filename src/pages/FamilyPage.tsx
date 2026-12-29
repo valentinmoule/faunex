@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Users, UserMinus, Mail, X, Loader2, MoreVertical } from 'lucide-react';
+import { Users, UserMinus, Mail, X, Loader2, MoreVertical } from 'lucide-react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -10,7 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { readFamily, type FamilyInfo } from '@/lib/family';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PageHeader } from '@/components/PageHeader';
+import { SubPageHeader } from '@/components/PageHeader';
 import { IS_NATIVE_APP } from '@/lib/platform';
 import { getPaddleEnvironment } from '@/lib/paddle';
 import { usePaddleCheckout } from '@/hooks/usePaddleCheckout';
@@ -76,27 +76,27 @@ export default function FamilyPage() {
   const owner=family?.owner_id===user?.id;
   return <div className="min-h-screen bg-background pb-28">
     <PaymentTestModeBanner/>
-    <PageHeader><div className="flex items-center gap-2"><Button variant="ghost" size="icon" aria-label={t('family.title')} onClick={()=>navigate('/settings')}><ArrowLeft className="size-5"/></Button><h1 className="text-xl font-display font-bold">{t('family.title')}</h1></div></PageHeader>
+    <SubPageHeader title={t('family.title')} onBack={()=>navigate('/settings')} backLabel={t('common.back')} />
     <main className="max-w-lg mx-auto px-5 pt-6 space-y-6">
       {loading?<Loader2 className="size-6 animate-spin text-primary"/>:failed?<Button variant="outline" onClick={()=>void load()}>{t('family.retry')}</Button>:!family?<>
-        <Users className="size-8 text-primary"/><h2 className="text-2xl font-display font-bold">{t('family.offer')}</h2><p className="text-muted-foreground">{t('family.intro')}</p><p className="text-sm text-muted-foreground">{t('family.empty')}</p>
+        <Users className="size-8 text-primary"/><h2 className="ds-display">{t('family.offer')}</h2><p className="text-muted-foreground">{t('family.intro')}</p><p className="text-sm text-muted-foreground">{t('family.empty')}</p>
         <div className="divide-y divide-border">{(['yearly','monthly'] as const).map(plan=><div key={plan} className="flex items-center justify-between gap-3 py-4"><span className="font-semibold">{t(`family.${plan}`)}</span><Button disabled={busy} onClick={()=>void subscribe(plan)}>{busy?<Loader2 className="size-4 animate-spin"/>:t('family.subscribe')}</Button></div>)}</div>
       </>:<>
         <div className="flex items-center gap-2"><Users className="size-5 text-primary"/><span className={family.active?'text-primary font-semibold':'text-muted-foreground'}>{t(family.active?'family.active':'family.expired')}</span></div>
-        <h2 className="font-display font-semibold">{t('family.members',{count:family.members.length})}</h2>
+        <h2 className="ds-section">{t('family.members',{count:family.members.length})}</h2>
         <div className="divide-y divide-border">{family.members.map(member=><div className="flex items-center gap-3 py-4" key={member.user_id}>
           <PremiumAvatar avatarUrl={avatars[member.user_id]} name={member.name||member.username} size="lg"/>
           <div className="min-w-0 flex-1"><p className="font-medium break-words">{member.name}</p><p className="text-sm text-muted-foreground">{member.user_id===family.owner_id?t('family.owner'):member.username}</p></div>
           {owner&&member.user_id!==family.owner_id&&<DropdownMenu.Root>
             <DropdownMenu.Trigger asChild><Button variant="ghost" size="icon" title={t('family.memberActions',{name:member.name})} aria-label={t('family.memberActions',{name:member.name})} disabled={busy}><MoreVertical className="size-5"/></Button></DropdownMenu.Trigger>
-            <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={4} collisionPadding={12} className="z-50 rounded-lg border border-border bg-popover p-1 text-popover-foreground">
-              <DropdownMenu.Item disabled={busy} onSelect={()=>setRemove(member.user_id)} className="flex cursor-default items-center gap-2 rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-accent data-[disabled]:opacity-50"><UserMinus className="size-4"/>{t('family.removeFromPlan')}</DropdownMenu.Item>
+            <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={4} collisionPadding={12} className="z-50 rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-float">
+              <DropdownMenu.Item disabled={busy} onSelect={()=>setRemove(member.user_id)} className="flex cursor-default items-center gap-2 rounded-xl px-3 py-2.5 text-sm outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"><UserMinus className="size-4"/>{t('family.removeFromPlan')}</DropdownMenu.Item>
             </DropdownMenu.Content></DropdownMenu.Portal>
           </DropdownMenu.Root>}
         </div>)}</div>
         {owner?<>
           {family.active&&<form className="space-y-3" onSubmit={e=>{e.preventDefault();void invite();}}><label htmlFor="family-email" className="text-sm font-medium">{t('family.email')}</label><Input id="family-email" type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} disabled={busy||family.members.length+family.invitations.length>=4}/><Button type="submit" disabled={busy||!email.trim()||family.members.length+family.invitations.length>=4}>{busy?<Loader2 className="size-4 mr-2 animate-spin"/>:<Mail className="size-4 mr-2"/>}{t('family.inviteEmail')}</Button></form>}
-          {family.invitations.length>0&&<><h3 className="font-semibold">{t('family.pending')}</h3>{family.invitations.map(inv=><div key={inv.id} className="flex items-center justify-between gap-2"><div className="min-w-0">{inv.recipient_email&&<p className="text-sm break-all">{inv.recipient_email}</p>}<p className="text-sm text-muted-foreground">{t('family.expires',{date:new Date(inv.expires_at).toLocaleDateString(i18n.language)})}</p></div><Button variant="ghost" size="icon" aria-label={t('family.revoke')} title={t('family.revoke')} disabled={busy} onClick={()=>void action(async()=>{const {error:e}=await supabase.rpc('revoke_family_invitation',{p_invitation:inv.id});if(e)throw e;})}><X className="size-4"/></Button></div>)}</>}
+          {family.invitations.length>0&&<><h3 className="ds-section">{t('family.pending')}</h3>{family.invitations.map(inv=><div key={inv.id} className="flex items-center justify-between gap-2"><div className="min-w-0">{inv.recipient_email&&<p className="text-sm break-all">{inv.recipient_email}</p>}<p className="text-sm text-muted-foreground">{t('family.expires',{date:new Date(inv.expires_at).toLocaleDateString(i18n.language)})}</p></div><Button variant="ghost" size="icon" aria-label={t('family.revoke')} title={t('family.revoke')} disabled={busy} onClick={()=>void action(async()=>{const {error:e}=await supabase.rpc('revoke_family_invitation',{p_invitation:inv.id});if(e)throw e;})}><X className="size-4"/></Button></div>)}</>}
         </>:<Button variant="outline" onClick={()=>setRemove(user?.id??null)}>{t('family.leave')}</Button>}
         {!owner&&<p className="text-sm text-muted-foreground">{t('family.personalWarning')}</p>}
       </>}

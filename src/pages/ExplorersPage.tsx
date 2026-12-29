@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import InlineLoader from '@/components/InlineLoader';
 import { Button } from '@/components/ui/button';
 import { avatarFallbackStyle } from '@/lib/avatarPalette';
 import { PageHeader } from '@/components/PageHeader';
@@ -311,13 +312,13 @@ const ExplorersPage = () => {
   if (view === 'search') {
     return (
       <main className="min-h-screen bg-background pb-24">
-        <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
+        <PageHeader sticky className="ds-bar px-5 py-4">
           <div className="max-w-lg mx-auto">
             <div className="flex items-center gap-3 mb-3">
-              <button onClick={() => { setView('feed'); setSearchQuery(''); setSearchTab('following'); }} className="p-1.5 rounded-full hover:bg-muted transition-colors">
+              <button onClick={() => { setView('feed'); setSearchQuery(''); setSearchTab('following'); }} className="ds-icon-btn -ml-2">
                 <ArrowLeft className="w-5 h-5 text-foreground" />
               </button>
-              <h1 className="flex-1 text-xl font-display font-bold text-foreground">Explorateurs</h1>
+              <h1 className="ds-title flex-1">Explorateurs</h1>
               <ProfileButton />
             </div>
             <div className="relative">
@@ -397,7 +398,7 @@ const ExplorersPage = () => {
 
           {/* Following */}
           {searchTab === 'following' && (
-            followsLoading ? <p className="text-center py-8 text-muted-foreground text-sm font-display">{t('social.common.loading')}</p> :
+            followsLoading ? <InlineLoader label={t('social.common.loading')} className="py-8" /> :
             following.length === 0 ? (
               <div className="text-center py-16 px-6">
                 <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
@@ -415,7 +416,7 @@ const ExplorersPage = () => {
 
           {/* Followers */}
           {searchTab === 'followers' && (
-            followsLoading ? <p className="text-center py-8 text-muted-foreground text-sm font-display">{t('social.common.loading')}</p> :
+            followsLoading ? <InlineLoader label={t('social.common.loading')} className="py-8" /> :
             followers.length === 0 ? (
               <div className="text-center py-16 px-6">
                 <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
@@ -447,7 +448,7 @@ const ExplorersPage = () => {
 
           {/* Pending requests */}
           {searchTab === 'requests' && (
-            followsLoading ? <p className="text-center py-8 text-muted-foreground text-sm font-display">{t('social.common.loading')}</p> :
+            followsLoading ? <InlineLoader label={t('social.common.loading')} className="py-8" /> :
             pendingRequests.length === 0 ? (
               <div className="text-center py-16 px-6">
                 <Clock className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
@@ -491,7 +492,7 @@ const ExplorersPage = () => {
   // ══════════════════════════════════════════════
   return (
     <main className="min-h-screen bg-background pb-24">
-      <PageHeader sticky autoHide onHiddenChange={setHeaderHidden} className="bg-background/80 backdrop-blur-xl border-b border-border px-4 py-4">
+      <PageHeader sticky autoHide onHiddenChange={setHeaderHidden} className="ds-bar px-4 py-4">
         <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
           {/* Accès au profil (avatar) à gauche ; compteurs, recherche et notifications à droite */}
           <div className="flex min-w-0 items-center gap-3"><HeaderLevelPill /></div>
@@ -535,7 +536,7 @@ const ExplorersPage = () => {
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto">
+      <div key={feedTab} className="ds-enter max-w-lg mx-auto">
         {feedTab === 'contest' ? (
           <PhotoContestTab />
         ) : feedLoading ? (
@@ -656,7 +657,7 @@ const ExplorersPage = () => {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-baseline gap-1.5">
                                   <span className="text-[11px] font-display font-semibold text-foreground">{comment.profile?.display_name || comment.profile?.username || t('social.common.anonymous')}</span>
-                                  <span className="text-[9px] text-muted-foreground">{timeAgo(comment.created_at)}</span>
+                                  <span className="text-[10px] text-muted-foreground">{timeAgo(comment.created_at)}</span>
                                 </div>
                                 <p className="text-xs text-foreground/80 leading-snug">{comment.content}</p>
                               </div>
@@ -673,7 +674,7 @@ const ExplorersPage = () => {
                 </article>
               );
             })}
-            {feedLoadingMore && <p className="text-center py-6 text-muted-foreground text-sm font-display">{t('social.common.loading')}</p>}
+            {feedLoadingMore && <InlineLoader label={t('social.common.loading')} className="py-6" />}
             {!feedHasMore && posts.length > 0 && <p className="text-center py-6 text-muted-foreground text-xs font-display">Tu es à jour ✨</p>}
             {feedHasMore && !feedLoadingMore && <div ref={feedSentinelRef} className="h-8" />}
           </div>

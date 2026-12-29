@@ -3,7 +3,7 @@ import { foxJump as premiumFox } from '@/assets/mascot';
 import MascotScene from '@/components/MascotScene';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, Loader2, Crown, UserRound, Users, ScanLine, Radar, BookOpen, Target, GraduationCap, Crop } from 'lucide-react';
+import { Check, Loader2, Crown, UserRound, Users, ScanLine, Radar, BookOpen, Target, GraduationCap, Crop } from 'lucide-react';
 import { toast } from 'sonner';
 import { PaymentTestModeBanner } from '@/components/PaymentTestModeBanner';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { PREMIUM_MONTHLY_PRICE_ID, PREMIUM_YEARLY_PRICE_ID } from '@/lib/paddle'
 import { supabase } from '@/integrations/supabase/client';
 import { IS_NATIVE_APP } from '@/lib/platform';
 import { Browser } from '@capacitor/browser';
+import { SubPageHeader } from '@/components/PageHeader';
 import { useTranslation } from 'react-i18next';
 import { useAppLocale } from '@/hooks/useAppLocale';
 import { CancelSurveySheet } from '@/components/CancelSurveySheet';
@@ -172,31 +173,19 @@ const PremiumPage = () => {
   return (
     <div className="min-h-screen bg-background pb-40">
       <PaymentTestModeBanner />
-      {/* Bouton retour flottant : hors en-tête, mais jamais sous l'encoche iOS. */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => navigate(-1)}
-          aria-label={t('profile.premium.backAria')}
-          className="pointer-events-auto size-11 rounded-full border border-border bg-background/80 shadow-sm backdrop-blur-xl hover:bg-muted"
-        >
-          <ArrowLeft className="size-5 text-foreground" />
-        </Button>
-      </div>
+      <SubPageHeader title={t('profile.premium.badge')} onBack={() => navigate(-1)} backLabel={t('profile.premium.backAria')} widthClassName="max-w-3xl" />
 
-      <main className="mx-auto max-w-3xl px-5 pt-[calc(env(safe-area-inset-top)+4rem)] pb-24">
+      <main className="mx-auto max-w-3xl px-4 pt-4 pb-24">
         <section className="relative overflow-hidden rounded-3xl bg-secondary px-6 pb-7 pt-6 text-center">
           <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-72 rounded-full bg-primary/15 blur-3xl" aria-hidden />
           <MascotScene src={premiumFox} className="fox-fur relative mx-auto size-36 drop-shadow-xl" />
-          <span className="relative mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground"><Crown className="size-3.5" aria-hidden />{t('profile.premium.badge')}</span>
-          <h2 className="relative mt-3 font-display text-3xl font-bold leading-tight">{t('profile.premium.presentation.perks.heroTitle')}</h2>
+          <h2 className="ds-display relative mt-2">{t('profile.premium.presentation.perks.heroTitle')}</h2>
           <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{t('profile.premium.presentation.perks.heroText')}</p>
         </section>
 
         <section className="mt-8" aria-labelledby="premium-plans">
           <div className="flex flex-col gap-4">
-            <h2 id="premium-plans" className="font-display text-lg font-semibold">{t('profile.premium.presentation.available')}</h2>
+            <h2 id="premium-plans" className="ds-section">{t('profile.premium.presentation.available')}</h2>
             <div className="game-tabs grid w-full grid-cols-2">
               {(Object.keys(PLANS) as Array<keyof typeof PLANS>).map((key) => (
                 <Button variant="ghost" size="sm"
@@ -217,7 +206,7 @@ const PremiumPage = () => {
             </div>
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <article className="flex flex-col rounded-3xl border border-border bg-card shadow-sm p-5 sm:p-6">
+            <article className="flex flex-col ds-card p-5 sm:p-6">
               <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><UserRound className="size-4" aria-hidden />{t('profile.premium.badge')}</div>
               <h3 className="mt-3 font-display text-2xl font-bold text-primary">{t('profile.premium.presentation.personal')}</h3>
               <p className="mt-3 flex flex-wrap items-baseline gap-1.5">
@@ -263,7 +252,7 @@ const PremiumPage = () => {
         </section>
 
         <section className="mt-9 border-t border-border pt-7" aria-labelledby="premium-benefits">
-          <h2 id="premium-benefits" className="font-display text-xl font-bold">{t('profile.premium.presentation.perks.whyTitle')}</h2>
+          <h2 id="premium-benefits" className="ds-section">{t('profile.premium.presentation.perks.whyTitle')}</h2>
           <ul className="mt-5 grid gap-5 sm:grid-cols-2">
             {BENEFITS.map(({ icon: Icon, key }) => (
               <li key={key} className="flex items-start gap-4">

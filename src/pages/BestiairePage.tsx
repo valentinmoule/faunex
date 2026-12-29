@@ -1,9 +1,10 @@
 import CategoryChipIcon from '@/components/CategoryChipIcon';
+import InlineLoader from '@/components/InlineLoader';
 import { createPortal } from 'react-dom';
 import { gridThumbUrl } from '@/lib/imageUrl';
 import { useState, useMemo, useCallback, useEffect, useRef, memo, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/components/PageHeader';
+import { PageHeader, SubPageHeader, SectionHeading } from '@/components/PageHeader';
 import HeaderLevelPill from '@/components/HeaderLevelPill';
 import { CollectionHero } from '@/components/CollectionHero';
 import { OverflowMenu } from '@/components/OverflowMenu';
@@ -1701,20 +1702,9 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
       <main className={`min-h-screen bg-background ${viewMode === 'collections' ? 'overflow-hidden pb-0' : 'pb-24'}`}>
          {/* Badges & quêtes : en-tête titre + retour, comme la page Notifications */}
         {viewMode === 'badges' ? (
-          <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
-            <div className="flex items-center gap-3 max-w-lg mx-auto">
-              <button
-                onClick={() => changeView('mine')}
-                aria-label={t('bestiary.collectionHero.back')}
-                className="p-1.5 rounded-full hover:bg-muted transition-colors"
-              >
-                <ArrowLeft className="w-5 h-5 text-foreground" />
-              </button>
-              <h1 className="text-xl font-display font-bold text-foreground">{t('bestiary.header.achievementsTitle')}</h1>
-            </div>
-          </PageHeader>
+          <SubPageHeader title={t('bestiary.header.achievementsTitle')} onBack={() => changeView('mine')} backLabel={t('bestiary.collectionHero.back')} />
         ) : (
-          <PageHeader sticky autoHide={viewMode !== 'map'} onHiddenChange={setHeaderHidden} className="bg-background/80 backdrop-blur-xl border-b border-border px-4 py-4">
+          <PageHeader sticky autoHide={viewMode !== 'map'} onHiddenChange={setHeaderHidden} className="ds-bar px-4 py-4">
             <div className="max-w-lg mx-auto">
               <div className="flex items-center justify-between gap-3">
                 {/* Accès au profil (avatar) à gauche ; compteurs et notifications à droite */}
@@ -1850,7 +1840,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
                   )}
 
                   <div className="flex items-center justify-between mb-3">
-                    <h2 className="text-sm font-display font-bold text-foreground uppercase tracking-wide">{t('bestiary.mine.title')}</h2>
+                    <h2 className="ds-section">{t('bestiary.mine.title')}</h2>
                     <span className="text-[11px] font-display text-muted-foreground tabular-nums">
                       {t('bestiary.mine.count', { count: myCapturedAnimals.length })}
                     </span>
@@ -1940,7 +1930,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
 
 
           {viewMode === 'categories' && (
-            <section>
+            <section className="ds-fade">
               <CategoryChipRow categories={browseChipCategories} value={browseChip} onChange={setBrowseChip} />
               {/* Recherche + bouton filtres */}
               <div className="flex items-center gap-2 mb-3">
@@ -1997,7 +1987,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
               )}
 
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-display font-bold text-foreground uppercase tracking-wide">
+                <h2 className="ds-section">
                   {speciesQuery ? t('bestiary.results') : t('bestiary.allSpecies')}
                 </h2>
                 <span className="text-[11px] font-display text-muted-foreground tabular-nums">
@@ -2059,7 +2049,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
           )}
 
           {viewMode === 'collections' && (
-            <section className="flex h-[calc(100dvh-243px-env(safe-area-inset-bottom))] flex-col gap-4 overflow-hidden">
+            <section className="ds-fade flex h-[calc(100dvh-243px-env(safe-area-inset-bottom))] flex-col gap-4 overflow-hidden">
               {boosterEntries.length + visibleAdvent.length === 0 ? (
                 <div role="status" className="flex min-h-0 flex-1 items-center justify-center px-6 text-center text-sm text-muted-foreground">
                   {t('bestiary.collections.noneAvailable')}
@@ -2138,7 +2128,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
               </div>
               {leaderboardScope === 'explorers' && (premiumLoading || !isPremium) ? (
                 premiumLoading ? (
-                  <p className="px-5 py-10 text-center text-[13px] font-display text-muted-foreground">{t('social.common.loading')}</p>
+                  <InlineLoader label={t('social.common.loading')} className="py-10" />
                 ) : (
                   <div className="px-5 py-10 text-center">
                     <div className="mx-auto w-14 h-14 rounded-full bg-gradient-to-b from-amber/25 to-amber/5 border border-amber/30 flex items-center justify-center mb-3">
@@ -2218,12 +2208,12 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
         <meta property="og:url" content="https://faunex.fr/bestiaire" />
         <meta property="og:description" content={t('bestiary.seo.ogDescription')} />
       </Helmet>
-      <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
+      <PageHeader sticky className="ds-bar px-5 py-4">
         <div className="max-w-lg mx-auto">
           <div className="flex items-center gap-3">
             <button
               onClick={() => (activeBreedGroup ? setSelectedBreedGroup(null) : setSelectedCategory(null))}
-              className="p-1.5 rounded-full hover:bg-muted transition-colors"
+              className="ds-icon-btn -ml-2"
             >
               <ChevronLeft className="w-5 h-5 text-foreground" />
             </button>

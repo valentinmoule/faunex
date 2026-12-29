@@ -45,7 +45,7 @@ export default function AdventCalendarEditor({ initial, onClose }: { initial?: T
     toast.success(t('advent.saved')); onClose();
   };
   const field = 'w-full rounded-lg border border-border bg-card px-3 py-2 text-sm';
-  return <main className="min-h-screen bg-background pb-28"><PageHeader sticky className="bg-background/90 px-5 pb-3 backdrop-blur-xl"><div className="mx-auto flex max-w-lg items-center gap-2"><Button variant="ghost" size="icon" onClick={onClose} aria-label={t('bestiary.common.back')}><ArrowLeft /></Button><h1 className="flex-1 font-display text-lg font-bold">{t('advent.title')}</h1>{initial?.id && <Button variant="ghost" size="icon" aria-label={t('advent.preview')} onClick={() => navigate(`/advent/${initial.id}`)}><Eye /></Button>}</div></PageHeader>
+  return <main className="min-h-screen bg-background pb-28"><PageHeader sticky className="ds-bar px-4 pb-3"><div className="mx-auto flex max-w-lg items-center gap-2"><Button variant="ghost" size="icon" onClick={onClose} aria-label={t('bestiary.common.back')}><ArrowLeft /></Button><h1 className="flex-1 font-display text-lg font-bold">{t('advent.title')}</h1>{initial?.id && <Button variant="ghost" size="icon" aria-label={t('advent.preview')} onClick={() => navigate(`/advent/${initial.id}`)}><Eye /></Button>}</div></PageHeader>
     <div className="mx-auto max-w-lg space-y-5 px-5 py-5">
       <label className="block space-y-2 text-sm font-semibold">{t('advent.titleFr')}<input className={field} value={title} onChange={e => setTitle(e.target.value)} /></label>
       <label className="block space-y-2 text-sm font-semibold">{t('advent.titleEn')}<input className={field} value={titleEn} onChange={e => setTitleEn(e.target.value)} /></label>

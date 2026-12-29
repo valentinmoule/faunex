@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect, Fragment } from 'react';
 import { avatarFallbackStyle } from '@/lib/avatarPalette';
-import { PageHeader } from '@/components/PageHeader';
+import { SubPageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Pencil, KeyRound, Share2, Scale, LogOut, Trash2, Loader2, Camera, Check, X, ChevronRight, Mail, Lock, Bell, Crown, MessageCircle, Volume2 } from 'lucide-react';
+import { Pencil, KeyRound, Share2, Scale, LogOut, Trash2, Loader2, Camera, Check, X, ChevronRight, Mail, Lock, Bell, Crown, MessageCircle, Volume2 } from 'lucide-react';
 import { playSfx, setSfxEnabled, sfxEnabled } from '@/lib/sfx';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -216,23 +216,11 @@ const SettingsPage = () => {
   return (
     <main className="min-h-screen bg-background pb-24">
       {avatarCrop.photo && <AvatarCropDialog photo={avatarCrop.photo} onCancel={avatarCrop.cancel} onSave={avatarCrop.save} />}
-      <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
-        <div className="flex items-center gap-3 max-w-lg mx-auto">
-          <button
-            onClick={() => section === 'menu' ? navigate('/home?profile=1') : setSection('menu')}
-            className="p-2 -ml-2 rounded-full hover:bg-muted transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </button>
-          <h1 className="text-xl font-display font-bold text-foreground">
-            {section === 'menu' && t('settings.title')}
+      <SubPageHeader title={<>{section === 'menu' && t('settings.title')}
             {section === 'edit' && t('settings.editProfile')}
             {section === 'notifications' && t('settings.notifications')}
             {section === 'delete' && t('settings.deleteAccount')}
-            {section === 'language' && t('language.title')}
-          </h1>
-        </div>
-      </PageHeader>
+            {section === 'language' && t('language.title')}</>} onBack={() => section === 'menu' ? navigate('/home?profile=1') : setSection('menu')} backLabel={t('common.back')} />
 
       <div className="max-w-lg mx-auto px-4 pt-4">
         {section === 'menu' && (

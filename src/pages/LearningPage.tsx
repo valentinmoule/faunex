@@ -4,9 +4,9 @@ import { Drawer } from 'vaul';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowLeft, ArrowUp, Binoculars, BookOpen, Check, Feather, Flag, Leaf, Loader2, PawPrint, Sprout, Star, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Binoculars, BookOpen, Check, Feather, Flag, Leaf, Loader2, PawPrint, Sprout, Star, X } from 'lucide-react';
 import CaptureQuotaBadge from '@/components/CaptureQuotaBadge';
-import { PageHeader } from '@/components/PageHeader';
+import { SubPageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
@@ -139,13 +139,7 @@ export default function LearningPage() {
   if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} dailyProgress={data && completed.has(attempt.lesson?.id) ? { used: data.used, limit: data.limit } : undefined} biome={Math.max(0, path?.chapters.findIndex(chapter => chapter.lessons.some(lesson => lesson.id === attempt.lesson?.id)) ?? 0)} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onClaim={xp => { setAttempt(null); setClaimedXp(xp > 0 ? xp : null); notifyXpChanged(); refresh(); }} onRetry={() => { const { id } = attempt.lesson; setAttempt(null); void open(id); }} />;
 
   return <main ref={world} className="learning-world min-h-screen bg-background pb-[40svh]">
-    <PageHeader sticky className="border-b border-border bg-background px-4 py-4">
-      <div className="mx-auto flex max-w-lg items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate('/defis')} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button>
-        <h1 className="min-w-0 truncate font-display text-2xl font-bold">{t('learning.title')}</h1>
-        <div className="ml-auto flex items-center gap-4"><CaptureQuotaBadge userId={session?.user?.id} isPremium={isPremium} premiumLoading={premiumLoading} /></div>
-      </div>
-    </PageHeader>
+    <SubPageHeader title={t('learning.title')} onBack={() => navigate('/defis')} backLabel={t('common.back')} className="bg-background" actions={<CaptureQuotaBadge userId={session?.user?.id} isPremium={isPremium} premiumLoading={premiumLoading} />} />
     <div className="mx-auto max-w-lg px-4">
       {status.isPending && <Loader2 className="mx-auto mt-6 h-6 w-6 animate-spin text-primary" />}
       {status.isError && <><p role="alert" className="mt-4 text-destructive">{t('learning.error')}</p><Button variant="ghost" onClick={() => void status.refetch()}>{t('learning.retry')}</Button></>}

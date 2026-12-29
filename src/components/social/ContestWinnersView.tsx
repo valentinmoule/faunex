@@ -30,7 +30,7 @@ export default function ContestWinnersView({ winners, onOpenCapture }: ContestWi
     <section className="px-4 space-y-6">
       <div className="relative isolate space-y-3 overflow-hidden rounded-3xl bg-secondary/40 p-4">
         <img src={thumbUrl(latest.image_url, 300)} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-[2.25] object-cover opacity-15 blur-[50px]" />
-        <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-display font-bold text-foreground">{t('social.contest.latestWinnerLabel')}</h3><span className="rounded-full bg-card/80 px-2.5 py-1 text-[11px] font-bold text-foreground">{t('social.contest.votesCount', { count: latest.votes })}</span></div>
+        <div className="flex items-center justify-between gap-2"><h3 className="ds-section">{t('social.contest.latestWinnerLabel')}</h3><span className="rounded-full bg-card/80 px-2.5 py-1 text-[11px] font-bold text-foreground">{t('social.contest.votesCount', { count: latest.votes })}</span></div>
         <ContestTile
           image={latest.image_url}
           rarity={latest.rarity}
@@ -57,7 +57,7 @@ export default function ContestWinnersView({ winners, onOpenCapture }: ContestWi
 
       {previous.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-display font-bold text-foreground">{t('social.contest.previousWinnersTitle')}</h3>
+          <h3 className="ds-section">{t('social.contest.previousWinnersTitle')}</h3>
           <div className="grid grid-cols-2 gap-x-3 gap-y-5">
             {previous.map((w) => {
               const author = w.display_name || w.username || t('social.common.anonymous');

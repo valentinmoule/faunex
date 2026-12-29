@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import InlineLoader from '@/components/InlineLoader';
 import { useTranslation } from 'react-i18next';
 import { foxPhoto as contestFox } from '@/assets/mascot';
 import contestFoxStill from '@/assets/learning/fox-photo-still.webp';
@@ -74,7 +75,7 @@ export default function ContestParticipateView({
           </div>
         </div>
       ) : weekCaptures === null ? (
-        <p className="py-12 text-center text-sm text-muted-foreground">{t('social.common.loading')}</p>
+        <InlineLoader label={t('social.common.loading')} />
       ) : eligible.length === 0 ? (
         <div className="relative flex flex-col items-center px-3 pt-4 text-center">
           <div aria-hidden="true" className="pointer-events-none absolute top-8 h-44 w-44 rounded-full bg-primary/10 blur-3xl" />

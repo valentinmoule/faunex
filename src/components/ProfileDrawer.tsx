@@ -263,7 +263,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
                   </span>
                 </button>
                 <input ref={avatarInputRef} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={avatarCrop.select} />
-                <h2 className="mt-3 text-xl font-display font-bold text-foreground">
+                <h2 className="ds-title mt-3">
                   {profile?.display_name || t('profile.page.noName')}
                 </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
@@ -282,7 +282,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
                 {stats.map((stat) => (
                   <div key={stat.label} className="min-w-0 px-1 text-center">
                     <p className="text-sm font-display font-bold text-foreground">{stat.value}</p>
-                    <p className="truncate text-[9px] text-muted-foreground">{stat.label}</p>
+                    <p className="truncate text-[10px] text-muted-foreground">{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -305,7 +305,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
                     className="group flex w-full items-center gap-3 rounded-2xl border border-amber/30 bg-gradient-to-r from-amber/15 via-amber/10 to-transparent p-3 text-left transition-transform active:scale-[0.98]"
                   >
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber to-amber-dark shadow-sm">
-                      <Crown className="size-5 text-white" />
+                      <Crown className="size-5 text-primary-foreground" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-display font-bold text-foreground">

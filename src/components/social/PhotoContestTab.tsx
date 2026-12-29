@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import InlineLoader from '@/components/InlineLoader';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -184,7 +185,7 @@ export default function PhotoContestTab() {
 
   const hasVoted = ballot.some((e) => e.voted_for);
 
-  if (loading) return <p className="py-16 text-center font-display text-muted-foreground">{t('social.common.loading')}</p>;
+  if (loading) return <InlineLoader label={t('social.common.loading')} className="py-16" />;
 
   const subTabs: { key: ContestSubView; label: string }[] = [
     { key: 'vote', label: t('social.contest.subTabVote') },
@@ -219,49 +220,51 @@ export default function PhotoContestTab() {
         </div>
       </div>
 
-      {subView === 'vote' && (
-        <div className="space-y-2 px-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-display font-bold text-foreground uppercase tracking-wide">{t('social.contest.voteTitle')}</h2>
-            <span className="shrink-0 text-[11px] font-display text-muted-foreground tabular-nums">{t('social.contest.voteCountLabel', { count: ballot.length })}</span>
+      <div key={subView} className="ds-enter space-y-5">
+        {subView === 'vote' && (
+          <div className="space-y-2 px-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="ds-section">{t('social.contest.voteTitle')}</h2>
+              <span className="ds-meta shrink-0">{t('social.contest.voteCountLabel', { count: ballot.length })}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="ds-meta">{t('social.contest.endsIn')}</span>
+              <VoteCountdown className="shrink-0" />
+            </div>
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] font-display text-muted-foreground">{t('social.contest.endsIn')}</span>
-            <VoteCountdown className="shrink-0" />
-          </div>
-        </div>
-      )}
+        )}
 
-      {subView === 'vote' && (
-        <ContestVoteView
-          ballot={ballot}
-          hasVoted={hasVoted}
-          hasEntry={Boolean(myEntry)}
-          busy={busy}
-          onRequestVote={setConfirmEntry}
-          onOpenCapture={openCapture}
-          onGoToEnter={() => setSubView('enter')}
-        />
-      )}
+        {subView === 'vote' && (
+          <ContestVoteView
+            ballot={ballot}
+            hasVoted={hasVoted}
+            hasEntry={Boolean(myEntry)}
+            busy={busy}
+            onRequestVote={setConfirmEntry}
+            onOpenCapture={openCapture}
+            onGoToEnter={() => setSubView('enter')}
+          />
+        )}
 
-      {subView === 'enter' && (
-        <ContestParticipateView
-          myEntry={myEntry}
-          latestWinnerImage={winners[0]?.image_url}
-          weekCaptures={weekCaptures}
-          changing={changing}
-          busy={busy}
-          onToggleChanging={() => setChanging((v) => !v)}
-          onSubmit={submit}
-          onReplace={replaceWith}
-          onWithdraw={withdraw}
-          onOpenCapture={openCapture}
-        />
-      )}
+        {subView === 'enter' && (
+          <ContestParticipateView
+            myEntry={myEntry}
+            latestWinnerImage={winners[0]?.image_url}
+            weekCaptures={weekCaptures}
+            changing={changing}
+            busy={busy}
+            onToggleChanging={() => setChanging((v) => !v)}
+            onSubmit={submit}
+            onReplace={replaceWith}
+            onWithdraw={withdraw}
+            onOpenCapture={openCapture}
+          />
+        )}
 
-      {subView === 'winners' && (
-        <ContestWinnersView winners={winners} onOpenCapture={openCapture} />
-      )}
+        {subView === 'winners' && (
+          <ContestWinnersView winners={winners} onOpenCapture={openCapture} />
+        )}
+      </div>
 
       <Dialog open={Boolean(confirmEntry)} onOpenChange={(open) => { if (!open && !busy) setConfirmEntry(null); }}>
         <DialogContent className="max-w-sm rounded-3xl">
@@ -279,11 +282,11 @@ export default function PhotoContestTab() {
               <div className="mx-auto w-52 max-w-full">
                 <ContestTile image={confirmEntry.image_url} rarity={confirmEntry.rarity} name={speciesName(confirmEntry.animal_name)} />
               </div>
-              <DialogFooter className="flex-row gap-2 sm:justify-end">
-                <Button variant="secondary" disabled={busy} onClick={() => setConfirmEntry(null)} className="flex-1">
+              <DialogFooter>
+                <Button variant="secondary" disabled={busy} onClick={() => setConfirmEntry(null)} className="h-12 w-full sm:w-auto">
                   {t('social.contest.cancel')}
                 </Button>
-                <Button disabled={busy} onClick={() => vote(confirmEntry.entry_id)} className="game-button flex-1 gap-1.5">
+                <Button disabled={busy} onClick={() => vote(confirmEntry.entry_id)} className="h-12 w-full gap-1.5 sm:w-auto">
                   <Vote className="h-4 w-4" />
                   {t('social.contest.confirmVoteCta')}
                 </Button>

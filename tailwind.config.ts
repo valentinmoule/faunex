@@ -68,6 +68,7 @@ export default {
           all: "hsl(var(--chip-all))",
           favorites: "hsl(var(--chip-favorites))",
         },
+        overlay: "hsl(var(--overlay))",
         earth: "hsl(var(--earth))",
         sky: "hsl(var(--sky))",
         rarity: {
@@ -102,6 +103,13 @@ export default {
         card: "var(--shadow-card)",
         "card-hover": "var(--shadow-card-hover)",
         "glow-amber": "var(--shadow-glow-amber)",
+        float: "var(--shadow-float)",
+        sheet: "var(--shadow-sheet)",
+        bar: "var(--shadow-bar)",
+      },
+      transitionTimingFunction: {
+        "out-expo": "cubic-bezier(.22, 1, .36, 1)",
+        spring: "cubic-bezier(.34, 1.56, .64, 1)",
       },
       keyframes: {
         "accordion-down": {

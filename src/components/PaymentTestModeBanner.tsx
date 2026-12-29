@@ -6,7 +6,7 @@ export function PaymentTestModeBanner() {
   if (getPaddleEnvironment() !== "sandbox") return null;
 
   return (
-    <div className="w-full bg-orange-100 border-b border-orange-300 px-4 py-2 text-center text-xs text-orange-800">
+    <div className="w-full border-b border-amber/30 bg-amber/15 px-4 py-2 text-center text-xs text-foreground">
       {t('map.paymentTestMode.banner')}{" "}
       <a
         href="https://docs.lovable.dev/features/payments#test-and-live-environments"

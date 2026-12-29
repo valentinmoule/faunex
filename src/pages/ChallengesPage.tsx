@@ -51,7 +51,7 @@ export default function ChallengesPage() {
 
   return (
     <main className="min-h-screen bg-background pb-28">
-      <PageHeader sticky autoHide onHiddenChange={setHeaderHidden} className="bg-background/80 backdrop-blur-xl border-b border-border px-4 py-4">
+      <PageHeader sticky autoHide onHiddenChange={setHeaderHidden} className="ds-bar px-4 py-4">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           {/* Accès au profil (avatar) à gauche ; compteurs et notifications à droite */}
           <div className="flex min-w-0 items-center gap-3"><HeaderLevelPill /></div>
@@ -86,7 +86,7 @@ export default function ChallengesPage() {
         </div>
       </div>
       {tab === 'leaderboard' ? (
-        <div className="mx-auto max-w-lg">
+        <div className="ds-enter mx-auto max-w-lg">
           <ExplorersLeaderboard
             board={board}
             onBoardChange={(next) => setView('leaderboard', next)}
@@ -94,7 +94,7 @@ export default function ChallengesPage() {
           />
         </div>
       ) : (
-      <div className="mx-auto max-w-lg px-4 pt-1 space-y-4">
+      <div className="ds-enter mx-auto max-w-lg px-4 pt-1 space-y-4">
         <h1 className="sr-only">{t('nav.challenges')}</h1>
 
         <StreakCard userId={session?.user?.id} />

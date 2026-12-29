@@ -1,8 +1,8 @@
-import { ArrowLeft, Check, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '@/components/PageHeader';
+import { SubPageHeader } from '@/components/PageHeader';
 import Footer from '@/components/Footer';
 
 const CaptureRulesPage = () => {
@@ -24,14 +24,7 @@ const CaptureRulesPage = () => {
         <meta property="og:description" content={t('marketing.captureRules.meta.description')} />
       </Helmet>
 
-      <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
-        <div className="flex items-center gap-3 max-w-2xl mx-auto">
-          <button onClick={() => navigate(-1)} aria-label={t('marketing.captureRules.back')} className="p-1.5 rounded-full hover:bg-muted transition-colors">
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </button>
-          <h1 className="text-xl font-display font-bold text-foreground">{t('marketing.captureRules.pageTitle')}</h1>
-        </div>
-      </PageHeader>
+      <SubPageHeader title={t('marketing.captureRules.pageTitle')} onBack={() => navigate(-1)} backLabel={t('marketing.captureRules.back')} widthClassName="max-w-2xl" />
 
       <div className="max-w-2xl mx-auto px-5 pt-6 space-y-8 text-sm text-foreground/80 leading-relaxed font-body">
         <p>{t('marketing.captureRules.intro')}</p>

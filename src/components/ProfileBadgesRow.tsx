@@ -95,7 +95,7 @@ const ProfileBadgesRow = ({ userId, level, regionsExplored, onOpenAll, onClaimed
                     </span>
                   )}
                 </span>
-                <span className={`w-full truncate text-center text-[9px] ${ready ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
+                <span className={`w-full truncate text-center text-[10px] ${ready ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
                   {entry.badge.name}
                 </span>
 

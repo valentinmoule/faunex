@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
+import InlineLoader from '@/components/InlineLoader';
 import { avatarThumbUrl } from '@/lib/imageUrl';
 import { avatarFallbackStyle } from '@/lib/avatarPalette';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '@/components/PageHeader';
-import { ArrowLeft, Heart, MessageCircle, UserPlus, UserCheck, CheckCircle, XCircle, Award, CheckCheck } from 'lucide-react';
+import { SubPageHeader } from '@/components/PageHeader';
+import { Heart, MessageCircle, UserPlus, UserCheck, CheckCircle, XCircle, Award, CheckCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -143,31 +144,26 @@ const NotificationsPage = () => {
 
   return (
     <main className="min-h-screen bg-background pb-24">
-      <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
-        <div className="flex items-center gap-3 max-w-lg mx-auto">
-          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-muted transition-colors">
-            <ArrowLeft className="w-5 h-5 text-foreground" />
+      <SubPageHeader
+        title={t('social.notifications.title')}
+        onBack={() => navigate(-1)}
+        backLabel={t('common.back')}
+        actions={hasUnread && (
+          <button
+            onClick={markAllAsRead}
+            disabled={markingAll}
+            className="ds-pill ds-pill-primary press disabled:opacity-50"
+          >
+            <CheckCheck className="size-3.5" />
+            {markingAll ? t('social.notifications.marking') : t('social.notifications.markAllAsRead')}
           </button>
-          <h1 className="text-xl font-display font-bold text-foreground">{t('social.notifications.title')}</h1>
-          {hasUnread && (
-            <button
-              onClick={markAllAsRead}
-              disabled={markingAll}
-              className="ml-auto flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-display font-semibold text-primary transition-colors hover:bg-primary/20 disabled:opacity-50"
-            >
-              <CheckCheck className="w-4 h-4" />
-              {markingAll ? t('social.notifications.marking') : t('social.notifications.markAllAsRead')}
-            </button>
-          )}
-        </div>
-      </PageHeader>
+        )}
+      />
 
 
       <div className="max-w-lg mx-auto px-4 pt-2">
         {loading ? (
-          <div className="text-center py-16">
-            <p className="text-muted-foreground font-display">{t('social.common.loading')}</p>
-          </div>
+          <InlineLoader label={t('social.common.loading')} className="py-16" />
         ) : notifications.length === 0 ? (
           <div className="text-center py-16">
             <p className="text-4xl mb-3">🔔</p>

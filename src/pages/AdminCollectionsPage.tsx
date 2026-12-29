@@ -53,12 +53,12 @@ export default function AdminCollectionsPage() {
 
   return (
     <main className="min-h-screen bg-background pb-8">
-      <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
+      <PageHeader sticky className="ds-bar px-5 py-4">
         <div className="flex items-center gap-3 max-w-lg mx-auto">
-          <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-muted transition-colors" aria-label="Retour">
+          <button onClick={() => navigate(-1)} className="ds-icon-btn -ml-2" aria-label="Retour">
             <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
-          <h1 className="flex-1 text-xl font-display font-bold text-foreground">Collections thématiques</h1>
+          <h1 className="ds-title flex-1">Collections thématiques</h1>
           <button onClick={() => setDraft(emptyDraft())} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-display font-bold bg-primary text-primary-foreground">
             <Plus className="w-3.5 h-3.5" /> Nouvelle
           </button>
@@ -197,12 +197,12 @@ function Editor({ draft: initial, userId, onClose }: { draft: Draft; userId?: st
 
   return (
     <main className="min-h-screen bg-background pb-28">
-      <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
+      <PageHeader sticky className="ds-bar px-5 py-4">
         <div className="flex items-center gap-3 max-w-lg mx-auto">
-          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-muted transition-colors" aria-label="Retour">
+          <button onClick={onClose} className="ds-icon-btn -ml-2" aria-label="Retour">
             <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
-          <h1 className="flex-1 text-xl font-display font-bold text-foreground">{d.id ? 'Modifier' : 'Nouvelle collection'}</h1>
+          <h1 className="ds-title flex-1">{d.id ? 'Modifier' : 'Nouvelle collection'}</h1>
           {d.id && (
             <button onClick={remove} className="p-1.5 rounded-full text-destructive hover:bg-destructive/10" aria-label="Supprimer">
               <Trash2 className="w-5 h-5" />

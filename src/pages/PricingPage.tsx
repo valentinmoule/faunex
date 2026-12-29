@@ -1,7 +1,7 @@
-import { ArrowLeft, Check, Crown, Infinity as InfinityIcon, MapPin, NotebookPen, Sparkles } from 'lucide-react';
+import { Check, Crown, Infinity as InfinityIcon, MapPin, NotebookPen, Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { PageHeader } from '@/components/PageHeader';
+import { SubPageHeader } from '@/components/PageHeader';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { useTranslation, Trans } from 'react-i18next';
@@ -37,14 +37,7 @@ const PricingPage = () => {
         <meta property="og:title" content="Tarifs — Faunex Premium à 2,40 €/mois ou 24 €/an" />
       </Helmet>
 
-      <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
-        <div className="flex items-center gap-3 max-w-2xl mx-auto">
-          <button onClick={() => navigate(-1)} aria-label={t('profile.pricing.backAria')} className="p-1.5 rounded-full hover:bg-muted transition-colors">
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </button>
-          <h1 className="text-xl font-display font-bold text-foreground">{t('profile.pricing.title')}</h1>
-        </div>
-      </PageHeader>
+      <SubPageHeader title={t('profile.pricing.title')} onBack={() => navigate(-1)} backLabel={t('profile.pricing.backAria')} widthClassName="max-w-2xl" />
 
       <div className="max-w-2xl mx-auto px-5 pt-6 space-y-6">
         <p className="text-sm text-muted-foreground font-body">

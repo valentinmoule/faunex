@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Crown, Lock, Flame, Loader2, TrendingDown, TrendingUp, MapPin, Flag, Compass } from 'lucide-react';
+import { Crown, Lock, Flame, Loader2, TrendingDown, TrendingUp, MapPin, Flag, Compass } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { foxCompass } from '@/assets/mascot';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/components/PageHeader';
+import { SubPageHeader } from '@/components/PageHeader';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -112,12 +112,7 @@ const FieldJournalPage = () => {
 
   return (
     <div className="journal-page min-h-[100dvh] pb-32">
-      <PageHeader sticky className="border-b border-border bg-background px-4 py-4">
-        <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label={t('common.back')}><ArrowLeft className="h-5 w-5" /></Button>
-          <h1 className="truncate font-display text-2xl font-bold">{t('premiumFeatures.journal.title')}</h1>
-        </div>
-      </PageHeader>
+      <SubPageHeader title={t('premiumFeatures.journal.title')} onBack={() => navigate(-1)} backLabel={t('common.back')} widthClassName="max-w-2xl" />
       {q.isLoading || premiumLoading ? (
         <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : q.isError ? (
@@ -158,7 +153,7 @@ const FieldJournalPage = () => {
             {/* Ce mois-ci */}
             <section className="space-y-2">
               <div className="flex items-baseline justify-between">
-                <h2 className="font-display text-lg font-bold capitalize">{fmtMonth(s.thisMonth.key, { month: 'long', year: 'numeric' })}</h2>
+                <h2 className="ds-section">{fmtMonth(s.thisMonth.key, { month: 'long', year: 'numeric' })}</h2>
                 <span className="text-[11px] text-muted-foreground">{t('premiumFeatures.journal.vsLast', { month: fmtMonth(s.lastMonth.key) })}</span>
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -171,7 +166,7 @@ const FieldJournalPage = () => {
                 ))}
               </div>
               <div className="journal-paper mt-4 p-4 sm:p-5">
-                <h3 className="font-display text-sm font-bold">{j('rhythm')}</h3>
+                <h3 className="ds-subsection">{j('rhythm')}</h3>
                 <div role="img" aria-label={j('rhythmDescription')} className="mt-4 h-48 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={chartMonths} margin={{ top: 8, right: 5, bottom: 0, left: -28 }}>
@@ -192,7 +187,7 @@ const FieldJournalPage = () => {
 
             {/* Records */}
             <section className="mt-6 space-y-2">
-              <h2 className="font-display text-lg font-bold">{t('premiumFeatures.journal.records')}</h2>
+              <h2 className="ds-section">{t('premiumFeatures.journal.records')}</h2>
               {s.rarest && (
                 <div className="journal-find journal-paper mt-3">
                   {s.rarest.image_url ? <img src={thumbUrl(s.rarest.image_url, 640, 75)} alt={speciesName(s.rarest.animal_name)} className="journal-find-photo" loading="lazy" /> : <div className="journal-find-placeholder"><Compass className="h-20 w-20 text-primary/30" /></div>}
@@ -219,7 +214,7 @@ const FieldJournalPage = () => {
 
             {/* Heatmap 26 semaines */}
             <section className="mt-6 space-y-2">
-              <h2 className="font-display text-lg font-bold">{j('activity')}</h2>
+              <h2 className="ds-section">{j('activity')}</h2>
               <div className="journal-paper p-4">
                 <div className="flex gap-[3px]">
                   {weeks.map((w, wi) => (
@@ -239,7 +234,7 @@ const FieldJournalPage = () => {
             </section>
 
             <section className="mt-7 space-y-3">
-              <h2 className="font-display text-lg font-bold">{j('biodiversity')}</h2>
+              <h2 className="ds-section">{j('biodiversity')}</h2>
               <div className="journal-paper p-4 sm:p-5">
                 <div className="journal-rose mx-auto" role="img" aria-label={j('roseDescription')}>
                   <span className="journal-rose-n" aria-hidden="true">{j('north')}</span>
@@ -254,7 +249,7 @@ const FieldJournalPage = () => {
 
             {/* Rareté : barre empilée */}
             <section className="mt-6 space-y-3">
-              <h2 className="font-display text-lg font-bold">{t('premiumFeatures.journal.byRarity')}</h2>
+              <h2 className="ds-section">{t('premiumFeatures.journal.byRarity')}</h2>
               <div className="flex h-4 overflow-hidden rounded-full bg-muted">
                 {RARITY_RANK.filter((r) => s.rarities[r]).map((r) => <span key={r} style={{ width: `${(s.rarities[r] / rarityTotal) * 100}%`, background: RARITY_VARS[r] }} />)}
               </div>
@@ -270,7 +265,7 @@ const FieldJournalPage = () => {
 
             {s.topPlaces.length > 0 && (
               <section className="mt-6 space-y-2">
-                <h2 className="font-display text-lg font-bold">{t('premiumFeatures.journal.topPlaces')}</h2>
+                <h2 className="ds-section">{t('premiumFeatures.journal.topPlaces')}</h2>
                 <div className="divide-y divide-border/60">
                   {s.topPlaces.map((p, i) => (
                     <div key={p.key} className="flex items-center gap-3 py-2.5">

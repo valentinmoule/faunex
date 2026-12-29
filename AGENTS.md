@@ -172,3 +172,6 @@ Days are photo/gift/quiz/badge; photos approve the matching earliest unfinished 
 
 Use `formatLeaderboardXp` only for display; numeric scores stay intact so ranking remains exact.
 
+## Screens share `ds-*` styles
+
+Reuse `SubPageHeader`, `SectionHeading`, `InlineLoader`, `ds-*` classes.

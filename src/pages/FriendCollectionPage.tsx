@@ -1,4 +1,5 @@
 import { fetchFinderCounts } from '@/lib/finderCounts';
+import InlineLoader from '@/components/InlineLoader';
 import { gridThumbUrl, avatarThumbUrl } from '@/lib/imageUrl';
 import { useState, useEffect, useCallback } from 'react';
 import { avatarFallbackStyle } from '@/lib/avatarPalette';
@@ -326,10 +327,10 @@ const FriendCollectionPage = () => {
 
   return (
     <main className="min-h-screen bg-background pb-24">
-      <PageHeader sticky className="bg-background/80 backdrop-blur-xl border-b border-border px-5 py-4">
+      <PageHeader sticky className="ds-bar px-5 py-4">
         <div className="max-w-lg mx-auto">
           <div className="flex items-center gap-3 mb-3">
-            <button onClick={() => navigate(-1)} className="p-1.5 rounded-lg hover:bg-muted transition-colors">
+            <button onClick={() => navigate(-1)} className="ds-icon-btn -ml-2">
               <ArrowLeft className="w-5 h-5 text-foreground" />
             </button>
             <div
@@ -371,22 +372,22 @@ const FriendCollectionPage = () => {
           <div className="flex items-center gap-5 pl-1">
             <div>
               <p className="text-sm font-display font-bold text-foreground">{profileTotalCaptures}</p>
-              <p className="text-[9px] text-muted-foreground font-display">{t('social.friendCollection.statsCaptures')}</p>
+              <p className="text-[10px] text-muted-foreground font-display">{t('social.friendCollection.statsCaptures')}</p>
             </div>
             <div className="w-px h-6 bg-border" />
             <button onClick={() => openSheet('following')} className="text-left active:opacity-70 transition-opacity">
               <p className="text-sm font-display font-bold text-foreground">{followingCount}</p>
-              <p className="text-[9px] text-muted-foreground font-display">{t('social.friendCollection.statsFollowing')}</p>
+              <p className="text-[10px] text-muted-foreground font-display">{t('social.friendCollection.statsFollowing')}</p>
             </button>
             <div className="w-px h-6 bg-border" />
             <button onClick={() => openSheet('followers')} className="text-left active:opacity-70 transition-opacity">
               <p className="text-sm font-display font-bold text-foreground">{followersCount}</p>
-              <p className="text-[9px] text-muted-foreground font-display">{t('social.friendCollection.statsFollowers')}</p>
+              <p className="text-[10px] text-muted-foreground font-display">{t('social.friendCollection.statsFollowers')}</p>
             </button>
             <div className="w-px h-6 bg-border" />
             <div>
               <p className="text-sm font-display font-bold text-foreground">{badges.length}</p>
-              <p className="text-[9px] text-muted-foreground font-display">{t('social.friendCollection.statsBadges')}</p>
+              <p className="text-[10px] text-muted-foreground font-display">{t('social.friendCollection.statsBadges')}</p>
             </div>
           </div>
 
@@ -437,7 +438,7 @@ const FriendCollectionPage = () => {
       <div className="max-w-lg mx-auto px-4 pt-3">
         {loading ? (
           <div className="text-center py-16">
-            <p className="text-muted-foreground font-display">{t('social.common.loading')}</p>
+            <InlineLoader label={t('social.common.loading')} className="py-0" />
           </div>
         ) : (
           <>
@@ -488,14 +489,9 @@ const FriendCollectionPage = () => {
             {/* Earned badges at bottom */}
             {badges.length > 0 && (
               <div className="mt-8 mb-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-7 h-7 rounded-lg bg-amber/15 border border-amber/25 flex items-center justify-center">
-                    <Award className="w-4 h-4 text-amber" />
-                  </div>
-                  <h3 className="text-sm font-display font-black text-foreground">{t('social.friendCollection.badgesUnlocked')}</h3>
-                  <span className="text-[10px] font-display font-semibold text-amber bg-amber/10 border border-amber/20 px-2 py-0.5 rounded-full">
-                    🏆 {badges.length}
-                  </span>
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <h3 className="ds-section">{t('social.friendCollection.badgesUnlocked')}</h3>
+                  <span className="ds-meta shrink-0">{badges.length}</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {badges.map((badge, i) => (
@@ -546,7 +542,7 @@ const FriendCollectionPage = () => {
           </SheetHeader>
           {loadingSheet ? (
             <div className="text-center py-12">
-              <p className="text-muted-foreground font-display text-sm">{t('social.common.loading')}</p>
+              <InlineLoader label={t('social.common.loading')} className="py-0" />
             </div>
           ) : sheetProfiles.length === 0 ? (
             <div className="text-center py-12 px-6">

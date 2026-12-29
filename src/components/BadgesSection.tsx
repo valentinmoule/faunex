@@ -43,10 +43,10 @@ const BadgesSection = ({ userId, level, regionsExplored, refreshKey = 0, onClaim
 
   return (
     <div id="badges" className="scroll-mt-20">
-      <h3 className="text-xl font-display font-black text-foreground mb-4">{t('profile.badges.title')}</h3>
+      <h3 className="ds-section mb-4">{t('profile.badges.title')}</h3>
 
       {families.length > 1 && (
-        <div role="radiogroup" aria-label={t('profile.badges.filterLabel')} className="-mx-4 mb-5 flex gap-2 overflow-x-auto no-scrollbar px-4">
+        <div role="radiogroup" aria-label={t('profile.badges.filterLabel')} className="-mx-4 mb-4 flex gap-2 overflow-x-auto no-scrollbar px-4 pb-1.5">
           {['all', ...families].map((g) => {
             const selected = family === g;
             return (
@@ -56,7 +56,8 @@ const BadgesSection = ({ userId, level, regionsExplored, refreshKey = 0, onClaim
                 role="radio"
                 aria-checked={selected}
                 onClick={() => setFamily(g)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-display font-bold transition-colors active:scale-95 ${selected ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`}
+                data-state={selected ? 'on' : 'off'}
+                className="game-chip shrink-0 px-3.5 py-2 text-[13px] font-display leading-none"
               >
                 {g === 'all' ? t('profile.badges.filterAll') : `${BADGE_GROUP_ICONS[g as keyof typeof BADGE_GROUP_ICONS]} ${getGroupLabel(t, g as never)}`}
               </button>
@@ -104,18 +105,18 @@ const BadgesSection = ({ userId, level, regionsExplored, refreshKey = 0, onClaim
                 />
               </div>
 
-              <p className="text-[9px] font-display font-bold uppercase tracking-wide text-muted-foreground/70 mb-0.5">
+              <p className="text-[10px] font-display font-bold uppercase tracking-wide text-muted-foreground mb-0.5">
                 {BADGE_GROUP_ICONS[badge.group]} {getGroupLabel(t, badge.group)}
               </p>
               <p className={`text-[12px] font-display font-black leading-tight mb-1 ${claimed || readyToClaim ? 'text-foreground' : 'text-muted-foreground'}`}>
                 {badge.name}
               </p>
-              <p className="text-[9px] leading-snug mb-2.5 text-muted-foreground line-clamp-2">
+              <p className="text-[11px] leading-snug mb-2.5 text-muted-foreground line-clamp-2">
                 {badge.description}
               </p>
 
               <p
-                className={`mt-1.5 text-[9px] font-display font-bold uppercase tracking-wide ${
+                className={`mt-1.5 text-[10px] font-display font-bold uppercase tracking-wide ${
                   claimed ? 'text-amber' : 'text-muted-foreground'
                 }`}
               >
