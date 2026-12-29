@@ -11,21 +11,17 @@ import { hapticTap } from '@/lib/haptics';
 interface ContestVoteViewProps {
   ballot: BallotEntry[];
   hasVoted: boolean;
-  hasEntry: boolean;
   busy: boolean;
   onRequestVote: (entry: BallotEntry) => void;
   onOpenCapture: (preview: { id: string; name: string; image: string; rarity: string }) => void;
-  onGoToEnter: () => void;
 }
 
 export default function ContestVoteView({
   ballot,
   hasVoted,
-  hasEntry,
   busy,
   onRequestVote,
   onOpenCapture,
-  onGoToEnter,
 }: ContestVoteViewProps) {
   const { t } = useTranslation();
   const { speciesName } = useSpeciesName();
@@ -37,7 +33,6 @@ export default function ContestVoteView({
     return (
       <div className="px-4 py-12 text-center space-y-4">
         <p className="text-sm text-muted-foreground">{t('social.contest.voteEmpty')}</p>
-        <Button onClick={onGoToEnter} className="game-button">{t('social.contest.enterNextCta')}</Button>
       </div>
     );
   }
@@ -50,11 +45,6 @@ export default function ContestVoteView({
             {t('social.contest.votedForBanner', { species: speciesName(votedEntry.animal_name) })}{' '}
             <span className="text-muted-foreground">{t('social.contest.juryDone')}</span>
           </p>
-          {!hasEntry && (
-            <Button size="sm" variant="secondary" onClick={onGoToEnter} className="shrink-0">
-              {t('social.contest.enterNextCta')}
-            </Button>
-          )}
         </div>
       ) : null}
 

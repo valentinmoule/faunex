@@ -3,11 +3,13 @@ import InlineLoader from '@/components/InlineLoader';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Vote } from 'lucide-react';
+import { Check, ChevronRight, Vote } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { thumbUrl } from '@/lib/imageUrl';
 import TimeLeftBadge from '@/components/TimeLeftBadge';
 import RewardBurst from '@/components/rewards/RewardBurst';
 import CardDetailSheet from '@/components/CardDetailSheet';
@@ -29,7 +31,7 @@ import { primeGyroscopePermission } from '@/lib/gyroscope';
 import { playSfx } from '@/lib/sfx';
 import { notifyXpChanged } from '@/lib/xpEvents';
 
-type ContestSubView = 'vote' | 'enter' | 'winners';
+type ContestSubView = 'vote' | 'winners';
 
 function parisVoteEnd(now = new Date()): Date {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(now).map((p) => [p.type, p.value]));
@@ -73,6 +75,7 @@ export default function PhotoContestTab() {
   const [busy, setBusy] = useState(false);
   const [weekCaptures, setWeekCaptures] = useState<EligibleWeekCapture[] | null>(null);
   const [changing, setChanging] = useState(false);
+  const [enterOpen, setEnterOpen] = useState(false);
 
   const [confirmEntry, setConfirmEntry] = useState<BallotEntry | null>(null);
   const [xpPop, setXpPop] = useState(false);
@@ -140,6 +143,7 @@ export default function PhotoContestTab() {
     if (error) { toast.error(t(contestErrorKey(error.message))); return; }
     toast.success(t('social.contest.submitted'));
     setChanging(false);
+    setEnterOpen(false);
     load();
   };
 
@@ -189,14 +193,13 @@ export default function PhotoContestTab() {
 
   const subTabs: { key: ContestSubView; label: string }[] = [
     { key: 'vote', label: t('social.contest.subTabVote') },
-    { key: 'enter', label: t('social.contest.subTabEnter') },
     { key: 'winners', label: t('social.contest.subTabWinners') },
   ];
 
   return (
     <div className="space-y-5 pt-2 pb-10">
       <div className="px-4">
-        <div className="contest-navigation relative grid grid-cols-3 border-b border-border" role="tablist" aria-label={t('social.contest.voteTitle')}>
+        <div className="contest-navigation relative grid grid-cols-2 border-b border-border" role="tablist" aria-label={t('social.contest.voteTitle')}>
           {subTabs.map((tab) => {
             const active = subView === tab.key;
             return (
@@ -209,11 +212,10 @@ export default function PhotoContestTab() {
                 className={`relative flex h-12 items-center justify-center gap-1.5 rounded-t-lg px-1 text-sm font-display font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 {tab.label}
-                {tab.key === 'enter' && !myEntry && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-destructive" />}
               </button>
             );
           })}
-          <span aria-hidden="true" className="contest-navigation-indicator pointer-events-none absolute -bottom-px left-0 h-[3px] w-1/3 px-5"
+          <span aria-hidden="true" className="contest-navigation-indicator pointer-events-none absolute -bottom-px left-0 h-[3px] w-1/2 px-10"
             style={{ transform: `translateX(${subTabs.findIndex((tab) => tab.key === subView) * 100}%)` }}>
             <span className="block h-full rounded-full bg-primary" />
           </span>
@@ -222,9 +224,35 @@ export default function PhotoContestTab() {
 
       <div key={subView} className="ds-enter space-y-5">
         {subView === 'vote' && (
+          <div className="px-4">
+            <div className="calm-card p-2">
+              {myEntry ? (
+                <button type="button" onClick={() => { hapticTap(); setEnterOpen(true); }}
+                  className="calm-press flex w-full items-center gap-3 rounded-2xl p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <img src={thumbUrl(myEntry.image_url)} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1 text-xs font-display font-bold text-primary">
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />{t('social.contest.entryRegistered')}
+                    </span>
+                    <span className="mt-0.5 block truncate text-sm font-display font-bold text-foreground">{speciesName(myEntry.animal_name)}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-0.5 pr-1 text-xs font-semibold text-muted-foreground">
+                    {t('social.contest.change')}<ChevronRight className="h-4 w-4" />
+                  </span>
+                </button>
+              ) : (
+                <Button onClick={() => { hapticTap(); setEnterOpen(true); }} className="game-button h-12 w-full rounded-2xl px-3 text-[13px] leading-tight whitespace-normal">
+                  {t('social.contest.enterNextWeekCta')}
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {subView === 'vote' && (
           <div className="space-y-2 px-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="ds-section">{t('social.contest.voteTitle')}</h2>
+              <h2 className="ds-section">{t('social.contest.ballotTitle')}</h2>
               <span className="ds-meta shrink-0">{t('social.contest.voteCountLabel', { count: ballot.length })}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
@@ -238,25 +266,8 @@ export default function PhotoContestTab() {
           <ContestVoteView
             ballot={ballot}
             hasVoted={hasVoted}
-            hasEntry={Boolean(myEntry)}
             busy={busy}
             onRequestVote={setConfirmEntry}
-            onOpenCapture={openCapture}
-            onGoToEnter={() => setSubView('enter')}
-          />
-        )}
-
-        {subView === 'enter' && (
-          <ContestParticipateView
-            myEntry={myEntry}
-            latestWinnerImage={winners[0]?.image_url}
-            weekCaptures={weekCaptures}
-            changing={changing}
-            busy={busy}
-            onToggleChanging={() => setChanging((v) => !v)}
-            onSubmit={submit}
-            onReplace={replaceWith}
-            onWithdraw={withdraw}
             onOpenCapture={openCapture}
           />
         )}
@@ -295,6 +306,26 @@ export default function PhotoContestTab() {
           )}
         </DialogContent>
       </Dialog>
+
+      <Sheet open={enterOpen} onOpenChange={(open) => { if (!busy) { setEnterOpen(open); if (!open) setChanging(false); } }}>
+        <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-[28px] px-0 pb-8">
+          <SheetHeader className="px-4 pb-4 text-left">
+            <SheetTitle className="font-display">{t('social.contest.nextWeekTitle')}</SheetTitle>
+          </SheetHeader>
+          <ContestParticipateView
+            myEntry={myEntry}
+            latestWinnerImage={winners[0]?.image_url}
+            weekCaptures={weekCaptures}
+            changing={changing}
+            busy={busy}
+            onToggleChanging={() => setChanging((v) => !v)}
+            onSubmit={submit}
+            onReplace={replaceWith}
+            onWithdraw={withdraw}
+            onOpenCapture={openCapture}
+          />
+        </SheetContent>
+      </Sheet>
 
       {xpPop && <RewardBurst xp={5} />}
       <CardDetailSheet card={detailCard} open={!!detailCard} onClose={() => setDetailCard(null)} />
