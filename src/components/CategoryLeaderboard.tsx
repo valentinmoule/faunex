@@ -282,7 +282,8 @@ if (!inline && rows.length === 0 && scope === 'global' && !open) return null;
 
   const podium = rows.slice(0, 3);
   const podiumOrdered = [podium[1], podium[0], podium[2]].filter(Boolean);
-  const rest = rows.slice(3);
+  // La ligue n'a pas de podium : toute la poule est listée, découpée par ses zones.
+  const rest = isLeague ? rows : rows.slice(3);
 
   const content = (
     <>
@@ -359,7 +360,7 @@ if (!inline && rows.length === 0 && scope === 'global' && !open) return null;
             <>
             {isLeague && league && <LeagueHeader tier={league.tier} size={league.size} />}
             {/* Podium */}
-            <div className="mx-4 mt-4 mb-5 p-1">
+            {!isLeague && <div className="mx-4 mt-4 mb-5 p-1">
               <div className="flex items-end justify-center gap-3">
                 {podiumOrdered.map((r) => {
                   const cfg = PODIUM[r.rank === 1 ? 0 : r.rank === 2 ? 1 : 2] ?? PODIUM[2];
@@ -397,7 +398,7 @@ if (!inline && rows.length === 0 && scope === 'global' && !open) return null;
                 );
               })}
             </div>
-          </div>
+          </div>}
 
 
           <ul className="divide-y divide-border">
@@ -409,19 +410,19 @@ if (!inline && rows.length === 0 && scope === 'global' && !open) return null;
               return (
               <Fragment key={r.user_id}>
               {showUpEnd && (
-                <li className="league-zone league-zone--up"><ArrowUp className="h-4 w-4" strokeWidth={3} />{t('social.leaderboard.league.promoLine')}<ArrowUp className="h-4 w-4" strokeWidth={3} /></li>
+                <li className="league-zone league-zone--up"><span><ArrowUp className="h-3.5 w-3.5" strokeWidth={3} />{t('social.leaderboard.league.promoLine')}</span></li>
               )}
               {showDownLabel && (
-                <li className="league-zone league-zone--down"><ArrowDown className="h-4 w-4" strokeWidth={3} />{t('social.leaderboard.league.demoteLine')}<ArrowDown className="h-4 w-4" strokeWidth={3} /></li>
+                <li className="league-zone league-zone--down"><span><ArrowDown className="h-3.5 w-3.5" strokeWidth={3} />{t('social.leaderboard.league.demoteLine')}</span></li>
               )}
-              <li className={`${r.is_me ? 'bg-primary/5' : ''} ${zone === 'up' ? 'border-l-[3px] border-l-primary' : zone === 'down' ? 'border-l-[3px] border-l-destructive' : ''}`}>
+              <li className={r.is_me ? 'bg-primary/5' : ''}>
                 <button
                   type="button"
                   onClick={() => { if (!r.is_me) navigate(`/explorer/${r.user_id}/collection`); }}
                   aria-disabled={r.is_me}
                   className={`flex w-full items-center gap-3 px-5 py-2.5 text-left ${r.is_me ? 'bg-primary/5 cursor-default' : 'active:opacity-60 transition-opacity'}`}
                 >
-                <span className={`w-6 text-center text-[13px] font-display font-bold ${r.is_me ? 'text-primary' : 'text-muted-foreground'}`}>
+                <span className={`w-6 text-center text-[13px] font-display font-bold tabular-nums ${zone === 'up' ? 'text-primary' : zone === 'down' ? 'text-destructive' : r.is_me ? 'text-primary' : 'text-muted-foreground'}`}>
                   {r.rank}
                 </span>
                 <Avatar row={r} isPremium={premiumIds.has(r.user_id)} size="md" />
