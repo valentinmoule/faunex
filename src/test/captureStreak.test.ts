@@ -61,4 +61,12 @@ describe('interface sounds', () => {
     playSfx('like');
     expect(start).toHaveBeenCalledTimes(1);
   });
+  it('counts a day with only a finished Academy step', () => {
+    const captures = [day(27), day(25)];
+    const lessons = [day(26, 21)];
+    expect(captureStreak(captures, now).current).toBe(1);
+    const s = captureStreak([...captures, ...lessons], now);
+    expect(s.current).toBe(3);
+    expect(s.week.find((d) => d.key === '2026-12-26')?.done).toBe(true);
+  });
 });

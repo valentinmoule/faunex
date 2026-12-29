@@ -1,4 +1,4 @@
-/** Série de jours consécutifs avec au moins une capture, en jours locaux de l'appareil (comme le carnet). */
+/** Série de jours consécutifs avec au moins une capture validée ou une étape d'Académie terminée, en jours locaux de l'appareil (comme le carnet). */
 export interface CaptureStreak {
   /** Jours consécutifs jusqu'à aujourd'hui, ou jusqu'à hier tant qu'aujourd'hui peut encore la prolonger. */
   current: number;

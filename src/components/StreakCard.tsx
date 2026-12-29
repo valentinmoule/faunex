@@ -9,7 +9,7 @@ import { captureStreak, streakDayKey } from '@/lib/captureStreak';
 import { hapticSuccess, hapticTap } from '@/lib/haptics';
 import { playSfx } from '@/lib/sfx';
 
-/** Série de jours de capture, en tête des Défis : la flamme s'allume le jour où la série avance. */
+/** Série de jours actifs (capture ou étape d'Académie), en tête des Défis : la flamme s'allume le jour où la série avance. */
 export default function StreakCard({ userId }: { userId?: string }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -17,11 +17,20 @@ export default function StreakCard({ userId }: { userId?: string }) {
   const { data } = useQuery({
     queryKey: ['capture-streak', userId, today], enabled: !!userId, staleTime: 60_000, refetchOnMount: 'always',
     queryFn: async () => {
-      // Les captures les plus récentes suffisent : la série se lit en remontant depuis aujourd'hui.
-      const { data: rows, error } = await supabase.from('captures').select('created_at')
-        .eq('user_id', userId!).eq('status', 'approved').order('created_at', { ascending: false }).limit(1000);
-      if (error) throw error;
-      return (rows ?? []).map((r) => r.created_at as string);
+      // Un jour compte dès qu'il porte une capture validée ou une étape d'Académie terminée.
+      // Les lignes les plus récentes suffisent : la série se lit en remontant depuis aujourd'hui.
+      const [captures, lessons] = await Promise.all([
+        supabase.from('captures').select('created_at')
+          .eq('user_id', userId!).eq('status', 'approved').order('created_at', { ascending: false }).limit(1000),
+        supabase.from('learning_completions').select('completed_at')
+          .eq('user_id', userId!).order('completed_at', { ascending: false }).limit(1000),
+      ]);
+      if (captures.error) throw captures.error;
+      if (lessons.error) throw lessons.error;
+      return [
+        ...(captures.data ?? []).map((r) => r.created_at as string),
+        ...(lessons.data ?? []).map((r) => r.completed_at as string),
+      ];
     },
   });
   const streak = data ? captureStreak(data) : null;
