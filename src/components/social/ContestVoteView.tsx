@@ -76,24 +76,24 @@ export default function ContestVoteView({
                 )}
               </ContestTile>
 
-              <div className="mt-2 flex min-w-0 items-center justify-between gap-1.5">
+              <div className="mt-2 flex min-w-0 flex-1 flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => navigate(`/explorer/${e.user_id}/collection`)}
-                  className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+                  className="flex min-h-11 w-full min-w-0 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
                 >
                   <PremiumAvatar avatarUrl={e.avatar_url} name={author} size="sm" />
-                  <span className="truncate text-[11px] font-display font-semibold text-foreground hover:underline">{author}</span>
+                  <span className="min-w-0 break-words [overflow-wrap:anywhere] text-xs leading-snug font-display font-semibold text-foreground hover:underline">{author}</span>
                 </button>
                 {e.is_mine ? (
-                  <span className="shrink-0 text-[10px] font-semibold text-muted-foreground">{t('social.contest.yours')}</span>
+                  <span className="mt-auto flex h-11 items-center justify-center text-xs font-semibold text-muted-foreground">{t('social.contest.yours')}</span>
                 ) : e.voted_for ? (
-                  <span className="flex shrink-0 items-center gap-1 text-[10px] font-bold text-primary"><Check className="h-3.5 w-3.5" />{t('social.contest.voted')}</span>
+                  <span className="mt-auto flex h-11 items-center justify-center gap-1.5 text-xs font-bold text-primary"><Check className="h-3.5 w-3.5" />{t('social.contest.voted')}</span>
                 ) : !hasVoted ? (
                   <Button size="sm" disabled={busy} variant="secondary"
                     onClick={() => { hapticTap(); onRequestVote(e); }}
-                    className="h-9 shrink-0 gap-1 rounded-xl px-2 text-[11px] font-bold text-primary active:scale-95">
-                    <Vote className="h-3 w-3" />{t('social.contest.vote')}
+                    className="mt-auto h-11 w-full shrink-0 gap-2 rounded-xl px-3 text-sm font-bold text-primary active:scale-95">
+                    <Vote className="h-4 w-4" />{t('social.contest.vote')}
                   </Button>
                 ) : null}
               </div>
