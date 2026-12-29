@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ExplorersLeaderboard from '@/components/ExplorersLeaderboard';
-import { Button } from '@/components/ui/button';
+import { hapticTap } from '@/lib/haptics';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Bell, Play, Sprout } from 'lucide-react';
 import LeagueWeekRecap from '@/components/league/LeagueWeekRecap';
 import { PageHeader } from '@/components/PageHeader';
 import HeaderLevelPill from '@/components/HeaderLevelPill';
-import QuestsInline from '@/components/QuestsInline';
+import QuestsInline, { QuestRow } from '@/components/QuestsInline';
 import CaptureQuotaBadge from '@/components/CaptureQuotaBadge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -50,7 +50,7 @@ export default function ChallengesPage() {
   const cta = allDone ? t('challenges.review') : done.size === 0 ? t('challenges.start') : t('challenges.continue');
 
   return (
-    <main className="min-h-screen bg-background pb-28">
+    <main className="calm-screen min-h-screen bg-background pb-28">
       <PageHeader sticky autoHide onHiddenChange={setHeaderHidden} className="ds-bar px-4 py-4">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           {/* Accès au profil (avatar) à gauche ; compteurs et notifications à droite */}
@@ -73,15 +73,15 @@ export default function ChallengesPage() {
         </div>
       </PageHeader>
       <div className={`hub-tabbar sticky z-30 mx-auto max-w-lg px-4 pt-2 pb-2 bg-gradient-to-b from-background via-background/95 to-transparent ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'}`}>
-        <div className="game-tabs flex items-center w-full" role="tablist">
+        <div className="calm-seg w-full" role="tablist">
           {([
             { key: 'challenges' as const, label: t('nav.challenges') },
             { key: 'leaderboard' as const, label: t('challenges.tabRankings') },
           ]).map(({ key, label }) => (
-            <Button key={key} variant="ghost" role="tab" aria-selected={tab === key} onClick={() => setView(key)} className="game-tab min-w-0 flex-1 h-10 px-2 text-xs">
+            <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => { if (tab !== key) hapticTap(); setView(key); }} className="calm-seg-item px-2">
               <span className="relative truncate">{label}</span>
-              {key === 'challenges' && pendingRewards > 0 && <span aria-hidden className="ml-1 h-2 w-2 shrink-0 rounded-full bg-destructive" />}
-            </Button>
+              {key === 'challenges' && pendingRewards > 0 && <span aria-hidden className="ml-1.5 h-2 w-2 shrink-0 rounded-full bg-destructive" />}
+            </button>
           ))}
         </div>
       </div>
@@ -94,7 +94,7 @@ export default function ChallengesPage() {
           />
         </div>
       ) : (
-      <div className="ds-enter mx-auto max-w-lg px-4 pt-1 space-y-4">
+      <div className="ds-enter mx-auto max-w-lg px-4 pt-2 space-y-3">
         <h1 className="sr-only">{t('nav.challenges')}</h1>
 
         <StreakCard userId={session?.user?.id} />
@@ -104,33 +104,18 @@ export default function ChallengesPage() {
         <button
           type="button"
           onClick={() => navigate('/apprendre')}
-          className="mission-plate quest-card-enter block w-full overflow-hidden p-4 text-left"
-          style={{ animationDelay: '160ms' }}
+          className="calm-card calm-press calm-enter block w-full overflow-hidden p-4 text-left"
+          style={{ animationDelay: '240ms' }}
         >
-          <div className="flex items-center gap-3.5">
-            <div className="flex shrink-0 flex-col items-center gap-1.5">
-              <span className="mission-well" data-tone="green"><MascotScene src={foxThink} className="fox-fur h-14 w-14" /></span>
-              <span className="mission-xp">+5 XP</span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="mission-kicker flex items-center justify-between gap-2">
-                <span className="inline-flex min-w-0 items-center gap-1 text-primary"><Sprout className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{t('challenges.trainingEyebrow')}</span></span>
-                {chapter && <span className="shrink-0">{t('challenges.chapter', { n: chapterIndex + 1 })}</span>}
-              </div>
-              <p className="mission-title mt-1.5">
-                {chapter ? learningText(chapter as unknown as Record<string, unknown>, 'title', en) : t('challenges.academyDesc')}
-              </p>
-              {chapter && (
-                <div className="mt-3 flex items-center gap-2.5">
-                  <div className="mission-gauge flex-1 overflow-hidden">
-                    <div className="mission-gauge-fill h-full" style={{ width: `${pct > 0 ? Math.max(pct, 9) : 0}%` }} />
-                  </div>
-                  <span className="mission-count">{chapterDone}/{total}</span>
-                </div>
-              )}
-            </div>
-          </div>
-          <span className="game-button relative mt-4 flex h-11 w-full items-center justify-center gap-2 text-sm font-display">
+          <QuestRow
+            art={<MascotScene src={foxThink} className="fox-fur h-14 w-14" />}
+            kicker={<span className="inline-flex min-w-0 items-center gap-1 text-primary"><Sprout className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{t('challenges.trainingEyebrow')}</span></span>}
+            title={chapter ? learningText(chapter as unknown as Record<string, unknown>, 'title', en) : t('challenges.academyDesc')}
+            percent={chapter ? pct : undefined}
+            count={<><span className="mr-1.5 font-body font-medium text-muted-foreground">{t('challenges.chapter', { n: chapterIndex + 1 })}</span>{chapterDone}/{total}</>}
+            xp={5}
+          />
+          <span className="calm-btn mt-4">
             <Play className="h-4 w-4 fill-current" />{cta}
           </span>
         </button>

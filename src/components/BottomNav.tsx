@@ -80,7 +80,6 @@ const BottomNav = () => {
               {tab.path === '/defis' && pendingRewards > 0 && (
                 <span aria-hidden className="absolute top-1.5 right-3.5 z-10 h-2 w-2 rounded-full bg-destructive ring-2 ring-card" />
               )}
-              {active && <span aria-hidden className="nav-capsule" />}
               <Icon
                 key={`${tab.labelKey}-${active ? 'on' : 'off'}`}
                 active={active}

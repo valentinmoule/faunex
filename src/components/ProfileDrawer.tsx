@@ -3,10 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen, Camera, ChevronRight, Crown, Eye, Loader2, Search, Settings, Share2, ShieldCheck, Star, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import ExpeditionContours from '@/components/ExpeditionContours';
 import { useSwipeDownClose } from '@/lib/useSwipeDownClose';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { PremiumAvatar } from '@/components/PremiumAvatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -233,10 +231,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
           side="bottom"
           className="max-h-[88vh] overflow-y-auto rounded-t-[28px] border-border px-5 pb-8 pt-3"
         >
-          <div aria-hidden className="profile-banner -mx-5 -mt-3">
-            <ExpeditionContours />
-            <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-[hsl(var(--ivory)/.4)]" />
-          </div>
+          <div aria-hidden className="mx-auto h-1 w-9 rounded-full bg-foreground/15" />
           <SheetTitle className="sr-only">{t('profile.page.title')}</SheetTitle>
 
           {loading && !profile ? (
@@ -245,7 +240,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
             </div>
           ) : (
             <div className="mx-auto max-w-lg">
-              <header className="-mt-14 flex flex-col items-center text-center">
+              <header className="mt-6 flex flex-col items-center text-center">
                 <button
                   type="button"
                   onClick={() => avatarInputRef.current?.click()}
@@ -258,7 +253,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
                     name={profile?.display_name || profile?.username}
                     size="xl"
                     isPremium={isPremium}
-                    className="ring-[5px] ring-card shadow-float transition-transform active:scale-95"
+                    className="transition-transform active:scale-95"
                   />
                   <span className="absolute inset-x-0 -bottom-0.5 flex justify-center">
                     <span className="flex size-7 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow-sm">
@@ -275,21 +270,18 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
                 </p>
               </header>
 
-              <div className="profile-level mt-4 flex items-center gap-3">
-                <span className="profile-level-badge" aria-hidden>{profile?.level ?? 1}</span>
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1.5 flex items-baseline justify-between gap-2 font-display">
-                    <span className="text-sm font-extrabold text-foreground">{t('profile.page.level', { level: profile?.level ?? 1 })}</span>
-                    <span className="ds-meta">{t('profile.page.xp', { xp: profile?.xp ?? 0, xpToNext: profile?.xp_to_next ?? 0 })}</span>
-                  </div>
-                  <Progress value={xpPercent} className="h-2.5 bg-card [&>div]:bg-primary" />
+              <div className="mt-6">
+                <div className="mb-2 flex items-baseline justify-between gap-2 font-display">
+                  <span className="text-sm font-bold text-foreground">{t('profile.page.level', { level: profile?.level ?? 1 })}</span>
+                  <span className="ds-meta">{t('profile.page.xp', { xp: profile?.xp ?? 0, xpToNext: profile?.xp_to_next ?? 0 })}</span>
                 </div>
+                <div className="calm-gauge" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(xpPercent)}><i style={{ width: `${xpPercent}%` }} /></div>
               </div>
 
-              <div className="mt-4 grid grid-cols-5">
+              <div className="mt-5 grid grid-cols-5 border-y border-foreground/[.06] py-4">
                 {stats.map((stat) => (
                   <div key={stat.label} className="min-w-0 text-center">
-                    <p className="profile-stat-value">{stat.value}</p>
+                    <p className="font-display text-lg font-extrabold leading-tight tracking-tight tabular-nums text-foreground">{stat.value}</p>
                     <p className="mt-0.5 truncate text-[10px] font-medium text-muted-foreground">{stat.label}</p>
                   </div>
                 ))}

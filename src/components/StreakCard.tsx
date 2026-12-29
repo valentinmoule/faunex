@@ -7,7 +7,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { captureStreak, streakDayKey } from '@/lib/captureStreak';
 import { hapticSuccess, hapticTap } from '@/lib/haptics';
 import { playSfx } from '@/lib/sfx';
-import ExpeditionContours from '@/components/ExpeditionContours';
 
 /** Série de jours de capture, en tête des Défis : la flamme s'allume le jour où la série avance. */
 export default function StreakCard({ userId }: { userId?: string }) {
@@ -47,31 +46,30 @@ export default function StreakCard({ userId }: { userId?: string }) {
   const hint = done ? t('challenges.streak.hintDone') : current > 0 ? t('challenges.streak.hintKeep') : t('challenges.streak.hintStart');
   const body = (
     <>
-      <ExpeditionContours />
-      <div className="flex items-center gap-4">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="calm-kicker">{t('challenges.streak.label')}</p>
+          <p key={current} className="streak-count calm-figure mt-2">{current}<small>{t('challenges.streak.days', { count: current }).replace(/^\s*\d+\s*/, '')}</small></p>
+        </div>
         <span aria-hidden className="streak-flame" data-on={current > 0} data-done={done}>
           <Flame />
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="xp-kicker">{t('challenges.streak.label')}</p>
-          <p key={current} className="streak-count xp-figure mt-1.5">{current}<small>{t('challenges.streak.days', { count: current }).replace(/^\s*\d+\s*/, '')}</small></p>
-        </div>
       </div>
       <ol aria-hidden className="streak-week">
         {streak.week.map((day) => (
           <li key={day.key}>
             <span className="streak-letter" data-today={day.today}>{weekday.format(day.date)}</span>
             <span className="streak-day" data-done={day.done} data-today={day.today} data-future={day.future}>
-              {day.done && <Check className="h-4 w-4" strokeWidth={4} />}
+              {day.done && <Check className="h-3.5 w-3.5" strokeWidth={3.5} />}
             </span>
           </li>
         ))}
       </ol>
-      <p className="xp-note mt-3">{hint}</p>
+      <p className="calm-note mt-4">{hint}</p>
     </>
   );
-  const className = 'streak-card xp-panel quest-card-enter block w-full p-5 text-left';
+  const className = 'streak-card calm-card calm-enter block w-full p-5 text-left';
   return done
     ? <section aria-label={t('challenges.streak.label')} className={className} data-celebrate={celebrate} onAnimationEnd={(e) => { if (e.animationName === 'streak-celebrate') setCelebrate(false); }}>{body}</section>
-    : <button type="button" onClick={() => { hapticTap(); navigate('/capture'); }} className={className}>{body}</button>;
+    : <button type="button" onClick={() => { hapticTap(); navigate('/capture'); }} className={`${className} calm-press`}>{body}</button>;
 }
