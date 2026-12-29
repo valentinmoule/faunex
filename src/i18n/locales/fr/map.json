@@ -100,7 +100,11 @@
       "remaining": "{{count}} restants",
       "remaining_one": "{{count}} restant",
       "remaining_other": "{{count}} restants",
-      "unlimited": "Illimité"
+      "unlimited": "Illimité",
+      "scanAreaTitle": "Scanner cette zone",
+      "scanAreaSubtitle": "Espèces à trouver au centre de la carte",
+      "scanTitle": "Scanner les alentours",
+      "scanSubtitle": "Espèces à trouver autour de ta position"
     },
     "atlas": {
       "impact": {

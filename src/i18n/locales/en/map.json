@@ -100,7 +100,11 @@
       "remaining": "{{count}} left",
       "remaining_one": "{{count}} left",
       "remaining_other": "{{count}} left",
-      "unlimited": "Unlimited"
+      "unlimited": "Unlimited",
+      "scanAreaTitle": "Scan this area",
+      "scanAreaSubtitle": "Species to find at the map's centre",
+      "scanTitle": "Scan your surroundings",
+      "scanSubtitle": "Species to find around you"
     },
     "atlas": {
       "impact": {

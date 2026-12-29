@@ -9,9 +9,9 @@
       { "ok": false, "title": "Ne dérange jamais", "text": "Garde tes distances, ne touche ni aux nids ni aux habitats." }
     ] },
   "features": { "eyebrow": "À découvrir", "title": "Explore, vote et progresse", "text": "Trois façons de vivre l'aventure au-delà de la photo.",
-    "radar": { "title": "Le guide local", "text": "Dans Terrain, découvre les animaux à observer près de chez toi ce mois-ci et vérifie si une espèce vit ici." },
+    "radar": { "title": "Le radar de zone", "text": "Sur la carte, scanne une zone pour voir les espèces vues récemment et celles à trouver ici." },
     "contest": { "title": "Le concours photo", "text": "Chaque semaine, propose ta plus belle prise et vote pour la communauté : +5 XP par vote." },
     "boosters": { "title": "Boosters et ligues", "text": "Monte de niveau pour ouvrir de nouvelles collections et grimpe dans ta ligue hebdo." } },
   "ready": { "eyebrow": "Prêt ?", "title": "Le monde sauvage t'attend", "text": "Sors, ouvre l'œil et capture ta première espèce. Ton Bestiaire commence maintenant." },
-  "card": { "eyebrow": "Nouveau", "title": "Faunex a bien changé", "text": "Règles, guide local, concours, boosters : le tour en 30 secondes.", "cta": "Découvrir", "dismiss": "Masquer" }
+  "card": { "eyebrow": "Nouveau", "title": "Faunex a bien changé", "text": "Règles, radar, concours, boosters : le tour en 30 secondes.", "cta": "Découvrir", "dismiss": "Masquer" }
 } }
