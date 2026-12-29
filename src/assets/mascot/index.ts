@@ -11,3 +11,5 @@ export { default as foxScratch } from './fox-scratch.webp';
 /** Réactions du quiz : bandes d'images tirées de fox-jump et fox-scratch, jouées en CSS pour démarrer à l'instant du verdict. */
 export { default as foxCheerSprite } from './fox-cheer-sprite.webp';
 export { default as foxPuzzledSprite } from './fox-puzzled-sprite.webp';
+/** Image fixe : le renard se hisse derrière un bord de carte (« Le saviez-vous ? »), animé en CSS. */
+export { default as foxPeek } from './fox-peek.webp';

@@ -1,4 +1,5 @@
 import { categoryLineIcon } from '@/components/icons/CategoryIcons';
+import { FunFactCard } from '@/components/FunFactCard';
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, type ComponentType } from 'react';
 import { avatarThumbUrl } from '@/lib/imageUrl';
 import { avatarFallbackStyle } from '@/lib/avatarPalette';
@@ -1317,12 +1318,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                   ...(finders !== undefined && finders > 0 ? [{ label: t('capture.detail.capturedByLabel'), value: finders.toLocaleString() }] : []),
                 ]} />
                 {facts.funFact && (
-                  <section className="detail-funfact !py-4 !px-4">
-                    <h3 className="relative mb-2 text-sm font-display font-bold text-primary">
-                      {t('capture.detail.didYouKnow')}
-                    </h3>
-                    <p className="relative text-sm text-foreground/85 leading-relaxed text-left">{facts.funFact}</p>
-                  </section>
+                  <FunFactCard title={t('capture.detail.didYouKnow')} text={facts.funFact} />
                 )}
 
                 {facts.habitat && (

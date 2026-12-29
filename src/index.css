@@ -5124,3 +5124,62 @@ button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); 
 .hub-tabbar--veil { background: hsl(var(--background)); }
 .hub-tabbar--veil::after { content: ''; position: absolute; inset: 100% 0 auto; height: 12px; background: linear-gradient(hsl(var(--background)), hsl(var(--background) / 0)); pointer-events: none; }
 .game-tab:not(.learning-world *, .quiz-session *) { font-size: 13px; }
+
+/* Fiche espèce — « Le saviez-vous ? » : carte calme, le renard se hisse derrière le bord. */
+.funfact { padding-top: 64px; }
+.funfact-card {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  padding: 16px;
+}
+.funfact-title {
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: hsl(var(--primary));
+}
+.funfact-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: hsl(var(--foreground) / 0.85);
+  text-wrap: pretty;
+}
+.funfact-peek {
+  position: absolute;
+  right: 14px;
+  bottom: calc(100% - 3px);
+  width: 104px;
+  padding: 0 4px;
+  aspect-ratio: 104 / 86.4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.funfact-peek img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(104%);
+  transform-origin: 50% 100%;
+}
+.funfact[data-in] .funfact-peek img {
+  animation:
+    funfact-rise 620ms var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) 120ms both,
+    funfact-tilt 5.6s ease-in-out 1.4s infinite;
+}
+@keyframes funfact-rise {
+  from { transform: translateY(104%); }
+  to { transform: translateY(0); }
+}
+@keyframes funfact-tilt {
+  0%, 62%, 100% { transform: translateY(0) rotate(0deg); }
+  70% { transform: translateY(0) rotate(-4deg); }
+  80% { transform: translateY(0) rotate(3deg); }
+  90% { transform: translateY(0) rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .funfact-peek img,
+  .funfact[data-in] .funfact-peek img { animation: none; transform: none; }
+}
