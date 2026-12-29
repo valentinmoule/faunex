@@ -4,6 +4,11 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .contest-navigation-indicator { transition: transform .28s cubic-bezier(.22, 1, .36, 1); }
+  @media (prefers-reduced-motion: reduce) { .contest-navigation-indicator { transition: none; } }
+}
+
 /* Isometric nature expedition: all palette and surface roles are scoped tokens. */
 /* Shared tactile controls. Collection artwork and flat icon/menu controls are excluded. */
 .game-button { --control-fill: var(--learning-green); --control-base: var(--learning-green-base); --control-ink: var(--primary-foreground); color: hsl(var(--control-ink)); border: 2px solid hsl(var(--control-base) / .45); border-radius: 16px; font-weight: 800; letter-spacing: 0; background: linear-gradient(180deg, hsl(var(--card) / .2), transparent 75%), hsl(var(--control-fill)); box-shadow: inset 0 2px 0 hsl(var(--card) / .28), 0 5px 0 hsl(var(--control-base)), 0 8px 12px hsl(var(--learning-shadow) / .08); transition: transform .32s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, filter .15s; }

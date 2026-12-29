@@ -56,11 +56,7 @@ export default function ContestVoteView({
             </Button>
           )}
         </div>
-      ) : (
-        <p className="text-right text-xs font-display font-semibold text-muted-foreground">
-          {t('social.contest.voteCountLabel', { count: ballot.length })}
-        </p>
-      )}
+      ) : null}
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-5">
         {ballot.map((e) => {

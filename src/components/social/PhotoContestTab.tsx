@@ -194,32 +194,43 @@ export default function PhotoContestTab() {
 
   return (
     <div className="space-y-5 pt-2 pb-10">
-      <div className="flex items-center justify-between gap-2 px-4">
-        <h2 className="min-w-0 truncate text-xl font-display font-extrabold tracking-tight text-foreground">
+      <div className="space-y-3 px-4">
+        <h2 className="text-2xl font-display font-extrabold tracking-tight leading-tight text-foreground">
           {t(subView === 'vote' ? 'social.contest.voteTitle' : subView === 'enter' ? 'social.contest.myEntryTitle' : 'social.contest.allWinnersTitle')}
         </h2>
-        {subView !== 'winners' && <VoteCountdown className="shrink-0" />}
+        {subView !== 'winners' && (
+          <div className="flex min-h-7 items-center justify-between gap-3">
+            <p className="text-xs font-medium text-muted-foreground">
+              {subView === 'vote'
+                ? t('social.contest.voteCountLabel', { count: ballot.length })
+                : t('social.contest.voteNextMonday')}
+            </p>
+            <VoteCountdown className="shrink-0" />
+          </div>
+        )}
+        <div className="contest-navigation relative grid grid-cols-3 border-b border-border" role="tablist" aria-label={t('social.contest.voteTitle')}>
+          {subTabs.map((tab) => {
+            const active = subView === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => { hapticTap(); setSubView(tab.key); }}
+                className={`relative flex h-12 items-center justify-center gap-1.5 rounded-t-lg px-1 text-sm font-display font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                {tab.label}
+                {tab.key === 'enter' && !myEntry && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-destructive" />}
+              </button>
+            );
+          })}
+          <span aria-hidden="true" className="contest-navigation-indicator pointer-events-none absolute -bottom-px left-0 h-[3px] w-1/3 px-5"
+            style={{ transform: `translateX(${subTabs.findIndex((tab) => tab.key === subView) * 100}%)` }}>
+            <span className="block h-full rounded-full bg-primary" />
+          </span>
+        </div>
       </div>
-
-      <div className="px-4"><div className="game-tabs grid grid-cols-3" role="tablist" aria-label={t('social.contest.voteTitle')}>
-        {subTabs.map((tab) => {
-          const active = subView === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-pressed={active}
-              onClick={() => { hapticTap(); setSubView(tab.key); }}
-              className="game-tab flex h-10 items-center justify-center gap-1.5 px-1 text-xs font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {tab.label}
-              {tab.key === 'enter' && !myEntry && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-destructive" />}
-            </button>
-          );
-        })}
-      </div></div>
 
       {subView === 'vote' && (
         <ContestVoteView

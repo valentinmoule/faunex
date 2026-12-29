@@ -58,3 +58,7 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 ## Participer épuré
 - [x] Retirer les sections et le ticket ; un seul état vide avec renard et action, grille directe ou photo inscrite au premier plan.
 - [x] État vide contrôlé sur mobile et ordinateur ; grille éligible et photo inscrite simulées, changement/annulation vérifiés, aucune écriture réelle. Compilation OK et 4 tests verts.
+
+## En-tête du Concours épuré
+- [x] Titre libéré, compteur et échéance sur une même ligne, sous-onglets à plat avec soulignement animé.
+- [x] Trois onglets et compteur unique contrôlés sur mobile et ordinateur avec animations réduites ; compilation OK, 4 tests verts, aucun vote envoyé.
