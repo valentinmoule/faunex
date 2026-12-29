@@ -1493,7 +1493,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
   /** Carte volante de l'animation de rangement (rendue dans toutes les vues). */
   const flyingCardOverlay = pendingShelve ? createPortal(
     <>
-      {flight && <div
+      {flight && !flight.handoff && <div
         ref={shelveCardRef}
         className="shelve-flying-card"
         data-rarity={pendingShelve.rarity}

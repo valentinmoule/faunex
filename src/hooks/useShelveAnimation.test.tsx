@@ -85,4 +85,42 @@ describe('Placement de la carte rangée', () => {
     view.unmount();
     slot.remove();
   });
+
+  it('fait partir la carte révélée elle-même, sans carte de remplacement', async () => {
+    const stage = document.createElement('div');
+    stage.className = 'reveal-stage';
+    stage.innerHTML = '<div class="rv-backdrop"></div><div class="rv-content"><div class="rv-card-slot"><div class="rv-card rv-card-front"><div class="rv-card-front-inner"></div></div></div><div class="rv-texts"></div></div><div class="rv-actions"></div>';
+    document.body.appendChild(stage);
+    const slot = document.createElement('div');
+    slot.getBoundingClientRect = () => ({ left: 10, top: 300, width: 176, height: 235, right: 186, bottom: 535, x: 10, y: 300, toJSON: () => ({}) });
+    document.body.appendChild(slot);
+    const animated: Element[] = [];
+    const animate = vi.fn(function (this: Element) {
+      animated.push(this);
+      return { finished: Promise.resolve(), cancel: vi.fn() } as unknown as Animation;
+    });
+    Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
+    Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', { configurable: true, value: () => ({ left: 104, top: 200, width: 184, height: 244, right: 288, bottom: 444, x: 104, y: 200, toJSON: () => ({}) }) });
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => window.setTimeout(() => callback(performance.now()), 0));
+    setPendingShelve({ animalName: 'Renard roux', scientificName: 'Vulpes vulpes', category: 'Mammifère', rarity: 'common', imageUrl: '', xpGained: 50 });
+    const { beginShelveHandoff } = await import('@/lib/shelveHandoff');
+    expect(await beginShelveHandoff()).toBe(true);
+    stage.remove();
+    const frozen = document.querySelector<HTMLElement>('.shelve-handoff');
+    const frozenCard = frozen?.querySelector('.rv-card-front');
+    expect(frozenCard).toBeTruthy();
+
+    const Stage = () => {
+      const { flight, cardRef } = useShelveAnimation({ loading: false, resolveSlot: () => slot });
+      return flight && !flight.handoff ? <div ref={cardRef} className="shelve-flying-card" /> : null;
+    };
+    const view = render(<Stage />);
+    await waitFor(() => expect(animated).toContain(frozenCard));
+    expect(document.querySelector('.shelve-flying-card')).not.toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector('.shelve-handoff')).not.toBeInTheDocument());
+    expect(slot.style.visibility).toBe('');
+    view.unmount();
+    slot.remove();
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).getBoundingClientRect;
+  });
 });

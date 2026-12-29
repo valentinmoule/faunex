@@ -2085,6 +2085,14 @@
   display: block;
 }
 
+/* Relais depuis la révélation : copie figée de l'écran, dont la carte part vers sa case. */
+.shelve-handoff { z-index: 60; }
+.shelve-handoff .rv-content { z-index: 8; }
+.shelve-handoff .rv-card-slot { perspective: none; }
+.shelve-handoff .rv-card { transform-origin: 50% 50%; backface-visibility: hidden; }
+.shelve-handoff-under { position: absolute; inset: 0; background: hsl(215 30% 5%); }
+.shelve-handoff-under img { position: fixed; object-fit: cover; display: block; }
+
 .shelve-card-label {
   position: absolute;
   inset-inline: 0;

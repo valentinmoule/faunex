@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { consumePendingShelve, peekPendingShelve, setShelveRunning, type PendingShelve } from '@/lib/shelveAnimation';
 import { hapticDiscovery } from '@/lib/haptics';
+import { dismissShelveHandoff, fadeShelveHandoffSurround, peekShelveHandoff } from '@/lib/shelveHandoff';
 
 interface Options {
   /** Le catalogue est encore en chargement : on attend avant de jouer l'animation. */
@@ -19,6 +20,8 @@ export interface ShelveFlight {
   dx: number;
   dy: number;
   slot: PendingShelve;
+  /** La carte révélée de l'écran Capture vole elle-même vers sa case. */
+  handoff?: boolean;
 }
 
 /** Attend le décodage sans jamais bloquer le parcours sur un réseau lent. */
@@ -58,6 +61,9 @@ const prefersReducedMotion = () =>
  */
 const XP_REWARD_MS = 1800;
 
+/** Durée du trajet de la carte révélée jusqu'à sa case. */
+export const HANDOFF_FLIGHT_MS = 640;
+
 /**
  * Animation « la carte se range dans le bestiaire » après une capture.
  * Uniquement des transform/opacity (GPU) via Web Animations : aucun reflow
@@ -74,10 +80,6 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
   const ran = useRef(false);
   const slotEl = useRef<HTMLElement | null>(null);
   const prepared = useRef(false);
-
-  useLayoutEffect(() => {
-    if (flight && cardRef.current) window.dispatchEvent(new Event('faunex:shelve-flight'));
-  }, [flight]);
 
   // Le compteur d'XP a sa propre durée de vie : il reste affiché après
   // l'atterrissage de la carte, le temps de jouer tout son fondu.
@@ -107,6 +109,7 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
     const timers: number[] = [];
 
     const finish = () => {
+      dismissShelveHandoff();
       consumePendingShelve();
       setShelveRunning(false);
       setPendingShelve(null);
@@ -124,7 +127,9 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
       ran.current = true;
       consumePendingShelve();
       const r0 = slot.getBoundingClientRect();
-      if (r0.top < 0 || r0.bottom > window.innerHeight) slot.scrollIntoView({ behavior: 'auto', block: 'center' });
+      // La case doit être entièrement dégagée (en-tête, barre du bas) pour
+      // que la carte s'y pose en pleine vue.
+      if (r0.top < 72 || r0.bottom > window.innerHeight - 96) slot.scrollIntoView({ behavior: 'auto', block: 'center' });
 
       // La photo doit être décodée avant l'apparition de la carte volante :
       // son chargement ne vient ainsi plus couper la première image du vol.
@@ -145,7 +150,10 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
         // Masquage direct dans le DOM : pas de re-rendu de toute la grille.
         live.style.visibility = 'hidden';
         slotEl.current = live;
-        setFlight({
+        if (peekShelveHandoff()) {
+          // La carte révélée est restée à l'écran : c'est elle qui part.
+          setFlight({ style: {}, dx: 0, dy: 0, slot: pendingShelve, handoff: true });
+        } else setFlight({
           style: { left: cx - sw / 2, top: cy - sh / 2, width: sw, height: sh },
           // Départ en bas au centre (là où était l'écran de capture).
           dx: vw / 2 - cx,
@@ -168,7 +176,8 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
   // 2. Jouer l'animation une fois la carte volante montée.
   useLayoutEffect(() => {
     if (!flight) return;
-    const card = cardRef.current;
+    const handoff = flight.handoff ? peekShelveHandoff() : null;
+    const card = handoff?.card ?? cardRef.current;
     if (!card) return;
     const label = labelRef.current;
     const { dx, dy } = flight;
@@ -185,7 +194,8 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
       const target = resolveSlot(flight.slot);
       if (!target || !target.isConnected) return null;
       const rect = target.getBoundingClientRect();
-      const base = flight.style;
+      // Relais : la carte part de l'endroit exact où elle est affichée.
+      const base = handoff ? card.getBoundingClientRect() : flight.style;
       const left = Number(base.left);
       const top = Number(base.top);
       const width = Number(base.width);
@@ -199,12 +209,47 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
       };
     };
 
+    /**
+     * Relais depuis la révélation : la carte se soulève à peine, puis glisse
+     * d'un seul geste jusqu'à sa case en prenant son cadre et ses coins, pendant
+     * que le décor s'efface autour d'elle.
+     */
+    const flyFromReveal = (end: { x: number; y: number; sx: number; sy: number }) => {
+      const duration = reduced ? 1 : HANDOFF_FLIGHT_MS;
+      anims.push(...fadeShelveHandoffSurround(handoff!, reduced));
+      const target = resolveSlot(flight.slot);
+      const tile = target ? window.getComputedStyle(target) : null;
+      const frame = tile ? parseFloat(tile.borderTopWidth) || 0 : 5;
+      const radius = tile ? parseFloat(tile.borderTopLeftRadius) || 0 : 12;
+      const own = window.getComputedStyle(card);
+      anims.push(card.animate(
+        [
+          { borderRadius: own.borderTopLeftRadius, padding: own.paddingTop, boxShadow: own.boxShadow },
+          { borderRadius: `${radius / end.sx}px`, padding: `${frame / end.sx}px`, boxShadow: '0 6px 14px -8px rgba(0, 0, 0, 0.3)' },
+        ],
+        { duration, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' },
+      ));
+      const inner = card.querySelector<HTMLElement>('.rv-card-front-inner');
+      if (inner) anims.push(inner.animate(
+        [{ borderRadius: window.getComputedStyle(inner).borderTopLeftRadius }, { borderRadius: `${Math.max(radius - frame, 0) / end.sx}px` }],
+        { duration, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' },
+      ));
+      return card.animate(
+        [
+          { transform: at(0, 0, 1, 1, 0), easing: 'cubic-bezier(0.3, 0, 0.5, 1)' },
+          { transform: at(end.x * 0.02, end.y * 0.02 - 6, 1.045, 1.045, 0), offset: 0.2, easing: 'cubic-bezier(0.5, 0, 0.12, 1)' },
+          { transform: at(end.x, end.y, end.sx, end.sy, 0) },
+        ],
+        { duration, fill: 'forwards' },
+      );
+    };
+
     const run = async () => {
       try {
         // Un seul trajet direct, une seule courbe : la carte file vers sa case.
         const end = destination();
         if (!end) throw new Error('Shelve slot disappeared');
-        const fly = card.animate(
+        const fly = handoff ? flyFromReveal(end) : card.animate(
           [
             { transform: at(dx, dy, 1, 1, 0), opacity: 1 },
             { transform: at(end.x, end.y, end.sx, end.sy, 0), opacity: 1 },
@@ -212,7 +257,7 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
           { duration: reduced ? 1 : 480, easing: 'cubic-bezier(0.25, 0.8, 0.3, 1)', fill: 'forwards' },
         );
         anims.push(fly);
-        if (label) anims.push(label.animate([{ opacity: 0 }, { opacity: 0 }], { duration: reduced ? 1 : 480, fill: 'forwards' }));
+        if (label && !handoff) anims.push(label.animate([{ opacity: 0 }, { opacity: 0 }], { duration: reduced ? 1 : 480, fill: 'forwards' }));
         await fly.finished;
         if (cancelled) return;
 
@@ -228,10 +273,11 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
         }
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
         if (cancelled) return;
-        const out = card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 1 : 90, easing: 'linear', fill: 'forwards' });
+        const out = card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 1 : handoff ? 140 : 90, easing: 'linear', fill: 'forwards' });
         anims.push(out);
         await out.finished;
         if (cancelled) return;
+        if (handoff) dismissShelveHandoff(false);
         setFlight(null);
         setPendingShelve(null);
         // Laisser le flash de la case démarrer avant la montée de niveau.
@@ -239,6 +285,7 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
       } catch {
         // Animation annulée (démontage) : on nettoie.
         if (slotEl.current) slotEl.current.style.visibility = '';
+        if (handoff) dismissShelveHandoff();
         setFlight(null);
         setShelveRunning(false);
       }
@@ -247,6 +294,7 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
     return () => {
       cancelled = true;
       anims.forEach((a) => a.cancel());
+      if (handoff) dismissShelveHandoff(false);
     };
   }, [flight]);
 
