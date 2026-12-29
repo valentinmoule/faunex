@@ -44,7 +44,6 @@ export default function StreakCard({ userId }: { userId?: string }) {
 
   if (!streak) return null;
   const weekday = new Intl.DateTimeFormat(i18n.resolvedLanguage || i18n.language, { weekday: 'narrow' });
-  const hint = done ? t('challenges.streak.hintDone') : current > 0 ? t('challenges.streak.hintKeep') : t('challenges.streak.hintStart');
   const body = (
     <>
       <div className="flex items-start justify-between gap-4">
@@ -64,7 +63,6 @@ export default function StreakCard({ userId }: { userId?: string }) {
           </li>
         ))}
       </ol>
-      <p className="calm-note mt-4">{hint}</p>
     </>
   );
   const className = 'streak-card calm-card calm-enter block w-full p-5 text-left';

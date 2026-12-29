@@ -114,10 +114,7 @@
     "streak": {
       "label": "Série",
       "days": "{{count}} jour",
-      "days_other": "{{count}} jours",
-      "hintDone": "C'est validé pour aujourd'hui. À demain !",
-      "hintKeep": "Capture une espèce aujourd'hui pour garder ta série.",
-      "hintStart": "Capture une espèce aujourd'hui pour lancer ta série."
+      "days_other": "{{count}} jours"
     }
   },
   "header": {

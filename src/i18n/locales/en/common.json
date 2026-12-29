@@ -114,10 +114,7 @@
     "streak": {
       "label": "Streak",
       "days": "{{count}} day",
-      "days_other": "{{count}} days",
-      "hintDone": "Done for today. See you tomorrow!",
-      "hintKeep": "Capture a species today to keep your streak.",
-      "hintStart": "Capture a species today to start your streak."
+      "days_other": "{{count}} days"
     }
   },
   "header": {
