@@ -7,7 +7,7 @@ import ContestTile from '@/components/social/ContestTile';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { hapticTap } from '@/lib/haptics';
-import { thumbUrl } from '@/lib/imageUrl';
+import { Check, ArrowRight } from 'lucide-react';
 
 export interface MyContestEntry {
   capture_id: string;
@@ -38,7 +38,6 @@ interface ContestParticipateViewProps {
 
 export default function ContestParticipateView({
   myEntry,
-  latestWinnerImage,
   weekCaptures,
   changing,
   busy,
@@ -57,64 +56,45 @@ export default function ContestParticipateView({
 
   return (
     <section className="px-4 space-y-5">
-      <div className="relative overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-lg">
-        {latestWinnerImage && (
-          <img src={thumbUrl(latestWinnerImage)} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-150 object-cover opacity-25 blur-2xl" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/70 via-primary/85 to-primary" aria-hidden />
-        <div className="relative p-5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full bg-primary-foreground/15 px-2.5 py-1 text-[11px] font-display font-bold uppercase tracking-wide">
-              {t('social.contest.myEntryTitle')}
-            </span>
-            {myEntry && (
-              <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-display font-bold text-accent-foreground">
-                {t('social.contest.inTheRunning')}
-              </span>
-            )}
+      {!myEntry ? (
+        <div className="relative flex items-center gap-3 overflow-hidden rounded-3xl bg-secondary/60 px-5 py-4">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-xl font-display font-extrabold leading-tight text-foreground">{t('social.contest.pitchTitle')}</h3>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t('social.contest.entryRule')}</p>
           </div>
-
-          {!myEntry ? (
-            <>
-              <h3 className="mt-3 text-xl font-display font-extrabold leading-tight">{t('social.contest.pitchTitle')}</h3>
-              <div className="mt-2 flex items-center gap-2">
-                <p className="min-w-0 flex-1 text-sm leading-relaxed text-primary-foreground/90">{t('social.contest.pitchSubtitle')}</p>
-                <picture aria-hidden="true">
-                  <source media="(prefers-reduced-motion: reduce)" srcSet={contestFoxStill} />
-                  <img src={contestFox} alt="" width={104} height={104} className="fox-fur -my-2 h-[104px] w-[104px] shrink-0 object-contain drop-shadow-lg" />
-                </picture>
-              </div>
-            </>
-          ) : (
-            <div className="mt-4 flex items-center gap-4">
-              <div className="w-28 shrink-0">
-                <ContestTile
-                  image={myEntry.image_url}
-                  rarity={myEntry.rarity}
-                  name={speciesName(myEntry.animal_name)}
-                  onOpen={() => onOpenCapture({ id: myEntry.capture_id, name: myEntry.animal_name, image: myEntry.image_url, rarity: myEntry.rarity })}
-                />
-              </div>
-              <div className="min-w-0 flex-1 space-y-2.5">
-                <p className="truncate text-lg font-display font-extrabold">{speciesName(myEntry.animal_name)}</p>
-                <p className="text-xs text-primary-foreground/85">{t('social.contest.myEntryHint')}</p>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="secondary" size="sm" onClick={onToggleChanging} disabled={busy}>
-                    {changing ? t('social.contest.cancel') : t('social.contest.change')}
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={onWithdraw} disabled={busy} className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                    {t('social.contest.withdraw')}
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
+          <picture aria-hidden="true" className="shrink-0">
+            <source media="(prefers-reduced-motion: reduce)" srcSet={contestFoxStill} />
+            <img src={contestFox} alt="" width={100} height={100} className="fox-fur h-[100px] w-[100px] object-contain" />
+          </picture>
         </div>
-      </div>
+      ) : (
+        <div className="contest-entry-ticket overflow-hidden rounded-3xl border border-primary/15 bg-card">
+          <div className="flex items-center justify-between gap-3 border-b border-dashed border-primary/20 px-4 py-3">
+            <span className="flex items-center gap-1.5 text-xs font-display font-bold text-primary"><Check className="h-4 w-4" />{t('social.contest.entryRegistered')}</span>
+            <span className="text-[11px] font-semibold text-muted-foreground">{t('social.contest.voteNextMonday')}</span>
+          </div>
+          <div className="flex items-center gap-4 p-4">
+            <div className="w-28 shrink-0">
+              <ContestTile image={myEntry.image_url} rarity={myEntry.rarity} name={speciesName(myEntry.animal_name)}
+                onOpen={() => onOpenCapture({ id: myEntry.capture_id, name: myEntry.animal_name, image: myEntry.image_url, rarity: myEntry.rarity })} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-base font-display font-extrabold leading-snug text-foreground">{speciesName(myEntry.animal_name)}</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t('social.contest.inTheRunning')}</p>
+              <Button variant="secondary" size="sm" onClick={onToggleChanging} disabled={busy} className="mt-3 w-full rounded-xl font-semibold">
+                {changing ? t('social.contest.cancel') : t('social.contest.change')}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={onWithdraw} disabled={busy} className="mt-1 w-full text-xs text-muted-foreground">
+                {t('social.contest.withdraw')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showPicker && (
         <div className="space-y-3">
-          <h3 className="text-sm font-display font-bold text-foreground">{t('social.contest.pickInline')}</h3>
+          <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-display font-bold text-foreground">{t('social.contest.pickInline')}</h3><ArrowRight aria-hidden="true" className="h-4 w-4 text-muted-foreground" /></div>
           {weekCaptures === null ? (
             <p className="py-6 text-center text-sm text-muted-foreground">{t('social.common.loading')}</p>
           ) : eligible.length === 0 ? (
@@ -148,7 +128,7 @@ export default function ContestParticipateView({
           <CollectorEditionMark className="shrink-0 text-xs" />
           <span>{t('social.contest.rewardEffect')}</span>
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-foreground">
           {t('social.contest.rewardBadge', { badge: t('social.contest.badge') })}
         </p>
       </div>

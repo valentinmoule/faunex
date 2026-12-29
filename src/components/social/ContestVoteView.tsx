@@ -45,7 +45,7 @@ export default function ContestVoteView({
   return (
     <section className="px-4 space-y-4">
       {hasVoted && votedEntry ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-secondary/70 px-3.5 py-2.5 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-primary bg-secondary/50 px-3.5 py-2.5 text-sm">
           <p className="min-w-0 flex-1 font-medium text-foreground">
             {t('social.contest.votedForBanner', { species: speciesName(votedEntry.animal_name) })}{' '}
             <span className="text-muted-foreground">{t('social.contest.juryDone')}</span>
@@ -66,7 +66,7 @@ export default function ContestVoteView({
         {ballot.map((e) => {
           const author = e.display_name || e.username || t('social.common.anonymous');
           return (
-            <article key={e.entry_id} className="min-w-0 flex flex-col">
+            <article key={e.entry_id} className={`min-w-0 flex flex-col transition-opacity ${hasVoted && !e.voted_for ? 'opacity-75' : ''}`}>
               <ContestTile
                 image={e.image_url}
                 rarity={e.rarity}
@@ -80,31 +80,26 @@ export default function ContestVoteView({
                 )}
               </ContestTile>
 
-              <button
-                type="button"
-                onClick={() => navigate(`/explorer/${e.user_id}/collection`)}
-                className="mt-2 flex min-w-0 items-center gap-1.5 text-left"
-              >
-                <PremiumAvatar avatarUrl={e.avatar_url} name={author} size="sm" />
-                <span className="truncate text-xs font-display font-semibold text-foreground hover:underline">{author}</span>
-              </button>
-
-              <div className="mt-2">
+              <div className="mt-2 flex min-w-0 items-center justify-between gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/explorer/${e.user_id}/collection`)}
+                  className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+                >
+                  <PremiumAvatar avatarUrl={e.avatar_url} name={author} size="sm" />
+                  <span className="truncate text-[11px] font-display font-semibold text-foreground hover:underline">{author}</span>
+                </button>
                 {e.is_mine ? (
-                  <Button variant="secondary" size="sm" disabled className="w-full text-xs">{t('social.contest.yours')}</Button>
+                  <span className="shrink-0 text-[10px] font-semibold text-muted-foreground">{t('social.contest.yours')}</span>
                 ) : e.voted_for ? (
-                  <Button size="sm" disabled className="w-full gap-1.5 text-xs"><Check className="h-3.5 w-3.5" />{t('social.contest.voted')}</Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    disabled={hasVoted || busy}
-                    variant={hasVoted ? 'secondary' : 'default'}
+                  <span className="flex shrink-0 items-center gap-1 text-[10px] font-bold text-primary"><Check className="h-3.5 w-3.5" />{t('social.contest.voted')}</span>
+                ) : !hasVoted ? (
+                  <Button size="sm" disabled={busy} variant="secondary"
                     onClick={() => { hapticTap(); onRequestVote(e); }}
-                    className={hasVoted ? 'w-full gap-1.5 text-xs' : 'game-button w-full gap-1.5 text-xs'}
-                  >
-                    <Vote className="h-3.5 w-3.5" />{t('social.contest.vote')}
+                    className="h-9 shrink-0 gap-1 rounded-xl px-2 text-[11px] font-bold text-primary active:scale-95">
+                    <Vote className="h-3 w-3" />{t('social.contest.vote')}
                   </Button>
-                )}
+                ) : null}
               </div>
             </article>
           );

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import TimeLeftBadge from '@/components/TimeLeftBadge';
 import RewardBurst from '@/components/rewards/RewardBurst';
 import CardDetailSheet from '@/components/CardDetailSheet';
+import ContestTile from '@/components/social/ContestTile';
 import ContestVoteView from '@/components/social/ContestVoteView';
 import ContestParticipateView, { type EligibleWeekCapture, type MyContestEntry } from '@/components/social/ContestParticipateView';
 import ContestWinnersView from '@/components/social/ContestWinnersView';
@@ -24,7 +25,6 @@ import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import type { AnimalCard, Rarity } from '@/data/mockData';
 import { hapticSuccess, hapticTap } from '@/lib/haptics';
 import { primeGyroscopePermission } from '@/lib/gyroscope';
-import { thumbUrl } from '@/lib/imageUrl';
 import { playSfx } from '@/lib/sfx';
 import { notifyXpChanged } from '@/lib/xpEvents';
 
@@ -196,12 +196,12 @@ export default function PhotoContestTab() {
     <div className="space-y-5 pt-2 pb-10">
       <div className="flex items-center justify-between gap-2 px-4">
         <h2 className="min-w-0 truncate text-xl font-display font-extrabold tracking-tight text-foreground">
-          {t('social.contest.voteTitle')}
+          {t(subView === 'vote' ? 'social.contest.voteTitle' : subView === 'enter' ? 'social.contest.myEntryTitle' : 'social.contest.allWinnersTitle')}
         </h2>
-        <VoteCountdown className="shrink-0" />
+        {subView !== 'winners' && <VoteCountdown className="shrink-0" />}
       </div>
 
-      <div className="grid grid-cols-3 gap-2 px-4" role="tablist" aria-label={t('social.contest.voteTitle')}>
+      <div className="px-4"><div className="game-tabs grid grid-cols-3" role="tablist" aria-label={t('social.contest.voteTitle')}>
         {subTabs.map((tab) => {
           const active = subView === tab.key;
           return (
@@ -212,13 +212,14 @@ export default function PhotoContestTab() {
               aria-selected={active}
               aria-pressed={active}
               onClick={() => { hapticTap(); setSubView(tab.key); }}
-              className="game-chip h-10 truncate px-2 text-xs font-display"
+              className="game-tab flex h-10 items-center justify-center gap-1.5 px-1 text-xs font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {tab.label}
+              {tab.key === 'enter' && !myEntry && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-destructive" />}
             </button>
           );
         })}
-      </div>
+      </div></div>
 
       {subView === 'vote' && (
         <ContestVoteView
@@ -264,12 +265,8 @@ export default function PhotoContestTab() {
                   })}
                 </DialogDescription>
               </DialogHeader>
-              <div className="mx-auto w-40 overflow-hidden rounded-2xl border border-border">
-                <img
-                  src={thumbUrl(confirmEntry.image_url, 600)}
-                  alt={speciesName(confirmEntry.animal_name)}
-                  className="aspect-[4/5] w-full object-cover"
-                />
+              <div className="mx-auto w-52 max-w-full">
+                <ContestTile image={confirmEntry.image_url} rarity={confirmEntry.rarity} name={speciesName(confirmEntry.animal_name)} />
               </div>
               <DialogFooter className="flex-row gap-2 sm:justify-end">
                 <Button variant="secondary" disabled={busy} onClick={() => setConfirmEntry(null)} className="flex-1">
