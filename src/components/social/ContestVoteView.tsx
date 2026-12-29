@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Check, Vote } from 'lucide-react';
+import { Vote } from 'lucide-react';
+import voteSeal from '@/assets/quests/vote-seal.webp';
 import { Button } from '@/components/ui/button';
 import { PremiumAvatar } from '@/components/PremiumAvatar';
 import ContestTile from '@/components/social/ContestTile';
@@ -60,9 +61,7 @@ export default function ContestVoteView({
                 onOpen={() => onOpenCapture({ id: e.capture_id, name: e.animal_name, image: e.image_url, rarity: e.rarity })}
               >
                 {e.voted_for && (
-                  <div className="contest-vote-seal pointer-events-none absolute left-2 top-2 flex h-11 w-11 flex-col items-center justify-center rounded-full border-2 border-accent bg-primary text-primary-foreground shadow-md">
-                    <Check className="h-4 w-4" strokeWidth={3} />
-                  </div>
+                  <img src={voteSeal} alt={t('social.contest.voted')} width={52} height={52} className="contest-vote-seal" />
                 )}
               </ContestTile>
 
@@ -77,8 +76,6 @@ export default function ContestVoteView({
                 </button>
                 {e.is_mine ? (
                   <span className="mt-auto flex h-11 items-center justify-center text-xs font-semibold text-muted-foreground">{t('social.contest.yours')}</span>
-                ) : e.voted_for ? (
-                  <span className="mt-auto flex h-11 items-center justify-center gap-1.5 text-xs font-bold text-primary"><Check className="h-3.5 w-3.5" />{t('social.contest.voted')}</span>
                 ) : !hasVoted ? (
                   <Button size="sm" disabled={busy} variant="secondary"
                     onClick={() => { hapticTap(); onRequestVote(e); }}
