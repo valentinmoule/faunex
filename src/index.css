@@ -146,7 +146,7 @@
     --podium-silver: 255 70% 82%;
     --podium-bronze: 135 38% 72%;
     /* ── Faunex 2.0 — light only, Apple-inspired, fresh green ── */
-    --background: 140 22% 97.5%;
+    --background: 45 30% 96.5%;
     --foreground: 165 25% 11%;
 
     --card: 0 0% 100%;
@@ -158,10 +158,10 @@
     --primary: 152 74% 38%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 145 34% 94%;
+    --secondary: 44 24% 93%;
     --secondary-foreground: 165 25% 14%;
 
-    --muted: 150 20% 95.5%;
+    --muted: 44 22% 94%;
     --muted-foreground: 158 8% 44%;
 
     --accent: 86 70% 48%;
@@ -188,8 +188,8 @@
     --destructive-foreground: 0 0% 100%;
     --game-danger-base: 4 65% 39%;
 
-    --border: 145 18% 88%;
-    --input: 145 18% 88%;
+    --border: 42 16% 88%;
+    --input: 42 16% 88%;
     --ring: 152 74% 38%;
 
     --radius: 1.5rem;
@@ -4725,7 +4725,7 @@ html.is-native-android body {
 .journal-cover-fox { position: absolute; right: -10px; top: 38px; width: 175px; height: 205px; object-fit: contain; z-index: 2; filter: drop-shadow(0 10px 12px hsl(var(--journal-forest) / .35)); }
 .journal-compass-orbit { position: absolute; right: -42px; top: 6px; width: 240px; height: 240px; opacity: .12; transform: rotate(-15deg); }
 .journal-cover-totals { border-top: 1px solid hsl(var(--journal-cover-ink) / .2); }
-.journal-paper { border: 1px solid hsl(var(--border) / .8); background: hsl(var(--card)); border-radius: 20px; box-shadow: 0 3px 0 hsl(var(--border) / .4); }
+.journal-paper { border: 0; background: hsl(var(--card)); border-radius: 24px; box-shadow: 0 0 0 1px hsl(var(--foreground) / .06), 0 1px 2px hsl(var(--foreground) / .04), 0 14px 24px -22px hsl(var(--foreground) / .2); }
 .journal-trail-key { display: inline-block; width: 12px; height: 0; border-top: 2px dashed hsl(var(--journal-trail)); }
 .journal-find { overflow: hidden; position: relative; }
 .journal-find-photo { width: 100%; height: 220px; object-fit: cover; }
@@ -5093,3 +5093,34 @@ button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); 
 @keyframes streak-today { 0%, 100% { box-shadow: 0 0 0 0 hsl(var(--coral) / .45); } 50% { box-shadow: 0 0 0 6px hsl(var(--coral) / 0); } }
 @keyframes streak-celebrate { 0% { box-shadow: 0 0 0 1px hsl(var(--coral) / .5), 0 0 0 0 hsl(var(--coral) / .5); } 100% { box-shadow: 0 0 0 1px hsl(var(--foreground) / .06), 0 0 0 18px hsl(var(--coral) / 0); } }
 @media (prefers-reduced-motion: reduce) { .calm-enter { animation: none; } .calm-press, .calm-btn, .calm-seg-item, .calm-gauge > i { transition: none; } }
+
+/* ═══════════════════════════════════════════════════
+   LANGAGE « CALME » — contrôles partagés de toute l'app.
+   Boutons, onglets, pastilles et champs à plat : la matière vient du liseré,
+   la vie de l'enfoncement au toucher. L'Académie garde ses reliefs de jeu.
+   ═══════════════════════════════════════════════════ */
+.game-button:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *) { border: 0; border-radius: 16px; font-weight: 700; letter-spacing: -.01em; background: hsl(var(--control-fill)); box-shadow: 0 10px 18px -12px hsl(var(--control-fill) / .85); transition: transform .32s var(--ease-spring), filter .15s, background-color .15s; -webkit-tap-highlight-color: transparent; }
+.game-button:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *):not(:disabled):active { transform: scale(.97); box-shadow: 0 10px 18px -12px hsl(var(--control-fill) / .85); transition-duration: .08s; }
+.game-button-soft:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *) { background: hsl(var(--foreground) / .055); box-shadow: none; }
+.game-button-outline:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *) { background: hsl(var(--card)); box-shadow: 0 0 0 1px hsl(var(--foreground) / .09), 0 1px 2px hsl(var(--foreground) / .04); }
+.game-button-soft:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *):not(:disabled):active { box-shadow: none; background: hsl(var(--foreground) / .09); }
+.game-button-outline:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *):not(:disabled):active { box-shadow: 0 0 0 1px hsl(var(--foreground) / .12); background: hsl(var(--muted)); }
+.game-tabs:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *) { border: 0; border-radius: 16px; background: hsl(var(--foreground) / .055); padding: 4px; gap: 4px; box-shadow: none; }
+.game-tab:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *) { border: 0; border-radius: 12px; background: transparent; color: hsl(var(--muted-foreground)); font-weight: 700; letter-spacing: -.01em; box-shadow: none; transition: transform .32s var(--ease-spring), color .2s, background-color .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+.game-tab:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[data-state=active], .game-tab:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[aria-selected=true], .game-tab:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[data-state=active]:hover, .game-tab:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[aria-selected=true]:hover { background: hsl(var(--card)); color: hsl(var(--foreground)); box-shadow: 0 0 0 1px hsl(var(--foreground) / .05), 0 3px 8px -4px hsl(var(--foreground) / .22); }
+.game-tab:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *):not(:disabled):active { transform: scale(.97); transition-duration: .08s; }
+.game-tab:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[data-state=active]:not(:disabled):active, .game-tab:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[aria-selected=true]:not(:disabled):active { box-shadow: 0 0 0 1px hsl(var(--foreground) / .05), 0 3px 8px -4px hsl(var(--foreground) / .22); }
+.game-chip:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *) { border: 0; border-radius: 999px; background: hsl(var(--card)); color: hsl(var(--foreground) / .78); font-weight: 600; letter-spacing: -.005em; box-shadow: 0 0 0 1px hsl(var(--foreground) / .09); transition: transform .32s var(--ease-spring), color .2s, background-color .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+.game-chip:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[data-state=on], .game-chip:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[aria-pressed=true], .game-chip:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[data-state=on]:hover, .game-chip:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[aria-pressed=true]:hover { background: hsl(var(--foreground)); color: hsl(var(--card)); box-shadow: none; }
+.game-chip:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *):not(:disabled):active { transform: scale(.96); transition-duration: .08s; }
+.game-chip:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *):not([data-state=on]):not([aria-pressed=true]):not(:disabled):active { box-shadow: 0 0 0 1px hsl(var(--foreground) / .09); }
+.game-chip:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[data-state=on]:not(:disabled):active, .game-chip:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *)[aria-pressed=true]:not(:disabled):active { box-shadow: none; }
+.game-input:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *) { box-shadow: none; }
+.game-switch:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *) { box-shadow: none; }
+.game-switch-thumb:not(.learning-world *, .quiz-session *, .collect-screen *, .levelup-content *) { background: hsl(var(--card)); box-shadow: 0 1px 3px hsl(var(--foreground) / .22); }
+.nav-capture { box-shadow: 0 10px 18px -10px hsl(var(--primary) / .8); transition: transform .32s var(--ease-spring); }
+.group:active > .nav-capture { transform: scale(.92); transition-duration: .08s; }
+@media (prefers-reduced-motion: reduce) { .nav-capture { transition: none; } }
+.hub-tabbar--veil { background: hsl(var(--background)); }
+.hub-tabbar--veil::after { content: ''; position: absolute; inset: 100% 0 auto; height: 12px; background: linear-gradient(hsl(var(--background)), hsl(var(--background) / 0)); pointer-events: none; }
+.game-tab:not(.learning-world *, .quiz-session *) { font-size: 13px; }

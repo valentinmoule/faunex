@@ -1,3 +1,4 @@
+import InlineLoader from '@/components/InlineLoader';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBadges, type BadgeProgress } from '@/hooks/useBadges';
@@ -66,7 +67,7 @@ const BadgesSection = ({ userId, level, regionsExplored, refreshKey = 0, onClaim
         </div>
       )}
 
-      {loading && <p className="text-xs text-muted-foreground font-display">{t('profile.badges.loading')}</p>}
+      {loading && <InlineLoader label={t('profile.badges.loading')} />}
 
       {!loading && ordered.length === 0 && (
         <p className="text-xs text-muted-foreground font-display">{t('profile.badges.empty')}</p>

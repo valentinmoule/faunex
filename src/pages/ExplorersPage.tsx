@@ -519,7 +519,7 @@ const ExplorersPage = () => {
       </PageHeader>
 
 
-      <div className={`hub-tabbar sticky z-30 max-w-lg mx-auto px-4 pt-2 pb-2 bg-gradient-to-b from-background via-background/95 to-transparent ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'}`}>
+      <div className={`hub-tabbar sticky z-30 max-w-lg mx-auto px-4 pt-2 pb-2 hub-tabbar--veil ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'}`}>
         <div className="game-tabs flex items-center w-full" role="tablist">
           {([
             { key: 'feed' as const, label: t('social.contest.tabFeed'), icon: Newspaper },
@@ -643,7 +643,7 @@ const ExplorersPage = () => {
 
                   {isCommentsOpen && (
                     <div className="px-4 mt-2 space-y-2">
-                      {loadingComments ? <p className="text-xs text-muted-foreground py-1">{t('social.common.loading')}</p> :
+                      {loadingComments ? <InlineLoader label={t('social.common.loading')} className="items-start py-2" /> :
                        comments.length === 0 ? <p className="text-xs text-muted-foreground py-1">Aucun commentaire — sois le premier !</p> : (
                         <div className="space-y-2 max-h-48 overflow-y-auto">
                           {comments.map(comment => (

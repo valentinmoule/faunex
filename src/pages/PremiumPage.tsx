@@ -176,9 +176,8 @@ const PremiumPage = () => {
       <SubPageHeader title={t('profile.premium.badge')} onBack={() => navigate(-1)} backLabel={t('profile.premium.backAria')} widthClassName="max-w-3xl" />
 
       <main className="mx-auto max-w-3xl px-4 pt-4 pb-24">
-        <section className="relative overflow-hidden rounded-3xl bg-secondary px-6 pb-7 pt-6 text-center">
-          <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-72 rounded-full bg-primary/15 blur-3xl" aria-hidden />
-          <MascotScene src={premiumFox} className="fox-fur relative mx-auto size-36 drop-shadow-xl" />
+        <section className="calm-enter px-2 pb-2 pt-2 text-center">
+          <MascotScene src={premiumFox} className="fox-fur relative mx-auto size-40" />
           <h2 className="ds-display relative mt-2">{t('profile.premium.presentation.perks.heroTitle')}</h2>
           <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{t('profile.premium.presentation.perks.heroText')}</p>
         </section>

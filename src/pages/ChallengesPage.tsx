@@ -72,7 +72,7 @@ export default function ChallengesPage() {
           </div>
         </div>
       </PageHeader>
-      <div className={`hub-tabbar sticky z-30 mx-auto max-w-lg px-4 pt-2 pb-2 bg-gradient-to-b from-background via-background/95 to-transparent ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'}`}>
+      <div className={`hub-tabbar sticky z-30 mx-auto max-w-lg px-4 pt-2 pb-2 hub-tabbar--veil ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'}`}>
         <div className="calm-seg w-full" role="tablist">
           {([
             { key: 'challenges' as const, label: t('nav.challenges') },

@@ -273,8 +273,6 @@
         "daysLeft": "Fin dans {{time}}",
         "title": "Ma ligue de la semaine",
         "name": "Ligue {{tier}}",
-        "rules": "Poule de {{size}} explorateurs · le top 5 monte, les 5 derniers descendent dimanche soir",
-        "rulesTop": "Ligue la plus haute · reste dans le top pour t'y maintenir",
         "promoLine": "Zone de promotion",
         "demoteLine": "Zone de relégation",
         "tiers": {

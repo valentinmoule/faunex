@@ -273,8 +273,6 @@
         "daysLeft": "Ends in {{time}}",
         "title": "My league this week",
         "name": "{{tier}} League",
-        "rules": "Group of {{size}} explorers · top 5 move up, bottom 5 move down on Sunday night",
-        "rulesTop": "Highest league · stay near the top to hold it",
         "promoLine": "Promotion zone",
         "demoteLine": "Demotion zone",
         "tiers": {

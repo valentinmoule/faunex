@@ -1,8 +1,9 @@
+import flameArt from '@/assets/quests/streak-flame.webp';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Crown, Lock, Flame, Loader2, TrendingDown, TrendingUp, MapPin, Flag, Compass } from 'lucide-react';
+import { Crown, Lock, Loader2, TrendingDown, TrendingUp, MapPin, Flag, Compass } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { foxCompass } from '@/assets/mascot';
 import { Button } from '@/components/ui/button';
@@ -200,7 +201,7 @@ const FieldJournalPage = () => {
               )}
               <div className="grid grid-cols-2 gap-2">
                 <div className="journal-paper rounded-2xl p-3">
-                  <p className="flex items-center gap-1 text-[11px] font-display font-bold text-muted-foreground"><Flame className="h-3.5 w-3.5 text-amber" />{t('premiumFeatures.journal.currentStreak')}</p>
+                  <p className="flex items-center gap-1 text-[11px] font-display font-bold text-muted-foreground"><img src={flameArt} alt="" aria-hidden className="h-4 w-4 object-contain" />{t('premiumFeatures.journal.currentStreak')}</p>
                   <p className="font-display text-xl font-black">{t('premiumFeatures.journal.streakDays', { count: s.currentStreak })}</p>
                   <p className="text-[11px] text-muted-foreground">{t('premiumFeatures.journal.recordStreak', { count: s.longestStreak })}</p>
                 </div>

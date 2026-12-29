@@ -18,6 +18,7 @@ import { shareContent } from '@/lib/share';
 import { shareOrigin } from '@/lib/authRedirect';
 import { openStoreListing } from '@/lib/store';
 import { useHeaderProfile } from '@/hooks/useHeaderData';
+import InlineLoader from '@/components/InlineLoader';
 
 interface DrawerProfile {
   display_name: string | null;
@@ -235,9 +236,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
           <SheetTitle className="sr-only">{t('profile.page.title')}</SheetTitle>
 
           {loading && !profile ? (
-            <div className="flex min-h-72 items-center justify-center text-sm text-muted-foreground">
-              {t('profile.page.loading')}
-            </div>
+            <div className="flex min-h-72 items-center justify-center"><InlineLoader label={t('profile.page.loading')} /></div>
           ) : (
             <div className="mx-auto max-w-lg">
               <header className="mt-6 flex flex-col items-center text-center">
@@ -320,7 +319,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
                     </span>
                   </button>
                 )}
-                <div className="overflow-hidden rounded-2xl bg-muted divide-y divide-border/60">
+                <div className="divide-y divide-foreground/[.06] border-t border-foreground/[.06]">
                   <DrawerRow
                     icon={<Share2 className="size-[18px]" />}
                     label={t('profile.page.drawer.shareProfile')}
@@ -374,7 +373,7 @@ const DrawerRow = ({ icon, label, onClick, badge }: { icon: ReactNode; label: st
   <button
     type="button"
     onClick={onClick}
-    className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/70 active:bg-muted/50"
+    className="calm-press flex min-h-[52px] w-full items-center gap-3 py-3.5 text-left"
   >
     <span className="flex w-5 shrink-0 items-center justify-center text-foreground">
       {icon}

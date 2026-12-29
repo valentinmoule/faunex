@@ -12,6 +12,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSwipeDownClose } from '@/lib/useSwipeDownClose';
 import TimeLeftBadge from '@/components/TimeLeftBadge';
+import InlineLoader from '@/components/InlineLoader';
 import { formatLeaderboardXp } from '@/lib/formatLeaderboardXp';
 
 interface Row {
@@ -90,7 +91,6 @@ const LeagueHeader = ({ tier, size }: { tier: number; size: number }) => {
           </div>
         ))}
       </div>
-      {size > 0 && <p className="calm-note mx-auto mt-1 max-w-[19rem] text-center">{t(tier >= 6 ? 'social.leaderboard.league.rulesTop' : 'social.leaderboard.league.rules', { size })}</p>}
     </div>
   );
 };
@@ -350,13 +350,11 @@ if (!inline && rows.length === 0 && scope === 'global' && !open) return null;
               </div>
             </div>
           ) : rows.length === 0 ? (
-            <p className="px-5 py-10 text-center text-[13px] font-display text-muted-foreground">
-              {ready
-                ? scope === 'follows'
-                  ? t('social.leaderboard.emptyFollows')
-                  : t('social.leaderboard.emptyGlobal')
-                : t('social.common.loading')}
-            </p>
+            ready ? (
+              <p className="px-5 py-10 text-center text-[13px] font-display text-muted-foreground">
+                {scope === 'follows' ? t('social.leaderboard.emptyFollows') : t('social.leaderboard.emptyGlobal')}
+              </p>
+            ) : <InlineLoader label={t('social.common.loading')} />
 ) : (
             <>
             {isLeague && league && <LeagueHeader tier={league.tier} size={league.size} />}
