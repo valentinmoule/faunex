@@ -380,9 +380,12 @@
       "pitchSubtitle": "Propose ta photo de la semaine. Vote dès lundi : badge exclusif et effet collector à gagner !",
       "pitchBadge": "Le badge exclusif « Capture de la semaine »",
       "pitchCta": "Capturer un animal",
-      "enterNextWeekCta": "Participer au concours de la semaine prochaine",
       "ballotTitle": "Captures de la semaine",
-      "nextWeekTitle": "Concours de la semaine prochaine"
+      "nextWeekTitle": "Concours de la semaine prochaine",
+      "enterNextShort": "Participer au prochain concours",
+      "unitHour": "h",
+      "unitMin": "min",
+      "unitSec": "s"
     },
     "explorersTitle": "Explorateurs",
     "searchExplorers": "Rechercher des explorateurs"

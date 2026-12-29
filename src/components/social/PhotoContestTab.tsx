@@ -3,14 +3,16 @@ import InlineLoader from '@/components/InlineLoader';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Check, ChevronRight, Vote } from 'lucide-react';
+import { Camera, Check, ChevronRight, Vote } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { thumbUrl } from '@/lib/imageUrl';
-import TimeLeftBadge from '@/components/TimeLeftBadge';
+import MascotScene from '@/components/MascotScene';
+import { foxPhoto } from '@/assets/mascot';
+import { rarityTileBorder } from '@/lib/bestiary';
 import RewardBurst from '@/components/rewards/RewardBurst';
 import CardDetailSheet from '@/components/CardDetailSheet';
 import ContestTile from '@/components/social/ContestTile';
@@ -45,18 +47,26 @@ function parisVoteEnd(now = new Date()): Date {
   return new Date(base - 3600000);
 }
 
-function VoteCountdown({ className = '' }: { className?: string }) {
+function ContestCountdown() {
   const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
   const left = Math.max(0, parisVoteEnd(new Date(now)).getTime() - now);
-  const d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;
-  const pad = (n: number) => String(n).padStart(2, '0');
+  const units: [number, string][] = [
+    [Math.floor(left / 86400000), t('social.contest.dayShort')],
+    [Math.floor(left / 3600000) % 24, t('social.contest.unitHour')],
+    [Math.floor(left / 60000) % 60, t('social.contest.unitMin')],
+    [Math.floor(left / 1000) % 60, t('social.contest.unitSec')],
+  ];
   return (
-    <TimeLeftBadge
-      className={className}
-      value={`${d > 0 ? `${d}${t('social.contest.dayShort')} ` : ''}${pad(h)}:${pad(m)}:${pad(sec)}`}
-    />
+    <div className="contest-clock" role="timer">
+      {units.map(([value, label], i) => (
+        <span key={label} className="contest-clock-unit" data-live={i === 3 ? '' : undefined}>
+          <b>{String(value).padStart(2, '0')}</b>
+          <small>{label}</small>
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -225,40 +235,43 @@ export default function PhotoContestTab() {
       <div key={subView} className="ds-enter space-y-5">
         {subView === 'vote' && (
           <div className="px-4">
-            <div className="calm-card p-2">
+            <div className="calm-card contest-hero">
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="calm-kicker">{t('social.contest.endsIn')}</p>
+                  <ContestCountdown />
+                </div>
+                <MascotScene src={foxPhoto} className="contest-hero-fox fox-fur" />
+              </div>
               {myEntry ? (
                 <button type="button" onClick={() => { hapticTap(); setEnterOpen(true); }}
-                  className="calm-press flex w-full items-center gap-3 rounded-2xl p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                  <img src={thumbUrl(myEntry.image_url)} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                  className="calm-press contest-hero-entry focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span className={`notif-card game-tile shrink-0 overflow-hidden border-[3px] ${rarityTileBorder[myEntry.rarity] || 'tile-border-plain'}`}>
+                    <img src={thumbUrl(myEntry.image_url, 160)} alt="" className="h-full w-full object-cover" />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1 text-xs font-display font-bold text-primary">
                       <Check className="h-3.5 w-3.5" strokeWidth={3} />{t('social.contest.entryRegistered')}
                     </span>
                     <span className="mt-0.5 block truncate text-sm font-display font-bold text-foreground">{speciesName(myEntry.animal_name)}</span>
                   </span>
-                  <span className="flex shrink-0 items-center gap-0.5 pr-1 text-xs font-semibold text-muted-foreground">
+                  <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-muted-foreground">
                     {t('social.contest.change')}<ChevronRight className="h-4 w-4" />
                   </span>
                 </button>
               ) : (
-                <Button onClick={() => { hapticTap(); setEnterOpen(true); }} className="game-button h-12 w-full rounded-2xl px-3 text-[13px] leading-tight whitespace-normal">
-                  {t('social.contest.enterNextWeekCta')}
-                </Button>
+                <button type="button" onClick={() => { hapticTap(); setEnterOpen(true); }} className="calm-btn mt-4">
+                  <Camera className="h-[18px] w-[18px]" />{t('social.contest.enterNextShort')}
+                </button>
               )}
             </div>
           </div>
         )}
 
         {subView === 'vote' && (
-          <div className="space-y-2 px-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="ds-section">{t('social.contest.ballotTitle')}</h2>
-              <span className="ds-meta shrink-0">{t('social.contest.voteCountLabel', { count: ballot.length })}</span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="ds-meta">{t('social.contest.endsIn')}</span>
-              <VoteCountdown className="shrink-0" />
-            </div>
+          <div className="flex items-center justify-between gap-3 px-4">
+            <h2 className="ds-section">{t('social.contest.ballotTitle')}</h2>
+            <span className="ds-meta shrink-0">{t('social.contest.voteCountLabel', { count: ballot.length })}</span>
           </div>
         )}
 

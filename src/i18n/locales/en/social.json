@@ -380,9 +380,12 @@
       "pitchSubtitle": "Enter your photo of the week. Voting starts Monday: win an exclusive badge and a collector effect!",
       "pitchBadge": "The exclusive “Capture of the week” badge",
       "pitchCta": "Capture an animal",
-      "enterNextWeekCta": "Enter next week's contest",
       "ballotTitle": "Captures of the week",
-      "nextWeekTitle": "Next week's contest"
+      "nextWeekTitle": "Next week's contest",
+      "enterNextShort": "Enter the next contest",
+      "unitHour": "h",
+      "unitMin": "min",
+      "unitSec": "s"
     },
     "explorersTitle": "Explorers",
     "searchExplorers": "Search explorers"
