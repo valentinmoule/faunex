@@ -221,12 +221,12 @@ export default function PhotoContestTab() {
 
       {subView === 'vote' && (
         <div className="space-y-2 px-4">
-          <div className="flex min-w-0 items-baseline gap-3">
-            <span className="shrink-0 text-base font-medium tabular-nums text-muted-foreground" aria-label={t('social.contest.voteCountLabel', { count: ballot.length })}>{ballot.length}</span>
-            <h2 className="text-base font-display font-extrabold uppercase tracking-wide text-foreground">{t('social.contest.voteTitle')}</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-display font-bold text-foreground uppercase tracking-wide">{t('social.contest.voteTitle')}</h2>
+            <span className="shrink-0 text-[11px] font-display text-muted-foreground tabular-nums">{t('social.contest.voteCountLabel', { count: ballot.length })}</span>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs font-medium text-muted-foreground">{t('social.contest.endsIn')}</span>
+            <span className="text-[11px] font-display text-muted-foreground">{t('social.contest.endsIn')}</span>
             <VoteCountdown className="shrink-0" />
           </div>
         </div>
