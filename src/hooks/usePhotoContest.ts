@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
+export const CONTEST_BALLOT_QUERY_KEY = ['photo-contest-ballot'] as const;
+
 /** Captures named « Capture de la semaine » (small public table, cached app-wide). */
 export function useContestWinnerCaptures() {
   return useQuery({
@@ -40,6 +42,26 @@ export interface ContestWinner {
   display_name: string | null;
   username: string | null;
   avatar_url: string | null;
+}
+
+/** True when there is at least one other explorer's photo to vote on and the user hasn't voted yet. */
+export function hasPendingContestVote(ballot: readonly Pick<BallotEntry, 'is_mine' | 'voted_for'>[]): boolean {
+  if (ballot.length === 0) return false;
+  if (ballot.some((e) => e.voted_for)) return false;
+  return ballot.some((e) => !e.is_mine);
+}
+
+/** Lightweight check for the red dot on the « Concours » tab. */
+export function useContestVotePending(userId?: string) {
+  return useQuery({
+    queryKey: [...CONTEST_BALLOT_QUERY_KEY, userId ?? 'anon'],
+    enabled: Boolean(userId),
+    staleTime: 2 * 60 * 1000,
+    queryFn: async (): Promise<boolean> => {
+      const { data } = await supabase.rpc('contest_ballot');
+      return hasPendingContestVote(((data as BallotEntry[]) ?? []));
+    },
+  });
 }
 
 /** Monday 00:00 of the current week in Paris time, as an ISO instant (approximate for client filtering). */

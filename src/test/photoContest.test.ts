@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contestErrorKey, currentContestWeekStart } from '@/hooks/usePhotoContest';
+import { contestErrorKey, currentContestWeekStart, hasPendingContestVote } from '@/hooks/usePhotoContest';
 
 describe('capture of the week', () => {
   it('submission week starts Monday 00:00 Paris time', () => {
@@ -12,5 +12,11 @@ describe('capture of the week', () => {
   it('maps the one-vote rule to its message', () => {
     expect(contestErrorKey('already_voted')).toBe('social.contest.errors.already_voted');
     expect(contestErrorKey('boom')).toBe('social.contest.errors.generic');
+  });
+  it('shows a pending vote dot only when another explorer photo can still be voted on', () => {
+    expect(hasPendingContestVote([])).toBe(false);
+    expect(hasPendingContestVote([{ is_mine: true, voted_for: false }])).toBe(false);
+    expect(hasPendingContestVote([{ is_mine: false, voted_for: false }])).toBe(true);
+    expect(hasPendingContestVote([{ is_mine: false, voted_for: true }, { is_mine: false, voted_for: false }])).toBe(false);
   });
 });

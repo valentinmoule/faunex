@@ -32,7 +32,7 @@ import { ProfileButton } from '@/components/ProfileDrawer';
 import CaptureQuotaBadge from '@/components/CaptureQuotaBadge';
 import { useSubscription } from '@/hooks/useSubscription';
 import PhotoContestTab from '@/components/social/PhotoContestTab';
-import { useContestWinnerCaptures } from '@/hooks/usePhotoContest';
+import { useContestVotePending, useContestWinnerCaptures } from '@/hooks/usePhotoContest';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
 import { useExplorerData, type FeedCapture, type SearchUser } from '@/hooks/useExplorerData';
 import { useUnreadNotifications } from '@/hooks/useHeaderData';
@@ -74,6 +74,7 @@ const ExplorersPage = () => {
   // Le classement vit désormais dans Défis : les anciens liens y sont redirigés.
   useEffect(() => { if (searchParams.get('tab') === 'leaderboard') navigate('/defis?tab=leaderboard', { replace: true }); }, [searchParams, navigate]);
   const { data: contestWinners } = useContestWinnerCaptures();
+  const { data: contestVotePending } = useContestVotePending(userId);
 
   // ── Feed state ──
   const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
@@ -521,12 +522,13 @@ const ExplorersPage = () => {
         <div className="game-tabs flex items-center w-full" role="tablist">
           {([
             { key: 'feed' as const, label: t('social.contest.tabFeed'), icon: Newspaper },
-            { key: 'contest' as const, label: t('social.contest.tabContest'), icon: Compass },
-          ]).map(({ key, label, icon: Icon }) => {
+            { key: 'contest' as const, label: t('social.contest.tabContest'), icon: Compass, dot: Boolean(contestVotePending) },
+          ]).map(({ key, label, dot }) => {
             const active = feedTab === key;
             return (
               <Button key={key} variant="ghost" role="tab" aria-selected={active} onClick={() => setFeedTab(key)} className="game-tab min-w-0 flex-1 h-10 gap-1.5 px-2 text-xs">
                 <span className="truncate">{label}</span>
+                {dot && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-destructive" />}
               </Button>
             );
           })}
