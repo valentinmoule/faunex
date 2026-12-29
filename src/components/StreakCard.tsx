@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Check, Flame } from 'lucide-react';
+import { Check } from 'lucide-react';
+import flameArt from '@/assets/quests/streak-flame.webp';
 import { supabase } from '@/integrations/supabase/client';
 import { captureStreak, streakDayKey } from '@/lib/captureStreak';
 import { hapticSuccess, hapticTap } from '@/lib/haptics';
@@ -51,9 +52,7 @@ export default function StreakCard({ userId }: { userId?: string }) {
           <p className="calm-kicker">{t('challenges.streak.label')}</p>
           <p key={current} className="streak-count calm-figure mt-2">{current}<small>{t('challenges.streak.days', { count: current }).replace(/^\s*\d+\s*/, '')}</small></p>
         </div>
-        <span aria-hidden className="streak-flame" data-on={current > 0} data-done={done}>
-          <Flame />
-        </span>
+        <img src={flameArt} alt="" aria-hidden width={64} height={64} className="streak-flame" data-on={current > 0} data-done={done} />
       </div>
       <ol aria-hidden className="streak-week">
         {streak.week.map((day) => (

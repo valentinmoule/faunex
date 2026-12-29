@@ -5074,10 +5074,14 @@ html.is-native-android body {
 .calm-seg-item:active { transform: scale(.97); transition-duration: .08s; }
 
 /* Série : seule la flamme et les jours gagnés prennent la couleur */
-.streak-card .streak-flame { width: 56px; height: 56px; border-radius: 50%; background: hsl(var(--foreground) / .04); color: hsl(var(--muted-foreground) / .5); box-shadow: none; }
-.streak-card .streak-flame svg { width: 28px; height: 28px; }
-.streak-card .streak-flame[data-on=true] { background: hsl(var(--coral-soft)); color: hsl(var(--coral)); box-shadow: none; }
-.streak-card .streak-flame[data-on=true] svg { fill: hsl(var(--coral)); }
+/* Flamme en feutre, même facture que les coffres : éteinte en gris, vivante dès que la série court */
+.streak-card .streak-flame { display: block; width: 64px; height: 64px; flex-shrink: 0; border-radius: 0; background: none; box-shadow: none; object-fit: contain; transform-origin: 50% 92%; opacity: .45; filter: grayscale(1) drop-shadow(0 6px 6px hsl(var(--foreground) / .14)); }
+.streak-card .streak-flame[data-on=true] { opacity: 1; filter: drop-shadow(0 6px 8px hsl(var(--coral) / .35)); animation: streak-flame-dance 2.6s ease-in-out infinite; }
+.streak-card .streak-flame[data-done=true] { filter: drop-shadow(0 6px 12px hsl(var(--coral) / .6)); animation-duration: 1.7s; }
+.streak-card[data-celebrate=true] .streak-flame { animation: streak-flame-burst .9s cubic-bezier(.3, 1.7, .5, 1), streak-flame-dance 1.7s ease-in-out .9s infinite; }
+button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); transition: transform .2s var(--ease-spring); }
+@keyframes streak-flame-dance { 0%, 100% { transform: scale(1) skewX(0) rotate(0); } 22% { transform: scale(.97, 1.06) skewX(-2.5deg) rotate(-1.5deg); } 48% { transform: scale(1.03, .97) skewX(1.5deg) rotate(1deg); } 74% { transform: scale(.98, 1.04) skewX(2.5deg) rotate(1.5deg); } }
+@media (prefers-reduced-motion: reduce) { .streak-card .streak-flame { animation: none !important; } }
 .streak-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 20px; padding-top: 16px; border-top: 1px solid hsl(var(--foreground) / .06); }
 .streak-week li { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .streak-week .streak-letter { font-family: Sora, sans-serif; font-size: 11px; line-height: 1; font-weight: 700; text-transform: uppercase; color: hsl(var(--muted-foreground) / .8); }
