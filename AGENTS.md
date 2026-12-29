@@ -40,7 +40,7 @@ OpenFreeMap via MapLibre; zones are rendered features. Zone sheets: GBIF species
 
 ## Shelving lands in Mon Faunex and targets the displayed tile
 
-`shelveHandoff.ts` freezes the reveal across navigation; its own card glides into the ready `/home` tile (no veil/page transform), matching names, measuring the live tile.
+`shelveHandoff.ts` freezes the reveal across navigation; its card glides into the `/home` tile (no veil/page transform), matching names, measuring the live tile.
 Non-virtual capture grids must not await virtual scroll callbacks, because those never fire there.
 
 ## Leaderboard movement compares with the same board 24 hours earlier
