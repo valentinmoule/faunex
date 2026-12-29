@@ -1394,6 +1394,13 @@
       "when": 1798391737306,
       "tag": "0196_drop_unused_rarity_rebalance_backup",
       "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1798555934254,
+      "tag": "0197_feed_suggestions",
+      "breakpoints": true
     }
   ]
 }

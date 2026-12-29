@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type SetStateAction } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { mixFeed, suggestionsWanted } from '@/lib/feedMix';
 
 export interface FeedCapture {
   id: string; image_url: string; subject_bbox?: { x: number; y: number; w: number; h: number } | null;
@@ -14,11 +15,16 @@ export interface SearchUser {
   level: number; total_captures: number;
 }
 interface FollowProfile { user_id: string; profile?: SearchUser }
-interface FeedState {
+/** Où reprendre la lecture : les abonnements et les suggestions avancent chacun à leur rythme. */
+interface FeedCursor { followOffset: number; sugOffset: number; followHasMore: boolean; sugHasMore: boolean }
+interface FeedState extends FeedCursor {
   posts: FeedCapture[]; likedPosts: Set<string>; likeCounts: Record<string, number>;
   commentCounts: Record<string, number>; milestoneRanks: Record<string, number>;
+  /** Captures d'explorateurs non suivis, affichées avec la mention « Suggéré ». */
+  suggestedIds: Set<string>;
   followingIds: string[]; offset: number; hasMore: boolean;
 }
+type CaptureRow = { id: string; user_id: string } & Record<string, unknown>;
 interface FollowsState {
   following: FollowProfile[]; followers: FollowProfile[]; pendingRequests: FollowProfile[];
   followingIds: Set<string>; pendingIds: Set<string>;
@@ -26,15 +32,33 @@ interface FollowsState {
 export const explorerFeedKey = (uid?: string) => ['explorer-feed', uid] as const;
 export const explorerFollowsKey = (uid?: string) => ['explorer-follows', uid] as const;
 const PAGE_SIZE = 25;
-const emptyFeed: FeedState = { posts: [], likedPosts: new Set(), likeCounts: {}, commentCounts: {}, milestoneRanks: {}, followingIds: [], offset: 0, hasMore: false };
+const firstCursor: FeedCursor = { followOffset: 0, sugOffset: 0, followHasMore: true, sugHasMore: true };
+const emptyFeed: FeedState = { posts: [], likedPosts: new Set(), likeCounts: {}, commentCounts: {}, milestoneRanks: {}, suggestedIds: new Set(), followingIds: [], offset: 0, hasMore: false, followOffset: 0, sugOffset: 0, followHasMore: false, sugHasMore: false };
 const emptyFollows: FollowsState = { following: [], followers: [], pendingRequests: [], followingIds: new Set(), pendingIds: new Set() };
 
-async function fetchFeedPage(uid: string, followingIds: string[], offset: number): Promise<FeedState> {
-  if (!followingIds.length) return { ...emptyFeed, followingIds };
-  const { data, error } = await supabase.from('captures').select('*').eq('status', 'approved').eq('shared', true)
-    .in('user_id', followingIds).order('created_at', { ascending: false }).range(offset, offset + PAGE_SIZE - 1);
-  if (error) throw error;
-  const captures = data ?? [];
+async function fetchFeedPage(uid: string, followingIds: string[], cursor: FeedCursor): Promise<FeedState> {
+  let followed: CaptureRow[] = [];
+  let followHasMore = false;
+  if (followingIds.length && cursor.followHasMore) {
+    const { data, error } = await supabase.from('captures').select('*').eq('status', 'approved').eq('shared', true)
+      .in('user_id', followingIds).order('created_at', { ascending: false }).range(cursor.followOffset, cursor.followOffset + PAGE_SIZE - 1);
+    if (error) throw error;
+    followed = (data ?? []) as unknown as CaptureRow[];
+    followHasMore = followed.length === PAGE_SIZE;
+  }
+  // Suggestions : intercalées parmi les abonnements, puis en relais quand ils sont épuisés.
+  let suggested: CaptureRow[] = [];
+  let sugHasMore = false;
+  const wanted = cursor.sugHasMore ? suggestionsWanted(followed.length, followHasMore, PAGE_SIZE) : 0;
+  if (wanted > 0) {
+    const { data, error } = await supabase.rpc('feed_suggestions', { p_limit: wanted, p_offset: cursor.sugOffset });
+    // Sans abonnements à montrer, l'échec doit se voir ; sinon le fil des abonnements reste lisible.
+    if (error) { if (!followed.length) throw error; }
+    else { suggested = (data ?? []) as unknown as CaptureRow[]; sugHasMore = suggested.length === wanted; }
+  }
+  const captures = mixFeed(followed, suggested);
+  const followOffset = cursor.followOffset + followed.length;
+  const sugOffset = cursor.sugOffset + suggested.length;
   const users = [...new Set(captures.map(c => c.user_id))];
   const ids = captures.map(c => c.id);
   const [profiles, likes, allLikes, comments, milestones] = await Promise.all([
@@ -53,7 +77,9 @@ async function fetchFeedPage(uid: string, followingIds: string[], offset: number
     posts: captures.map(c => ({ ...c, profiles: profilesById.get(c.user_id) ?? null })) as unknown as FeedCapture[],
     likedPosts: new Set((likes.data ?? []).map(l => l.capture_id)), likeCounts: counts(allLikes.data ?? []),
     commentCounts: counts(comments.data ?? []), milestoneRanks, followingIds,
-    offset: offset + captures.length, hasMore: captures.length === PAGE_SIZE,
+    suggestedIds: new Set(suggested.map(c => c.id)),
+    followOffset, sugOffset, followHasMore, sugHasMore,
+    offset: followOffset + sugOffset, hasMore: followHasMore || sugHasMore,
   };
 }
 
@@ -71,7 +97,7 @@ export function useExplorerData(uid?: string) {
       if (!uid) return emptyFeed;
       const { data, error } = await supabase.from('explorer_follows').select('following_id').eq('follower_id', uid).eq('status', 'accepted');
       if (error) throw error;
-      return fetchFeedPage(uid, (data ?? []).map(f => f.following_id), 0);
+      return fetchFeedPage(uid, (data ?? []).map(f => f.following_id), firstCursor);
     },
   });
   const followsQuery = useQuery({
@@ -115,11 +141,12 @@ export function useExplorerData(uid?: string) {
     pendingPage.current = uid;
     setLoadingMoreUser(uid);
     try {
-      const page = await fetchFeedPage(uid, snapshot.followingIds, offset);
+      const page = await fetchFeedPage(uid, snapshot.followingIds, snapshot);
       if (currentUser.current !== uid) return;
       qc.setQueryData<FeedState>(key, old => {
         if (!old || old.offset !== offset || old.followingIds !== snapshot.followingIds) return old;
-        return { ...page, posts: [...old.posts, ...page.posts], likedPosts: new Set([...old.likedPosts, ...page.likedPosts]), likeCounts: { ...old.likeCounts, ...page.likeCounts }, commentCounts: { ...old.commentCounts, ...page.commentCounts }, milestoneRanks: { ...old.milestoneRanks, ...page.milestoneRanks } };
+        const seen = new Set(old.posts.map(p => p.id));
+        return { ...page, posts: [...old.posts, ...page.posts.filter(p => !seen.has(p.id))], suggestedIds: new Set([...old.suggestedIds, ...page.suggestedIds]), likedPosts: new Set([...old.likedPosts, ...page.likedPosts]), likeCounts: { ...old.likeCounts, ...page.likeCounts }, commentCounts: { ...old.commentCounts, ...page.commentCounts }, milestoneRanks: { ...old.milestoneRanks, ...page.milestoneRanks } };
       });
     } catch { /* Keep the loaded pages; the sentinel can retry on the next visit. */ }
     finally { pendingPage.current = null; setLoadingMoreUser(null); }
@@ -132,7 +159,10 @@ export function useExplorerData(uid?: string) {
     feedFollowingIds: feedQuery.data ? feed.followingIds : null, feedOffset: feed.offset, feedHasMore: feed.hasMore,
     feedLoading: feedQuery.isPending, feedLoadingMore: loadingMoreUser === uid, followsLoading: followsQuery.isPending,
     feedError: feedQuery.isError && !feedQuery.data, retryFeed: feedQuery.refetch,
+    suggestedIds: feed.suggestedIds,
     fetchFeedPage: loadMore, fetchFollows,
+    /** Rafraîchit les abonnements sans recharger le fil : la capture suggérée reste en place après « S'abonner ». */
+    refreshFollows: () => qc.invalidateQueries({ queryKey: followsKey }),
     setLikedPosts: setFeedField('likedPosts'), setLikeCounts: setFeedField('likeCounts'), setCommentCounts: setFeedField('commentCounts'),
     setFollowing: setFollowsField('following'), setFollowers: setFollowsField('followers'), setFollowingIds: setFollowsField('followingIds'), setPendingIds: setFollowsField('pendingIds'),
   };

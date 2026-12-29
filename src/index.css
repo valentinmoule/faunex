@@ -5224,3 +5224,12 @@ button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); 
 .contest-vote-seal { position: absolute; left: 4px; top: 4px; width: 52px; height: 52px; pointer-events: none; transform: rotate(-10deg); filter: drop-shadow(0 3px 5px hsl(var(--foreground) / .28)); animation: contest-seal-pop .5s var(--ease-spring, cubic-bezier(.34,1.56,.64,1)) both; }
 @keyframes contest-seal-pop { from { transform: rotate(-32deg) scale(.3); opacity: 0; } to { transform: rotate(-10deg) scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .contest-vote-seal { animation: none; } }
+
+/* Fil Explorateurs — bouton « S'abonner » d'une capture suggérée */
+.feed-follow { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; height: 32px; padding: 0 14px; border-radius: 999px; font-family: Sora, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: -.01em; color: hsl(var(--primary-foreground)); background: hsl(var(--primary)); transition: transform .32s var(--ease-spring), opacity .2s; -webkit-tap-highlight-color: transparent; }
+.feed-follow:active { transform: scale(.96); transition-duration: .08s; }
+.feed-follow:disabled { opacity: .6; }
+.feed-follow:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.feed-follow[data-done] { padding: 0 12px; color: hsl(var(--muted-foreground)); background: hsl(var(--foreground) / .05); animation: feed-follow-in .36s var(--ease-spring); }
+@keyframes feed-follow-in { from { transform: scale(.86); } }
+@media (prefers-reduced-motion: reduce) { .feed-follow[data-done] { animation: none; } }

@@ -83,6 +83,7 @@
       "toastRequestAccepted": "Demande acceptée !",
       "toastRequestRejected": "Demande refusée",
       "title": "Explorateurs",
+      "suggested": "Suggéré",
       "emptyFeed": {
         "title": "Pars à la rencontre des explorateurs",
         "line1": "Ton fil est encore vide.",

@@ -63,7 +63,7 @@ const ExplorersPage = () => {
   const { session } = useAuth();
   const userId = session?.user?.id;
   const unreadCount = useUnreadNotifications(userId);
-  const { posts, likedPosts, likeCounts, commentCounts, milestoneRanks, feedLoading, feedLoadingMore, feedHasMore, feedOffset, feedFollowingIds, following, followers, followingIds, pendingIds, pendingRequests, followsLoading, fetchFeedPage, fetchFollows, setLikedPosts, setLikeCounts, setCommentCounts, setFollowing, setFollowers, setFollowingIds, setPendingIds, feedError, retryFeed } = useExplorerData(userId);
+  const { posts, suggestedIds, refreshFollows, likedPosts, likeCounts, commentCounts, milestoneRanks, feedLoading, feedLoadingMore, feedHasMore, feedOffset, feedFollowingIds, following, followers, followingIds, pendingIds, pendingRequests, followsLoading, fetchFeedPage, fetchFollows, setLikedPosts, setLikeCounts, setCommentCounts, setFollowing, setFollowers, setFollowingIds, setPendingIds, feedError, retryFeed } = useExplorerData(userId);
   const { isPremium, loading: premiumLoading } = useSubscription(session?.user?.id);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -155,6 +155,21 @@ const ExplorersPage = () => {
     if (result.status === 'pending') { hapticSuccess(); setPendingIds(prev => new Set(prev).add(targetId)); }
     else { hapticSuccess(); setFollowingIds(prev => new Set(prev).add(targetId)); }
     fetchFollows();
+  };
+
+  // Depuis une capture suggérée : on s'abonne sans recharger le fil, la capture reste sous le doigt.
+  const [followBusy, setFollowBusy] = useState<string | null>(null);
+  const handleFollowFromFeed = async (targetId: string) => {
+    if (!userId || followBusy) return;
+    setFollowBusy(targetId);
+    hapticTap();
+    const result = await followUserUtil(userId, targetId);
+    setFollowBusy(null);
+    if (result.error && result.error !== 'already_following') { toast.error(t('social.explorers.toastFollowError')); return; }
+    hapticSuccess();
+    if (result.status === 'pending' && !result.error) setPendingIds(prev => new Set(prev).add(targetId));
+    else setFollowingIds(prev => new Set(prev).add(targetId));
+    void refreshFollows();
   };
 
   const acceptRequest = async (requesterId: string) => {
@@ -556,6 +571,9 @@ const ExplorersPage = () => {
               const commentCount = commentCounts[post.id] || 0;
               const isCommentsOpen = openComments === post.id;
               const milestone = milestoneRanks[post.id];
+              const isSuggested = suggestedIds.has(post.id);
+              const followed = isFollowing(post.user_id);
+              const requested = isPending(post.user_id);
 
 
               return (
@@ -578,12 +596,24 @@ const ExplorersPage = () => {
                           isPremium={feedPremiumIds.has(post.user_id)}
                         />
                       </button>
-                      <div className="min-w-0">
-                        <button onClick={() => navigate(`/explorer/${post.user_id}/collection`)} className="block text-sm font-display font-semibold text-foreground truncate hover:underline">
+                      <div className="min-w-0 flex-1">
+                        <button onClick={() => navigate(`/explorer/${post.user_id}/collection`)} className="block max-w-full text-sm font-display font-semibold text-foreground truncate hover:underline">
                           {userName}
                         </button>
-                        <span className="block text-[11px] text-muted-foreground">{timeAgo(post.created_at)}</span>
+                        <span className="block text-[11px] text-muted-foreground">
+                          {isSuggested ? `${t('social.explorers.suggested')} · ${timeAgo(post.created_at)}` : timeAgo(post.created_at)}
+                        </span>
                       </div>
+                      {isSuggested && (followed || requested ? (
+                        <span className="feed-follow" data-done>
+                          <CheckIcon className="h-3.5 w-3.5" aria-hidden />
+                          {t(requested ? 'social.common.pending' : 'social.common.following')}
+                        </span>
+                      ) : (
+                        <button type="button" onClick={() => { void handleFollowFromFeed(post.user_id); }} disabled={followBusy === post.user_id} className="feed-follow">
+                          {t('social.common.follow')}
+                        </button>
+                      ))}
                     </div>
                     <button
 

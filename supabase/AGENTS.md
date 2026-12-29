@@ -27,3 +27,6 @@ Edge functions read it via `_shared/cronSecret.ts` (`internal_cron_secret()`, se
 
 ## Group-rank scientific names reach a tile only when unique
 `match_animal` and identify-animal refuse a family/genus/order name shared by several tiles (moderation instead), because picking the oldest tile filed vague answers under an unrelated name.
+
+## Feed suggestions are ranked in the database
+`feed_suggestions` (recency, likes, rarity, 2 per author, internal accounts excluded) feeds the Explorers feed; the client only interleaves via `src/lib/feedMix.ts`, because ranking in the browser would download every recent capture.

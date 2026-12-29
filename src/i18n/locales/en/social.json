@@ -83,6 +83,7 @@
       "toastRequestAccepted": "Request accepted!",
       "toastRequestRejected": "Request declined",
       "title": "Explorers",
+      "suggested": "Suggested",
       "emptyFeed": {
         "title": "Go meet other explorers",
         "line1": "Your feed is still empty.",

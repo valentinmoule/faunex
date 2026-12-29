@@ -3430,6 +3430,26 @@ export type Database = {
       ensure_weekly_quests_for: { Args: { p_user_id: string }; Returns: number }
       family_checkout_guard: { Args: { p_user: string }; Returns: undefined }
       family_valid: { Args: { p_family: string }; Returns: boolean }
+      feed_suggestions: {
+        Args: { p_limit?: number; p_offset?: number }
+        Returns: {
+          animal_name: string
+          caption: string
+          category: string
+          conservation: string
+          created_at: string
+          description: string
+          diet: string
+          fun_fact: string
+          habitat: string
+          id: string
+          image_url: string
+          rarity: string
+          scientific_name: string
+          subject_bbox: Json
+          user_id: string
+        }[]
+      }
       get_ai_analysis_status: {
         Args: Record<PropertyKey, never>
         Returns: Json
