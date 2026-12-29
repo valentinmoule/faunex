@@ -97,40 +97,82 @@
     "controls": {
       "myCaptures": "Mes captures · {{count}}",
       "zoneHint": "Touche une forêt, un parc ou un lac pour voir sa faune",
-      "scanAreaTitle": "Scanner cette zone",
-      "scanAreaSubtitle": "Espèces à trouver au centre de la carte",
-      "scanTitle": "Scanner les alentours",
-      "scanSubtitle": "Espèces à trouver autour de ta position",
       "remaining": "{{count}} restants",
       "remaining_one": "{{count}} restant",
       "remaining_other": "{{count}} restants",
       "unlimited": "Illimité"
     },
     "atlas": {
-      "kicker": "Atlas vivant",
-      "cellTitle": "Maille de l'atlas",
-      "modeMap": "Carte",
-      "modeAtlas": "Atlas",
-      "legend": "Espèces sauvages confirmées",
-      "error": "Impossible de charger cette maille pour le moment.",
-      "figures": {
-        "species_one": "espèce",
-        "species_other": "espèces",
-        "observations_one": "observation",
-        "observations_other": "observations",
-        "explorers_one": "explorateur",
-        "explorers_other": "explorateurs"
-      },
-      "mine": "{{got}}/{{total}} confirmées par toi",
-      "seasons": "Au fil des mois",
-      "toConfirm": "Jamais confirmées ici",
-      "confirmed": "Confirmées par les explorateurs",
       "impact": {
         "firstEver": "{{name}} : 1ʳᵉ observation à {{place}}",
         "firstThisMonth": "{{name}} : présence confirmée à {{place}} ce mois-ci",
-        "confirmed": "{{name}} : observation ajoutée à l'atlas de {{place}}",
-        "description": "Ta capture rejoint l'atlas vivant."
+        "confirmed": "{{name}} : observation ajoutée au guide de {{place}}",
+        "description": "Ta capture enrichit le guide local."
       }
+    },
+    "guide": {
+      "modeMap": "Carte",
+      "modeGuide": "Guide",
+      "around": "Autour de {{place}}",
+      "aroundYou": "Autour de toi",
+      "monthTitle_one": "espèce à observer en {{month}}",
+      "monthTitle_other": "espèces à observer en {{month}}",
+      "mine": "{{got}}/{{total}} déjà dans ton Bestiaire",
+      "useMap": "Explorer la zone affichée sur la carte",
+      "useMe": "Revenir autour de moi",
+      "searchPlaceholder": "Un animal vit-il ici ?",
+      "searchClear": "Effacer la recherche",
+      "searchEmpty": "Aucune fiche à ce nom.",
+      "seenHere": "Vu ici",
+      "all": "Tout",
+      "now": "En ce moment",
+      "seenTimes_one": "vu {{count}} fois",
+      "seenTimes_other": "vu {{count}} fois",
+      "showAll": "Tout afficher · {{count}}",
+      "recent": "Vus ces 14 derniers jours",
+      "toFind": "À chercher près d'ici",
+      "empty": "Encore peu d'observations ici ce mois-ci.",
+      "error": "Impossible de charger le guide pour le moment.",
+      "retry": "Réessayer",
+      "status": {
+        "frequent": "Oui, souvent vu ici",
+        "seen": "Oui, déjà vu ici",
+        "possible": "Présent dans le pays, pas encore vu ici",
+        "absent": "Pas connu à l'état sauvage ici",
+        "domestic": "Animal domestique",
+        "unknown": "Pas encore vu ici"
+      },
+      "statusNote": {
+        "possible": "Recensé à l'état sauvage dans le pays, mais aucun explorateur ne l'a photographié à moins de {{km}} km.",
+        "absent": "Aucune observation sauvage recensée dans ce pays.",
+        "domestic": "Il vit auprès des humains : il ne compte pas parmi la faune sauvage.",
+        "unknown": "Aucun explorateur ne l'a photographié à moins de {{km}} km."
+      },
+      "seenSummary_one": "Vu {{count}} fois à moins de {{km}} km",
+      "seenSummary_other": "Vu {{count}} fois à moins de {{km}} km",
+      "lastSeenToday": "dernière fois aujourd'hui",
+      "lastSeenDays_one": "dernière fois hier",
+      "lastSeenDays_other": "dernière fois il y a {{count}} jours",
+      "lastSeenDate": "dernière fois en {{date}}",
+      "when": "Quand l'observer",
+      "best": "De {{from}} à {{to}}",
+      "bestOne": "Surtout en {{month}}",
+      "bestYear": "Toute l'année",
+      "scope": {
+        "country": "D'après les observations dans tout le pays",
+        "all": "D'après toutes les observations des explorateurs"
+      },
+      "where": "Où le voir",
+      "spots_one": "{{count}} coin repéré",
+      "spots_other": "{{count}} coins repérés",
+      "showSpots": "Voir sur la carte",
+      "spotsPremium": "Les meilleurs coins sont réservés à Premium",
+      "inBestiary": "Déjà dans ton Bestiaire",
+      "notInBestiary": "Pas encore dans ton Bestiaire",
+      "openSheet": "Voir la fiche",
+      "spotsChip_one": "{{name}} · {{count}} coin",
+      "spotsChip_other": "{{name}} · {{count}} coins",
+      "clearSpots": "Retirer les coins de la carte"
     }
   }
 }

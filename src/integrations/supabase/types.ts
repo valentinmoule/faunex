@@ -3785,6 +3785,16 @@ export type Database = {
         Returns: Json
       }
       learning_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      local_guide: { Args: { p_lat: number; p_lng: number }; Returns: Json }
+      local_guide_fold: { Args: { p: string }; Returns: string }
+      local_guide_search: {
+        Args: { p_lat: number; p_lng: number; p_query: string }
+        Returns: Json
+      }
+      local_guide_species: {
+        Args: { p_lat: number; p_lng: number; p_name: string }
+        Returns: Json
+      }
       match_animal: {
         Args: { p_name: string; p_scientific?: string }
         Returns: {

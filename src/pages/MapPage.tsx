@@ -9,16 +9,13 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import '@maplibre/maplibre-gl-leaflet';
 import { buildFaunexMapStyle, makeTreePattern, pickZoneLayer, zoneKindOfLayer, ZONE_LAYERS, type ZoneKind } from '@/lib/faunexMap';
-import { Check, Compass, Radar, Crown, Eye, EyeOff, Hand, MapPin, Bird, Fish, Bug, Turtle, Shell, Snail, Waves, PawPrint } from 'lucide-react';
+import { Check, Compass, X, Eye, EyeOff, MapPin, Bird, Fish, Bug, Turtle, Shell, Snail, Waves, PawPrint } from 'lucide-react';
 import { FrogIcon } from '@/components/icons/FrogIcon';
 import { SpiderIcon } from '@/components/icons/SpiderIcon';
 import { supabase } from '@/integrations/supabase/client';
 import { thumbUrl } from '@/lib/imageUrl';
 import { fetchAllRows } from '@/lib/fetchAll';
 import { useAuth } from '@/contexts/AuthContext';
-import { useSubscription } from '@/hooks/useSubscription';
-import { RareRadarLayer, RareRadarDeck, type RareSighting } from '@/components/premium/RareRadar';
-import { mergeRadarSources, type PotentialSpecies } from '@/lib/radarSources';
 import LoadingScreen from '@/components/LoadingScreen';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import CardDetailSheet from '@/components/CardDetailSheet';
@@ -32,9 +29,10 @@ import { RarityBadge } from '@/components/RarityBadge';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { hapticTap } from '@/lib/haptics';
 import { useSearchParams } from 'react-router-dom';
-import { AtlasLayer, ATLAS_FILL_LAYER, ATLAS_RAMP } from '@/components/atlas/AtlasLayer';
-import { AtlasCellSheet, type AtlasSelection } from '@/components/atlas/AtlasCellSheet';
-import { hexPolygon } from '@/lib/atlas';
+import { LocalGuide } from '@/components/guide/LocalGuide';
+import { GuideSpeciesSheet } from '@/components/guide/GuideSpeciesSheet';
+import { SpotsLayer } from '@/components/guide/SpotsLayer';
+import { guidePoint, type GuideSpeciesDetail, type GuideSpot } from '@/lib/localGuide';
 
 
 interface CaptureMarker {
@@ -197,7 +195,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
   const hasSavedView = useRef(initialView.z !== 6 || initialView.c[0] !== 46.6);
   const [animateRecenter, setAnimateRecenter] = useState(false);
   const centerRef = useRef<L.LatLng | null>(null);
-  const [scanHere, setScanHere] = useState(false);
+  const [mapAway, setMapAway] = useState(false);
   const userPosRef = useRef<[number, number] | null>(null);
   userPosRef.current = userPos;
   const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
@@ -207,77 +205,22 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
   const [zone, setZone] = useState<SelectedZone | null>(null);
   const zoneRequest = useRef<AbortController | null>(null);
   const { speciesName } = useSpeciesName();
-  const { isPremium } = useSubscription(session?.user?.id);
-  const [rareOpen, setRareOpen] = useState(false);
-  const [rareItems, setRareItems] = useState<RareSighting[]>([]);
-  const [rareState, setRareState] = useState<'scanning' | 'ready' | 'nolocation'>('scanning');
-  const [rareSel, setRareSel] = useState(0);
-  const [rarePulse, setRarePulse] = useState(0);
-  const [rareOrigin, setRareOrigin] = useState<[number, number] | null>(null);
-  const deckRef = useRef<HTMLDivElement>(null);
-  const [deckH, setDeckH] = useState(0);
-  useEffect(() => {
-    const el = deckRef.current;
-    if (!rareOpen || !el) { setDeckH(0); return; }
-    const ro = new ResizeObserver(() => setDeckH(el.offsetHeight - 28));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [rareOpen]);
-  // Un seul scan, deux sources : observations récentes des explorateurs + espèces potentielles de la zone.
-  const fetchPotentials = async (pos: [number, number]): Promise<PotentialSpecies[]> => {
-    const { data, error } = await supabase.functions.invoke('nearby-animals', { body: { latitude: pos[0], longitude: pos[1] } });
-    if (error) { console.error(error); return []; }
-    return ((data as { animals?: PotentialSpecies[] } | null)?.animals) ?? [];
-  };
-  const startRareScan = async () => {
-    hapticTap();
-    setRareOpen(true); setRareItems([]); setRareSel(0); setRareState('scanning');
-    let pos: [number, number] | null = scanHere && centerRef.current ? [centerRef.current.lat, centerRef.current.lng] : userPosRef.current;
-    if (!pos && isGeolocationAvailable()) {
-      pos = await new Promise<[number, number] | null>((res) => { void getCurrentPosition((p) => res([p.coords.latitude, p.coords.longitude]), () => res(null), { timeout: 8000 }); });
-      if (pos) setUserPos(pos);
-    }
-    if (!pos) { setRareState('nolocation'); return; }
-    setRareOrigin(pos); setRarePulse((k) => k + 1);
-    const started = Date.now();
-    const [sightings, potentials] = await Promise.all([
-      supabase.rpc('nearby_sightings', { p_lat: pos[0], p_lng: pos[1], p_radius_km: 10 }).then(({ data }) => (data ?? []) as Omit<RareSighting, 'kind'>[]),
-      fetchPotentials(pos).catch(() => [] as PotentialSpecies[]),
-    ]);
-    window.setTimeout(() => {
-      setRareItems(mergeRadarSources(sightings, potentials)); setRareState('ready');
-    }, Math.max(0, 1800 - (Date.now() - started)));
-  };
   const [showCaptures, setShowCaptures] = useState(true);
-  // Atlas vivant : inventaire communautaire en mailles, à la place des vignettes personnelles.
+  // Guide local : ce qu'on peut observer autour d'un point, affiché à la place de la carte.
   const [searchParams, setSearchParams] = useSearchParams();
-  const atlasMode = searchParams.get('view') === 'atlas';
-  const [glMap, setGlMap] = useState<maplibregl.Map | null>(null);
-  const atlasSize = useRef(0.02);
-  const rememberAtlasSize = useRef((size: number) => { atlasSize.current = size; }).current;
-  const [atlasCell, setAtlasCell] = useState<AtlasSelection | null>(null);
-  const setAtlasMode = (on: boolean) => {
-    if (on === atlasMode) return;
-    hapticTap();
-    if (on) setRareOpen(false);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (on) next.set('view', 'atlas'); else next.delete('view');
-      return next;
-    }, { replace: true });
-  };
-  const handleAtlasTap = (latlng: L.LatLng) => {
-    const gl = glRef.current;
-    if (!gl || !gl.getLayer(ATLAS_FILL_LAYER)) return;
-    const hit = gl.queryRenderedFeatures(gl.project([latlng.lng, latlng.lat]), { layers: [ATLAS_FILL_LAYER] })[0];
-    if (!hit) return;
-    const q = Number(hit.properties?.q);
-    const r = Number(hit.properties?.r);
-    const size = atlasSize.current;
-    hapticTap();
-    setHighlight([{ type: 'Feature', properties: {}, geometry: hexPolygon(q, r, size) }]);
-    setAtlasCell({ q, r, size });
-  };
+  const guideMode = searchParams.get('view') === 'guide';
+  const setParam = (key: string, value: string) => setSearchParams((prev) => {
+    const next = new URLSearchParams(prev);
+    if (value) next.set(key, value); else next.delete(key);
+    return next;
+  }, { replace: true });
+  const setGuideMode = (on: boolean) => { if (on === guideMode) return; hapticTap(); setParam('view', on ? 'guide' : ''); };
+  // Le guide suit la position de l'explorateur, ou la zone affichée sur la carte s'il le demande.
+  const [guideFromMap, setGuideFromMap] = useState(false);
+  const [guideSpecies, setGuideSpecies] = useState<string | null>(null);
+  const [spots, setSpots] = useState<{ name: string; km: number; points: GuideSpot[] } | null>(null);
+  const guideOrigin = guidePoint(guideFromMap || !userPos ? (centerRef.current ? [centerRef.current.lat, centerRef.current.lng] : center) : userPos);
+  const showSpots = (d: GuideSpeciesDetail) => { setGuideSpecies(null); setSpots({ name: d.name, km: d.spot_km, points: d.spots }); setParam('view', ''); };
   const [hintSeen, setHintSeen] = useState(() => { try { return localStorage.getItem('faunex.map.zoneHint') === '1'; } catch { return false; } });
   const dismissHint = () => { setHintSeen(true); try { localStorage.setItem('faunex.map.zoneHint', '1'); } catch { /* ignore */ } };
 
@@ -527,12 +470,12 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
       {/* Contrôles flottants sous l'en-tête */}
       <div className={`absolute left-0 right-0 z-20 px-4 pointer-events-none ${embedded ? 'top-[calc(env(safe-area-inset-top)+92px)]' : 'top-[max(1rem,env(safe-area-inset-top))]'}`}>
         <div className="max-w-lg mx-auto flex items-start justify-between gap-2">
-          <div className="atlas-seg pointer-events-auto" role="tablist">
-            <button type="button" role="tab" aria-selected={!atlasMode} onClick={() => setAtlasMode(false)} className="atlas-seg-item">{t('map.atlas.modeMap')}</button>
-            <button type="button" role="tab" aria-selected={atlasMode} onClick={() => setAtlasMode(true)} className="atlas-seg-item">{t('map.atlas.modeAtlas')}</button>
+          <div className="guide-seg pointer-events-auto" role="tablist">
+            <button type="button" role="tab" aria-selected={!guideMode} onClick={() => setGuideMode(false)} className="guide-seg-item">{t('map.guide.modeMap')}</button>
+            <button type="button" role="tab" aria-selected={guideMode} onClick={() => setGuideMode(true)} className="guide-seg-item">{t('map.guide.modeGuide')}</button>
           </div>
           <button
-            onClick={locateMe}
+            onClick={() => { setGuideFromMap(false); locateMe(); }}
             className="pointer-events-auto press p-2.5 rounded-full bg-card/90 backdrop-blur-xl border border-border/60 shadow-card"
             aria-label={t('map.header.locateMe')}
           >
@@ -540,15 +483,16 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
           </button>
         </div>
         <div className="max-w-lg mx-auto mt-2 flex">
-          {atlasMode ? (
-            <div className="atlas-legend pointer-events-auto" data-testid="atlas-legend">
-              <span className="atlas-legend-title">{t('map.atlas.legend')}</span>
-              <span className="atlas-legend-scale">
-                <span>1</span>
-                <i style={{ background: `linear-gradient(90deg, ${ATLAS_RAMP.map(([, color]) => color).join(', ')})` }} />
-                <span>100+</span>
-              </span>
-            </div>
+          {guideMode ? null : spots ? (
+            <button
+              onClick={() => { hapticTap(); setSpots(null); }}
+              aria-label={t('map.guide.clearSpots')}
+              data-testid="guide-spots-chip"
+              className="pointer-events-auto press flex items-center gap-1.5 rounded-full bg-foreground text-background shadow-card pl-3.5 pr-2.5 py-2 text-[12.5px] font-display font-bold"
+            >
+              {t('map.guide.spotsChip', { name: speciesName(spots.name), count: spots.points.length })}
+              <X className="w-4 h-4" />
+            </button>
           ) : (
             <button
               onClick={() => { hapticTap(); setShowCaptures((v) => !v); }}
@@ -562,32 +506,26 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         </div>
       </div>
 
-      {/* Capsule radar au-dessus de la barre de navigation */}
-      <div className={`absolute inset-x-0 z-20 px-4 pointer-events-none bottom-[calc(env(safe-area-inset-bottom)+112px)] ${rareOpen || atlasMode ? 'hidden' : ''}`}>
-        <button
-          onClick={() => { void startRareScan(); }}
-          aria-label={t(scanHere ? 'map.controls.scanAreaTitle' : 'map.controls.scanTitle')}
-          className="pointer-events-auto press mx-auto flex w-full max-w-sm items-center gap-3 rounded-full bg-card/95 backdrop-blur-xl border border-primary/30 shadow-card pl-2 pr-2 py-2"
-        >
-          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <span className="absolute inset-0 rounded-full bg-primary/40 animate-ping" />
-            <Radar className="relative w-5 h-5" />
-          </span>
-          <span className="flex-1 min-w-0 text-left">
-            <span className="block text-[14px] font-display font-bold text-foreground leading-tight truncate">{t(scanHere ? 'map.controls.scanAreaTitle' : 'map.controls.scanTitle')}</span>
-            <span className="block text-[11px] text-muted-foreground leading-tight truncate">{t(scanHere ? 'map.controls.scanAreaSubtitle' : 'map.controls.scanSubtitle')}</span>
-          </span>
-        </button>
-      </div>
-
-      {rareOpen && (
-        <div ref={deckRef} className="absolute inset-x-0 bottom-0 z-30 rounded-t-[28px] border-t border-border/60 bg-background pt-3 pb-[calc(env(safe-area-inset-bottom)+96px)] shadow-card animate-in slide-in-from-bottom-6 fade-in duration-300">
-          <RareRadarDeck state={rareState} items={rareItems} isPremium={isPremium} userId={session?.user?.id} selected={rareSel} onSelect={setRareSel} onClose={() => setRareOpen(false)} />
+      {guideMode && (
+        <div className={`absolute inset-0 z-10 bg-background ${embedded ? 'pt-[calc(env(safe-area-inset-top)+148px)]' : 'pt-[calc(max(1rem,env(safe-area-inset-top))+56px)]'}`}>
+          <div className="ds-fade h-full overflow-y-auto overscroll-contain">
+            <LocalGuide
+              origin={guideOrigin}
+              userId={session?.user?.id}
+              query={searchParams.get('gq') ?? ''}
+              onQuery={(value) => setParam('gq', value)}
+              category={searchParams.get('gc') ?? ''}
+              onCategory={(value) => setParam('gc', value)}
+              originSwitch={userPos && mapAway ? (guideFromMap ? 'toMe' : 'toMap') : null}
+              onSwitchOrigin={() => setGuideFromMap((v) => !v)}
+              onOpenSpecies={setGuideSpecies}
+            />
+          </div>
         </div>
       )}
 
       {/* Fullscreen map */}
-      <div className="absolute inset-x-0 top-0 transition-[bottom] duration-300" style={{ bottom: rareOpen ? deckH : 0 }}>
+      <div className="absolute inset-0">
       <MapContainer
         center={center}
         zoom={initialView.z}
@@ -597,15 +535,13 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         scrollWheelZoom
         className="h-full w-full z-0"
       >
-        <FaunexBaseLayer onReady={(gl) => { glRef.current = gl; setGlMap(gl); }} />
-        <AtlasLayer gl={glMap} active={atlasMode} onSize={rememberAtlasSize} />
-        {atlasMode && <ZoneTapHandler onTap={handleAtlasTap} />}
+        <FaunexBaseLayer onReady={(gl) => { glRef.current = gl; }} />
 
         <RecenterOnUser position={userPos} animate={animateRecenter} />
         <CenterTracker
           onMove={(c) => {
             centerRef.current = c;
-            setScanHere(!userPosRef.current || c.distanceTo(L.latLng(userPosRef.current[0], userPosRef.current[1])) > 1500);
+            setMapAway(!!userPosRef.current && c.distanceTo(L.latLng(userPosRef.current[0], userPosRef.current[1])) > 10000);
             try { localStorage.setItem('faunex.map.view', JSON.stringify({ c: [c.lat, c.lng], z: zoom })); } catch { /* ignore */ }
           }}
           onZoom={(z) => {
@@ -620,9 +556,8 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
             icon={userIcon}
           />
         )}
-        {showCaptures && !rareOpen && !atlasMode && markers}
-        {rareOpen && rareState !== 'nolocation' && <RareRadarLayer origin={rareOrigin} items={rareItems} selected={rareSel} onSelect={setRareSel} pulseKey={rarePulse} />}
-        <MapResizer dep={rareOpen ? deckH : 0} />
+        {showCaptures && !guideMode && !spots && markers}
+        {spots && <SpotsLayer points={spots.points} km={spots.km} />}
       </MapContainer>
       </div>
 
@@ -632,7 +567,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         href="https://www.openstreetmap.org/copyright"
         target="_blank"
         rel="noreferrer"
-        className="absolute bottom-[calc(env(safe-area-inset-bottom)+66px)] right-2 z-20 text-[9px] text-muted-foreground/80"
+        className={`absolute bottom-[calc(env(safe-area-inset-bottom)+66px)] right-2 z-20 text-[9px] text-muted-foreground/80 ${guideMode ? 'hidden' : ''}`}
       >
         © OpenStreetMap · OpenFreeMap
       </a>
@@ -727,7 +662,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         </SheetContent>
       </Sheet>
 
-      <AtlasCellSheet cell={atlasMode ? atlasCell : null} onClose={() => { setAtlasCell(null); setHighlight([]); }} />
+      <GuideSpeciesSheet name={guideMode ? guideSpecies : null} origin={guideOrigin} onClose={() => setGuideSpecies(null)} onShowSpots={showSpots} />
 
       <Sheet open={!!groupItems} onOpenChange={(o) => !o && setGroupItems(null)}>
         <SheetContent side="bottom" className="max-h-[75vh] overflow-y-auto z-[1200]">
@@ -789,11 +724,5 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
   );
 };
 
-// Recalcule la taille de la carte quand le plateau du scanner s'ouvre ou se ferme.
-function MapResizer({ dep }: { dep: number }) {
-  const map = useMap();
-  useEffect(() => { const id = window.setTimeout(() => map.invalidateSize({ pan: false }), 320); return () => window.clearTimeout(id); }, [dep, map]);
-  return null;
-}
 
 export default MapPage;

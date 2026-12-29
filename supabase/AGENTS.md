@@ -32,4 +32,4 @@ Edge functions read it via `_shared/cronSecret.ts` (`internal_cron_secret()`, se
 `feed_suggestions` (recency, likes, rarity, 2 per author, internal accounts excluded) feeds the Explorers feed; the client only interleaves via `src/lib/feedMix.ts`, because ranking in the browser would download every recent capture.
 
 ## The atlas only counts observations proven wild
-`atlas_observations` is filled by the capture trigger through `atlas_capture_verdict` (not domestic, outside OSM zoo/aquarium cells, GBIF presence in the country unless marked wild); clients read aggregates only via `atlas_cells`/`atlas_cell_detail`, because most captures carry no wild/captive context and zoo photos would pollute the inventory.
+`atlas_observations` is filled by the capture trigger through `atlas_capture_verdict` (not domestic, outside OSM zoo/aquarium cells, GBIF presence in the country unless marked wild); clients read aggregates only via the `local_guide*` RPCs, because most captures carry no wild/captive context and zoo photos would pollute the inventory.

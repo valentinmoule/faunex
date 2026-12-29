@@ -9,9 +9,9 @@
       { "ok": false, "title": "Never disturb", "text": "Keep your distance and leave nests and habitats untouched." }
     ] },
   "features": { "eyebrow": "Discover", "title": "Explore, vote and level up", "text": "Three ways to enjoy the adventure beyond the photo.",
-    "radar": { "title": "Zone radar", "text": "On the map, scan an area to see recently spotted species and those waiting to be found." },
+    "radar": { "title": "Local guide", "text": "In Explore, see which animals to spot near you this month and check whether a species lives here." },
     "contest": { "title": "Photo contest", "text": "Every week, enter your best shot and vote for the community: +5 XP per vote." },
     "boosters": { "title": "Boosters and leagues", "text": "Level up to unlock new collections and climb your weekly league." } },
   "ready": { "eyebrow": "Ready?", "title": "The wild is waiting", "text": "Head out, keep your eyes open and capture your first species. Your Bestiary starts now." },
-  "card": { "eyebrow": "New", "title": "Faunex has changed a lot", "text": "Rules, radar, contest, boosters: the tour in 30 seconds.", "cta": "Discover", "dismiss": "Hide" }
+  "card": { "eyebrow": "New", "title": "Faunex has changed a lot", "text": "Rules, local guide, contest, boosters: the tour in 30 seconds.", "cta": "Discover", "dismiss": "Hide" }
 } }

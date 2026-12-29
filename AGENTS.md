@@ -83,9 +83,9 @@ Derive recipients/content from stored events, deduplicate per recipient, and enf
 
 Register FCM devices with server auth, remove before logout, and dispatch verified deduplicated events respecting private preferences. Keep FCM separate from web VAPID. Bundle Firebase config only natively, never service-account keys.
 
-## The zone radar is unlimited and server-masked
+## The local guide is server-gated
 
-Max 10 cards, sightings first; `nearby-animals` caches potentials per zone/month and masks all but the first card for non-Premium, so scans stay cheap and paid results never leak.
+Terrain's Guide reads `local_guide*` RPCs (no scan, no AI); extra recent sightings and species spots go only to Premium callers, so paid results never leak.
 
 ## Private preferences use the owner RPC
 
