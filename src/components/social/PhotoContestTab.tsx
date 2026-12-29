@@ -194,20 +194,7 @@ export default function PhotoContestTab() {
 
   return (
     <div className="space-y-5 pt-2 pb-10">
-      <div className="space-y-3 px-4">
-        <h2 className="text-2xl font-display font-extrabold tracking-tight leading-tight text-foreground">
-          {t(subView === 'vote' ? 'social.contest.voteTitle' : subView === 'enter' ? 'social.contest.myEntryTitle' : 'social.contest.allWinnersTitle')}
-        </h2>
-        {subView !== 'winners' && (
-          <div className="flex min-h-7 items-center justify-between gap-3">
-            <p className="text-xs font-medium text-muted-foreground">
-              {subView === 'vote'
-                ? t('social.contest.voteCountLabel', { count: ballot.length })
-                : t('social.contest.voteNextMonday')}
-            </p>
-            <VoteCountdown className="shrink-0" />
-          </div>
-        )}
+      <div className="px-4">
         <div className="contest-navigation relative grid grid-cols-3 border-b border-border" role="tablist" aria-label={t('social.contest.voteTitle')}>
           {subTabs.map((tab) => {
             const active = subView === tab.key;
@@ -231,6 +218,19 @@ export default function PhotoContestTab() {
           </span>
         </div>
       </div>
+
+      {subView === 'vote' && (
+        <div className="space-y-2 px-4">
+          <div className="flex min-w-0 items-baseline gap-3">
+            <span className="shrink-0 text-base font-medium tabular-nums text-muted-foreground" aria-label={t('social.contest.voteCountLabel', { count: ballot.length })}>{ballot.length}</span>
+            <h2 className="text-base font-display font-extrabold uppercase tracking-wide text-foreground">{t('social.contest.voteTitle')}</h2>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-medium text-muted-foreground">{t('social.contest.endsIn')}</span>
+            <VoteCountdown className="shrink-0" />
+          </div>
+        </div>
+      )}
 
       {subView === 'vote' && (
         <ContestVoteView

@@ -325,6 +325,7 @@
       "previousWinnersTitle": "Semaines précédentes",
       "voteCountLabel_one": "{{count}} photo en lice",
       "voteCountLabel_other": "{{count}} photos en lice",
+      "endsIn": "Fin du concours dans",
       "voteTitle": "Capture de la semaine",
       "voteEmpty": "Aucune photo en lice cette semaine. Propose la tienne pour le prochain vote !",
       "vote": "Voter",
