@@ -54,3 +54,7 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 ## Finition visuelle du Concours
 - [x] Sélecteur segmenté, titres adaptés, vote compact, participation lumineuse et ticket inscrit, palmarès mis en scène.
 - [x] Trois vues et confirmation contrôlées sur mobile et ordinateur ; 4 tests du Concours verts, compilation OK. Aucun vote réel envoyé ; inscription/retrait non exercés.
+
+## Participer épuré
+- [x] Retirer les sections et le ticket ; un seul état vide avec renard et action, grille directe ou photo inscrite au premier plan.
+- [x] État vide contrôlé sur mobile et ordinateur ; grille éligible et photo inscrite simulées, changement/annulation vérifiés, aucune écriture réelle. Compilation OK et 4 tests verts.
