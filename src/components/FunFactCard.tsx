@@ -3,7 +3,7 @@ import { foxPeek } from '@/assets/mascot';
 
 /**
  * Fiche espèce — « Le saviez-vous ? ».
- * Carte calme ; le renard se hisse derrière le bord quand le bloc entre à l'écran.
+ * Carte calme ; le renard pointe la tête depuis le bas de la carte quand le bloc entre à l'écran.
  */
 export function FunFactCard({ title, text }: { title: string; text: string }) {
   const ref = useRef<HTMLElement>(null);

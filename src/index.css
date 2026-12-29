@@ -5126,13 +5126,13 @@ button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); 
 .game-tab:not(.learning-world *, .quiz-session *) { font-size: 13px; }
 
 /* Fiche espèce — « Le saviez-vous ? » : carte calme, le renard se hisse derrière le bord. */
-.funfact { padding-top: 64px; }
 .funfact-card {
   position: relative;
   border-radius: 20px;
   border: 1px solid hsl(var(--border));
   background: hsl(var(--card));
   padding: 16px;
+  overflow: hidden;
 }
 .funfact-title {
   margin-bottom: 6px;
@@ -5144,16 +5144,17 @@ button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); 
 .funfact-text {
   font-size: 14px;
   line-height: 1.6;
+  padding-right: 68px;
   color: hsl(var(--foreground) / 0.85);
   text-wrap: pretty;
 }
 .funfact-peek {
   position: absolute;
   right: 14px;
-  bottom: calc(100% - 3px);
-  width: 104px;
+  bottom: -3px;
+  width: 68px;
   padding: 0 4px;
-  aspect-ratio: 104 / 86.4;
+  aspect-ratio: 68 / 54;
   overflow: hidden;
   pointer-events: none;
 }
