@@ -5184,3 +5184,13 @@ button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); 
   .funfact-peek img,
   .funfact[data-in] .funfact-peek img { animation: none; transform: none; }
 }
+
+/* Notifications — rappel de la carte à collectionner : mini-carte encadrée, légèrement inclinée. */
+.notif-card {
+  width: 38px;
+  height: 48px;
+  margin: 0 3px 0 2px;
+  border-radius: 9px;
+  transform: rotate(6deg);
+}
+.notif-card.game-tile:active { transform: rotate(6deg); }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import InlineLoader from '@/components/InlineLoader';
-import { avatarThumbUrl } from '@/lib/imageUrl';
+import { avatarThumbUrl, thumbUrl } from '@/lib/imageUrl';
+import { rarityTileBorder } from '@/lib/bestiary';
 import { avatarFallbackStyle } from '@/lib/avatarPalette';
 import { useTranslation } from 'react-i18next';
 import { SubPageHeader } from '@/components/PageHeader';
@@ -27,6 +28,7 @@ interface Notification {
   capture?: {
     animal_name: string;
     image_url: string;
+    rarity?: string | null;
   };
 }
 
@@ -58,7 +60,7 @@ const NotificationsPage = () => {
         const [actorsRes, capturesRes] = await Promise.all([
           supabase.from('profiles').select('user_id, display_name, username, avatar_url').in('user_id', actorIds),
           captureIds.length > 0
-            ? supabase.from('captures').select('id, animal_name, image_url').in('id', captureIds)
+            ? supabase.from('captures').select('id, animal_name, image_url, rarity').in('id', captureIds)
             : { data: [] },
         ]);
 
@@ -297,10 +299,12 @@ const NotificationsPage = () => {
 
                   {/* Capture thumbnail */}
                   {notif.capture && (
-                    <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0">
+                    <div className={`notif-card game-tile shrink-0 overflow-hidden border-[3px] ${rarityTileBorder[notif.capture.rarity || ''] || 'tile-border-plain'}`}>
                       <img
-                        src={notif.capture.image_url}
+                        src={thumbUrl(notif.capture.image_url, 160)}
                         alt={notif.capture.animal_name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
