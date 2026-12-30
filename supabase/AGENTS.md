@@ -33,3 +33,6 @@ Edge functions read it via `_shared/cronSecret.ts` (`internal_cron_secret()`, se
 
 ## The atlas only counts observations proven wild
 `atlas_observations` is filled by the capture trigger through `atlas_capture_verdict` (not domestic, outside OSM zoo/aquarium cells, GBIF presence in the country unless marked wild); clients read aggregates only via the `local_guide*` RPCs, because most captures carry no wild/captive context and zoo photos would pollute the inventory.
+
+## Ranking period filters stay index-friendly
+Bound `created_at` with `CASE WHEN all_time THEN '-infinity' … END` ranges, never `all_time OR (range)`, and wrap `auth.uid()`/role checks in `(SELECT …)` inside policies, because the OR form scanned every capture (1.8 s per weekly rank) and bare calls re-run per row.
