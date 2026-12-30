@@ -1464,6 +1464,13 @@
       "when": 1798643751967,
       "tag": "0206_independent_reminder_push_preference",
       "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1798645828147,
+      "tag": "0207_academy_chapter_chest",
+      "breakpoints": true
     }
   ]
 }

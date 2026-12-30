@@ -11,7 +11,10 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
-import { learningStatus, startLesson, learningText, type LearningAttempt } from '@/lib/learning';
+import { chapterChestState, claimChapterChest, learningStatus, startLesson, learningText, type LearningAttempt } from '@/lib/learning';
+import RewardBurst from '@/components/rewards/RewardBurst';
+import chestClosedArt from '@/assets/quests/chest-closed.webp';
+import chestOpenArt from '@/assets/quests/chest-open.webp';
 import LearningPlayer from '@/components/LearningPlayer';
 import { notifyXpChanged } from '@/lib/xpEvents';
 import sideForest from '@/assets/learning/side-forest.webp';
@@ -61,6 +64,14 @@ export default function LearningPage() {
   const positions = useMemo(() => new Map(lessons.map((lesson, index) => [lesson.id, index])), [lessons]);
   const completed = new Set(data?.completed.filter(c => c.path_id === path?.id).map(c => c.lesson_id));
   const current = lessons.find(l => !completed.has(l.id));
+  const openedChests = new Set(data?.chests?.filter(c => c.path_id === path?.id).map(c => c.chapter_id));
+  const [chestBusy, setChestBusy] = useState<string | null>(null);
+  const [chestXp, setChestXp] = useState<number | null>(null);
+  useEffect(() => {
+    if (chestXp === null) return;
+    const timer = window.setTimeout(() => setChestXp(null), 1900);
+    return () => window.clearTimeout(timer);
+  }, [chestXp]);
   const quota = Boolean(data && data.used >= data.limit);
   const offerPremium = quota && data?.premium === false;
   const busy = busyId !== null;
@@ -134,6 +145,16 @@ export default function LearningPage() {
       else setError(t(message.includes('LESSON_LOCKED') ? 'learning.locked' : 'learning.error'));
     } finally { setBusyId(null); }
   }
+  async function openChest(chapterId: string) {
+    if (!path || chestBusy) return;
+    setChestBusy(chapterId); setError(''); setOpenId(null);
+    try {
+      const { xp } = await claimChapterChest(path.id, chapterId);
+      if (xp > 0) { setChestXp(xp); notifyXpChanged(); }
+      refresh();
+    } catch { setError(t('learning.error')); }
+    finally { setChestBusy(null); }
+  }
   function refresh() { void client.invalidateQueries({ queryKey: ['learning', session?.user.id] }); }
 
   if (attempt) return <LearningPlayer key={attempt.id} initial={attempt} dailyProgress={data && completed.has(attempt.lesson?.id) ? { used: data.used, limit: data.limit } : undefined} biome={Math.max(0, path?.chapters.findIndex(chapter => chapter.lessons.some(lesson => lesson.id === attempt.lesson?.id)) ?? 0)} onClose={() => { setAttempt(null); refresh(); }} onFinished={refresh} onClaim={xp => { setAttempt(null); setClaimedXp(xp > 0 ? xp : null); notifyXpChanged(); refresh(); }} onRetry={() => { const { id } = attempt.lesson; setAttempt(null); void open(id); }} />;
@@ -152,7 +173,13 @@ export default function LearningPage() {
         </section>}
         {path.chapters.map((chapter, ci) => ({ chapter, ci })).reverse().map(({ chapter, ci }) => {
           const doneCount = chapter.lessons.filter(l => completed.has(l.id)).length;
-          let y = 0;
+          const chest = chapterChestState(chapter.lessons, completed, openedChests);
+          const chestId = `chest:${chapter.lessons[0]?.id ?? ci}`;
+          const chestOpened = openId === chestId;
+          // The chest closes the chapter: it sits above the last step, where the path leaves for the next one.
+          const chestHeight = ROW + (chest === 'ready' ? ACTIVE_EXTRA : 0);
+          const chestY = chestHeight - ROW / 2;
+          let y = chestHeight;
           // Latest step first: the path climbs from the bottom of the screen.
           const stops = [...chapter.lessons].reverse().map((lesson, li) => {
             const position = positions.get(lesson.id) ?? 0;
@@ -165,7 +192,7 @@ export default function LearningPage() {
           });
           const first = stops[0]; const last = stops[stops.length - 1];
           const segments = [
-            ...(first ? [{ d: curve(MID, -PAD_TOP - 24, first.cx, first.cy), lit: first.done }] : []),
+            ...(first ? [{ d: curve(MID, -PAD_TOP - 24, MID, chestY), lit: chest !== 'locked' }, { d: curve(MID, chestY, first.cx, first.cy), lit: first.done }] : []),
             ...stops.slice(1).map((stop, i) => ({ d: curve(stops[i].cx, stops[i].cy, stop.cx, stop.cy), lit: stop.done })),
             ...(last && ci > 0 ? [{ d: curve(last.cx, last.cy, MID, y + PAD_BOTTOM + 24), lit: !last.locked }] : []),
           ];
@@ -192,6 +219,18 @@ export default function LearningPage() {
                   <g className="learning-trail-edges">{segments.map((s, i) => <path key={i} d={s.d} className={s.lit ? 'learning-trail-lit' : undefined} />)}</g>
                   <g className="learning-trail-fills">{segments.map((s, i) => <path key={i} d={s.d} className={s.lit ? 'learning-trail-lit' : undefined} />)}</g>
                 </svg>
+                {chapter.lessons.length > 0 && <div data-learning-step data-testid="chapter-chest" className={`learning-stop learning-chest-stop${chest === 'ready' ? '' : ' learning-stop-locked'}`} style={{ height: chestHeight }}>
+                  <div className="learning-stop-slot">
+                    {chest === 'ready' && <span aria-hidden="true" className="learning-start-bubble font-display">{t('learning.chestOpen')}</span>}
+                    <button type="button" className="learning-chest" data-state={chest} disabled={chestBusy !== null} aria-expanded={chest === 'ready' ? undefined : chestOpened} aria-label={`${t('learning.chestLabel', { number: ci + 1 })} · ${t(chest === 'ready' ? 'learning.chestOpen' : chest === 'opened' ? 'learning.chestOpened' : 'learning.chestLocked')}`} onClick={() => { if (chest === 'ready') void openChest(chapter.lessons[0].id); else setOpenId(chestOpened ? null : chestId); }}>
+                      <img src={chest === 'opened' ? chestOpenArt : chestClosedArt} alt="" width={84} height={84} draggable={false} />
+                    </button>
+                  </div>
+                  {chestOpened && chest !== 'ready' && <div role="group" aria-label={t('learning.chestLabel', { number: ci + 1 })} className="learning-pop">
+                    <p className="text-[11px] font-bold uppercase tracking-wide opacity-80">{t('learning.chapter', { number: ci + 1 })} · {text(chapter, 'title')}</p>
+                    <p className="mt-1.5 text-sm font-semibold">{t(chest === 'opened' ? 'learning.chestOpened' : 'learning.chestLocked')}</p>
+                  </div>}
+                </div>}
                 {stops.map(({ lesson, position, done, active, locked, milestone, x, height }) => {
                   const Icon = done ? Check : milestone ? Flag : stepIcons[position % stepIcons.length];
                   const state = done ? 'done' : active ? 'active' : 'locked';
@@ -227,6 +266,7 @@ export default function LearningPage() {
     {path && away && createPortal(<button type="button" className="learning-jump" aria-label={t('learning.backToStep')} onClick={() => currentNode.current?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
       {away === 'up' ? <ArrowUp className="h-6 w-6" strokeWidth={3} /> : <ArrowDown className="h-6 w-6" strokeWidth={3} />}
     </button>, document.body)}
+    {chestXp !== null && <RewardBurst xp={chestXp} />}
     {claimedXp !== null && createPortal(<div className="shelve-xp-reward" role="status" aria-live="polite">
       <span className="shelve-xp-orb">XP</span><strong>+{claimedXp} XP</strong>
       <i aria-hidden="true" className="shelve-xp-spark shelve-xp-spark-one" /><i aria-hidden="true" className="shelve-xp-spark shelve-xp-spark-two" /><i aria-hidden="true" className="shelve-xp-spark shelve-xp-spark-three" />

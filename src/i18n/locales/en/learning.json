@@ -16,7 +16,13 @@
     "next": "Continue",
     "finish": "Finish",
     "correct": "Well observed!",
-    "praise": ["Well observed!", "Eagle-eyed!", "Spot on!", "Exactly!", "Sharp eye!"],
+    "praise": [
+      "Well observed!",
+      "Eagle-eyed!",
+      "Spot on!",
+      "Exactly!",
+      "Sharp eye!"
+    ],
     "incorrect": "Not quite…",
     "success": "A new seedling!",
     "revisionSuccess": "Challenge complete",
@@ -136,6 +142,10 @@
       "duel": "Field notes duel",
       "fact": "Did you know?",
       "zoom": "Mystery close-up"
-    }
+    },
+    "chestOpen": "Open",
+    "chestLabel": "Chapter {{number}} chest",
+    "chestLocked": "Finish every step of the chapter to open this chest.",
+    "chestOpened": "Chest already opened. Well played!"
   }
 }

@@ -133,6 +133,16 @@
 @media (max-width: 350px) { .learning-side { width: 48px; background-size: 48px auto; } }
 .learning-jump { position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 61; display: grid; width: 52px; height: 48px; place-items: center; border: 0; border-radius: 16px; background: hsl(var(--card)); color: hsl(var(--amber-dark)); box-shadow: 0 0 0 2px hsl(var(--learning-muted)), 0 5px 0 hsl(var(--learning-muted-base)), 0 12px 18px hsl(var(--learning-shadow) / .18); animation: learning-jump-in .22s ease-out; transition: transform .12s, box-shadow .12s; -webkit-tap-highlight-color: transparent; }
 .learning-jump:active { transform: translateY(4px); box-shadow: 0 0 0 2px hsl(var(--learning-muted)), 0 1px 0 hsl(var(--learning-muted-base)), 0 6px 10px hsl(var(--learning-shadow) / .14); }
+.learning-chest { position: relative; display: grid; width: 96px; height: 88px; place-items: center; padding: 0; border: 0; background: none; transition: transform .12s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.learning-chest > img { position: relative; width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 7px 5px hsl(var(--learning-shadow) / .24)); user-select: none; }
+.learning-chest[data-state=locked] > img { filter: grayscale(1) contrast(.82) brightness(1.1) drop-shadow(0 7px 5px hsl(var(--learning-shadow) / .16)); }
+.learning-chest[data-state=ready]::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; background: radial-gradient(circle, hsl(var(--amber) / .5), hsl(var(--amber) / 0) 68%); animation: learning-chest-glow 1.9s ease-in-out infinite; }
+.learning-chest[data-state=ready] > img { animation: learning-chest-wiggle 2.6s ease-in-out infinite; }
+.learning-chest:not(:disabled):active { transform: translateY(4px) scale(.96); }
+.learning-chest:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 4px; border-radius: 18px; }
+@keyframes learning-chest-glow { 50% { opacity: .45; transform: scale(1.12); } }
+@keyframes learning-chest-wiggle { 0%, 78%, 100% { transform: rotate(0) scale(1); } 83% { transform: rotate(-7deg) scale(1.06); } 88% { transform: rotate(7deg) scale(1.08); } 93% { transform: rotate(-4deg) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .learning-chest { transition: none; } .learning-chest[data-state=ready]::before, .learning-chest[data-state=ready] > img { animation: none; } }
 @keyframes learning-jump-in { from { opacity: 0; transform: translateY(10px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes learning-halo { 50% { border-color: hsl(var(--amber) / .12); transform: scale(1.07); } }
 @keyframes learning-bob { 50% { transform: translate(-50%, -6px); } }

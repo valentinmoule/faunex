@@ -16,7 +16,13 @@
     "next": "Continuer",
     "finish": "Terminer",
     "correct": "Bien observé !",
-    "praise": ["Bien observé !", "Œil de lynx !", "Dans le mille !", "Exact !", "Joli coup d’œil !"],
+    "praise": [
+      "Bien observé !",
+      "Œil de lynx !",
+      "Dans le mille !",
+      "Exact !",
+      "Joli coup d’œil !"
+    ],
     "incorrect": "Pas tout à fait…",
     "success": "Une nouvelle pousse !",
     "revisionSuccess": "Défi terminé",
@@ -136,6 +142,10 @@
       "duel": "Duel de ton carnet",
       "fact": "Le saviez-vous ?",
       "zoom": "Zoom mystère"
-    }
+    },
+    "chestOpen": "Ouvrir",
+    "chestLabel": "Coffre du chapitre {{number}}",
+    "chestLocked": "Termine toutes les étapes du chapitre pour ouvrir ce coffre.",
+    "chestOpened": "Coffre déjà ouvert. Bien joué !"
   }
 }

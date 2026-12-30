@@ -4,7 +4,7 @@ export type LearningQuestion = { type: 'mcq' | 'boolean' | 'visual' | 'duel' | '
 export type LearningLesson = { id: string; title: string; title_en: string; intro: string; intro_en: string; special?: boolean; review?: boolean; chapter_title?: string; chapter_title_en?: string; questions?: LearningQuestion[] };
 export type LearningChapter = { title: string; title_en: string; lessons: LearningLesson[] };
 export type LearningPath = { id: string; title: string; title_en: string; chapters: LearningChapter[] };
-export type LearningStatus = { paths: LearningPath[]; completed: { path_id: string; lesson_id: string }[]; used: number; limit: number; premium?: boolean; reset_at: string };
+export type LearningStatus = { paths: LearningPath[]; completed: { path_id: string; lesson_id: string }[]; chests?: { path_id: string; chapter_id: string }[]; used: number; limit: number; premium?: boolean; reset_at: string };
 export type LearningAttempt = { id: string; lesson: LearningLesson & { questions: LearningQuestion[] }; answers: number[]; finished: boolean; result: { score: number; total: number; passed: boolean; reward: number; balance_delta: number } | null };
 export function learningText(item: { [key: string]: unknown }, key: string, english: boolean): string {
   return String((english && item[`${key}_en`]) || item[key] || '');
@@ -63,4 +63,18 @@ export function learningResultMessage({ score, total, best, daily, review = fals
     return { title: 'learning.resultCombo', line: 'learning.resultComboLine', values: { count: best } };
   }
   return { title: 'learning.resultComplete', line: 'learning.resultCompleteLine', values: {} };
+}
+
+export type ChapterChestState = 'locked' | 'ready' | 'opened';
+/** A chapter's chest is keyed by its first step: locked until every step is finished, then ready, then opened for good. */
+export function chapterChestState(lessons: { id: string }[], completed: Set<string>, opened: Set<string>): ChapterChestState {
+  if (!lessons.length) return 'locked';
+  if (opened.has(lessons[0].id)) return 'opened';
+  return lessons.every(lesson => completed.has(lesson.id)) ? 'ready' : 'locked';
+}
+/** The server checks the chapter and credits the bonus once; `xp` is 0 when the chest was already opened. */
+export async function claimChapterChest(path: string, chapter: string): Promise<{ xp: number; claimed: boolean }> {
+  const { data, error } = await supabase.rpc('learning_claim_chapter_chest', { p_path: path, p_chapter: chapter });
+  if (error) throw error;
+  return data as unknown as { xp: number; claimed: boolean };
 }

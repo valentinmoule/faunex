@@ -1502,6 +1502,39 @@ export type Database = {
           },
         ]
       }
+      learning_chapter_chests: {
+        Row: {
+          chapter_id: string
+          claimed_at: string
+          path_id: string
+          user_id: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          chapter_id: string
+          claimed_at?: string
+          path_id: string
+          user_id: string
+          xp: number
+        }
+        Update: {
+          chapter_id?: string
+          claimed_at?: string
+          path_id?: string
+          user_id?: string
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_chapter_chests_path_id_fkey"
+            columns: ["path_id"]
+            isOneToOne: false
+            referencedRelation: "learning_paths"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       learning_completions: {
         Row: {
           completed_at: string
@@ -3801,6 +3834,10 @@ export type Database = {
         Returns: Json
       }
       learning_attempt_view: { Args: { p_id: string }; Returns: Json }
+      learning_claim_chapter_chest: {
+        Args: { p_chapter: string; p_path: string }
+        Returns: Json
+      }
       learning_finish: { Args: { p_attempt: string }; Returns: Json }
       learning_lesson_snapshot: {
         Args: { p_chapter: Json; p_lesson: Json }
