@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { type Rarity } from '@/data/mockData';
 
 /** Comptes de test exclus (+test, +all, App Store review). */
-const TEST_ACCOUNT_IDS = ['ac0df155-7422-4073-bfc1-14e2a71960bc', 'c62717cb-255a-4491-a5a0-132880e703be', 'f7910e92-39a6-4703-b31d-bf1e245e2a4e'];
+const TEST_ACCOUNT_IDS = ['ac0df155-7422-4073-bfc1-14e2a71960bc', 'c62717cb-255a-4491-a5a0-132880e703be', 'f7910e92-39a6-4703-b31d-bf1e245e2a4e', '4478233f-7e57-496b-88d5-aae923dd3a3b'];
 
 /** Nombre max de photos affichées dans la rangée (les plus récentes). */
 const MAX_PHOTOS = 30;
