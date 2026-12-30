@@ -5439,8 +5439,10 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
 }
 .holo-fx--prism .holo-shine { opacity: calc(var(--card-opacity) * 0.8); }
 .holo-fx--prism .holo-shine::after {
-  background-size: 500px 100%, 200% 400%, 195% 100%, 200% 100%;
-  background-position: center, 0% var(--background-y), calc(var(--background-x) * -1) calc(var(--background-y) * -1), var(--background-x) var(--background-y);
+  background-size: 500px 100%, 200% 400%, 300% 100%, 200% 100%;
+  /* Counter-motion must stay positive: a negative percentage offset makes the
+     diagonal pattern tile inside the card, and the tile edge shows as a seam. */
+  background-position: center, 0% var(--background-y), calc(100% - var(--background-x)) var(--background-y), var(--background-x) var(--background-y);
   filter: brightness(1) contrast(2.5) saturate(1.75);
   mix-blend-mode: soft-light;
 }
