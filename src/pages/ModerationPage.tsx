@@ -575,12 +575,6 @@ const ModerationPage = () => {
               Auto-validation en pause
             </div>
           )}
-          {isAdmin && <button
-            onClick={() => navigate('/admin/collections')}
-            className="rounded-full px-3 py-1.5 text-xs font-display font-bold text-primary hover:bg-primary/10 transition"
-          >
-            Collections
-          </button>}
           {isAdmin && <Button variant="ghost" size="icon" aria-label={t('learning.admin')} onClick={() => navigate('/admin/apprendre')}><Sprout className="h-5 w-5 text-primary" /></Button>}
         </div>
       </PageHeader>

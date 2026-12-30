@@ -32,24 +32,16 @@ import ModerationPage from '@/pages/ModerationPage';
 function open() { return render(<MemoryRouter><ModerationPage /></MemoryRouter>); }
 describe('Moderation presentation preserves decisions', () => {
   beforeEach(async () => { vi.clearAllMocks(); await i18n.changeLanguage('fr'); });
-  it('separates corrections from new captures without removing either from the queue', async () => {
+  it('keeps corrections and new captures together in the queue', async () => {
     open();
-    await screen.findByRole('heading', { name: 'Lapin domestique' });
-    fireEvent.click(screen.getByRole('button', { name: 'Corrections 1' }));
-    expect(screen.getByRole('heading', { name: 'Araignée crabe' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Lapin domestique' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Nouvelles 1' }));
-    expect(screen.getByRole('heading', { name: 'Lapin domestique' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Araignée crabe' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Toutes 2' }));
+    expect(await screen.findByRole('heading', { name: 'Lapin domestique' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Araignée crabe' })).toBeInTheDocument();
     expect(mocks.writes).not.toHaveBeenCalled();
   });
   it('opens and cancels rejection without a decision or AI request', async () => {
     open();
     await screen.findByRole('heading', { name: 'Lapin domestique' });
-    fireEvent.click(screen.getByRole('button', { name: 'Nouvelles 1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Rejeter' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Rejeter' })[0]);
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Humain sur la photo' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Rejeter avec ce motif' })).toBeDisabled();
@@ -60,16 +52,14 @@ describe('Moderation presentation preserves decisions', () => {
     expect(mocks.writes).not.toHaveBeenCalled();
     expect(mocks.invoke).not.toHaveBeenCalled();
   });
-  it('shows failed previews in the errors filter without approving or rejecting', async () => {
+  it('keeps failed previews in the queue without approving or rejecting', async () => {
     mocks.invoke.mockResolvedValue({ data: { code: 'ai_error', error: 'Erreur simulée' }, error: null });
     open();
     await screen.findByRole('heading', { name: 'Lapin domestique' });
-    fireEvent.click(screen.getByRole('button', { name: 'Nouvelles 1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Prévisualiser avec l’IA' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Prévisualiser avec l’IA' })[0]);
     await screen.findByText('Erreur simulée');
-    fireEvent.click(screen.getByRole('button', { name: 'En erreur 1' }));
     expect(screen.getByRole('heading', { name: 'Lapin domestique' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Araignée crabe' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Araignée crabe' })).toBeInTheDocument();
     expect(mocks.writes).not.toHaveBeenCalled();
   });
 });

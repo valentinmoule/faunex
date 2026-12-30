@@ -1,29 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { isThemeActive, type ThemedCollection, type ThemeSpecies } from '@/lib/themedCollections';
 
-/** Themed collections created by admins. `all` also returns drafts (admin only via RLS). */
-export function useThemedCollections(opts: { all?: boolean } = {}) {
+/** Active themed collections, excluding Advent calendars. */
+export function useThemedCollections() {
   const [collections, setCollections] = useState<ThemedCollection[]>([]);
-  const [loaded, setLoaded] = useState(false);
 
-  const reload = useCallback(async () => {
-    const { data, error } = await supabase
+  useEffect(() => {
+    let active = true;
+    void supabase
       .from('themed_collections')
       .select('*')
       .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false });
-    if (!error && data) {
-      const rows = data as unknown as ThemedCollection[];
-      setCollections(opts.all ? rows : rows.filter((c) => c.event_kind !== 'advent' && isThemeActive(c)));
-    }
-    setLoaded(true);
-  }, [opts.all]);
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!active || error || !data) return;
+        const rows = data as unknown as ThemedCollection[];
+        setCollections(rows.filter((c) => c.event_kind !== 'advent' && isThemeActive(c)));
+      });
+    return () => { active = false; };
+  }, []);
 
-  useEffect(() => { void reload(); }, [reload]);
-
-  return { collections, loaded, reload };
+  return { collections };
 }
 
 /** Resolve only the reference names of pinned boosters, not the entire catalogue. */
