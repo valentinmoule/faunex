@@ -18,6 +18,18 @@ export interface SeasonMoment {
 
 export const SEASON_MOMENT_COUNT = 24;
 
+/**
+ * Le journal laisse la place à « Mon année avec Faunex » tant que cette carte est affichée
+ * (1er décembre → 15 janvier, explorateur ayant au moins une espèce dans l'année).
+ * `recapSpecies` : undefined tant que le récap charge (on attend, pour ne pas faire clignoter la carte),
+ * null si le récap n'a pas pu être lu.
+ */
+export const seasonJournalVisible = (recapYear: number | null, recapSpecies: number | null | undefined): boolean => {
+  if (recapYear === null) return true;
+  if (recapSpecies === undefined) return false;
+  return !recapSpecies;
+};
+
 const SEASONS: Season[] = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
 
 const EUROPE_EXTRA = new Set(['Atlantic/Canary', 'Atlantic/Madeira', 'Atlantic/Azores', 'Atlantic/Faroe', 'Atlantic/Reykjavik', 'Africa/Ceuta', 'Asia/Nicosia']);

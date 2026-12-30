@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { seasonMomentFor, seasonZoneFor, SEASON_MOMENT_COUNT } from './seasonJournal';
+import { seasonMomentFor, seasonZoneFor, seasonJournalVisible, SEASON_MOMENT_COUNT } from './seasonJournal';
+import { recapYearFor } from './yearRecap';
 import fr from '@/i18n/locales/fr/seasons.json';
 import en from '@/i18n/locales/en/seasons.json';
 
@@ -35,6 +36,19 @@ describe('season journal', () => {
     expect(seasonMomentFor(new Date('2026-12-30T13:00:00Z'), 'south')).toMatchObject({ set: 'world', contentIndex: 11, season: 'summer', month: 11 });
     expect(seasonMomentFor(new Date('2026-07-05T10:00:00Z'), 'south')).toMatchObject({ contentIndex: 0, season: 'winter' });
     expect(seasonMomentFor(new Date('2026-10-20T10:00:00Z'), 'south')).toMatchObject({ contentIndex: 7, season: 'spring' });
+  });
+
+  it('stays hidden while the year recap card is displayed, then comes back on its own', () => {
+    const during = recapYearFor(new Date('2026-12-30T13:00:00Z'));
+    expect(seasonJournalVisible(during, 12)).toBe(false);
+    expect(seasonJournalVisible(recapYearFor(new Date('2027-01-15T12:00:00Z')), 12)).toBe(false);
+    expect(seasonJournalVisible(recapYearFor(new Date('2027-01-16T12:00:00Z')), 12)).toBe(true);
+    expect(seasonJournalVisible(recapYearFor(new Date('2027-11-30T12:00:00Z')), 12)).toBe(true);
+    // Pas de récap à montrer (aucune espèce dans l'année) : le journal reste affiché.
+    expect(seasonJournalVisible(during, 0)).toBe(true);
+    expect(seasonJournalVisible(during, null)).toBe(true);
+    // Récap en cours de chargement : on attend plutôt que d'afficher puis retirer la carte.
+    expect(seasonJournalVisible(during, undefined)).toBe(false);
   });
 
   it('has a complete moment for every half-month in both languages and both lists', () => {

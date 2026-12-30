@@ -2,7 +2,9 @@ import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { deviceSeasonZone, seasonMomentFor, type Season } from '@/lib/seasonJournal';
+import { deviceSeasonZone, seasonJournalVisible, seasonMomentFor, type Season } from '@/lib/seasonJournal';
+import { recapYearFor } from '@/lib/yearRecap';
+import { useYearRecap } from '@/components/yearRecap/useYearRecap';
 import { foxPeek } from '@/assets/mascot';
 import { useSeasonJournalPref } from '@/hooks/useSeasonJournalPref';
 import sceneWinter from '@/assets/seasons/scene-winter.webp';
@@ -40,11 +42,14 @@ const Fox = () => (
   </span>
 );
 
-/** « Journal des saisons » : une fenêtre sur la saison, dont l'info nature change deux fois par mois. Masquée si l'explorateur l'a coupée dans ses paramètres. */
+/** « Journal des saisons » : une fenêtre sur la saison, dont l'info nature change deux fois par mois. Masquée si l'explorateur l'a coupée dans ses paramètres, et tant que « Mon année avec Faunex » est affichée. */
 const SeasonJournalCard = ({ userId }: { userId?: string }) => {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const { shown } = useSeasonJournalPref(userId);
+  const recapYear = recapYearFor(new Date());
+  const recap = useYearRecap(userId, recapYear);
+  const recapSpecies = recap.data ? recap.data.recap.species : recap.isError || !userId ? null : undefined;
   const moment = seasonMomentFor(new Date(), deviceSeasonZone());
   const monthDate = new Date(Date.UTC(2024, moment.month, 15));
   const month = new Intl.DateTimeFormat(i18n.language, { month: 'long', timeZone: 'UTC' }).format(monthDate);
@@ -52,7 +57,7 @@ const SeasonJournalCard = ({ userId }: { userId?: string }) => {
   const key = `seasons.${moment.set}.${moment.contentIndex}`;
   const title = t(`${key}.title`);
   const scene = SCENES[moment.season];
-  if (!shown) return null;
+  if (!shown || !seasonJournalVisible(recapYear, recapSpecies)) return null;
 
   return (
     <>
