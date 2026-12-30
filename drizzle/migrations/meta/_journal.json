@@ -1485,6 +1485,13 @@
       "when": 1798661817683,
       "tag": "0209_card_effects_inventory_and_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 210,
+      "version": "7",
+      "when": 1798663006065,
+      "tag": "0210_card_effects_remove_depth",
+      "breakpoints": true
     }
   ]
 }

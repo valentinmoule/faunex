@@ -20,8 +20,10 @@ interface Props {
   trackTouch?: boolean;
   /** Disable holo shine/glare/tilt entirely (e.g. uncaptured silhouettes). */
   noHolo?: boolean;
-  /** Replace the default foil while preserving the shared tilt and spring. */
-  customHolo?: boolean;
+  /** Card-effect id: swaps the rarity foil for that variant, on the same tilt and spring. */
+  holoEffect?: string | null;
+  /** Changing this value plays one automatic light sweep (effect gallery preview). */
+  showcase?: string | number | null;
   /** Freeze the effect (e.g. while pinch-zooming). Recalibrates the gyro on resume. */
   paused?: boolean;
   /** Kept for API compatibility (unused). */
@@ -94,7 +96,8 @@ const HolographicCard = ({
   containInteraction = false,
   trackTouch = false,
   noHolo = false,
-  customHolo = false,
+  holoEffect = null,
+  showcase = null,
   paused = false,
 }: Props) => {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -270,6 +273,26 @@ const HolographicCard = ({
     };
   }, [noHolo, handleOrientation, writeVars, resetCalibration]);
 
+  // Showcase: one scripted orbit of the same spring input, then the light rests off-centre.
+  useEffect(() => {
+    if (noHolo || typeof window === 'undefined') return;
+    if (showcase == null) { if (!activeRef.current) setTarget(50, 50, 0); return; }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setTarget(30, 28, 1); return; }
+    let frame = 0;
+    let start = 0;
+    const DURATION = 2600;
+    const step = (now: number) => {
+      if (!start) start = now;
+      const p = Math.min((now - start) / DURATION, 1);
+      const angle = -2.2 + p * Math.PI * 2.2;
+      setTarget(50 + Math.cos(angle) * 40, 50 + Math.sin(angle) * 36, 1);
+      if (p < 1) frame = requestAnimationFrame(step);
+      else setTarget(30, 28, 1);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [showcase, noHolo, setTarget]);
+
   // Pause / resume: fade out flat, then recalibrate the resting pose on resume.
   useEffect(() => {
     pausedRef.current = paused;
@@ -331,16 +354,18 @@ const HolographicCard = ({
     special_rare: 'holo-special-rare',
     hyper_rare: 'holo-hyper-rare',
   };
-  const holoClass = HOLO_CLASS[_r] ?? 'holo-common';
+  // Cosmos and gold reuse the top-rarity foils; the other variants have their own layers.
+  const FX_ALIAS: Record<string, string> = { cosmos: 'holo-silver', sunset: 'holo-illustration-rare' };
+  const holoClass = holoEffect ? `holo-fx ${FX_ALIAS[holoEffect] ?? `holo-fx--${holoEffect}`}` : HOLO_CLASS[_r] ?? 'holo-common';
+  const masked = !!subjectBox && !holoEffect;
 
 return (
     <div
       ref={wrapRef}
       className={`holo-wrap ${holoClass} ${className} ${appearAnimation}`}
       data-contain={containInteraction ? 'true' : undefined}
-      data-subject={subjectBox ? 'on' : undefined}
+      data-subject={masked ? 'on' : undefined}
       data-paused={paused ? 'true' : undefined}
-      data-custom-holo={customHolo ? 'true' : undefined}
       style={cosmosStyle}
       onMouseMove={(e) => handlePointer(e.clientX, e.clientY)}
       onMouseLeave={handleLeave}
@@ -366,8 +391,8 @@ return (
       <div className="holo-rotator">
         <div className="holo-card">
           <div className="holo-content">{children}</div>
-          {!customHolo && <div className="holo-shine" aria-hidden />}
-          {!customHolo && <div className="holo-glare" aria-hidden />}
+          <div className="holo-shine" aria-hidden />
+          <div className="holo-glare" aria-hidden />
           {overlay && <div className="holo-overlay">{overlay}</div>}
         </div>
       </div>

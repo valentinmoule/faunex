@@ -475,46 +475,6 @@ export type Database = {
           },
         ]
       }
-      capture_effect_media: {
-        Row: {
-          capture_id: string
-          created_at: string
-          cutout_url: string | null
-          source_image: string
-          status: string
-        }
-        ComputedFields: never
-        Insert: {
-          capture_id: string
-          created_at?: string
-          cutout_url?: string | null
-          source_image: string
-          status?: string
-        }
-        Update: {
-          capture_id?: string
-          created_at?: string
-          cutout_url?: string | null
-          source_image?: string
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "capture_effect_media_capture_id_fkey"
-            columns: ["capture_id"]
-            isOneToOne: true
-            referencedRelation: "captures"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "capture_effect_media_capture_id_fkey"
-            columns: ["capture_id"]
-            isOneToOne: true
-            referencedRelation: "ml_dataset_captures"
-            referencedColumns: ["capture_id"]
-          },
-        ]
-      }
       capture_favorites: {
         Row: {
           capture_id: string

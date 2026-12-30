@@ -1,3 +1,3 @@
 ## Card cosmetics use one renderer and trusted vouchers
 
-Keep cardEffects visual layers inside the existing HolographicCard spring input, replace default foil only for a custom holographic, and preserve the winner mark; all acquisitions and applications use database RPCs, because cosmetics are single-use per photo and cannot trust client balances. Depth runs only after explicit application consent and uses a source-keyed, non-replaying preparation record.
+A custom holographic is a `holo-fx--<id>` variant of the existing HolographicCard shine/glare layers (same spring input, no second renderer, no subject mask, no cutout); a contour swaps the card frame gradient; the winner mark stays. All acquisitions and applications use database RPCs, because cosmetics are single-use per photo and cannot trust client balances. Effect classes are built from ids at runtime, so their CSS stays outside Tailwind `@layer` blocks, which would purge them.

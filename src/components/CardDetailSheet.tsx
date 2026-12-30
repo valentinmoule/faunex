@@ -59,6 +59,7 @@ import { subscribeCaptureImageUpdates } from '@/lib/captureImageUpdates';
 import { useCardEffects } from '@/hooks/useCardEffects';
 import EffectGallery from '@/components/cardEffects/EffectGallery';
 import { CardEffectLayers } from '@/components/cardEffects/CardEffectLayers';
+import { cardFrameClass } from '@/lib/cardEffects';
 
 interface Props {
   card: AnimalCard | null;
@@ -212,7 +213,6 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
   const cosmeticState = useCardEffects(card?.id, open);
   const cardEffects = cosmeticState.data?.effects ?? {};
   const customHolo = !!cardEffects.holographic;
-  const cutoutUrl = cosmeticState.data?.media?.source_image === card?.image ? cosmeticState.data?.media?.cutout_url : null;
   useEffect(() => {
     setConfirmSpeciesDelete(false);
     setActionsOpen(false);
@@ -976,13 +976,13 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 subjectBox={card.subjectBox}
                 noHolo={isUncaptured}
                 trackTouch={isContestWinner || customHolo}
-                customHolo={customHolo}
+                holoEffect={cardEffects.holographic}
                 className={`relative mx-auto max-w-[280px] aspect-[4/5] rounded-[1.75rem] ${cardImage ? 'cursor-pointer' : ''} ${isContestWinner && !customHolo ? 'holo-collector' : ''}`}
                 style={{ ['--holo-radius' as any]: '1.75rem' }}
 
               >
                 <div
-                  className={`relative w-full h-full rounded-[1.75rem] overflow-hidden ${isContestWinner ? 'collector-card' : `holo-frame holo-frame--${normalizeRarity(card.rarity).replace(/_/g, '-')}`} transition-[transform,opacity,filter] duration-[420ms] ease-in ${deleteAnimating ? 'scale-[0.72] opacity-0 blur-sm translate-y-5' : ''}`}
+                  className={`relative w-full h-full rounded-[1.75rem] overflow-hidden ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner)} transition-[transform,opacity,filter] duration-[420ms] ease-in ${deleteAnimating ? 'scale-[0.72] opacity-0 blur-sm translate-y-5' : ''}`}
                   style={deleteAnimating ? { transitionDelay: '180ms' } : undefined}
                 >
                   {/* Pastille de rareté sur la carte */}
@@ -997,7 +997,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                   <div className="relative w-full h-full rounded-[1.25rem] overflow-hidden">
 
                     {cardImage ? (
-                      <img src={cardImage} alt={displayName} loading="eager" decoding="async" fetchpriority="high" className={`w-full h-full object-cover pointer-events-none select-none ${cutoutUrl && cardEffects.holographic?.endsWith('depth') ? 'fx-depth-background' : ''}`} draggable={false} />
+                      <img src={cardImage} alt={displayName} loading="eager" decoding="async" fetchpriority="high" className={`w-full h-full object-cover pointer-events-none select-none`} draggable={false} />
                     ) : (
                       (() => {
                         const CatIcon = getCategoryIcon(card.category);
@@ -1024,7 +1024,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                     {cardImage && !isContestWinner && !customHolo && isSilver && <div className="detail-silver-glass" />}
                     {cardImage && !isContestWinner && !customHolo && isRare && <div className="detail-rare-glass" />}
                     {/* Édition collector : calques originaux du package fourni */}
-                    {cardImage && <CardEffectLayers effects={cardEffects} cutoutUrl={cutoutUrl} />}
+                    {cardImage && <CardEffectLayers effects={cardEffects} />}
                     {isContestWinner && !customHolo && cardImage && <WinnerHoloEffect />}
                     {/* Name overlay bottom-left */}
                     <div className="absolute bottom-0 left-0 right-0 z-20 pointer-events-none p-3 pr-4 pt-10 bg-gradient-to-t from-black/75 via-black/35 to-transparent">
@@ -1527,7 +1527,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
         items={actionMenuItems}
       />
       <CaptureLikesSheet key={card.id} captureId={card.id} open={likesOpen} onClose={() => setLikesOpen(false)} onViewProfile={userId => { setLikesOpen(false); onClose(); navigate(`/explorer/${userId}/collection`); }} />
-      {effectsOpen && isOwner && cardImage && <EffectGallery key={`effects-${card.id}`} card={{ ...card, image: cardImage }} open={effectsOpen} onClose={() => setEffectsOpen(false)} current={cardEffects} winner={isContestWinner} cutoutUrl={cutoutUrl} />}
+      {effectsOpen && isOwner && cardImage && <EffectGallery key={`effects-${card.id}`} card={{ ...card, image: cardImage }} open={effectsOpen} onClose={() => setEffectsOpen(false)} current={cardEffects} winner={isContestWinner} />}
       <ShareCaptureSheet card={card} open={shareOpen} onClose={() => setShareOpen(false)} isOwner={isOwner} />
 
       {/* Fullscreen image - portalled to body so it stacks above the drawer */}
@@ -1579,7 +1579,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 subjectBox={card.subjectBox}
                 containInteraction
                 trackTouch={isContestWinner || customHolo}
-                customHolo={customHolo}
+                holoEffect={cardEffects.holographic}
                 paused={zoomInteracting || zoom.scale > 1.01}
                 className={`holo-fullscreen-photo relative rounded-[1.5rem] pointer-events-auto touch-none ${isContestWinner && !customHolo ? 'holo-collector' : ''}`}
                 style={{ ['--holo-radius' as any]: '1.5rem' }}
@@ -1590,7 +1590,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                   </div>
                 </>}
               >
-                <div className={`relative w-full h-full rounded-[1.5rem] overflow-hidden shadow-2xl ${isContestWinner ? 'collector-card' : `holo-frame holo-frame--fullscreen holo-frame--${normalizeRarity(card.rarity).replace(/_/g, '-')}`}`}>
+                <div className={`relative w-full h-full rounded-[1.5rem] overflow-hidden shadow-2xl ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner)}${isContestWinner && !cardEffects.contour ? '' : ' holo-frame--fullscreen'}`}>
                   <div className="relative w-full h-full rounded-2xl overflow-hidden bg-black/30">
                     <div className="absolute inset-0">
 
@@ -1600,13 +1600,13 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                         loading="eager"
                         decoding="async"
                         fetchpriority="high"
-                        className={`w-full h-full object-cover pointer-events-none select-none ${cutoutUrl && cardEffects.holographic?.endsWith('depth') ? 'fx-depth-background' : ''}`}
+                        className={`w-full h-full object-cover pointer-events-none select-none`}
                         draggable={false}
                       />
                       {!isContestWinner && !customHolo && isGold && <div className="detail-gold-glass detail-glass--fullscreen" />}
                       {!isContestWinner && !customHolo && isSilver && <div className="detail-silver-glass detail-glass--fullscreen" />}
                       {!isContestWinner && !customHolo && isRare && <div className="detail-rare-glass detail-glass--fullscreen" />}
-                      {<CardEffectLayers effects={cardEffects} cutoutUrl={cutoutUrl} />}
+                      {<CardEffectLayers effects={cardEffects} />}
                       {isContestWinner && !customHolo && <WinnerHoloEffect />}
                     </div>
                     {/* Name overlay bottom-left */}

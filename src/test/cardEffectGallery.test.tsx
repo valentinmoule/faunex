@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import EffectGallery from '@/components/cardEffects/EffectGallery';
 import HolographicCard from '@/components/HolographicCard';
-import { CardEffectLayers } from '@/components/cardEffects/CardEffectLayers';
 import type { AnimalCard } from '@/data/mockData';
 import '@/i18n';
 import i18n from '@/i18n';
@@ -29,9 +28,9 @@ describe('Card cosmetic gallery',()=>{
   await waitFor(()=>expect(mock.rpc).toHaveBeenCalledWith('apply_card_effect',{p_capture:'photo',p_category:'holographic',p_effect:'prism'}));
  });
  it('keeps W while replacing the winner foil and default shine',async()=>{
-  const {container}=render(<HolographicCard rarity="rare" customHolo><CardEffectLayers effects={{holographic:'prism'}}/></HolographicCard>);
-  expect(container.querySelector('.holo-shine')).toBeNull();
-  expect(container.querySelector('.fx-foil--prism')).not.toBeNull();
+  const {container}=render(<HolographicCard rarity="rare" holoEffect="prism"><i/></HolographicCard>);
+  expect(container.querySelector('.holo-wrap')).toHaveClass('holo-fx--prism');
+  expect(container.querySelector('.holo-wrap')).not.toHaveClass('holo-rare');
   const close=mount(true);await screen.findByText('0 styles · 1 holographiques');
   expect(document.querySelector('.faunex-winner-holo')).not.toBeNull();
   fireEvent.click(screen.getByRole('button',{name:'Prisme'}));
@@ -42,16 +41,21 @@ describe('Card cosmetic gallery',()=>{
  it('does not let a style preview use a holographic voucher',async()=>{
   mount();await screen.findByText('0 styles · 1 holographiques');
   fireEvent.click(screen.getByRole('tab',{name:'Contours'}));
-  fireEvent.click(screen.getByRole('button',{name:'Fil d’or'}));
+  expect(screen.getByTestId('fx-preview-frame')).toHaveClass('holo-frame--rare');
+  fireEvent.click(screen.getByRole('button',{name:'Or rose'}));
+  expect(screen.getByTestId('fx-preview-frame')).toHaveClass('fx-frame--gold-thread');
+  expect(screen.getByRole('button',{name:'À obtenir'})).toBeDisabled();
   expect(screen.queryByRole('button',{name:'Appliquer'})).toBeNull();
   expect(mock.rpc).not.toHaveBeenCalledWith('apply_card_effect',expect.anything());
  });
- it('does not prepare AI depth during preview; starts only after application',async()=>{
-  mock.invoke.mockResolvedValue({data:{status:'ready'},error:null});mount();await screen.findByText('0 styles · 1 holographiques');
-  fireEvent.click(screen.getByRole('button',{name:'Relief naturel'}));expect(mock.invoke).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button',{name:'Appliquer'}));
-  expect(await screen.findByText(/une copie de la photo est envoyée/)).toBeVisible();
-  fireEvent.click(screen.getByRole('button',{name:'Utiliser 1 effet'}));
-  await waitFor(()=>expect(mock.invoke).toHaveBeenCalledWith('prepare-card-depth',{body:{captureId:'photo'}}));
+ it('plays the tapped appearance on the preview card, with no cutout, earn or replay controls',async()=>{
+  mount();await screen.findByText('0 styles · 1 holographiques');
+  expect(screen.queryByText('Relief naturel')).toBeNull();
+  expect(screen.queryByRole('button',{name:/Obtenir des effets|Rejouer/})).toBeNull();
+  fireEvent.click(screen.getByRole('tab',{name:'Apparition'}));
+  fireEvent.click(screen.getByRole('button',{name:'Rebond doré'}));
+  expect(document.querySelector('.fx-preview-card')).toHaveClass('fx-appear--golden-bounce');
+  expect(document.querySelector('.fx-preview-card .fx-entry--golden-bounce')).not.toBeNull();
+  expect(mock.invoke).not.toHaveBeenCalled();
  });
 });

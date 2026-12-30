@@ -5370,109 +5370,318 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
   .capture-milestone::after { animation: none; opacity: 0; }
 }
 
-/* Card cosmetics: independently authored textures and compositions, no external TCG assets.
-   One spring input drives foil, light, border and depth; idle galleries do not run a second renderer. */
-@layer components {
-  .fx-gallery[role="dialog"] { position: fixed; inset: 0; transform: none; width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; gap: 0; border-radius: 0; display: flex; flex-direction: column; background: hsl(var(--background)); z-index: 1601; overflow: hidden; animation: none !important; }
-  .fx-gallery > button:last-child { display: none; }
-  .fx-gallery-preview { position: relative; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: max(12px,env(safe-area-inset-top)) 24px 8px; background: radial-gradient(ellipse at 50% 40%,hsl(var(--primary)/.07),transparent 72%); }
-  .fx-gallery-close { position: absolute; right: 16px; top: max(16px,env(safe-area-inset-top)); z-index: 5; }
-  .fx-preview-card { width: clamp(140px,26dvh,280px); aspect-ratio: 4/5; border-radius: 22px; --holo-radius: 22px; }
-  .fx-preview-name { position: absolute; bottom: 0; left: 0; right: 0; padding: 32px 14px 12px; color: white; z-index: 20; background: linear-gradient(transparent,#000b); font-size: 14px; }
-  .fx-preview-name small { display: block; font-size: 10px; font-style: italic; }
-  .fx-replay { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: hsl(var(--muted-foreground)); padding: 10px; }
-  .fx-depth-hint { max-width: 300px; text-align: center; font-size: 11px; color: hsl(var(--muted-foreground)); margin: 0 0 4px; }
-  .fx-gallery-bank { flex: 1; min-height: 0; overflow-y: auto; border-radius: 28px 28px 0 0; background: hsl(var(--card)); padding: 20px 20px 8px; border-top: 1px solid hsl(var(--border)); }
-  .fx-gallery-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
-  .fx-categories { position: sticky; top: 0; z-index: 30; margin-bottom: 16px; }
-  .fx-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px 12px; }
-  .fx-option { min-width: 0; text-align: center; outline-offset: 3px; font-family: inherit; }
-  .fx-option > span { display: block; font-size: 12px; font-weight: 650; line-height: 1.25; margin-top: 8px; }
-  .fx-option > small { display: block; font-size: 10px; color: hsl(var(--muted-foreground)); margin-top: 3px; }
-  .fx-thumbnail { position: relative; border-radius: 16px; aspect-ratio: 4/5; overflow: hidden; isolation: isolate; background: hsl(var(--muted)); --pointer-x: 34%; --pointer-y: 24%; --background-x: 36%; --background-y: 38%; --pointer-from-center: .6; --card-opacity: .65; }
-  .fx-thumbnail > img { width: 100%; height: 100%; object-fit: cover; }
-  .fx-thumbnail--none { display: grid; place-items: center; color: hsl(var(--muted-foreground)); }
-  .fx-option[aria-pressed=true] .fx-thumbnail { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
-  .fx-selected,.fx-locked { position: absolute; z-index: 25; right: 6px; top: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: hsl(var(--primary)); color: white; }
-  .fx-locked { top: auto; bottom: 6px; background: #0006; backdrop-filter: blur(8px); }
-  .fx-gallery-footer { padding: 12px 20px max(16px,env(safe-area-inset-bottom)); background: hsl(var(--card)); border-top: 1px solid hsl(var(--border)); }
-  .fx-foil { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; isolation: isolate; overflow: hidden; opacity: calc(.34 + var(--card-opacity,0)*.5); }
-  .fx-foil > span { position: absolute; inset: 0; border-radius: inherit; }
-  .fx-foil-texture { background-position: var(--background-x,50%) var(--background-y,50%); background-size: 230% 230%; mix-blend-mode: color-dodge; opacity: .6; }
-  .fx-foil-light { background: radial-gradient(ellipse at var(--pointer-x,50%) var(--pointer-y,50%),#ffffff8a,transparent 55%); mix-blend-mode: soft-light; }
-  .fx-foil-grain { opacity: .14; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; }
-  .fx-foil--prism .fx-foil-texture,.fx-foil--prism-depth .fx-foil-texture { background-image: repeating-linear-gradient(128deg,#bafaeb 0%,#73b6ff 10%,#c4a0fd 20%,#fdaecd 30%,#fee3a5 40%,#bafaeb 50%); filter: saturate(.85); }
-  .fx-foil--cosmos .fx-foil-texture { background-image: radial-gradient(circle,#fff 0 1px,transparent 2px),radial-gradient(circle,#c8a5ff 0 2px,transparent 3px),radial-gradient(ellipse,#764ece60,transparent 60%); background-size: 31px 47px,73px 91px,200% 200%; background-position: var(--background-x) var(--background-y),calc(var(--background-x)*1.7) calc(var(--background-y)*1.7),var(--pointer-x) var(--pointer-y); }
-  .fx-foil--aurora .fx-foil-texture { background-image: repeating-linear-gradient(106deg,transparent 0%,#71eac989 12%,#90aefca6 23%,transparent 38%); filter: blur(9px); background-size: 300% 160%; }
-  .fx-foil--sunset .fx-foil-texture { background-image: repeating-linear-gradient(116deg,#3d1c03 0%,#dc9f49 12%,#fff0bd 14%,#d58956 22%,#4b2615 35%); mix-blend-mode: soft-light; opacity: .9; }
-  .fx-foil--sunset .fx-foil-grain { background-size: 140% 3px; opacity: .28; }
-  .fx-foil--crystal .fx-foil-texture { background-image: repeating-conic-gradient(from 45deg,#ebfcff9c 0deg 22deg,#90c9ef24 22deg 45deg,transparent 45deg 90deg); background-size: 38px 38px; }
-  .fx-foil--water .fx-foil-texture { background-image: repeating-radial-gradient(ellipse at var(--pointer-x) var(--pointer-y),transparent 0 9px,#c8faff91 10px 12px,transparent 14px 23px); background-size: 160% 130%; filter: blur(.6px); mix-blend-mode: soft-light; }
-  .fx-foil--natural-depth .fx-foil-texture { background-image: radial-gradient(ellipse at var(--pointer-x) var(--pointer-y),#fff8c1b0,transparent 60%); }
-  .fx-subject { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: 5; transform: translate(calc((var(--pointer-from-left,.5) - .5)*8px),calc((var(--pointer-from-top,.5) - .5)*8px)); filter: drop-shadow(0 3px 3px #0003); }
-  .fx-border { position: absolute; inset: 4px; border-radius: inherit; z-index: 12; pointer-events: none; }
-  .fx-border i { position: absolute; width: 26px; height: 26px; }
-  .fx-border i:nth-child(1) { top: 6px; left: 6px; }
-  .fx-border i:nth-child(2) { top: 6px; right: 6px; transform: rotate(90deg); }
-  .fx-border i:nth-child(3) { bottom: 6px; right: 6px; transform: rotate(180deg); }
-  .fx-border i:nth-child(4) { bottom: 6px; left: 6px; transform: rotate(270deg); }
-  .fx-border--gold-thread { border: 1px solid #edd79b; box-shadow: inset 0 0 0 3px #3e2a0b50,inset 0 0 0 4px #d2aa6070; }
-  .fx-border--botanical { border: 1px solid #c1d0a682; }
-  .fx-border--botanical i { border-top: 1px solid #dce8bc; border-left: 1px solid #dce8bc; border-radius: 100% 0 100% 0; box-shadow: inset 5px 5px 0 -4px #ecf6ce,inset 10px 10px 0 -8px #ecf6ce; }
-  .fx-border--frosted-glass { border: 6px solid #ffffff35; box-shadow: inset 0 0 0 1px #ffffff7a,0 0 0 1px #ffffff50; backdrop-filter: none; }
-  .fx-border--watercolor { border: 3px solid #95baa88c; box-shadow: inset 0 0 4px 2px #c8dfc8b0,0 0 4px #ddcdb8; border-radius: 20px 24px 19px 23px; }
-  .fx-border--atlas { border: 1px solid #eee6d35c; }
-  .fx-border--atlas i { border-top: 2px solid #fff0ce; border-left: 2px solid #fff0ce; width: 20px; height: 20px; }
-  .fx-border--dew { border: 1px solid #ffffff29; }
-  .fx-border--dew i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 30% 25%,white,#e9ffff48 40%,#dff9ff00 70%); border: 1px solid #fff5; box-shadow: 0 2px 3px #0003; }
-  .fx-border--bronze { border: 3px solid #ad7950; box-shadow: inset 0 0 0 1px #ebc399,0 0 0 1px #664026; background: linear-gradient(110deg,transparent 30%,#ffe2b433 48%,transparent 62%) var(--background-x) var(--background-y)/220% 220%; }
-  .fx-border--firefly { border: 1px solid #d4f0958c; box-shadow: inset 0 0 6px #d7f78b40; }
-  .fx-border--firefly i { width: 4px; height: 4px; border-radius: 50%; background: #f6ffbb; box-shadow: 0 0 6px 2px #e1ffb390; }
-  .fx-entry { position: absolute; inset: 0; z-index: 10; pointer-events: none; border-radius: inherit; overflow: hidden; }
-  .fx-entry span { position: absolute; opacity: 0; }
-  .fx-entry--golden-bounce::after,.fx-entry--gold-dust::after { content: ''; position: absolute; inset: -50%; background: linear-gradient(115deg,transparent 42%,#fff1b9aa 49%,transparent 56%); animation: fx-sweep 1.1s ease-out both; }
-  .fx-entry--morning-mist::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse,#fffc,transparent 160%); animation: fx-mist 1.2s ease-out both; }
-  .fx-entry--bloom::after { content: ''; position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; border: 2px solid #fff5c8; border-radius: 50%; box-shadow: 0 0 16px #fff3a880; animation: fx-bloom .85s ease-out both; }
-  .fx-entry--leaves span,.fx-entry--gold-dust span { width: 5px; height: 9px; border-radius: 1px 90% 1px 90%; background: #c7deb0; animation: fx-drift 1.4s ease-out both; }
-  .fx-entry--gold-dust span { width: 2px; height: 2px; border-radius: 50%; background: #fff0a8; box-shadow: 0 0 4px #ffd673; }
-  .fx-entry span:nth-child(1) { left: 14%; top: 22%; animation-delay: .1s; }
-  .fx-entry span:nth-child(2) { left: 72%; top: 8%; animation-delay: .2s; }
-  .fx-entry span:nth-child(3) { left: 32%; top: 40%; animation-delay: .15s; }
-  .fx-entry span:nth-child(4) { left: 85%; top: 35%; animation-delay: .08s; }
-  .fx-entry span:nth-child(5) { left: 50%; top: 18%; animation-delay: .22s; }
-  .fx-entry span:nth-child(6) { left: 22%; top: 65%; animation-delay: .12s; }
-  .fx-entry span:nth-child(7) { left: 63%; top: 62%; animation-delay: .05s; }
-  .fx-entry span:nth-child(8) { left: 90%; top: 75%; animation-delay: .18s; }
-  .fx-appear--golden-bounce { animation: fx-bounce .8s cubic-bezier(.2,.9,.25,1) both; }
-  .fx-appear--morning-mist { animation: fx-focus 1s ease-out both; }
-  .fx-appear--leaves { animation: fx-land .8s ease-out both; }
-  .fx-appear--macro { animation: fx-macro .6s cubic-bezier(.2,.8,.3,1) both; }
-  .fx-appear--bloom { animation: fx-focus .65s ease-out both; }
-  .fx-appear--wild-impact { animation: fx-impact .6s ease-out both; }
-  .fx-appear--field-notebook { animation: fx-notebook .8s cubic-bezier(.2,.7,.2,1) both; }
-  .fx-appear--gold-dust { animation: fx-land .9s ease-out both; }
-  .fx-sample--golden-bounce { box-shadow: inset 0 0 0 2px #e5c26c; }
-  .fx-sample--morning-mist img { filter: contrast(.85) brightness(1.18); }
-  .fx-sample--leaves .fx-entry span,.fx-sample--gold-dust .fx-entry span { animation: none; opacity: .9; }
-  .fx-sample--macro img { transform: scale(1.13); }
-  .fx-sample--bloom .fx-entry::after { animation: none; opacity: .7; transform: translate(-50%,-50%) scale(1.5); }
-  .fx-sample--wild-impact { box-shadow: inset 0 -8px 0 #25170460; }
-  .fx-sample--field-notebook img { transform: perspective(260px) rotateY(-10deg); }
+/* ═════════ Card cosmetics ═════════
+   Kept OUTSIDE @layer on purpose: the class names are built from effect ids at runtime,
+   so Tailwind would purge them from a layer. Foils are variants of the .holo-shine /
+   .holo-glare layers, driven by the single spring in HolographicCard. */
+
+/* ── Gallery shell ── */
+.fx-gallery[role="dialog"] { position: fixed; inset: 0; transform: none; width: 100%; height: 100dvh; max-width: none; max-height: none; padding: 0; gap: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; background: hsl(var(--background)); z-index: 1601; overflow: hidden; animation: none !important; }
+.fx-gallery > button:last-child { display: none; }
+.fx-gallery-preview { position: relative; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: max(20px, env(safe-area-inset-top)) 24px 20px; background: radial-gradient(ellipse at 50% 45%, hsl(var(--primary) / .08), transparent 72%); }
+.fx-gallery-close { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); z-index: 5; }
+.fx-preview-card { width: clamp(170px, 32dvh, 300px); aspect-ratio: 4/5; border-radius: 22px; --holo-radius: 22px; }
+.fx-preview-card .holo-frame { --frame-w: 7px; }
+.fx-preview-name { position: absolute; bottom: 0; left: 0; right: 0; padding: 32px 14px 12px; color: white; z-index: 20; background: linear-gradient(transparent, #000b); font-size: 14px; pointer-events: none; }
+.fx-preview-name small { display: block; font-size: 10px; font-style: italic; }
+.fx-gallery-bank { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 28px 28px 0 0; background: hsl(var(--card)); padding: 20px 20px 0; border-top: 1px solid hsl(var(--border)); }
+.fx-gallery-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.fx-categories { flex-shrink: 0; margin-bottom: 4px; }
+.fx-gallery-scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -20px; padding: 12px 20px 16px; }
+.fx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+.fx-option { min-width: 0; text-align: center; outline-offset: 3px; font-family: inherit; }
+.fx-option > span { display: block; font-size: 12px; font-weight: 650; line-height: 1.25; margin-top: 8px; }
+.fx-option > small { display: block; font-size: 10px; color: hsl(var(--muted-foreground)); margin-top: 3px; }
+.fx-thumbnail { position: relative; border-radius: 16px; aspect-ratio: 4/5; overflow: hidden; isolation: isolate; background: hsl(var(--muted));
+  --pointer-x: 32%; --pointer-y: 26%; --background-x: 41%; --background-y: 42%; --pointer-from-center: .6; --pointer-from-left: .32; --pointer-from-top: .26; --card-opacity: 1; --cosmos-x: 120px; --cosmos-y: 260px; }
+.fx-thumbnail img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fx-thumb-card { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.fx-thumbnail.holo-frame { --frame-w: 5px; background-color: transparent; background-image: linear-gradient(hsl(var(--card)), hsl(var(--card))), var(--frame-grad); background-origin: border-box; background-clip: padding-box, border-box; }
+.fx-thumbnail.holo-frame > img { border-radius: 11px; }
+.fx-thumbnail--none { display: grid; place-items: center; color: hsl(var(--muted-foreground)); }
+.fx-option[aria-pressed=true] .fx-thumbnail { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
+.fx-selected, .fx-locked { position: absolute; z-index: 25; right: 6px; top: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: hsl(var(--primary)); color: white; }
+.fx-locked { top: auto; bottom: 6px; background: #0006; backdrop-filter: blur(8px); }
+.fx-gallery-footer { padding: 12px 20px max(16px, env(safe-area-inset-bottom)); background: hsl(var(--card)); border-top: 1px solid hsl(var(--border)); }
+@media (min-width: 768px) {
+  .fx-gallery[role="dialog"] { inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: min(900px, 90vw); height: min(900px, 88dvh); border-radius: 28px; flex-direction: row; }
+  .fx-gallery-preview { flex: 1; justify-content: center; padding: 40px; }
+  .fx-preview-card { width: 300px; }
+  .fx-gallery-bank { width: 430px; flex: none; border-radius: 0; padding-bottom: 88px; border-top: 0; border-left: 1px solid hsl(var(--border)); }
+  .fx-gallery-footer { position: absolute; width: 430px; bottom: 0; right: 0; }
+  .fx-gallery-close { left: 16px; right: auto; }
 }
-@keyframes fx-sweep { from { transform: translateX(-65%); } to { transform: translateX(65%); } }
-@keyframes fx-mist { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
-@keyframes fx-bloom { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.1); } 30% { opacity: .85; } 100% { opacity: 0; transform: translate(-50%,-50%) scale(5); } }
-@keyframes fx-drift { 0% { opacity: 0; transform: translate(0,-20px) rotate(-25deg); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(20px,45px) rotate(70deg); } }
-@keyframes fx-bounce { 0% { opacity: 0; transform: translateY(25px) scale(.86); } 55% { opacity: 1; transform: translateY(-8px) scale(1.025); } 78% { transform: translateY(3px) scale(.99); } 100% { transform: none; } }
-@keyframes fx-focus { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: none; } }
-@keyframes fx-land { from { opacity: 0; transform: translateY(-16px) rotate(-2deg); } to { opacity: 1; transform: none; } }
-@keyframes fx-macro { from { opacity: 0; transform: scale(1.18); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes fx-impact { 0% { opacity: 0; transform: scale(.8); } 45% { opacity: 1; transform: scale(1.04) rotate(1deg); } 60% { transform: scale(.985) rotate(-.7deg); } 80% { transform: scale(1.008); } 100% { transform: none; } }
-@keyframes fx-notebook { from { opacity: 0; transform: perspective(600px) rotateY(-60deg) translateX(-12px); } to { opacity: 1; transform: none; } }
-@media (min-width: 768px) { .fx-gallery[role="dialog"] { inset: 50% auto auto 50%; transform: translate(-50%,-50%); width: min(900px,90vw); height: min(900px,88dvh); border-radius: 28px; flex-direction: row; } .fx-gallery-preview { flex: 1; justify-content: center; padding: 40px; } .fx-preview-card { width: 280px; } .fx-gallery-bank { width: 430px; flex: none; border-radius: 0; padding-bottom: 88px; border-left: 1px solid hsl(var(--border)); } .fx-gallery-footer { position: absolute; width: 430px; bottom: 0; right: 0; } .fx-gallery-close { left: 16px; right: auto; } }
-@media (prefers-reduced-motion: reduce) { [class*='fx-appear--'] { animation: none !important; } .fx-entry,.fx-sample--bloom .fx-entry { display: none; } .fx-subject { transform: none; } }
 
-.holo-wrap[data-subject="on"] .fx-foil { -webkit-mask-image: radial-gradient(ellipse var(--subj-rx,30%) var(--subj-ry,30%) at var(--subj-cx,50%) var(--subj-cy,50%), transparent 35%, #0008 70%, #000 100%); mask-image: radial-gradient(ellipse var(--subj-rx,30%) var(--subj-ry,30%) at var(--subj-cx,50%) var(--subj-cy,50%), transparent 35%, #0008 70%, #000 100%); }
+/* ── Holographic variants ── */
+.holo-fx {
+  --s1: hsl(2, 100%, 73%); --s2: hsl(53, 100%, 69%); --s3: hsl(93, 100%, 69%);
+  --s4: hsl(176, 100%, 76%); --s5: hsl(228, 100%, 74%); --s6: hsl(283, 100%, 73%);
+  --spot: radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), hsl(0 0% 100%) 0%, hsl(0 0% 55%) 28%, hsl(0 0% 0%) 82%);
+}
 
-.fx-depth-background { transform: scale(1.015) translate(calc((var(--pointer-from-left,.5) - .5)*-2px),calc((var(--pointer-from-top,.5) - .5)*-2px)); }
-@media (prefers-reduced-motion: reduce) { .fx-depth-background { transform: none; } }
+/* Prisme : bandes arc-en-ciel croisées de fines diagonales, le classique « full art ». */
+.holo-fx--prism .holo-shine,
+.holo-fx--prism .holo-shine::after {
+  --space: 5%;
+  background-image:
+    url("/holo/grain.webp"),
+    repeating-linear-gradient(0deg,
+      var(--s1) calc(var(--space) * 1), var(--s2) calc(var(--space) * 2), var(--s3) calc(var(--space) * 3),
+      var(--s4) calc(var(--space) * 4), var(--s5) calc(var(--space) * 5), var(--s6) calc(var(--space) * 6),
+      var(--s1) calc(var(--space) * 7)),
+    repeating-linear-gradient(133deg,
+      #0e152e 0%, hsl(180, 10%, 60%) 3.8%, hsl(180, 29%, 66%) 4.5%, hsl(180, 10%, 60%) 5.2%, #0e152e 10%, #0e152e 12%),
+    radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y),
+      hsla(0, 0%, 0%, 0.1) 12%, hsla(0, 0%, 0%, 0.15) 20%, hsla(0, 0%, 0%, 0.25) 120%);
+  background-blend-mode: screen, hue, hard-light;
+  background-size: 500px 100%, 200% 700%, 300% 100%, 200% 100%;
+  background-position: center, 0% var(--background-y), var(--background-x) var(--background-y), var(--background-x) var(--background-y);
+  filter: brightness(0.8) contrast(2.95) saturate(0.5);
+}
+.holo-fx--prism .holo-shine { opacity: calc(var(--card-opacity) * 0.8); }
+.holo-fx--prism .holo-shine::after {
+  background-size: 500px 100%, 200% 400%, 195% 100%, 200% 100%;
+  background-position: center, 0% var(--background-y), calc(var(--background-x) * -1) calc(var(--background-y) * -1), var(--background-x) var(--background-y);
+  filter: brightness(1) contrast(2.5) saturate(1.75);
+  mix-blend-mode: soft-light;
+}
+.holo-fx--prism .holo-glare {
+  background-image: radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(0, 0%, 100%, 0.75) 0%, hsla(0, 0%, 60%, 0.3) 30%, hsl(0, 0%, 20%) 130%);
+  filter: brightness(0.9) contrast(1.4);
+  opacity: calc(var(--card-opacity) * 0.55);
+}
+
+/* Aurore : larges voiles verts et violets qui ondulent avec l'inclinaison. */
+.holo-fx--aurora .holo-shine {
+  background-image:
+    repeating-linear-gradient(100deg,
+      hsl(160 95% 55%) 0%, hsl(185 100% 60%) 9%, hsl(0 0% 0%) 18%, hsl(265 95% 68%) 30%,
+      hsl(315 90% 66%) 38%, hsl(0 0% 0%) 48%, hsl(160 95% 55%) 60%),
+    linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 35%) 55%, hsl(0 0% 0%) 100%);
+  background-size: 320% 100%, 100% 220%;
+  background-position: calc(var(--pointer-from-left) * 100%) 0, 0 calc(var(--pointer-from-top) * 100%);
+  background-blend-mode: multiply;
+  filter: blur(6px) brightness(0.85) contrast(1.35) saturate(1.3);
+  opacity: calc(var(--card-opacity) * 0.8);
+}
+.holo-fx--aurora .holo-shine::before {
+  background-image: repeating-linear-gradient(90deg,
+    transparent 0%, hsl(170 100% 80% / 0.5) 1.5%, transparent 4%, transparent 7%, hsl(280 100% 85% / 0.4) 9%, transparent 13%);
+  background-size: 260% 100%;
+  background-position: calc(100% - (var(--pointer-from-left) * 100%)) 0;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%);
+          mask-image: linear-gradient(180deg, #000, transparent 75%);
+  mix-blend-mode: screen;
+  opacity: 0.7;
+}
+.holo-fx--aurora .holo-glare {
+  background-image: radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(165, 100%, 92%, 0.6) 0%, hsla(260, 40%, 30%, 0.35) 60%, hsla(240, 60%, 8%, 0.6) 130%);
+  opacity: calc(var(--card-opacity) * 0.45);
+}
+
+/* Paillettes : éclats irisés qui s'allument seulement sous la lumière. */
+.holo-fx--crystal .holo-shine {
+  background-image:
+    url("/holo/glitter.png"),
+    repeating-linear-gradient(110deg, var(--s6), var(--s5), var(--s4), var(--s3), var(--s2), var(--s1), var(--s6)),
+    radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), #fff 0%, hsl(0 0% 70%) 30%, #000 95%);
+  background-size: 46% auto, 300% 300%, cover;
+  background-position:
+    center,
+    calc(((50% - var(--background-x)) * 2.6) + 50%) calc(((50% - var(--background-y)) * 3.5) + 50%),
+    center;
+  background-blend-mode: multiply, multiply;
+  filter: brightness(1.5) contrast(1.55) saturate(1.3);
+}
+.holo-fx--crystal .holo-shine::after {
+  background-image: url("/holo/glitter.png"),
+    radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), #fff 0%, hsl(0 0% 45%) 30%, #000 80%);
+  background-size: 37% auto, cover;
+  background-position:
+    calc(40% - (14px * var(--pointer-from-left)) + 7px) calc(60% - (14px * var(--pointer-from-top)) + 7px), center;
+  background-blend-mode: multiply;
+  filter: brightness(1.4) contrast(1.5);
+  mix-blend-mode: screen;
+}
+.holo-fx--crystal .holo-glare {
+  background-image: radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(200, 100%, 96%, 0.5) 0%, hsla(210, 20%, 55%, 0.15) 45%, hsla(220, 30%, 25%, 0.25) 120%);
+  opacity: calc(var(--card-opacity) * 0.5);
+}
+
+/* Arc-en-ciel : un seul trait de spectre net qui balaie la carte. */
+.holo-fx--water .holo-shine {
+  background-image:
+    linear-gradient(115deg,
+      #000 44%, hsl(2 100% 58%) 46.5%, hsl(35 100% 56%) 47.8%, hsl(56 100% 58%) 49%, hsl(120 90% 52%) 50.2%,
+      hsl(195 100% 56%) 51.4%, hsl(250 100% 66%) 52.6%, hsl(300 95% 62%) 53.8%, #000 56.5%);
+  background-size: 300% 300%;
+  background-position: calc(100% - (var(--pointer-from-left) * 100%)) calc(100% - (var(--pointer-from-top) * 100%));
+  filter: brightness(0.85) contrast(1.1) saturate(1.1);
+  opacity: calc(var(--card-opacity) * 0.5);
+}
+.holo-fx--water .holo-shine::before {
+  background-image: url("/holo/grain.webp");
+  background-size: 360px;
+  mix-blend-mode: screen;
+  opacity: 0.5;
+}
+.holo-fx--water .holo-shine::after {
+  background-image: linear-gradient(115deg, transparent 48%, hsl(0 0% 100% / 0.5) 50.2%, transparent 52.5%);
+  background-size: 300% 300%;
+  background-position: calc(100% - (var(--pointer-from-left) * 100%)) calc(100% - (var(--pointer-from-top) * 100%));
+  mix-blend-mode: overlay;
+}
+.holo-fx--water .holo-glare {
+  background-image: radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(0, 0%, 100%, 0.45) 0%, hsla(0, 0%, 55%, 0.12) 40%, hsla(0, 0%, 20%, 0.22) 120%);
+  opacity: calc(var(--card-opacity) * 0.5);
+}
+
+/* Radiant : fin quadrillage gravé qui s'irise sous la lumière. */
+.holo-fx--radiant .holo-shine,
+.holo-fx--radiant .holo-shine::before {
+  --bar: 5px;
+  --dir: 45deg;
+  background-image:
+    repeating-linear-gradient(var(--dir), #000 0, #000 calc(var(--bar) * 1.6), hsl(0 0% 100%) calc(var(--bar) * 2), #000 calc(var(--bar) * 2.4)),
+    repeating-linear-gradient(55deg, var(--s1), var(--s2), var(--s3), var(--s4), var(--s5), var(--s6), var(--s1)),
+    radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), #fff 0%, hsl(0 0% 60%) 26%, #000 85%);
+  background-size: auto, 400% 400%, cover;
+  background-position:
+    calc(var(--pointer-from-left) * 24px) 0,
+    calc(((50% - var(--background-x)) * 2.6) + 50%) calc(((50% - var(--background-y)) * 3.5) + 50%),
+    center;
+  background-blend-mode: multiply, multiply;
+}
+.holo-fx--radiant .holo-shine { filter: brightness(1.1) saturate(1.2); opacity: calc(var(--card-opacity) * 0.72); }
+.holo-fx--radiant .holo-shine::before {
+  --dir: -45deg;
+  background-position:
+    calc(var(--pointer-from-left) * -24px) 0,
+    calc(((50% - var(--background-x)) * -2.6) + 50%) calc(((50% - var(--background-y)) * 3.5) + 50%),
+    center;
+  mix-blend-mode: screen;
+}
+.holo-fx--radiant .holo-glare {
+  background-image: radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(0, 0%, 100%, 0.5) 0%, hsla(0, 0%, 55%, 0.15) 40%, hsla(0, 0%, 20%, 0.25) 120%);
+  opacity: calc(var(--card-opacity) * 0.5);
+}
+
+/* Nacre : reflet laiteux rose, bleu et or qui tourne autour de la lumière. */
+.holo-fx--nacre .holo-shine {
+  background-image:
+    conic-gradient(from calc(var(--pointer-from-left) * 240deg) at var(--pointer-x) var(--pointer-y),
+      hsl(330 95% 76%), hsl(45 100% 76%), hsl(165 85% 72%), hsl(210 100% 76%), hsl(280 90% 78%), hsl(330 95% 76%));
+  mix-blend-mode: soft-light;
+  filter: saturate(1.3);
+  opacity: calc(var(--card-opacity) * 0.7);
+}
+.holo-fx--nacre .holo-shine::after {
+  background-image: linear-gradient(120deg,
+    transparent 30%, hsl(320 100% 88% / 0.45) 42%, hsl(0 0% 100% / 0.75) 50%, hsl(190 100% 86% / 0.45) 58%, transparent 70%);
+  background-size: 280% 280%;
+  background-position: calc(100% - (var(--pointer-from-left) * 100%)) calc(100% - (var(--pointer-from-top) * 100%));
+  mix-blend-mode: overlay;
+}
+.holo-fx--nacre .holo-glare {
+  background-image: radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(0, 0%, 100%, 0.5) 0%, hsla(300, 20%, 75%, 0.12) 45%, hsla(260, 20%, 40%, 0.12) 120%);
+  opacity: calc(var(--card-opacity) * 0.45);
+}
+
+/* ── Contours : le cadre de la carte change de matière et glisse avec l'inclinaison ── */
+.holo-frame.fx-frame {
+  background-size: 100% 100%, 260% 260%;
+  background-position: 0 0, var(--background-x, 50%) var(--background-y, 50%);
+  animation: none;
+}
+.fx-frame--gold-thread { --frame-grad: linear-gradient(135deg, hsl(22 48% 36%) 0%, hsl(30 82% 84%) 13%, hsl(20 58% 54%) 25%, hsl(36 95% 93%) 34%, hsl(18 50% 38%) 48%, hsl(26 78% 76%) 64%, hsl(16 50% 34%) 78%, hsl(34 92% 90%) 89%, hsl(22 60% 52%) 100%); }
+.fx-frame--botanical { --frame-grad: linear-gradient(135deg, hsl(158 75% 16%) 0%, hsl(150 62% 62%) 13%, hsl(160 78% 27%) 25%, hsl(140 75% 84%) 34%, hsl(165 82% 18%) 48%, hsl(152 66% 50%) 64%, hsl(160 80% 15%) 78%, hsl(145 72% 80%) 89%, hsl(158 72% 30%) 100%); }
+.fx-frame--frosted-glass { --frame-grad: linear-gradient(135deg, hsl(0 0% 100%) 0%, hsl(198 90% 86%) 14%, hsl(320 80% 90%) 28%, hsl(0 0% 100%) 40%, hsl(48 95% 86%) 54%, hsl(168 75% 85%) 68%, hsl(265 85% 90%) 84%, hsl(0 0% 100%) 100%); }
+.fx-frame--watercolor { --frame-grad: linear-gradient(135deg, hsl(18 98% 74%) 0%, hsl(335 90% 76%) 18%, hsl(268 85% 77%) 36%, hsl(198 92% 72%) 54%, hsl(152 72% 70%) 72%, hsl(46 98% 72%) 88%, hsl(18 98% 74%) 100%); }
+.fx-frame--atlas { --frame-grad: linear-gradient(135deg, hsl(220 14% 7%) 0%, hsl(220 8% 46%) 13%, hsl(220 12% 14%) 25%, hsl(215 10% 70%) 34%, hsl(220 16% 6%) 48%, hsl(220 8% 38%) 64%, hsl(220 14% 8%) 78%, hsl(215 10% 62%) 89%, hsl(220 12% 16%) 100%); }
+.fx-frame--dew { --frame-grad: linear-gradient(135deg, hsl(208 88% 40%) 0%, hsl(194 100% 88%) 13%, hsl(212 92% 56%) 25%, hsl(188 100% 96%) 34%, hsl(216 84% 38%) 48%, hsl(198 96% 76%) 64%, hsl(212 86% 36%) 78%, hsl(190 100% 92%) 89%, hsl(208 90% 54%) 100%); }
+.fx-frame--bronze { --frame-grad: linear-gradient(135deg, hsl(16 68% 26%) 0%, hsl(24 88% 70%) 13%, hsl(15 74% 40%) 25%, hsl(30 98% 84%) 34%, hsl(13 66% 26%) 48%, hsl(22 82% 60%) 64%, hsl(14 68% 24%) 78%, hsl(28 95% 80%) 89%, hsl(16 74% 42%) 100%); }
+.fx-frame--firefly { --frame-grad: linear-gradient(135deg, hsl(150 45% 7%) 0%, hsl(78 100% 62%) 13%, hsl(150 45% 9%) 25%, hsl(95 100% 76%) 34%, hsl(160 45% 6%) 48%, hsl(70 100% 58%) 64%, hsl(150 45% 7%) 78%, hsl(88 100% 70%) 89%, hsl(150 45% 9%) 100%); box-shadow: 0 0 18px -2px hsl(82 100% 60% / 0.55); }
+
+/* ── Apparitions : la carte entre en scène, puis les calques s'effacent ── */
+.fx-entry { position: absolute; inset: 0; z-index: 15; pointer-events: none; border-radius: inherit; overflow: hidden; }
+.fx-entry::before, .fx-entry::after { content: ''; position: absolute; opacity: 0; }
+.fx-entry span { position: absolute; opacity: 0; left: var(--x); top: var(--y); animation-delay: var(--dl); }
+.fx-entry span:nth-child(1)  { --x: 12%; --y: 16%; --dx: -46px; --dy: -52px; --dl: .30s; }
+.fx-entry span:nth-child(2)  { --x: 78%; --y: 10%; --dx: 50px;  --dy: -58px; --dl: .42s; }
+.fx-entry span:nth-child(3)  { --x: 30%; --y: 38%; --dx: -30px; --dy: -20px; --dl: .36s; }
+.fx-entry span:nth-child(4)  { --x: 88%; --y: 34%; --dx: 62px;  --dy: -12px; --dl: .50s; }
+.fx-entry span:nth-child(5)  { --x: 52%; --y: 20%; --dx: 6px;   --dy: -66px; --dl: .33s; }
+.fx-entry span:nth-child(6)  { --x: 18%; --y: 66%; --dx: -58px; --dy: 30px;  --dl: .47s; }
+.fx-entry span:nth-child(7)  { --x: 64%; --y: 60%; --dx: 34px;  --dy: 28px;  --dl: .39s; }
+.fx-entry span:nth-child(8)  { --x: 90%; --y: 76%; --dx: 60px;  --dy: 54px;  --dl: .55s; }
+.fx-entry span:nth-child(9)  { --x: 40%; --y: 82%; --dx: -18px; --dy: 62px;  --dl: .44s; }
+.fx-entry span:nth-child(10) { --x: 8%;  --y: 44%; --dx: -64px; --dy: 4px;   --dl: .58s; }
+.fx-entry span:nth-child(11) { --x: 70%; --y: 86%; --dx: 26px;  --dy: 66px;  --dl: .35s; }
+.fx-entry span:nth-child(12) { --x: 46%; --y: 52%; --dx: 2px;   --dy: 10px;  --dl: .62s; }
+
+/* Rebond doré */
+.fx-appear--golden-bounce { animation: fx-bounce 1.05s cubic-bezier(.22, 1, .36, 1) both; }
+.fx-entry--golden-bounce::before, .fx-entry--gold-dust::before { inset: -40%; background: linear-gradient(115deg, transparent 40%, hsl(48 100% 86% / .0) 44%, hsl(48 100% 88% / .95) 50%, hsl(40 100% 70% / .0) 56%, transparent 60%); mix-blend-mode: screen; animation: fx-sweep 1s .35s cubic-bezier(.4, 0, .2, 1) both; }
+.fx-entry--golden-bounce span, .fx-entry--bloom span { width: 14px; height: 14px; margin: -7px; background: radial-gradient(circle, #fff 0 18%, hsl(46 100% 72%) 40%, transparent 70%); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: fx-twinkle .7s ease-out both; animation-delay: var(--dl); }
+/* Brume matinale */
+.fx-appear--morning-mist { animation: fx-mist-in 1.5s ease-out both; }
+.fx-entry--morning-mist::before { inset: -20%; background: radial-gradient(ellipse 60% 40% at 30% 60%, #fff, transparent 70%), radial-gradient(ellipse 55% 45% at 75% 35%, #fffe, transparent 70%), linear-gradient(#fffc, #fff9); animation: fx-fog 1.7s ease-out both; }
+.fx-entry--morning-mist::after { inset: -20%; background: radial-gradient(ellipse 70% 30% at 60% 75%, #fffd, transparent 70%), radial-gradient(ellipse 50% 35% at 20% 25%, #fffb, transparent 70%); animation: fx-fog-b 2s ease-out both; }
+/* Feuilles volantes */
+.fx-appear--leaves { transform-origin: 50% 0; animation: fx-sway 1.3s cubic-bezier(.3, .8, .3, 1) both; }
+.fx-entry--leaves span { width: 13px; height: 22px; top: -8%; border-radius: 2px 100% 2px 100%; background: linear-gradient(135deg, hsl(96 62% 62%), hsl(140 55% 34%)); box-shadow: inset -1px -1px 0 hsl(140 60% 22% / .5); animation: fx-fall 1.9s cubic-bezier(.35, .1, .5, 1) both; animation-delay: calc(var(--dl) * 1.4 - .4s); }
+.fx-entry--leaves span:nth-child(3n) { background: linear-gradient(135deg, hsl(42 90% 62%), hsl(24 75% 44%)); width: 10px; height: 17px; }
+/* Zoom macro */
+.fx-appear--macro { animation: fx-macro 1s cubic-bezier(.16, 1, .3, 1) both; }
+.fx-entry--macro::after { left: 50%; top: 50%; width: 120%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 200px hsl(0 0% 0% / .55), inset 0 0 30px #fff8; animation: fx-lens 1s cubic-bezier(.16, 1, .3, 1) both; }
+.fx-entry--macro::before { inset: 0; background: #fff; animation: fx-flash .5s .55s ease-out both; }
+/* Éclosion lumineuse */
+.fx-appear--bloom { animation: fx-bloom-in 1s cubic-bezier(.22, 1, .36, 1) both; }
+.fx-entry--bloom::before { inset: 0; background: radial-gradient(circle, #fff 0%, hsl(50 100% 85%) 30%, hsl(45 100% 70% / .6) 55%, transparent 75%); animation: fx-burst 1s ease-out both; }
+.fx-entry--bloom::after { left: 50%; top: 50%; width: 60px; height: 60px; border-radius: 50%; border: 3px solid hsl(50 100% 88%); box-shadow: 0 0 24px hsl(48 100% 70%), inset 0 0 14px hsl(48 100% 80%); animation: fx-ring 1s .1s ease-out both; }
+/* Impact sauvage */
+.fx-appear--wild-impact { animation: fx-impact .9s cubic-bezier(.3, 0, .2, 1) both; }
+.fx-entry--wild-impact::before { inset: 0; background: #fff; animation: fx-flash .35s .22s ease-out both; }
+.fx-entry--wild-impact::after { left: 50%; top: 50%; width: 80px; height: 80px; border-radius: 50%; border: 5px solid #fff; animation: fx-ring .7s .22s ease-out both; }
+.fx-entry--wild-impact span { left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: hsl(36 55% 78%); animation: fx-debris .75s .24s cubic-bezier(.1, .8, .3, 1) both; }
+/* Carnet : la carte se retourne */
+.fx-appear--field-notebook { animation: fx-flip 1.1s cubic-bezier(.3, .1, .2, 1) both; }
+.fx-entry--field-notebook::before { inset: 0; background: linear-gradient(105deg, hsl(40 45% 92%), hsl(36 40% 82%)); animation: fx-cover 1.1s linear both; }
+.fx-entry--field-notebook::after { inset: -40%; background: linear-gradient(105deg, transparent 44%, #fffc 50%, transparent 56%); animation: fx-sweep .8s .55s ease-out both; }
+/* Poussière d'or */
+.fx-appear--gold-dust { animation: fx-rise 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+.fx-entry--gold-dust::after { inset: 0; background: radial-gradient(ellipse at 50% 110%, hsl(44 100% 70% / .85), transparent 70%); mix-blend-mode: screen; animation: fx-glow 1.6s ease-out both; }
+.fx-entry--gold-dust span { width: 5px; height: 5px; top: auto; bottom: calc(100% - var(--y) - 30%); border-radius: 50%; background: #fff7c2; box-shadow: 0 0 8px 2px hsl(44 100% 62%); animation: fx-ember 1.7s ease-out both; animation-delay: calc(var(--dl) - .3s); }
+
+@keyframes fx-sweep { 0% { opacity: 1; transform: translateX(-70%); } 100% { opacity: 1; transform: translateX(70%); } }
+@keyframes fx-twinkle { 0% { opacity: 0; transform: scale(0) rotate(0); } 40% { opacity: 1; transform: scale(1.5) rotate(45deg); } 100% { opacity: 0; transform: scale(0) rotate(90deg); } }
+@keyframes fx-bounce { 0% { opacity: 0; transform: translateY(90px) scale(.6); } 38% { opacity: 1; transform: translateY(-34px) scale(1.07); } 58% { transform: translateY(12px) scale(.97); } 76% { transform: translateY(-6px) scale(1.015); } 100% { opacity: 1; transform: none; } }
+@keyframes fx-mist-in { 0% { opacity: 0; filter: blur(16px) brightness(1.5); transform: scale(1.08); } 50% { opacity: 1; } 100% { opacity: 1; filter: none; transform: none; } }
+@keyframes fx-fog { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(-18%, -10%) scale(1.3); } }
+@keyframes fx-fog-b { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(22%, 6%) scale(1.4); } }
+@keyframes fx-sway { 0% { opacity: 0; transform: translateY(-60px) rotate(-9deg); } 45% { opacity: 1; transform: translateY(4px) rotate(4deg); } 70% { transform: rotate(-2deg); } 100% { opacity: 1; transform: none; } }
+@keyframes fx-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--dx) * .8), 520px) rotate(540deg); } }
+@keyframes fx-macro { 0% { opacity: 0; transform: scale(2.3); filter: blur(14px); } 60% { opacity: 1; transform: scale(.97); filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes fx-lens { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1.6); } 60% { opacity: 1; transform: translate(-50%, -50%) scale(.75); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); } }
+@keyframes fx-flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+@keyframes fx-bloom-in { 0% { opacity: 0; transform: scale(.45); filter: brightness(3) saturate(.4); } 55% { opacity: 1; transform: scale(1.05); filter: brightness(1.4); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes fx-burst { 0% { opacity: 1; transform: scale(.3); } 40% { opacity: 1; transform: scale(1.6); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes fx-ring { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.2); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(7); } }
+@keyframes fx-impact { 0% { opacity: 0; transform: scale(2); } 24% { opacity: 1; transform: scale(.9); } 34% { transform: scale(1.03) translate(-7px, 3px) rotate(-1.5deg); } 46% { transform: translate(6px, -3px) rotate(1.2deg); } 58% { transform: translate(-4px, 2px) rotate(-.6deg); } 72% { transform: translate(2px, -1px); } 100% { opacity: 1; transform: none; } }
+@keyframes fx-debris { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 2.6), calc(-50% + var(--dy) * 2.6)) scale(.3); } }
+@keyframes fx-flip { 0% { opacity: 0; transform: perspective(900px) rotateY(-180deg) scale(.8); } 15% { opacity: 1; } 70% { transform: perspective(900px) rotateY(12deg) scale(1.03); } 100% { opacity: 1; transform: perspective(900px) rotateY(0) scale(1); } }
+@keyframes fx-cover { 0%, 44% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes fx-rise { 0% { opacity: 0; transform: translateY(26px); filter: brightness(1.9) sepia(.6); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes fx-glow { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fx-ember { 0% { opacity: 0; transform: translateY(40px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--dx) * .3), -150px) scale(1.2); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='fx-appear--'] { animation: none !important; }
+  .fx-entry { display: none; }
+}

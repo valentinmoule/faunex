@@ -89,4 +89,4 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 - [x] Sécuriser les usages uniques et les récompenses validées.
 - [x] Vérifier galerie, rendu, consommation et droits avec tests et aperçu.
 
-Effets : 24 variantes ; récompenses vérifiées sur la migration, galerie mobile/ordinateur et application simulée sans consommation réelle. Détourage déployé et contrôlé en types/auth ; qualité du détourage sur une vraie photo et gyroscope natif non exercés. Aucun shiny.
+Effets : 24 variantes (8 apparitions, 8 holographiques, 8 contours) ; détourage retiré le 2026-12-30 ; galerie vérifiée sur téléphone avec effets simulés, sans consommation réelle. Gyroscope natif et format ordinateur de la nouvelle galerie non exercés. Aucun shiny.
