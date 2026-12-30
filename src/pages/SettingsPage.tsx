@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, Fragment } from 'react';
 import { avatarFallbackStyle } from '@/lib/avatarPalette';
 import { SubPageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { useNavigate } from 'react-router-dom';
 import { Pencil, KeyRound, Share2, Scale, LogOut, Trash2, Loader2, Camera, Check, X, ChevronRight, Mail, Lock, Bell, Crown, MessageCircle, Volume2, Leaf } from 'lucide-react';
 import { useSeasonJournalPref } from '@/hooks/useSeasonJournalPref';
@@ -315,19 +316,17 @@ const SettingsPage = () => {
                   </span>
                   <span className="text-[11px] text-muted-foreground">{t('profile.settings.privateAccount.hint')}</span>
                 </div>
-                <button
-                  onClick={async () => {
-                    const newVal = !isPrivate;
+                <Switch
+                  checked={isPrivate}
+                  onCheckedChange={async (newVal) => {
                     setIsPrivate(newVal);
                     if (session?.user) {
                       await supabase.from('profiles').update({ is_private: newVal } as any).eq('user_id', session.user.id);
                       toast.success(newVal ? t('profile.settings.privateAccount.enabled') : t('profile.settings.privateAccount.disabled'));
                     }
                   }}
-                  className={`game-switch relative w-11 h-6 rounded-full transition-colors ${isPrivate ? 'bg-primary' : 'bg-muted-foreground/30'}`}
-                >
-                  <span className={`game-switch-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${isPrivate ? 'translate-x-5' : 'translate-x-0'}`} />
-                </button>
+                  className={SWITCH_OFF}
+                />
               </div>
 
               {/* Default share captures toggle */}
@@ -338,50 +337,44 @@ const SettingsPage = () => {
                   </span>
                   <span className="text-[11px] text-muted-foreground">{t('profile.settings.defaultShare.hint')}</span>
                 </div>
-                <button
-                  onClick={async () => {
-                    const newVal = !defaultShare;
+                <Switch
+                  checked={defaultShare}
+                  onCheckedChange={async (newVal) => {
                     setDefaultShare(newVal);
                     if (session?.user) {
                       await supabase.from('profiles').update({ default_share_captures: newVal } as any).eq('user_id', session.user.id);
                       toast.success(newVal ? t('profile.settings.defaultShare.enabled') : t('profile.settings.defaultShare.disabled'));
                     }
                   }}
-                  className={`game-switch relative w-11 h-6 rounded-full transition-colors shrink-0 ${defaultShare ? 'bg-primary' : 'bg-muted-foreground/30'}`}
-                >
-                  <span className={`game-switch-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${defaultShare ? 'translate-x-5' : 'translate-x-0'}`} />
-                </button>
+                  className={SWITCH_OFF}
+                />
               </div>
 
               <div className="flex items-center justify-between px-4 py-3 bg-muted rounded-xl">
                 <span id="settings-sounds" className="text-sm font-display font-semibold text-foreground flex items-center gap-1.5">
                   <Volume2 className="w-3.5 h-3.5" /> {t('settings.sounds')}
                 </span>
-                <button
-                  aria-pressed={sounds}
+                <Switch
+                  checked={sounds}
                   aria-labelledby="settings-sounds"
-                  onClick={() => { const next = !sounds; setSfxEnabled(next); setSounds(next); if (next) playSfx('claim'); }}
-                  className={`game-switch relative w-11 h-6 rounded-full transition-colors shrink-0 ${sounds ? 'bg-primary' : 'bg-muted-foreground/30'}`}
-                >
-                  <span className={`game-switch-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${sounds ? 'translate-x-5' : 'translate-x-0'}`} />
-                </button>
+                  onCheckedChange={(next) => { setSfxEnabled(next); setSounds(next); if (next) playSfx('claim'); }}
+                  className={SWITCH_OFF}
+                />
               </div>
 
               <div className="flex items-center justify-between px-4 py-3 bg-muted rounded-xl">
                 <span id="settings-season-journal" className="text-sm font-display font-semibold text-foreground flex items-center gap-1.5">
                   <Leaf className="w-3.5 h-3.5" /> {t('settings.seasonJournal')}
                 </span>
-                <button
-                  aria-pressed={(seasonJournal ?? true)}
+                <Switch
+                  checked={seasonJournal ?? true}
                   aria-labelledby="settings-season-journal"
-                  onClick={async () => {
+                  onCheckedChange={async (next) => {
                     if (seasonJournal === undefined) return;
-                    if (!(await setSeasonJournal(!seasonJournal))) toast.error(t('profile.settings.errors.saveError'));
+                    if (!(await setSeasonJournal(next))) toast.error(t('profile.settings.errors.saveError'));
                   }}
-                  className={`game-switch relative w-11 h-6 rounded-full transition-colors shrink-0 ${(seasonJournal ?? true) ? 'bg-primary' : 'bg-muted-foreground/30'}`}
-                >
-                  <span className={`game-switch-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${(seasonJournal ?? true) ? 'translate-x-5' : 'translate-x-0'}`} />
-                </button>
+                  className={SWITCH_OFF}
+                />
               </div>
             </div>
 
@@ -554,17 +547,16 @@ const MenuItem = ({ icon, label, onClick, destructive }: { icon: React.ReactNode
   </button>
 );
 
+const SWITCH_OFF = 'data-[state=unchecked]:bg-muted-foreground/30';
+
 const NotifToggle = ({ on, onClick, label, disabled }: { on: boolean; onClick: () => void; label?: string; disabled?: boolean }) => (
-  <button
-    onClick={onClick}
+  <Switch
+    checked={on}
+    onCheckedChange={() => onClick()}
     disabled={disabled}
-    aria-pressed={on}
     aria-labelledby={label}
-    className={`relative w-10 h-5.5 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-primary' : 'bg-muted-foreground/30'}`}
-    style={{ width: '2.5rem', height: '1.375rem' }}
-  >
-    <span className={`absolute top-0.5 left-0.5 w-[1rem] h-[1rem] rounded-full bg-card shadow transition-transform ${on ? 'translate-x-[1.125rem]' : 'translate-x-0'}`} />
-  </button>
+    className={SWITCH_OFF}
+  />
 );
 
 export default SettingsPage;
