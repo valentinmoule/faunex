@@ -1214,6 +1214,57 @@
   pointer-events: none;
 }
 
+/* A shiny keeps the capture's colours instead of the ordinary rarity wash. */
+.detail-photo-veil--shiny {
+  background: linear-gradient(160deg, hsl(280 35% 96% / .35), hsl(190 35% 95% / .15) 48%, hsl(35 35% 96% / .3));
+  opacity: .65;
+}
+.detail-shiny-aura {
+  --aura-y: 260px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100dvh;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 230px 280px at 22% var(--aura-y), hsl(285 90% 80% / .28), transparent 78%),
+    radial-gradient(ellipse 230px 280px at 78% calc(var(--aura-y) + 110px), hsl(180 90% 78% / .3), transparent 78%),
+    radial-gradient(ellipse 260px 230px at 50% calc(var(--aura-y) - 120px), hsl(42 100% 83% / .28), transparent 80%);
+}
+.detail-shiny-aura::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(var(--aura-y) - 220px);
+  width: min(520px, 110vw);
+  height: 460px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: conic-gradient(from 25deg, hsl(325 90% 82% / .4), hsl(45 100% 84% / .4), hsl(170 85% 80% / .35), hsl(215 95% 83% / .4), hsl(280 90% 82% / .4), hsl(325 90% 82% / .4));
+  filter: blur(38px);
+  opacity: .55;
+  animation: detail-shiny-breathe 9s ease-in-out infinite;
+}
+.detail-shiny-aura--fullscreen {
+  --aura-y: 50%;
+  background-size: 100% 100%;
+}
+.detail-shiny-aura--fullscreen::before {
+  width: min(760px, 125vw);
+  height: min(760px, 85dvh);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: .75;
+}
+.detail-fullscreen .detail-photo-veil--shiny { opacity: .3; }
+@keyframes detail-shiny-breathe {
+  0%, 100% { opacity: .45; }
+  50% { opacity: .7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-shiny-aura::before { animation: none; }
+}
+
 /* Extra light wash at the bottom so text stays readable over busy photos */
 .detail-photo-veil::after {
   content: '';

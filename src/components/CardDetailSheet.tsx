@@ -938,7 +938,8 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                   className="detail-photo-backdrop"
                   style={{ backgroundImage: `url("${cardImage}")` }}
                 />
-                <div aria-hidden className={`detail-photo-veil ${heroClass}`} />
+                <div aria-hidden className={`detail-photo-veil ${isShinyCard ? 'detail-photo-veil--shiny' : heroClass}`} />
+                {isShinyCard && <div aria-hidden className="detail-shiny-aura" />}
               </>
             )}
             
@@ -1560,7 +1561,8 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 className="detail-photo-backdrop"
                 style={{ backgroundImage: `url("${cardImage}")` }}
               />
-              <div aria-hidden className={`detail-photo-veil ${heroClass}`} />
+              <div aria-hidden className={`detail-photo-veil ${isShinyCard ? 'detail-photo-veil--shiny' : heroClass}`} />
+              {isShinyCard && <div aria-hidden className="detail-shiny-aura detail-shiny-aura--fullscreen" />}
             </>
           )}
           <div
