@@ -5519,7 +5519,7 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
       hsl(195 100% 56%) 51.4%, hsl(250 100% 66%) 52.6%, hsl(300 95% 62%) 53.8%, #000 56.5%);
   background-size: 300% 300%;
   background-position: calc(100% - (var(--pointer-from-left) * 100%)) calc(100% - (var(--pointer-from-top) * 100%));
-  filter: brightness(0.85) contrast(1.1) saturate(1.1);
+  filter: brightness(0.55) saturate(1.05);
   opacity: calc(var(--card-opacity) * 0.5);
 }
 .holo-fx--water .holo-shine::before {
