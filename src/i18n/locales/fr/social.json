@@ -112,11 +112,11 @@
       "caughtUp": "Tu es à jour ✨",
       "searchError": "Erreur de recherche",
       "milestone": {
-        "label_1": "1ʳᵉ capture !",
-        "label_10": "10ᵉ capture !",
-        "label_25": "25ᵉ capture !",
-        "label_50": "50ᵉ capture !",
-        "label_100": "100ᵉ capture !"
+        "label_1": "C'est sa 1ʳᵉ capture !",
+        "label_10": "C'est déjà sa 10ᵉ capture !",
+        "label_25": "C'est déjà sa 25ᵉ capture !",
+        "label_50": "C'est déjà sa 50ᵉ capture !",
+        "label_100": "C'est déjà sa 100ᵉ capture !"
       }
     },
     "feed": {
