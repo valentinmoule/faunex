@@ -1492,6 +1492,13 @@
       "when": 1798663006065,
       "tag": "0210_card_effects_remove_depth",
       "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1798664024683,
+      "tag": "0211_card_effects_coin_flip_replaces_bloom",
+      "breakpoints": true
     }
   ]
 }

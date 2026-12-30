@@ -3,7 +3,7 @@ export type EffectKind = 'style' | 'holographic';
 export interface CardEffect { id: string; category: EffectCategory }
 const list = (category: EffectCategory, ids: string[]): CardEffect[] => ids.map(id => ({ id, category }));
 export const CARD_EFFECTS: CardEffect[] = [
-  ...list('appearance', ['golden-bounce', 'morning-mist', 'leaves', 'macro', 'bloom', 'wild-impact', 'field-notebook', 'gold-dust']),
+  ...list('appearance', ['golden-bounce', 'morning-mist', 'leaves', 'macro', 'coin-flip', 'wild-impact', 'field-notebook', 'gold-dust']),
   ...list('holographic', ['cosmos', 'prism', 'aurora', 'sunset', 'crystal', 'water', 'radiant', 'nacre']),
   ...list('contour', ['gold-thread', 'botanical', 'frosted-glass', 'watercolor', 'atlas', 'dew', 'bronze', 'firefly']),
 ];
