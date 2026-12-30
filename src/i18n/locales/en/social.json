@@ -21,7 +21,7 @@
       "pendingCount_other": "{{count}} pending captures",
       "refresh": "Refresh moderation",
       "queue": "Captures",
-      "reports": "Reported entries",
+      "reports": "Reports",
       "empty": "All captures have been reviewed",
       "loadError": "Unable to load captures. Please try again.",
       "enlargePhoto": "Enlarge the photo of {{name}}",

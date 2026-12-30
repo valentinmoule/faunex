@@ -122,8 +122,8 @@ const ModerationPage = () => {
     next.set(key, value);
     return next;
   });
-  const [reportCount, setReportCount] = useState<number | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
+  const [reportCount, setReportCount] = useState<number | null>(null);
   const [fullPhoto, setFullPhoto] = useState<PendingCapture | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [captures, setCaptures] = useState<PendingCapture[]>([]);
@@ -590,7 +590,7 @@ const ModerationPage = () => {
         <Tabs value={activeTab} onValueChange={value => updateParam('tab', value)} className="w-full">
           <TabsList className="flex w-full mb-4 gap-0.5">
             <TabsTrigger value="moderation" className="min-w-0 px-2 sm:px-3 text-xs sm:text-sm flex-1">{t('social.moderation.queue')} <span className="ml-1 text-[10px] tabular-nums opacity-75">{captures.length}</span></TabsTrigger>
-            <TabsTrigger value="reports" className="min-w-0 px-2 sm:px-3 text-xs sm:text-sm flex-1">{t('social.moderation.reports')} <span className="ml-1 text-[10px] tabular-nums opacity-75">{reportCount ?? '—'}</span></TabsTrigger>
+            <TabsTrigger value="reports" className="min-w-0 px-2 sm:px-3 text-xs sm:text-sm flex-1">{t('social.moderation.reports')}</TabsTrigger>
             {isAdmin && <TabsTrigger value="analytics" className="min-w-0 px-2 sm:px-3 text-xs sm:text-sm flex-1">Analytics</TabsTrigger>}
           </TabsList>
 

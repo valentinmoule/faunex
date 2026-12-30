@@ -21,7 +21,7 @@
       "pendingCount_other": "{{count}} captures en attente",
       "refresh": "Actualiser la modération",
       "queue": "Captures",
-      "reports": "Fiches signalées",
+      "reports": "Signalements",
       "empty": "Toutes les captures ont été traitées",
       "loadError": "Impossible de charger les captures. Réessaie.",
       "enlargePhoto": "Agrandir la photo de {{name}}",
