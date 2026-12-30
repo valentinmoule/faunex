@@ -15,6 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { type AnimalCard, normalizeRarity } from '@/data/mockData';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { useSubscription } from '@/hooks/useSubscription';
 import { WinnerHoloEffect } from '@/components/social/WinnerHoloEffect';
 
 interface Props { card: AnimalCard; open: boolean; onClose: () => void; current: CardEffectSelection; winner: boolean }
@@ -23,6 +24,7 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
   const { t } = useTranslation();
   const galleryRef = useRef<HTMLDivElement>(null);
   const { session } = useAuth();
+  const { isPremium } = useSubscription(session?.user.id);
   const queryClient = useQueryClient();
   const [category, setCategory] = useState<EffectCategory>('holographic');
   const [selected, setSelected] = useState<string | null>(current.holographic ?? null);
@@ -35,7 +37,7 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
   const preview: CardEffectSelection = { ...current, [category]: selected ?? undefined };
   const effect = effectById(selected);
   const attached = !!selected && vouchers.some(v => hasAttachedEffect(v, card.id, selected));
-  const available = !effect || attached || vouchers.some(v => canUseVoucher(v, effect));
+  const available = !effect || isPremium || attached || vouchers.some(v => canUseVoucher(v, effect));
   const unchanged = (current[category] ?? null) === selected;
   const rarityClass = normalizeRarity(card.rarity).replace(/_/g, '-');
   const mutation = useMutation({ mutationFn: async () => {
@@ -47,7 +49,7 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
   }, onError: () => { setConfirm(false); toast.error(t('cardEffects.error')); } });
   const changeCategory = (value: EffectCategory) => { setCategory(value); setSelected(current[value] ?? null); setPlay(v => v + 1); };
   const choose = (value: string | null) => { setSelected(value); setPlay(v => v + 1); };
-  const apply = () => { if (!selected || attached) mutation.mutate(); else setConfirm(true); };
+  const apply = () => { if (!selected || isPremium || attached) mutation.mutate(); else setConfirm(true); };
   const free = vouchers.filter(v => !v.consumed_at);
   return <Dialog open={open} onOpenChange={value => { if (!value && !confirm && !mutation.isPending) onClose(); }}>
     <DialogContent ref={galleryRef} className="fx-gallery" overlayClassName="z-[1600]" aria-describedby={undefined} onPointerDownOutside={event => { if (confirm || mutation.isPending) event.preventDefault(); }}>
@@ -71,11 +73,11 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
       </div>
       <section className="fx-gallery-bank">
         <div className="fx-gallery-heading"><h2 className="ds-subsection">{t('cardEffects.title')}</h2>
-          <p className="ds-meta" aria-live="polite">{t('cardEffects.stock', { style: free.filter(v => v.kind === 'style').length, holo: free.filter(v => v.kind === 'holographic').length })}</p></div>
+          <p className="ds-meta" aria-live="polite">{isPremium ? t('cardEffects.premiumUnlimited') : t('cardEffects.stock', { style: free.filter(v => v.kind === 'style').length, holo: free.filter(v => v.kind === 'holographic').length })}</p></div>
         <div className="calm-seg fx-categories" role="tablist" aria-label={t('cardEffects.title')}>
           {(['appearance', 'holographic', 'contour'] as const).map(value => <button key={value} role="tab" aria-selected={category === value} type="button" className="calm-seg-item" data-active={category === value} onClick={() => changeCategory(value)}>{t(`cardEffects.categories.${value}`)}</button>)}
         </div>
-        <div className="fx-gallery-scroll">{stock.isLoading ? <InlineLoader label={t('cardEffects.title')} /> : stock.isError ? <div className="py-4"><p>{t('cardEffects.loadError')}</p><Button variant="outline" onClick={() => stock.refetch()}>{t('cardEffects.retry')}</Button></div> :
+        <div className="fx-gallery-scroll">{!isPremium && stock.isLoading ? <InlineLoader label={t('cardEffects.title')} /> : !isPremium && stock.isError ? <div className="py-4"><p>{t('cardEffects.loadError')}</p><Button variant="outline" onClick={() => stock.refetch()}>{t('cardEffects.retry')}</Button></div> :
           <div className="fx-grid" role="group" aria-label={t(`cardEffects.categories.${category}`)}>
             <button type="button" aria-pressed={!selected} onClick={() => choose(null)} className="fx-option">
               {category === 'contour'
@@ -83,8 +85,8 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
                 : <div className="fx-thumbnail fx-thumbnail--none"><Ban size={24} /></div>}
               <span>{t('cardEffects.none')}</span></button>
             {CARD_EFFECTS.filter(e => e.category === category).map(e => {
-              const owned = vouchers.some(v => canUseVoucher(v,e) || hasAttachedEffect(v,card.id,e.id));
-              const isAttached = vouchers.some(v => hasAttachedEffect(v,card.id,e.id));
+              const owned = isPremium || vouchers.some(v => canUseVoucher(v,e) || hasAttachedEffect(v,card.id,e.id));
+              const isAttached = !isPremium && vouchers.some(v => hasAttachedEffect(v,card.id,e.id));
               const active = selected === e.id;
               const marks = <>{active && <span className="fx-selected"><Check size={14} /></span>}{!owned && <span className="fx-locked"><Lock size={12} /></span>}</>;
               const photo = <img src={card.image} alt="" loading="lazy" draggable={false} />;
@@ -97,7 +99,7 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
             })}
           </div>}</div>
       </section>
-      <div className="fx-gallery-footer"><Button className="w-full" disabled={stock.isLoading || stock.isError || mutation.isPending || unchanged || !available} onClick={apply}>{available ? <Check size={18} /> : <Lock size={16} />}{t(available ? 'cardEffects.apply' : 'cardEffects.locked')}</Button></div>
+      <div className="fx-gallery-footer"><Button className="w-full" disabled={(!isPremium && (stock.isLoading || stock.isError)) || mutation.isPending || unchanged || !available} onClick={apply}>{available ? <Check size={18} /> : <Lock size={16} />}{t(available ? 'cardEffects.apply' : 'cardEffects.locked')}</Button></div>
       <ConfirmDialog portalContainer={galleryRef.current} open={confirm} title={t('cardEffects.confirmTitle',{name:t(`cardEffects.names.${selected}`)})}
         description={t('cardEffects.confirmBody')} confirmLabel={t('cardEffects.confirmButton')} busy={mutation.isPending} onConfirm={() => mutation.mutate()} onOpenChange={setConfirm} icon={<Sparkles size={24}/>} />
     </DialogContent>

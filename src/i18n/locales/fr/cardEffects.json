@@ -38,6 +38,7 @@
     "available": "Disponible",
     "attached": "Déjà sur cette carte",
     "stock": "{{style}} styles · {{holo}} holographiques",
+    "premiumUnlimited": "Inclus avec Premium",
     "confirmTitle": "Appliquer {{name}} ?",
     "confirmBody": "Un effet sera utilisé pour cette photo. Il restera acquis sur cette carte, même si tu changes ensuite son apparence.",
     "confirmButton": "Utiliser 1 effet",

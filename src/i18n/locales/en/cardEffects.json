@@ -38,6 +38,7 @@
     "available": "Available",
     "attached": "Already on this card",
     "stock": "{{style}} styles · {{holo}} holographic",
+    "premiumUnlimited": "Included with Premium",
     "confirmTitle": "Apply {{name}}?",
     "confirmBody": "One effect will be used for this photo. It will remain unlocked on this card even if you change its appearance later.",
     "confirmButton": "Use 1 effect",

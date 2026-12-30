@@ -24,6 +24,7 @@ beforeAll(async()=>{
  CREATE TABLE photo_contest_winners(user_id uuid,week_start date);`);
  // Test the applied migration, not a separate approximation of its rules.
  await db.exec(readFileSync('drizzle/migrations/0209_card_effects_inventory_and_rewards.sql','utf8'));
+ await db.exec(readFileSync('drizzle/migrations/0212_card_effects_premium_unlimited.sql','utf8'));
  await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)",[user]);
 },30_000);
 beforeEach(async()=>{
@@ -78,10 +79,18 @@ describe('Trusted reward sources',()=>{
   const r=await db.query('SELECT source_key,kind,category FROM card_effect_vouchers ORDER BY source_key::int');
   expect(r.rows).toEqual([{source_key:'8',kind:'style',category:'appearance'},{source_key:'16',kind:'style',category:'contour'},{source_key:'24',kind:'holographic',category:null}]);
  });
- it('gives one holographic per month only to verified Premium',async()=>{
-  await inventory();expect(await value('SELECT count(*)::int v FROM card_effect_vouchers')).toBe(0);
-  await db.query('INSERT INTO premium VALUES($1)',[user]);await inventory();await inventory();
-  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source='premium' AND kind='holographic'")).toBe(1);
+ it('lets verified Premium apply any effect across photos without vouchers and stops monthly Premium vouchers',async()=>{
+  await db.query('UPDATE captures SET user_id=$1 WHERE id=$2',[user,otherPhoto]);
+  await grant('style','appearance','keep');
+  await db.query('INSERT INTO premium VALUES($1)',[user]);
+  await inventory();
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source='premium'")).toBe(0);
+  await apply(photo,'appearance','golden-bounce');
+  await apply(photo,'holographic','prism');
+  await apply(photo,'contour','gold-thread');
+  await apply(otherPhoto,'holographic','aurora');
+  expect(await value('SELECT count(*)::int v FROM capture_card_effects')).toBe(4);
+  expect(await value('SELECT count(*)::int v FROM card_effect_vouchers WHERE consumed_at IS NULL')).toBe(1);
  });
  it('counts captures and Academy days together, with one reward at seven days',async()=>{
   await db.query('DELETE FROM captures WHERE id=$1',[photo]);

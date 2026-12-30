@@ -6,14 +6,15 @@ import HolographicCard from '@/components/HolographicCard';
 import type { AnimalCard } from '@/data/mockData';
 import '@/i18n';
 import i18n from '@/i18n';
-const mock = vi.hoisted(()=>({rpc:vi.fn(),invoke:vi.fn(),media:null as unknown}));
+const mock = vi.hoisted(()=>({rpc:vi.fn(),invoke:vi.fn(),media:null as unknown,isPremium:false}));
 vi.mock('@/contexts/AuthContext',()=>({useAuth:()=>({session:{user:{id:'owner'}}})}));
+vi.mock('@/hooks/useSubscription',()=>({useSubscription:()=>({isPremium:mock.isPremium,loading:false,subscription:null,refresh:vi.fn()})}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{rpc:mock.rpc,functions:{invoke:mock.invoke},from:()=>({select:()=>({eq:()=>({maybeSingle:()=>Promise.resolve({data:mock.media,error:null}),then:(cb:(value:{data:unknown[];error:null})=>unknown)=>Promise.resolve({data:[],error:null}).then(cb)})})})}}));
 vi.mock('@/lib/gyroscope',()=>({subscribeGyroPermission:()=>()=>{}}));
 const card:AnimalCard={id:'photo',name:'Renard',scientificName:'Vulpes vulpes',image:'https://example.test/fox.jpg',rarity:'rare',category:'Mammifères',description:'',habitat:'',diet:'',conservation:'',funFact:'',discoveredAt:'',location:''};
 const stock={id:'voucher',kind:'holographic',category:null,source:'premium',consumed_capture_id:null,effect_id:null,consumed_at:null};
 function mount(winner=false){const close=vi.fn();render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><EffectGallery card={card} open current={{}} winner={winner} onClose={close}/></QueryClientProvider>);return close;}
-beforeEach(()=>{i18n.changeLanguage('fr');mock.rpc.mockReset();mock.invoke.mockReset();mock.media=null;mock.rpc.mockImplementation((name:string)=>Promise.resolve({data:name==='my_card_effect_inventory'?[stock]:null,error:null}));});
+beforeEach(()=>{i18n.changeLanguage('fr');mock.isPremium=false;mock.rpc.mockReset();mock.invoke.mockReset();mock.media=null;mock.rpc.mockImplementation((name:string)=>Promise.resolve({data:name==='my_card_effect_inventory'?[stock]:null,error:null}));});
 describe('Card cosmetic gallery',()=>{
  it('previews freely and spends only after explicit confirmation',async()=>{
   mount();await screen.findByText('0 styles · 1 holographiques');
@@ -59,5 +60,16 @@ describe('Card cosmetic gallery',()=>{
   expect(document.querySelector('.fx-preview-card')).toHaveClass('fx-appear--golden-bounce');
   expect(document.querySelector('.fx-preview-card .fx-entry--golden-bounce')).not.toBeNull();
   expect(mock.invoke).not.toHaveBeenCalled();
+ });
+ it('unlocks every effect without confirmation for Premium subscribers even with zero vouchers',async()=>{
+  mock.isPremium=true;
+  mock.rpc.mockImplementation((name:string)=>Promise.resolve({data:name==='my_card_effect_inventory'?[]:null,error:null}));
+  mount();
+  await screen.findByText('Inclus avec Premium');
+  fireEvent.click(screen.getByRole('tab',{name:'Contours'}));
+  fireEvent.click(screen.getByRole('button',{name:'Torsade'}));
+  fireEvent.click(screen.getByRole('button',{name:'Appliquer'}));
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+  await waitFor(()=>expect(mock.rpc).toHaveBeenCalledWith('apply_card_effect',{p_capture:'photo',p_category:'contour',p_effect:'gold-thread'}));
  });
 });
