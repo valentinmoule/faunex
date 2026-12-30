@@ -5690,8 +5690,19 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
   background-repeat: no-repeat; filter: drop-shadow(0 1px 3px #0008); animation: fx-lens 1.15s cubic-bezier(.2, .8, .2, 1) both; }
 /* Pile ou face : la carte tournoie de haut en bas, dos visible, puis se pose */
 .fx-entry--coin-flip, .fx-entry--field-notebook { z-index: 60; }
+.fx-entry--coin-flip::before, .fx-entry--field-notebook::before {
+  inset: 0; border-radius: inherit;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23eae6d8'%3E%3Ccircle cx='60' cy='60' r='48' stroke-opacity='.26' stroke-width='1'/%3E%3Ccircle cx='60' cy='60' r='40' stroke-opacity='.16' stroke-width='.8' stroke-dasharray='1.6 3.4'/%3E%3Cpath d='M60 17L65 55L103 60L65 65L60 103L55 65L17 60L55 55Z' fill='%23eae6d8' fill-opacity='.13' stroke-opacity='.44' stroke-width='.9' stroke-linejoin='round'/%3E%3Cpath d='M60 32L63 57L88 60L63 63L60 88L57 63L32 60L57 57Z' stroke-opacity='.22' stroke-width='.7'/%3E%3Cpath d='M35 35L53 53M85 35L67 53M85 85L67 67M35 85L53 67' stroke-opacity='.26' stroke-width='.85' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='60' r='3.2' fill='%23eae6d8' fill-opacity='.48' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M8 0L16 8L8 16L0 8Z' fill='none' stroke='%23eae6d8' stroke-opacity='.065' stroke-width='.75'/%3E%3Ccircle cx='8' cy='8' r='.7' fill='%23eae6d8' fill-opacity='.08'/%3E%3C/svg%3E"),
+    radial-gradient(72% 58% at 50% 42%, hsl(152 30% 23%), hsl(158 38% 12%) 74%, hsl(162 42% 9%));
+  background-position: center, center, center;
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-size: 48% auto, 16px 16px, 100% 100%;
+  box-shadow: inset 0 0 0 8px hsl(158 38% 11%), inset 0 0 0 9px hsl(44 30% 82% / .30);
+}
 .fx-appear--coin-flip { animation: fx-toss 1.25s linear both; }
-.fx-entry--coin-flip::before { inset: 0; background: radial-gradient(circle at 50% 42%, hsl(46 90% 62%) 0 9%, transparent 9.5%), radial-gradient(circle at 50% 42%, transparent 0 17%, hsl(46 80% 60% / .55) 17.5% 19%, transparent 19.5%), linear-gradient(150deg, hsl(152 45% 24%), hsl(158 55% 13%)); animation: fx-toss-back 1.25s linear both; }
+.fx-entry--coin-flip::before { animation: fx-toss-back 1.25s linear both; }
 .fx-entry--coin-flip::after { inset: -40%; background: linear-gradient(105deg, transparent 44%, hsl(48 100% 85% / .85) 50%, transparent 56%); animation: fx-sweep .7s .95s ease-out both; }
 /* Impact sauvage */
 .fx-appear--wild-impact { animation: fx-impact .9s cubic-bezier(.3, 0, .2, 1) both; }
@@ -5700,7 +5711,7 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
 .fx-entry--wild-impact span { left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: hsl(36 55% 78%); animation: fx-debris .75s .24s cubic-bezier(.1, .8, .3, 1) both; }
 /* Carnet : la carte se retourne */
 .fx-appear--field-notebook { animation: fx-flip 1.1s cubic-bezier(.3, .1, .2, 1) both; }
-.fx-entry--field-notebook::before { inset: 0; background: linear-gradient(105deg, hsl(40 45% 92%), hsl(36 40% 82%)); animation: fx-cover 1.1s linear both; }
+.fx-entry--field-notebook::before { animation: fx-cover 1.1s linear both; }
 .fx-entry--field-notebook::after { inset: -40%; background: linear-gradient(105deg, transparent 44%, #fffc 50%, transparent 56%); animation: fx-sweep .8s .55s ease-out both; }
 /* Poussière d'or */
 .fx-appear--gold-dust { animation: fx-rise 1.2s cubic-bezier(.2, .8, .2, 1) both; }
