@@ -74,6 +74,8 @@ const fetchCatalogue = (): Promise<CatalogueRow[]> => {
 
 /** Last computed list per user: shown instantly on revisit while refreshing in background. */
 const badgesCache = new Map<string, BadgeProgress[]>();
+const RANKS_TTL_MS = 5 * 60_000;
+const ranksCache = new Map<string, { ts: number; ranks: Array<{ cat: string; rank: number | null }> }>();
 const readProgress = singleFlight<any[]>();
 const readRanks = singleFlight<Array<{ cat: string; rank: number | null }>>();
 
@@ -81,7 +83,13 @@ const readRanks = singleFlight<Array<{ cat: string; rank: number | null }>>();
  * Computes the full badge list of a user: static badges, one badge per
  * completed collection and one badge per category where the user is #1.
  */
-export const useBadges = (userId: string | undefined, level: number, regionsExplored: number, refreshKey = 0) => {
+export const useBadges = (
+  userId: string | undefined,
+  level: number,
+  regionsExplored: number,
+  refreshKey = 0,
+  includeRanks = true,
+) => {
   const [badges, setBadges] = useState<BadgeProgress[]>([]);
   const [loading, setLoading] = useState(true);
   const { t, i18n } = useTranslation();
@@ -91,7 +99,9 @@ export const useBadges = (userId: string | undefined, level: number, regionsExpl
     let cancelled = false;
 
     (async () => {
-      const cached = badgesCache.get(`${userId}:${i18n.language}`);
+      const fullKey = `${userId}:${i18n.language}:full`;
+      const cacheKey = `${userId}:${i18n.language}:${includeRanks ? 'full' : 'lite'}`;
+      const cached = badgesCache.get(fullKey) ?? badgesCache.get(cacheKey);
       if (cached) {
         setBadges(cached);
         setLoading(false);
@@ -181,14 +191,21 @@ export const useBadges = (userId: string | undefined, level: number, regionsExpl
 
       // ---- Leaderboard ranks ----
       const cats = Array.from(myCategories);
-      const ranks = await readRanks(`${userId}:${refreshKey}:${JSON.stringify(cats)}`, () => Promise.all(
-        cats.map(async (cat) => {
-          const { data } = await supabase.rpc('my_category_rank', { p_category: cat });
-          const row: any = Array.isArray(data) ? data[0] : data;
-          return { cat, rank: row?.rank ? Number(row.rank) : null };
-        }),
-      ));
-      if (cancelled) return;
+      const ranksKey = `${userId}:${JSON.stringify(cats)}`;
+      const cachedRanks = ranksCache.get(ranksKey);
+      const freshRanks = cachedRanks && Date.now() - cachedRanks.ts < RANKS_TTL_MS ? cachedRanks.ranks : null;
+      let ranks: Array<{ cat: string; rank: number | null }> = freshRanks ?? [];
+      if (includeRanks && !freshRanks && cats.length > 0) {
+        ranks = await readRanks(`${userId}:${refreshKey}:${JSON.stringify(cats)}`, () => Promise.all(
+          cats.map(async (cat) => {
+            const { data } = await supabase.rpc('my_category_rank', { p_category: cat });
+            const row: any = Array.isArray(data) ? data[0] : data;
+            return { cat, rank: row?.rank ? Number(row.rank) : null };
+          }),
+        ));
+        if (cancelled) return;
+        ranksCache.set(ranksKey, { ts: Date.now(), ranks });
+      }
 
       const bestRank = ranks.reduce<number | null>(
         (acc, r) => (r.rank != null && (acc == null || r.rank < acc) ? r.rank : acc),
@@ -268,7 +285,7 @@ export const useBadges = (userId: string | undefined, level: number, regionsExpl
         progress: c.progress, earned: c.progress >= 24, claimed: claimedSet.has(c.id), claimedAt: claimedAtMap.get(c.id) ?? null,
       }));
       const next = [...staticBadges, ...collectionBadges, ...rankBadges, ...adventBadges];
-      badgesCache.set(`${userId}:${i18n.language}`, next);
+      badgesCache.set(cacheKey, next);
       setBadges(next);
       setLoading(false);
     })();
@@ -276,7 +293,7 @@ export const useBadges = (userId: string | undefined, level: number, regionsExpl
     return () => {
       cancelled = true;
     };
-  }, [userId, level, regionsExplored, refreshKey, i18n.language]);
+  }, [userId, level, regionsExplored, refreshKey, i18n.language, includeRanks]);
 
   const markClaimed = useCallback((badgeId: string) => {
     setBadges((prev) => prev.map((b) => (b.badge.id === badgeId ? { ...b, claimed: true } : b)));

@@ -982,7 +982,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                   <div className="relative w-full h-full rounded-[1.25rem] overflow-hidden">
 
                     {cardImage ? (
-                      <img src={cardImage} alt={displayName} loading="eager" decoding="async" fetchPriority="high" className="w-full h-full object-cover pointer-events-none select-none" draggable={false} />
+                      <img src={cardImage} alt={displayName} loading="eager" decoding="async" fetchpriority="high" className="w-full h-full object-cover pointer-events-none select-none" draggable={false} />
                     ) : (
                       (() => {
                         const CatIcon = getCategoryIcon(card.category);
@@ -1581,7 +1581,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                         alt={displayName}
                         loading="eager"
                         decoding="async"
-                        fetchPriority="high"
+                        fetchpriority="high"
                         className="w-full h-full object-cover pointer-events-none select-none"
                         draggable={false}
                       />

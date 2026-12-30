@@ -38,6 +38,7 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
   const [location, setLocation] = useState('');
   const [observationContext, setObservationContext] = useState<ObservationContext>('wild');
   const [originalContext, setOriginalContext] = useState<string | null>(null);
+  const [contextTouched, setContextTouched] = useState(false);
   const [originalLocation, setOriginalLocation] = useState<string | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationError, setLocationError] = useState(false);
@@ -48,6 +49,7 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
     let cancelled = false;
     setLocationLoading(true);
     setLocationError(false);
+    setContextTouched(false);
     supabase.from('captures').select('location, observation_context').eq('id', captureId).single().then(({ data, error }) => {
       if (cancelled) return;
       setLocationError(Boolean(error));
@@ -93,7 +95,7 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
       if (!captureId) return;
       const result = await requestCaptureCorrection(captureId, name, scientific, note,
         location.trim() !== (originalLocation ?? '').trim() ? location : undefined,
-        observationContext !== originalContext ? observationContext : undefined);
+        contextTouched && observationContext !== originalContext ? observationContext : undefined);
       if (result.success || result.reason === 'already_pending') {
         toast({ title: t(result.success ? 'capture.toasts.verificationRequested' : 'capture.correction.alreadyPending') });
         onSubmitted();
@@ -183,7 +185,7 @@ export function CaptureCorrectionDialog({ captureId, photoUrl, speciesName, spec
                     className={`${fieldClass} text-base`} />
                   {locationError && <span className="text-sm text-destructive">{t('capture.detail.toastRetry')}</span>}
                 </label>
-                <ObservationContextField value={observationContext} onChange={setObservationContext}
+                <ObservationContextField value={observationContext} onChange={v => { setContextTouched(true); setObservationContext(v); }}
                   disabled={locationLoading || sending || locationError} />
                 </>
               )}

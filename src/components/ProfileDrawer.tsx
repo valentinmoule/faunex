@@ -212,7 +212,7 @@ export const ProfileDrawerProvider = ({ children }: { children: ReactNode }) => 
 
   const level = profile?.level ?? progressLevel;
   const regions = profile?.regions_explored ?? progressRegions;
-  const { badges: badgeProgress } = useBadges(userId, level, regions, claimKey);
+  const { badges: badgeProgress } = useBadges(userId, level, regions, claimKey, open);
   const claimableBadges = useMemo(
     () => badgeProgress.filter((b) => b.earned && !b.claimed).length,
     [badgeProgress],

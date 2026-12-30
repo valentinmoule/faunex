@@ -46,7 +46,7 @@ export default function PartnerLandingPage({ audience }: { audience: 'zoo' | 'as
         </div>
       </header>
       <section className="relative isolate min-h-[540px] sm:min-h-[580px] flex items-center">
-        <img src={audience === 'zoo' ? zooPhoto : associationPhoto} alt={t(`${key}.imageAlt`)} width={1536} height={1024} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+        <img src={audience === 'zoo' ? zooPhoto : associationPhoto} alt={t(`${key}.imageAlt`)} width={1536} height={1024} fetchpriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-foreground/65" />
         <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:py-20 text-primary-foreground">
           <p className="font-display text-xs font-semibold mb-5">{t(`${key}.eyebrow`)}</p>

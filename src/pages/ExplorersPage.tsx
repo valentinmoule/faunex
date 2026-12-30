@@ -631,7 +631,7 @@ const ExplorersPage = () => {
                         alt={speciesName(post.animal_name)}
                         className="absolute inset-0 w-full h-full object-cover"
                         loading={postIndex < 2 ? 'eager' : 'lazy'}
-                        fetchPriority={postIndex < 2 ? 'high' : 'auto'}
+                        fetchpriority={postIndex < 2 ? 'high' : 'auto'}
                         decoding="async"
                       />
                       <div className="absolute top-2.5 right-2.5">
