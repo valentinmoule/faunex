@@ -9,10 +9,10 @@ export const isMilestoneRank = (rank: number | undefined): rank is MilestoneRank
 
 const CONFIG: Record<MilestoneRank, { Icon: typeof Medal; text: string }> = {
   1: { Icon: Sparkles, text: 'text-primary' },
-  10: { Icon: Medal, text: 'text-sky-600' },
-  25: { Icon: Award, text: 'text-violet-600' },
-  50: { Icon: Trophy, text: 'text-amber-600' },
-  100: { Icon: Crown, text: 'text-rose-600' },
+  10: { Icon: Medal, text: 'text-primary' },
+  25: { Icon: Award, text: 'text-primary' },
+  50: { Icon: Trophy, text: 'text-amber-dark' },
+  100: { Icon: Crown, text: 'text-amber-dark' },
 };
 
 /** Jalon discret intégré à la ligne de l'auteur d'une capture marquante (1re, 10e, 25e…). */
