@@ -45,7 +45,7 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
     if (error) throw error;
   }, onSuccess: async () => {
     await Promise.all([queryClient.invalidateQueries({ queryKey: ['card-effects', card.id] }), queryClient.invalidateQueries({ queryKey: ['card-effect-inventory', session?.user.id] })]);
-    setConfirm(false); toast.success(t('cardEffects.saved')); onClose();
+    setConfirm(false); onClose();
   }, onError: () => { setConfirm(false); toast.error(t('cardEffects.error')); } });
   const changeCategory = (value: EffectCategory) => { setCategory(value); setSelected(current[value] ?? null); setPlay(v => v + 1); };
   const choose = (value: string | null) => { setSelected(value); setPlay(v => v + 1); };
