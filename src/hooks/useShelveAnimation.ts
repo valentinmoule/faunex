@@ -124,8 +124,6 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
         else { ran.current = true; finish(); }
         return;
       }
-      ran.current = true;
-      consumePendingShelve();
       const r0 = slot.getBoundingClientRect();
       // La case doit être entièrement dégagée (en-tête, barre du bas) pour
       // que la carte s'y pose en pleine vue.
@@ -134,11 +132,16 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
       // La photo doit être décodée avant l'apparition de la carte volante :
       // son chargement ne vient ainsi plus couper la première image du vol.
       await prepareImage(pendingShelve.imageUrl);
+      // La case utilise une vignette distincte de la photo de révélation :
+      // décoder aussi cette image avant de préparer son relais.
+      await Promise.all(Array.from(slot.querySelectorAll('img')).map((img) => prepareImage(img.currentSrc || img.src)));
       if (cancelled) return;
 
       // Deux frames : la virtualisation et le scroll sont stabilisés.
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (cancelled) return;
+        ran.current = true;
+        consumePendingShelve();
         const live = resolveSlot(pendingShelve) || slot;
         const to = live.getBoundingClientRect();
         const vw = window.innerWidth;
@@ -183,6 +186,7 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
     const { dx, dy } = flight;
     const reduced = prefersReducedMotion();
     const anims: Animation[] = [];
+    let landingCard: HTMLElement | null = null;
     let cancelled = false;
 
     const at = (x: number, y: number, sx: number, sy: number, r: number) =>
@@ -210,37 +214,50 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
     };
 
     /**
-     * Relais depuis la révélation : la carte se soulève à peine, puis glisse
-     * d'un seul geste jusqu'à sa case en prenant son cadre et ses coins, pendant
-     * que le décor s'efface autour d'elle.
+     * Une seule courbe continue. Le rendu exact de la case prend le relais
+     * pendant le trajet, pas après l'arrivée (cadre, photo, titre et étoiles).
+     * Seuls transform/opacity s'animent : aucun padding/ombre à recalculer.
      */
     const flyFromReveal = (end: { x: number; y: number; sx: number; sy: number }) => {
       const duration = reduced ? 1 : HANDOFF_FLIGHT_MS;
       anims.push(...fadeShelveHandoffSurround(handoff!, reduced));
       const target = resolveSlot(flight.slot);
-      const tile = target ? window.getComputedStyle(target) : null;
-      const frame = tile ? parseFloat(tile.borderTopWidth) || 0 : 5;
-      const radius = tile ? parseFloat(tile.borderTopLeftRadius) || 0 : 12;
-      const own = window.getComputedStyle(card);
-      anims.push(card.animate(
-        [
-          { borderRadius: own.borderTopLeftRadius, padding: own.paddingTop, boxShadow: own.boxShadow },
-          { borderRadius: `${radius / end.sx}px`, padding: `${frame / end.sx}px`, boxShadow: '0 6px 14px -8px rgba(0, 0, 0, 0.3)' },
-        ],
-        { duration, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' },
-      ));
-      const inner = card.querySelector<HTMLElement>('.rv-card-front-inner');
-      if (inner) anims.push(inner.animate(
-        [{ borderRadius: window.getComputedStyle(inner).borderTopLeftRadius }, { borderRadius: `${Math.max(radius - frame, 0) / end.sx}px` }],
-        { duration, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' },
-      ));
+      const easing = 'cubic-bezier(0.22, 0.7, 0.18, 1)';
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        landingCard = target.cloneNode(true) as HTMLElement;
+        landingCard.removeAttribute('data-shelve-slot');
+        landingCard.removeAttribute('data-shelve-sci');
+        landingCard.removeAttribute('data-capture-index');
+        landingCard.setAttribute('aria-hidden', 'true');
+        landingCard.classList.add('shelve-landing-card');
+        Object.assign(landingCard.style, {
+          position: 'fixed', left: `${rect.left}px`, top: `${rect.top}px`,
+          width: `${rect.width}px`, height: `${rect.height}px`,
+          visibility: 'visible', margin: '0', pointerEvents: 'none',
+          transition: 'none', transformOrigin: '50% 50%', zIndex: '10',
+        });
+        handoff!.root.appendChild(landingCard);
+        anims.push(landingCard.animate([
+          { transform: at(-end.x, -end.y, 1 / end.sx, 1 / end.sy, 0) },
+          { transform: at(0, 0, 1, 1, 0) },
+        ], { duration, easing, fill: 'forwards' }));
+        // Révélation intacte au départ, case exacte avant l'atterrissage.
+        anims.push(landingCard.animate([
+          { opacity: 0, offset: 0 }, { opacity: 0, offset: 0.5 },
+          { opacity: 1, offset: 0.86 }, { opacity: 1 },
+        ], { duration, fill: 'forwards' }));
+        anims.push(card.animate([
+          { opacity: 1 }, { opacity: 1, offset: 0.5 },
+          { opacity: 0, offset: 0.86 }, { opacity: 0 },
+        ], { duration, fill: 'forwards' }));
+      }
       return card.animate(
         [
-          { transform: at(0, 0, 1, 1, 0), easing: 'cubic-bezier(0.3, 0, 0.5, 1)' },
-          { transform: at(end.x * 0.02, end.y * 0.02 - 6, 1.045, 1.045, 0), offset: 0.2, easing: 'cubic-bezier(0.5, 0, 0.12, 1)' },
+          { transform: at(0, 0, 1, 1, 0) },
           { transform: at(end.x, end.y, end.sx, end.sy, 0) },
         ],
-        { duration, fill: 'forwards' },
+        { duration, easing, fill: 'forwards' },
       );
     };
 
@@ -271,13 +288,18 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
           landed.classList.add('shelve-slot-flash');
           window.setTimeout(() => landed.classList.remove('shelve-slot-flash'), 800);
         }
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-        if (cancelled) return;
-        const out = card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 1 : handoff ? 140 : 90, easing: 'linear', fill: 'forwards' });
-        anims.push(out);
-        await out.finished;
-        if (cancelled) return;
-        if (handoff) dismissShelveHandoff(false);
+        if (handoff) {
+          // Deux rendus identiques, échangés dans la même frame : pas de
+          // double contour ni de fondu qui change le cadrage à l'arrivée.
+          dismissShelveHandoff(false);
+        } else {
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          if (cancelled) return;
+          const out = card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 1 : 90, easing: 'linear', fill: 'forwards' });
+          anims.push(out);
+          await out.finished;
+          if (cancelled) return;
+        }
         setFlight(null);
         setPendingShelve(null);
         // Laisser le flash de la case démarrer avant la montée de niveau.
@@ -294,6 +316,8 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
     return () => {
       cancelled = true;
       anims.forEach((a) => a.cancel());
+      landingCard?.remove();
+      if (slotEl.current) slotEl.current.style.visibility = '';
       if (handoff) dismissShelveHandoff(false);
     };
   }, [flight]);

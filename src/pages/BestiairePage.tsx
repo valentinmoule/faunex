@@ -1877,6 +1877,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
               ) : (
                 <MyCapturesGrid
                   items={myCapturedAnimals}
+                  shelving={!!pendingShelve}
                   isFavorite={(c) => favoriteIds.has(c.id) || favoriteSpeciesKeys.has(speciesFavoriteKey(c.name))}
                   onSelect={setSelectedCard}
                   onReorder={handleReorder}

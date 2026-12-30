@@ -8,6 +8,8 @@
 export interface ShelveHandoff {
   root: HTMLElement;
   card: HTMLElement;
+  source: HTMLElement;
+  sourceVisibility: string;
 }
 
 let current: ShelveHandoff | null = null;
@@ -15,7 +17,7 @@ let safetyTimer: number | undefined;
 
 /** Au-delà, la page d'arrivée n'a pas pris le relais : on libère l'écran. */
 const SAFETY_MS = 8000;
-const EPHEMERAL = '.rv-confetti, .rv-flash, .rv-shock, .rv-twinkle, .rv-spark, .rv-charge-ring, .rv-shine, .rv-card-crop';
+const EPHEMERAL = '.rv-confetti, .rv-flash, .rv-shock, .rv-twinkle, .rv-spark, .rv-charge-ring, .rv-shine';
 
 const waitForImages = (root: HTMLElement) => {
   const images = Array.from(root.querySelectorAll('img'));
@@ -57,6 +59,15 @@ export const beginShelveHandoff = async (): Promise<boolean> => {
 
   const card = root.querySelector<HTMLElement>('.rv-card-front');
   if (!card) return false;
+  // Le vol ne dépend plus du flex de la révélation ni de ses transforms.
+  const rect = source.querySelector('.rv-card-front')!.getBoundingClientRect();
+  Object.assign(card.style, {
+    position: 'fixed', left: `${rect.left}px`, top: `${rect.top}px`,
+    width: `${rect.width}px`, height: `${rect.height}px`,
+    transform: 'none', margin: '0', zIndex: '9',
+  });
+  root.style.transform = 'none';
+  root.appendChild(card);
 
   // Sous la révélation, l'écran Capture montre la photo plein cadre : on la
   // garde dessous pour que le changement de page ne se voie pas par transparence.
@@ -73,16 +84,21 @@ export const beginShelveHandoff = async (): Promise<boolean> => {
   }
   root.prepend(under);
 
-  // Insérée juste sous l'original : il reste au-dessus tant que la copie
-  // décode ses images, puis disparaît avec sa page sans que rien ne bouge.
+  // Ne jamais superposer les deux voiles semi-transparents : cela assombrit
+  // l'écran puis provoque un flash au démontage de l'original.
+  root.style.visibility = 'hidden';
   source.parentNode?.insertBefore(root, source);
   const bubble = source.querySelector('.rv-discovery-bubble');
   const bubbleCopy = root.querySelector('.rv-discovery-bubble');
   if (bubble && bubbleCopy) bubbleCopy.scrollTop = bubble.scrollTop;
-  current = { root, card };
+  const handoff = { root, card, source, sourceVisibility: source.style.visibility };
+  current = handoff;
   window.clearTimeout(safetyTimer);
   safetyTimer = window.setTimeout(() => dismissShelveHandoff(), SAFETY_MS);
   await waitForImages(root);
+  if (current !== handoff) return false;
+  source.style.visibility = 'hidden';
+  root.style.visibility = '';
   return true;
 };
 
@@ -107,6 +123,7 @@ export const fadeShelveHandoffSurround = (handoff: ShelveHandoff, reduced: boole
     ...fade('.rv-texts, .rv-discovery', 200, 10),
     ...fade('.rv-actions', 200, 16),
     ...fade('.rv-close, .rv-card-slot > :not(.rv-card)', 160),
+    ...fade('.rv-card-crop', 160),
   ];
 };
 
@@ -115,6 +132,7 @@ export const dismissShelveHandoff = (fade = true) => {
   const handoff = current;
   current = null;
   if (!handoff) return;
+  handoff.source.style.visibility = handoff.sourceVisibility;
   const { root } = handoff;
   if (!fade || !root.animate) { root.remove(); return; }
   root.style.pointerEvents = 'none';

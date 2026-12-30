@@ -20,10 +20,12 @@ interface Props {
   onReorder: (orderedIds: string[]) => void;
   /** Cœur en haut à gauche des vignettes favorites (grille uniquement). */
   isFavorite?: (card: AnimalCard) => boolean;
+  /** Le rangement doit mesurer une case immobile, sans ressort de scroll. */
+  shelving?: boolean;
 }
 
 /** Grille "Mes captures" avec réorganisation au long press (drag & drop tactile + souris). */
-export const MyCapturesGrid = ({ items, onSelect, onReorder, isFavorite }: Props) => {
+export const MyCapturesGrid = ({ items, onSelect, onReorder, isFavorite, shelving = false }: Props) => {
   const { speciesName } = useSpeciesName();
   const { data: winners } = useContestWinnerCaptures();
   const [order, setOrder] = useState<AnimalCard[]>(items);
@@ -31,7 +33,7 @@ export const MyCapturesGrid = ({ items, onSelect, onReorder, isFavorite }: Props
   const [ghost, setGhost] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const gridRef = useRef<HTMLDivElement>(null);
   // Effet de profondeur au défilement, coupé pendant la réorganisation.
-  useScrollDepth(gridRef, dragIndex === null);
+  useScrollDepth(gridRef, dragIndex === null && !shelving);
 
   const timerRef = useRef<number | null>(null);
   const startRef = useRef<{ x: number; y: number } | null>(null);

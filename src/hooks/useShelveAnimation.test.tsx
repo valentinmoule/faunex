@@ -93,9 +93,11 @@ describe('Placement de la carte rangée', () => {
     document.body.appendChild(stage);
     const slot = document.createElement('div');
     slot.getBoundingClientRect = () => ({ left: 10, top: 300, width: 176, height: 235, right: 186, bottom: 535, x: 10, y: 300, toJSON: () => ({}) });
+    slot.dataset.shelveSlot = 'renard roux';
+    slot.innerHTML = '<span>Renard roux</span><span>★</span>';
     document.body.appendChild(slot);
     const animated: Element[] = [];
-    const animate = vi.fn(function (this: Element) {
+    const animate = vi.fn(function (this: Element, _frames: Keyframe[], _options: KeyframeAnimationOptions) {
       animated.push(this);
       return { finished: Promise.resolve(), cancel: vi.fn() } as unknown as Animation;
     });
@@ -117,6 +119,18 @@ describe('Placement de la carte rangée', () => {
     const view = render(<Stage />);
     await waitFor(() => expect(animated).toContain(frozenCard));
     expect(document.querySelector('.shelve-flying-card')).not.toBeInTheDocument();
+    const landing = animated.find(el => el.classList.contains('shelve-landing-card'));
+    expect(landing).toBeTruthy();
+    expect(landing?.textContent).toBe(slot.textContent);
+    expect(landing?.hasAttribute('data-shelve-slot')).toBe(false);
+    // Une seule courbe à deux extrémités, sans petit bond intermédiaire.
+    expect(animate).toHaveBeenCalledWith([
+      { transform: 'translate3d(0px, 0px, 0) scale(1, 1) rotate(0deg)' },
+      expect.objectContaining({ transform: expect.stringContaining('scale(') }),
+    ], expect.objectContaining({ duration: 640, easing: 'cubic-bezier(0.22, 0.7, 0.18, 1)' }));
+    expect(animate.mock.calls.flatMap(call => call[0])).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ padding: expect.anything() }),
+    ]));
     await waitFor(() => expect(document.querySelector('.shelve-handoff')).not.toBeInTheDocument());
     expect(slot.style.visibility).toBe('');
     view.unmount();

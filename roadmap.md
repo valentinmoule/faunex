@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Rangement : supprimer les changements de luminosité et figer exactement la carte de départ.
+- [x] Rangement : une courbe continue, case immobile et rendu final identique avant l'arrivée.
+- [x] Rangement : révélation contrôlée sur téléphone (première case et case éloignée) et grand écran avec identification/rangement simulés, sans capture enregistrée ; tests ciblés.
 - [x] Comparer six modèles vision sur un banc reconstitué de 240 photos : aucun nouveau candidat n'améliore le compromis précision/vitesse ; Flash = 125 accords, Flash Lite = 97. Modèles de l'app inchangés.
 - [x] Conserver les résultats bruts, références sans données personnelles, coûts estimés et limites dans scripts/identification ; 7 tests de score/tarification et contrôle TypeScript du comparateur réussis.
 - [x] Araignées-crabes : Araignée crabe → Misumène variable ; Thomise variable → Thomise enflée, descriptions corrigées, photos et XP conservés.
