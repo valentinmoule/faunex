@@ -1769,7 +1769,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
           {viewMode === 'mine' && (
             <section>
               <YearRecapCard userId={session?.user?.id} />
-              <SeasonJournalCard />
+              <SeasonJournalCard userId={session?.user?.id} />
               {onboardingPending && !onboardingOpen && myCapturedAnimals.length > 0 && (
                 <OnboardingCard onOpen={() => setOnboardingOpen(true)} onDismiss={finishOnboarding} />
               )}

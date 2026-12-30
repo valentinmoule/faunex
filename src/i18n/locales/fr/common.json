@@ -72,7 +72,8 @@
     "deleteMyAccount": "Supprimer mon compte",
     "signedOut": "Déconnecté",
     "notifications": "Notifications",
-    "sounds": "Sons de l'app"
+    "sounds": "Sons de l'app",
+    "seasonJournal": "Journal des saisons"
   },
   "challenges": {
     "tabRankings": "Classements",

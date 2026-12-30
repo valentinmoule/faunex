@@ -3,7 +3,8 @@ import { avatarFallbackStyle } from '@/lib/avatarPalette';
 import { SubPageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { Pencil, KeyRound, Share2, Scale, LogOut, Trash2, Loader2, Camera, Check, X, ChevronRight, Mail, Lock, Bell, Crown, MessageCircle, Volume2 } from 'lucide-react';
+import { Pencil, KeyRound, Share2, Scale, LogOut, Trash2, Loader2, Camera, Check, X, ChevronRight, Mail, Lock, Bell, Crown, MessageCircle, Volume2, Leaf } from 'lucide-react';
+import { useSeasonJournalPref } from '@/hooks/useSeasonJournalPref';
 import { playSfx, setSfxEnabled, sfxEnabled } from '@/lib/sfx';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -34,6 +35,7 @@ const SettingsPage = () => {
   const navigate = useNavigate();
   
   const [sounds, setSounds] = useState(sfxEnabled);
+  const { shown: seasonJournal, setShown: setSeasonJournal } = useSeasonJournalPref(session?.user?.id);
   const [section, setSection] = useState<'menu' | 'edit' | 'notifications' | 'delete' | 'language'>('menu');
   const { t } = useTranslation();
   const { locale, isAuto, changeLocale } = useAppLocale();
@@ -234,6 +236,14 @@ const SettingsPage = () => {
               <Volume2 className="w-5 h-5" />
               <span id="settings-sounds" className="flex-1 text-left text-sm font-display font-semibold">{t('settings.sounds')}</span>
               <NotifToggle on={sounds} label="settings-sounds" onClick={() => { const next = !sounds; setSfxEnabled(next); setSounds(next); if (next) playSfx('claim'); }} />
+            </div>
+            <div className="flex w-full items-center gap-3 px-4 py-3.5 text-foreground">
+              <Leaf className="w-5 h-5" />
+              <span id="settings-season-journal" className="flex-1 text-left text-sm font-display font-semibold">{t('settings.seasonJournal')}</span>
+              <NotifToggle on={seasonJournal ?? true} label="settings-season-journal" onClick={async () => {
+                if (seasonJournal === undefined) return;
+                if (!(await setSeasonJournal(!seasonJournal))) toast.error(t('profile.settings.errors.saveError'));
+              }} />
             </div>
             <MenuItem icon={<Share2 className="w-5 h-5" />} label={t('settings.shareProfile')} onClick={handleShare} />
             <MenuItem icon={<Languages className="w-5 h-5" />} label={t('language.title')} onClick={() => setSection('language')} />

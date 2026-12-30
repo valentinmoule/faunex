@@ -1443,6 +1443,13 @@
       "when": 1798638515352,
       "tag": "0203_perf_rankings_indexes_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 204,
+      "version": "7",
+      "when": 1798640511135,
+      "tag": "0204_profile_show_season_journal",
+      "breakpoints": true
     }
   ]
 }

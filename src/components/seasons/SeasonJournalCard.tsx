@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { deviceSeasonZone, seasonMomentFor, type Season } from '@/lib/seasonJournal';
 import { foxPeek } from '@/assets/mascot';
+import { useSeasonJournalPref } from '@/hooks/useSeasonJournalPref';
 import sceneWinter from '@/assets/seasons/scene-winter.webp';
 import sceneSpring from '@/assets/seasons/scene-spring.webp';
 import sceneSummer from '@/assets/seasons/scene-summer.webp';
@@ -39,10 +40,11 @@ const Fox = () => (
   </span>
 );
 
-/** « Journal des saisons » : une fenêtre sur la saison, dont l'info nature change deux fois par mois. */
-const SeasonJournalCard = () => {
+/** « Journal des saisons » : une fenêtre sur la saison, dont l'info nature change deux fois par mois. Masquée si l'explorateur l'a coupée dans ses paramètres. */
+const SeasonJournalCard = ({ userId }: { userId?: string }) => {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
+  const { shown } = useSeasonJournalPref(userId);
   const moment = seasonMomentFor(new Date(), deviceSeasonZone());
   const monthDate = new Date(Date.UTC(2024, moment.month, 15));
   const month = new Intl.DateTimeFormat(i18n.language, { month: 'long', timeZone: 'UTC' }).format(monthDate);
@@ -50,6 +52,7 @@ const SeasonJournalCard = () => {
   const key = `seasons.${moment.set}.${moment.contentIndex}`;
   const title = t(`${key}.title`);
   const scene = SCENES[moment.season];
+  if (!shown) return null;
 
   return (
     <>
