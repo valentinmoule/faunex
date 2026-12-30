@@ -308,7 +308,7 @@
       },
       "push": {
         "label": "Push notifications",
-        "hint": "Reminders if you haven't been back in a while",
+        "hint": "Allow alerts on this device",
         "disabled": "Notifications disabled",
         "enabled": "Notifications enabled 🦊",
         "denied": "Permission denied",
@@ -327,6 +327,8 @@
         "disabled": "Captures private by default"
       },
       "notifications": {
+        "reminders": "Return reminders",
+        "remindersHint": "If you haven’t been back in a while",
         "title": "Notifications",
         "subtitle": "Choose how you get notified for each activity.",
         "email": "Email",

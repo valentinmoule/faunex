@@ -1,6 +1,7 @@
 export type NativePushPayload = { title: string; body: string; url: string; tag: string }
 
 export function nativePushPreference(template: string): string | null {
+  if (['inactivity-email', 'reengagement-j2', 'no-capture-j7'].includes(template)) return 'notify_push_reminders'
   if (template === 'capture-like') return 'notify_push_likes'
   if (template === 'capture-comment') return 'notify_push_comments'
   if (template === 'new-follower') return 'notify_push_follows'

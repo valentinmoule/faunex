@@ -1,12 +1,9 @@
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { sendNativePush } from '../_shared/native-push.ts';
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isTrustedWebPushEndpoint } from '../_shared/web-push-endpoint.ts';
 import { loadCronSecret } from '../_shared/cronSecret.ts'
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
-};
 
 const MESSAGES = [
   { title: 'Faunex t\'attend 🦊', body: 'De nouvelles espèces ont peut-être pointé le bout de leur museau près de toi.' },
@@ -73,7 +70,8 @@ Deno.serve(async (req) => {
       .from('profiles')
       .select('user_id, last_login_at')
       .lt('last_login_at', inactiveBefore)
-      .not('last_login_at', 'is', null);
+      .not('last_login_at', 'is', null)
+      .eq('notify_push_reminders', true);
 
     if (profErr) throw profErr;
     if (!inactiveProfiles || inactiveProfiles.length === 0) {
@@ -101,20 +99,17 @@ Deno.serve(async (req) => {
     }
 
     // 3. Fetch their push subscriptions
-    const { data: subs } = await supabase
+    const { data: subs, error: subsError } = await supabase
       .from('push_subscriptions')
       .select('id, user_id, endpoint, p256dh, auth')
       .in('user_id', toNotify);
 
-    if (!subs || subs.length === 0) {
-      return new Response(JSON.stringify({ ok: true, candidates: candidateIds.length, sent: 0, reason: 'no subs' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    if (subsError) throw subsError;
 
     // 4. Group by user and send
     const byUser = new Map<string, typeof subs>();
-    for (const s of subs) {
+    for (const id of toNotify) byUser.set(id, []);
+    for (const s of subs ?? []) {
       if (!byUser.has(s.user_id)) byUser.set(s.user_id, []);
       byUser.get(s.user_id)!.push(s);
     }
@@ -131,8 +126,12 @@ Deno.serve(async (req) => {
         tag: 'inactivity-reminder',
       });
 
-      let success = 0;
-      let failure = 0;
+      const native = await sendNativePush(supabase, userId, {
+        title: msg.title, body: msg.body, url: '/home',
+        tag: `inactivity-reminder-${now.toISOString().slice(0, 10)}`,
+      }, 'inactivity-email');
+      let success = 'success' in native ? native.success : 0;
+      let failure = 'failure' in native ? native.failure : 0;
 
       for (const sub of userSubs) {
         if (!isTrustedWebPushEndpoint(sub.endpoint)) {

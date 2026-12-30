@@ -8,10 +8,9 @@ export async function sendNativePush(supabase: any, userId: string, payload: Nat
   if (template) {
     const preference = nativePushPreference(template)
     const { data: profile, error } = await supabase.from('profiles')
-      .select('notify_push_likes, notify_push_comments, notify_push_follows, marketing_emails').eq('user_id', userId).maybeSingle()
+      .select('notify_push_likes, notify_push_comments, notify_push_follows, notify_push_reminders').eq('user_id', userId).maybeSingle()
     if (error || !profile) return { skipped: 'preferences_unavailable' }
     if (preference && profile[preference] === false) return { skipped: 'preference_disabled' }
-    if (['inactivity-email', 'reengagement-j2', 'no-capture-j7'].includes(template) && profile.marketing_emails !== true) return { skipped: 'marketing_disabled' }
   }
   const { data: devices, error } = await supabase.from('native_push_devices').select('id, token').eq('user_id', userId)
   if (error) throw new Error('Native device lookup failed')

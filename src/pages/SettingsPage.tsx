@@ -88,6 +88,7 @@ const SettingsPage = () => {
     notify_push_comments: boolean;
     notify_push_follows: boolean;
     notify_push_seasons: boolean;
+    notify_push_reminders: boolean;
   };
   const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>({
     notify_email_likes: true,
@@ -97,6 +98,7 @@ const SettingsPage = () => {
     notify_push_comments: true,
     notify_push_follows: true,
     notify_push_seasons: true,
+    notify_push_reminders: true,
   });
 
   useEffect(() => {
@@ -123,6 +125,7 @@ const SettingsPage = () => {
           notify_push_comments: d.notify_push_comments ?? true,
           notify_push_follows: d.notify_push_follows ?? true,
           notify_push_seasons: d.notify_push_seasons ?? true,
+          notify_push_reminders: d.notify_push_reminders ?? true,
         });
       }
       setLoading(false);
@@ -133,7 +136,11 @@ const SettingsPage = () => {
     const newVal = !notifPrefs[key];
     setNotifPrefs(prev => ({ ...prev, [key]: newVal }));
     if (session?.user) {
-      await supabase.from('profiles').update({ [key]: newVal } as any).eq('user_id', session.user.id);
+      const { error } = await supabase.from('profiles').update({ [key]: newVal } as any).eq('user_id', session.user.id);
+      if (error) {
+        setNotifPrefs(prev => ({ ...prev, [key]: !newVal }));
+        toast.error(t('profile.settings.errors.saveError'));
+      }
     }
   };
 
@@ -471,22 +478,27 @@ const SettingsPage = () => {
             <span aria-hidden="true"></span>
             <div className="flex justify-center" data-testid="notif-push-seasons"><NotifToggle on={notifPrefs.notify_push_seasons} onClick={() => toggleNotifPref('notify_push_seasons')} /></div>
 
-            {/* Emails de relance : par e-mail uniquement. */}
-            <span className="text-sm text-foreground font-body">{t('profile.settings.marketingEmails.label')}<span className="block text-[11px] text-muted-foreground">{t('profile.settings.marketingEmails.hint')}</span></span>
+            {/* Rappels de retour : choix indépendant pour chaque canal. */}
+            <span className="text-sm text-foreground font-body">{t('profile.settings.notifications.reminders')}<span className="block text-[11px] text-muted-foreground">{t('profile.settings.notifications.remindersHint')}</span></span>
             <div className="flex justify-center" data-testid="notif-email-marketing">
               <NotifToggle
                 on={marketingEmails}
+                label="notif-reminders-email-label"
                 onClick={async () => {
                   const newVal = !marketingEmails;
                   setMarketingEmails(newVal);
                   if (session?.user) {
-                    await supabase.from('profiles').update({ marketing_emails: newVal } as any).eq('user_id', session.user.id);
-                    toast.success(newVal ? t('profile.settings.marketingEmails.enabled') : t('profile.settings.marketingEmails.disabled'));
+                    const { error } = await supabase.from('profiles').update({ marketing_emails: newVal } as any).eq('user_id', session.user.id);
+                    if (error) { setMarketingEmails(!newVal); toast.error(t('profile.settings.errors.saveError')); }
                   }
                 }}
               />
             </div>
-            <span aria-hidden="true"></span>
+            <div className="flex justify-center" data-testid="notif-push-reminders">
+              <NotifToggle on={notifPrefs.notify_push_reminders} label="notif-reminders-push-label" onClick={() => toggleNotifPref('notify_push_reminders')} />
+            </div>
+            <span id="notif-reminders-email-label" className="sr-only">{t('profile.settings.notifications.reminders')} · {t('profile.settings.notifications.email')}</span>
+            <span id="notif-reminders-push-label" className="sr-only">{t('profile.settings.notifications.reminders')} · {t('profile.settings.notifications.push')}</span>
 
             {isPushSupported() && !pushEnabled && (
               <p className="col-span-3 text-[11px] text-muted-foreground">

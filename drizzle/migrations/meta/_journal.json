@@ -1457,6 +1457,13 @@
       "when": 1798642804347,
       "tag": "0205_season_journal_monthly_push",
       "breakpoints": true
+    },
+    {
+      "idx": 206,
+      "version": "7",
+      "when": 1798643751967,
+      "tag": "0206_independent_reminder_push_preference",
+      "breakpoints": true
     }
   ]
 }

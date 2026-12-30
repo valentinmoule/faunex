@@ -308,7 +308,7 @@
       },
       "push": {
         "label": "Notifications push",
-        "hint": "Rappels si tu n'es pas revenu depuis quelque temps",
+        "hint": "Autoriser les alertes sur cet appareil",
         "disabled": "Notifications désactivées",
         "enabled": "Notifications activées 🦊",
         "denied": "Permission refusée",
@@ -327,6 +327,8 @@
         "disabled": "Captures privées par défaut"
       },
       "notifications": {
+        "reminders": "Rappels de retour",
+        "remindersHint": "Si tu n’es pas revenu depuis quelque temps",
         "title": "Notifications",
         "subtitle": "Choisis comment être prévenu pour chaque activité.",
         "email": "Email",

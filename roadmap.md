@@ -68,3 +68,8 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 
 - [x] Design épuré 80/20 étendu à toute l'app : fond papier, boutons/onglets/pastilles à plat, barre d'onglets opaque au défilement, profil et listes à plat, chargements en trois points, phrase d'explication de la ligue retirée, flamme en feutre dans le carnet.
 - [ ] Design épuré : Académie et écrans de célébration gardent volontairement leur relief ; pages publiques (accueil du site, connexion) et écran de capture non retouchés au-delà des styles communs.
+
+## Rappels de retour
+- [x] Une ligne de rappels avec choix email et push indépendants.
+- [x] Choix push respecté sur navigateur et natif, envois modifiés déployés.
+- [x] Interrupteurs contrôlés sur ordinateur et téléphone avec écritures simulées ; 7 tests verts, compilation OK.

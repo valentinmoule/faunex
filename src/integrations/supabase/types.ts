@@ -2081,6 +2081,7 @@ export type Database = {
           notify_push_comments: boolean
           notify_push_follows: boolean
           notify_push_likes: boolean
+          notify_push_reminders: boolean
           notify_push_seasons: boolean
           regions_explored: number
           season_zone: string | null
@@ -2111,6 +2112,7 @@ export type Database = {
           notify_push_comments?: boolean
           notify_push_follows?: boolean
           notify_push_likes?: boolean
+          notify_push_reminders?: boolean
           notify_push_seasons?: boolean
           regions_explored?: number
           season_zone?: string | null
@@ -2140,6 +2142,7 @@ export type Database = {
           notify_push_comments?: boolean
           notify_push_follows?: boolean
           notify_push_likes?: boolean
+          notify_push_reminders?: boolean
           notify_push_seasons?: boolean
           regions_explored?: number
           season_zone?: string | null
@@ -3654,6 +3657,7 @@ export type Database = {
           notify_push_comments: boolean
           notify_push_follows: boolean
           notify_push_likes: boolean
+          notify_push_reminders: boolean
           notify_push_seasons: boolean
           regions_explored: number
           season_zone: string | null

@@ -13,6 +13,11 @@ describe('native notification routing', () => {
     expect(nativePushPreference('capture-comment')).toBe('notify_push_comments');
     expect(nativePushPreference('new-follower')).toBe('notify_push_follows');
   });
+  it('uses the independent push reminder preference for every return reminder', () => {
+    for (const template of ['inactivity-email', 'reengagement-j2', 'no-capture-j7']) {
+      expect(nativePushPreference(template)).toBe('notify_push_reminders');
+    }
+  });
   it('does not replace a chosen rejection reason by duplicate detection', () => {
     const payload = nativeEmailPayload('capture-rejected', { reason: 'human', duplicateName: 'Traquet motteux' }, 'en', 'event');
     expect(payload?.url).toBe('/capture');
