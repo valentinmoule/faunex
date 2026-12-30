@@ -8,7 +8,7 @@ const other = '00000000-0000-4000-8000-000000000002';
 const photo = '00000000-0000-4000-8000-000000000011';
 const otherPhoto = '00000000-0000-4000-8000-000000000012';
 async function value<T = unknown>(sql:string,args:unknown[]=[]):Promise<T> { const r=await db.query<{v:T}>(sql,args);return r.rows[0].v; }
-const grant = (kind='style',category:string|null=null,key='test') => db.query("SELECT grant_card_effect($1,$2,$3,'test',$4)",[user,kind,category,key]);
+const grant = (kind='style',category:string|null='appearance',key='test') => db.query("SELECT grant_card_effect($1,$2,$3,'test',$4)",[user,kind,category,key]);
 const apply = (id=photo,category='appearance',effect:string|null='golden-bounce') => db.query('SELECT apply_card_effect($1,$2,$3)',[id,category,effect]);
 const inventory = () => db.query("SELECT * FROM my_card_effect_inventory('Europe/Paris')");
 beforeAll(async()=>{
@@ -25,6 +25,7 @@ beforeAll(async()=>{
  // Test the applied migration, not a separate approximation of its rules.
  await db.exec(readFileSync('drizzle/migrations/0209_card_effects_inventory_and_rewards.sql','utf8'));
  await db.exec(readFileSync('drizzle/migrations/0212_card_effects_premium_unlimited.sql','utf8'));
+ await db.exec(readFileSync('drizzle/migrations/0214_card_effect_styles_independent_categories.sql','utf8')); 
  await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)",[user]);
 },30_000);
 beforeEach(async()=>{
@@ -35,6 +36,30 @@ beforeEach(async()=>{
 });
 afterAll(()=>db.close());
 describe('Single-use card effects',()=>{
+ it('converts unused legacy styles to pairs and preserves already applied effects',async()=>{
+  await db.exec('ALTER TABLE card_effect_vouchers DROP CONSTRAINT card_effect_style_category_required');
+  await db.query("INSERT INTO card_effect_vouchers(user_id,kind,source,source_key) VALUES($1,'style','manual','old')",[user]);
+  await db.query("INSERT INTO card_effect_vouchers(user_id,kind,source,source_key,consumed_at,consumed_capture_id,effect_id) VALUES($1,'style','manual','used',now(),$2,'gold-thread')",[user,photo]);
+  await db.exec(readFileSync('drizzle/migrations/0214_card_effect_styles_independent_categories.sql','utf8'));
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE consumed_at IS NULL")).toBe(2);
+  expect(await value("SELECT category v FROM card_effect_vouchers WHERE source_key='used'")).toBe('contour');
+  expect(await value("SELECT effect_id v FROM card_effect_vouchers WHERE source_key='used'")).toBe('gold-thread');
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source_key='used:contour'")).toBe(0);
+ });
+ it('grants a pair once and spending a contour leaves the appearance available',async()=>{
+  await grant('style',null);await grant('style',null);
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers")).toBe(2);
+  await apply(photo,'contour','gold-thread');
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE category='contour' AND consumed_at IS NULL")).toBe(0);
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE category='appearance' AND consumed_at IS NULL")).toBe(1);
+  await apply();
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE consumed_at IS NOT NULL")).toBe(2);
+ });
+ it('spending an appearance leaves the contour available',async()=>{
+  await grant('style',null);await apply();
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE category='contour' AND consumed_at IS NULL")).toBe(1);
+ });
+
  it('consumes one voucher and makes same-photo reapplication free',async()=>{
   await grant();await apply();await apply();
   expect(await value('SELECT count(*)::int v FROM card_effect_vouchers WHERE consumed_at IS NOT NULL')).toBe(1);
@@ -98,9 +123,9 @@ describe('Trusted reward sources',()=>{
   await inventory();expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source='streak'")).toBe(0);
   await db.query("INSERT INTO captures(id,user_id,status,created_at) VALUES($1,$2,'approved',now()-interval '6 days')",[photo,user]);
   await inventory();await inventory();
-  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source='streak'")).toBe(1);
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source='streak'")).toBe(2);
   await db.query("INSERT INTO learning_completions VALUES($1,now()-interval '7 days')",[user]);await inventory();
-  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source='streak'")).toBe(1);
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source='streak'")).toBe(2);
  });
  it('does not count repeated same-day activity as a seven-day streak',async()=>{
   for(let i=0;i<10;i++) await db.query('INSERT INTO learning_completions VALUES($1,now())',[user]);await inventory();
@@ -108,13 +133,13 @@ describe('Trusted reward sources',()=>{
  });
  it('rewards only 10-step chapter chests and preserves their XP',async()=>{
   await db.query("INSERT INTO learning_chapter_chests VALUES($1,$2,'short',10),($1,$2,'long',50)",[user,photo]);
-  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source='academy'")).toBe(1);
+  expect(await value("SELECT count(*)::int v FROM card_effect_vouchers WHERE source='academy'")).toBe(2);
   expect(await value('SELECT sum(xp)::int v FROM learning_chapter_chests')).toBe(60);
  });
  it('gives a holographic to first, style to second/third, none to zero points or fourth',async()=>{
   await db.query("INSERT INTO league_results VALUES($1,'2026-12-07',1,50),($1,'2026-12-14',2,50),($1,'2026-12-21',3,50),($1,'2026-11-30',1,0),($1,'2026-11-23',4,50)",[user]);
   const r=await db.query("SELECT kind,count(*)::int n FROM card_effect_vouchers WHERE source='league' GROUP BY kind ORDER BY kind");
-  expect(r.rows).toEqual([{kind:'holographic',n:1},{kind:'style',n:2}]);
+  expect(r.rows).toEqual([{kind:'holographic',n:1},{kind:'style',n:4}]);
  });
  it('grants the contest winner one holographic, never repeated for the same week',async()=>{
   await db.query("INSERT INTO photo_contest_winners VALUES($1,'2026-12-07'),($1,'2026-12-07')",[user]);

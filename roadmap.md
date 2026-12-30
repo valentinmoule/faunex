@@ -84,6 +84,7 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 - [x] Vérifier les interactions et le rendu téléphone/ordinateur.
 
 ## Effets de cartes (sans shiny)
+- [x] Séparer les récompenses style en Apparition + Contour ; stock disponible converti, 22 tests verts, compte test vérifié avec 1 dans chaque onglet sur mobile et ordinateur, sans consommation réelle.
 - [x] Créer les trois familles visuelles et la galerie avec aperçu sur la capture.
 - [x] Enregistrer les effets par photo, remplacer le holo existant et conserver W.
 - [x] Sécuriser les usages uniques et les récompenses validées.

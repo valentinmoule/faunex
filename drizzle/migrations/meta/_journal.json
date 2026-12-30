@@ -1513,6 +1513,13 @@
       "when": 1798666824514,
       "tag": "0213_add_owner_test_account_to_internal_exclusions",
       "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1798667030709,
+      "tag": "0214_card_effect_styles_independent_categories",
+      "breakpoints": true
     }
   ]
 }

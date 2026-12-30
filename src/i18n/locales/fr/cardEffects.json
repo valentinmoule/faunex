@@ -44,6 +44,11 @@
     "tabStock": "{{count}} disponible",
     "confirmTitle": "Appliquer {{name}} ?",
     "confirmBody": "Un effet sera utilisé pour cette photo. Il restera acquis sur cette carte, même si tu changes ensuite son apparence.",
+    "confirmBodyByCategory": {
+      "appearance": "1 jeton Apparition sera utilisé pour cette photo, sans toucher à tes Contours ni à tes Holographiques. Cet effet restera acquis sur cette carte.",
+      "contour": "1 jeton Contour sera utilisé pour cette photo, sans toucher à tes Apparitions ni à tes Holographiques. Cet effet restera acquis sur cette carte.",
+      "holographic": "1 jeton Holographique sera utilisé pour cette photo, sans toucher à tes Apparitions ni à tes Contours. Cet effet restera acquis sur cette carte."
+    },
     "confirmButton": "Utiliser 1 effet",
     "saved": "Effet appliqué",
     "error": "Impossible d’appliquer cet effet. Ton stock est conservé.",

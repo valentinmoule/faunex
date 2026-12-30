@@ -44,6 +44,11 @@
     "tabStock": "{{count}} available",
     "confirmTitle": "Apply {{name}}?",
     "confirmBody": "One effect will be used for this photo. It will remain unlocked on this card even if you change its appearance later.",
+    "confirmBodyByCategory": {
+      "appearance": "1 Appearance voucher will be used for this photo, leaving your Borders and Holographic vouchers untouched. This effect will stay unlocked on this card.",
+      "contour": "1 Border voucher will be used for this photo, leaving your Appearance and Holographic vouchers untouched. This effect will stay unlocked on this card.",
+      "holographic": "1 Holographic voucher will be used for this photo, leaving your Appearance and Border vouchers untouched. This effect will stay unlocked on this card."
+    },
     "confirmButton": "Use 1 effect",
     "saved": "Effect applied",
     "error": "Could not apply this effect. Your inventory is preserved.",

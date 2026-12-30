@@ -54,7 +54,7 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
   const goToPremium = () => { onClose(); navigate('/premium'); };
   const apply = () => { if (!available) { goToPremium(); return; } if (!selected || isPremium || attached) mutation.mutate(); else setConfirm(true); };
   const free = vouchers.filter(v => !v.consumed_at);
-  const tabCount = (value: EffectCategory) => free.filter(v => v.kind === (value === 'holographic' ? 'holographic' : 'style') && (!v.category || v.category === value)).length;
+  const tabCount = (value: EffectCategory) => free.filter(v => canUseVoucher(v, { id: '', category: value })).length;
   return <Dialog open={open} onOpenChange={value => { if (!value && !confirm && !mutation.isPending) onClose(); }}>
     <DialogContent ref={galleryRef} className="fx-gallery" overlayClassName="z-[1600]" aria-describedby={undefined} onPointerDownOutside={event => { if (confirm || mutation.isPending) event.preventDefault(); }}>
       <DialogTitle className="sr-only">{t('cardEffects.title')}</DialogTitle>
@@ -114,7 +114,7 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
       </section>
       <div className="fx-gallery-footer"><Button className="w-full" disabled={(!isPremium && (stock.isLoading || stock.isError)) || mutation.isPending || unchanged} onClick={apply}>{available ? <Check size={18} /> : <Crown size={16} />}{t(available ? 'cardEffects.apply' : 'cardEffects.unlockWithPremium')}</Button></div>
       <ConfirmDialog portalContainer={galleryRef.current} open={confirm} title={t('cardEffects.confirmTitle',{name:t(`cardEffects.names.${selected}`)})}
-        description={t('cardEffects.confirmBody')} confirmLabel={t('cardEffects.confirmButton')} busy={mutation.isPending} onConfirm={() => mutation.mutate()} onOpenChange={setConfirm} icon={<Sparkles size={24}/>} />
+        description={t(`cardEffects.confirmBodyByCategory.${category}`)} confirmLabel={t('cardEffects.confirmButton')} busy={mutation.isPending} onConfirm={() => mutation.mutate()} onOpenChange={setConfirm} icon={<Sparkles size={24}/>} />
     </DialogContent>
   </Dialog>;
 }

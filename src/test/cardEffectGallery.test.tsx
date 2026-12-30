@@ -18,6 +18,25 @@ const stock={id:'voucher',kind:'holographic',category:null,source:'premium',cons
 function mount(winner=false){const close=vi.fn();render(<MemoryRouter><QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><EffectGallery card={card} open current={{}} winner={winner} onClose={close}/></QueryClientProvider></MemoryRouter>);return close;}
 beforeEach(()=>{i18n.changeLanguage('fr');mock.isPremium=false;mock.navigate.mockReset();mock.rpc.mockReset();mock.invoke.mockReset();mock.media=null;mock.rpc.mockImplementation((name:string)=>Promise.resolve({data:name==='my_card_effect_inventory'?[stock]:null,error:null}));});
 describe('Card cosmetic gallery',()=>{
+ it('shows separate category balances after spending a contour',async()=>{
+  const appearance={...stock,id:'appearance',kind:'style',category:'appearance'};
+  const contour={...stock,id:'contour',kind:'style',category:'contour'};
+  let spent=false;
+  mock.rpc.mockImplementation((name:string)=>{
+   if(name==='apply_card_effect') spent=true;
+   return Promise.resolve({data:name==='my_card_effect_inventory'?[appearance,{...contour,consumed_at:spent?'2026-12-30':null}]:null,error:null});
+  });
+  mount();await screen.findByRole('button',{name:'Prisme'});
+  expect(screen.getByRole('tab',{name:/Apparition/})).toHaveTextContent('1');
+  expect(screen.getByRole('tab',{name:/Contours/})).toHaveTextContent('1');
+  fireEvent.click(screen.getByRole('tab',{name:/Contours/}));
+  fireEvent.click(screen.getByRole('button',{name:'Torsade'}));
+  fireEvent.click(screen.getByRole('button',{name:'Appliquer'}));
+  await screen.findByText(/1 jeton Contour sera utilisé/);
+  fireEvent.click(screen.getByRole('button',{name:'Utiliser 1 effet'}));
+  await waitFor(()=>expect(screen.getByRole('tab',{name:'Contours'})).not.toHaveTextContent('1'));
+  expect(screen.getByRole('tab',{name:/Apparition/})).toHaveTextContent('1');
+ });
  it('previews freely and spends only after explicit confirmation',async()=>{
   mount();await screen.findByRole('button',{name:'Prisme'});
   expect(screen.getByRole('button',{name:'Inclus dans Premium'})).toBeInTheDocument();
