@@ -232,19 +232,6 @@ const SettingsPage = () => {
             {familyOwner && <MenuItem icon={<Users className="w-5 h-5" />} label={t('family.title')} onClick={() => navigate('/family')} />}
             <MenuItem icon={<Pencil className="w-5 h-5" />} label={t('settings.editProfile')} onClick={() => setSection('edit')} />
             <MenuItem icon={<Bell className="w-5 h-5" />} label={t('settings.notifications')} onClick={() => setSection('notifications')} />
-            <div className="flex w-full items-center gap-3 px-4 py-3.5 text-foreground">
-              <Volume2 className="w-5 h-5" />
-              <span id="settings-sounds" className="flex-1 text-left text-sm font-display font-semibold">{t('settings.sounds')}</span>
-              <NotifToggle on={sounds} label="settings-sounds" onClick={() => { const next = !sounds; setSfxEnabled(next); setSounds(next); if (next) playSfx('claim'); }} />
-            </div>
-            <div className="flex w-full items-center gap-3 px-4 py-3.5 text-foreground">
-              <Leaf className="w-5 h-5" />
-              <span id="settings-season-journal" className="flex-1 text-left text-sm font-display font-semibold">{t('settings.seasonJournal')}</span>
-              <NotifToggle on={seasonJournal ?? true} label="settings-season-journal" onClick={async () => {
-                if (seasonJournal === undefined) return;
-                if (!(await setSeasonJournal(!seasonJournal))) toast.error(t('profile.settings.errors.saveError'));
-              }} />
-            </div>
             <MenuItem icon={<Share2 className="w-5 h-5" />} label={t('settings.shareProfile')} onClick={handleShare} />
             <MenuItem icon={<Languages className="w-5 h-5" />} label={t('language.title')} onClick={() => setSection('language')} />
             <MenuItem icon={<MessageCircle className="w-5 h-5" />} label={t('settings.discord')} onClick={async () => {
@@ -360,6 +347,37 @@ const SettingsPage = () => {
                   className={`game-switch relative w-11 h-6 rounded-full transition-colors shrink-0 ${defaultShare ? 'bg-primary' : 'bg-muted-foreground/30'}`}
                 >
                   <span className={`game-switch-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${defaultShare ? 'translate-x-5' : 'translate-x-0'}`} />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between px-4 py-3 bg-muted rounded-xl">
+                <span id="settings-sounds" className="text-sm font-display font-semibold text-foreground flex items-center gap-1.5">
+                  <Volume2 className="w-3.5 h-3.5" /> {t('settings.sounds')}
+                </span>
+                <button
+                  aria-pressed={sounds}
+                  aria-labelledby="settings-sounds"
+                  onClick={() => { const next = !sounds; setSfxEnabled(next); setSounds(next); if (next) playSfx('claim'); }}
+                  className={`game-switch relative w-11 h-6 rounded-full transition-colors shrink-0 ${sounds ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                >
+                  <span className={`game-switch-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${sounds ? 'translate-x-5' : 'translate-x-0'}`} />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between px-4 py-3 bg-muted rounded-xl">
+                <span id="settings-season-journal" className="text-sm font-display font-semibold text-foreground flex items-center gap-1.5">
+                  <Leaf className="w-3.5 h-3.5" /> {t('settings.seasonJournal')}
+                </span>
+                <button
+                  aria-pressed={(seasonJournal ?? true)}
+                  aria-labelledby="settings-season-journal"
+                  onClick={async () => {
+                    if (seasonJournal === undefined) return;
+                    if (!(await setSeasonJournal(!seasonJournal))) toast.error(t('profile.settings.errors.saveError'));
+                  }}
+                  className={`game-switch relative w-11 h-6 rounded-full transition-colors shrink-0 ${(seasonJournal ?? true) ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+                >
+                  <span className={`game-switch-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${(seasonJournal ?? true) ? 'translate-x-5' : 'translate-x-0'}`} />
                 </button>
               </div>
             </div>
