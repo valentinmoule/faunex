@@ -91,8 +91,7 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
               return <button type="button" key={e.id} aria-label={t(`cardEffects.names.${e.id}`)} aria-pressed={active} className="fx-option" onClick={() => choose(e.id)}>
                 {e.category === 'holographic' && <div className={`fx-thumbnail holo-fx ${FOIL_ALIAS[e.id] ?? `holo-fx--${e.id}`}`}>{photo}<div className="holo-shine" /><div className="holo-glare" />{marks}</div>}
                 {e.category === 'contour' && <div className={`fx-thumbnail ${cardFrameClass(rarityClass, e.id, false)}`}>{photo}{marks}</div>}
-                {e.category === 'appearance' && <div className="fx-thumbnail">
-                  <div key={active ? `on-${play}` : 'off'} className={`fx-thumb-card fx-appear--${e.id}`}>{photo}<CardEffectLayers effects={{ appearance: e.id }} /></div>{marks}</div>}
+                {e.category === 'appearance' && <div className="fx-thumbnail">{photo}{marks}</div>}
                 <span>{t(`cardEffects.names.${e.id}`)}</span><small>{t(isAttached ? 'cardEffects.attached' : owned ? 'cardEffects.available' : 'cardEffects.locked')}</small>
               </button>;
             })}
