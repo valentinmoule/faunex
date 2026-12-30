@@ -50,7 +50,7 @@ import { FieldSection, FieldStatStrip, IucnScale } from '@/components/species/Fi
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { removeCatalogueEntry } from '@/lib/bestiaryCache';
 import SpeciesReportActionDialog, { type ReportActionSource } from '@/components/SpeciesReportActionDialog';
-import { Merge, Volume2, GitBranch } from 'lucide-react';
+import { Merge, Volume2, GitBranch, PencilLine, Microscope } from 'lucide-react';
 import { callLabelKey } from '@/lib/speciesCall';
 import { useCatalogueModeration, deleteBestiarySpecies } from '@/hooks/useCatalogueModeration';
 import { adjacentCaptureIndex, captureSwipeStep, useCompactPhotoIndicator } from '@/lib/captureNavigation';
@@ -237,23 +237,23 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
   };
   const speciesDeleteItems: { label: string; icon: JSX.Element; tone: 'default' | 'destructive'; onSelect: () => void }[] = canDeleteSpecies ? [{
     label: t('species.adminDelete.action'),
-    icon: <Trash2 className="w-5 h-5 text-destructive" />,
+    icon: <Trash2 className="size-[22px] text-destructive" strokeWidth={1.75} />,
     tone: 'destructive' as const,
     onSelect: () => setConfirmSpeciesDelete(true),
   }] : [];
   if (canMergeSpecies) speciesDeleteItems.unshift({
     label: t('species.reportsAdmin.vernacular'),
-    icon: <Pencil className="w-5 h-5 text-primary" />,
+    icon: <PencilLine className="size-[22px] text-primary" strokeWidth={1.75} />,
     tone: 'default' as const,
     onSelect: () => { void openSpeciesMerge('vernacular'); },
   }, {
     label: t('species.reportsAdmin.scientific'),
-    icon: <Pencil className="w-5 h-5 text-primary" />,
+    icon: <Microscope className="size-[22px] text-primary" strokeWidth={1.75} />,
     tone: 'default' as const,
     onSelect: () => { void openSpeciesMerge('scientific'); },
   }, {
     label: t('species.reportsAdmin.merge'),
-    icon: <Merge className="w-5 h-5 text-primary" />,
+    icon: <Merge className="size-[22px] text-primary" strokeWidth={1.75} />,
     tone: 'default' as const,
     onSelect: () => { void openSpeciesMerge('merge'); },
   });
@@ -866,7 +866,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     ? [
         {
           label: t('species.report.action'),
-          icon: <ScanSearch className="w-5 h-5 text-muted-foreground" />,
+          icon: <ScanSearch className="size-[22px] text-primary" strokeWidth={1.75} />,
           onSelect: openPhotoCorrection,
         },
         ...speciesDeleteItems,
@@ -874,27 +874,27 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     : [
         ...(cardImage ? [{
           label: t('capture.detail.share'),
-          icon: <Share2 className="w-5 h-5 text-muted-foreground" />,
+          icon: <Share2 className="size-[22px] text-primary" strokeWidth={1.75} />,
           onSelect: () => { hapticTap(); handleShare(); },
         }] : []),
         ...(session ? [{
           label: t(isOwner ? 'capture.correction.title' : 'species.report.action'),
-          icon: <ScanSearch className="w-5 h-5 text-muted-foreground" />,
+          icon: <ScanSearch className="size-[22px] text-primary" strokeWidth={1.75} />,
           onSelect: openPhotoCorrection,
         }] : []),
         ...(isOwner && cardImage ? [{
           label: t('cardEffects.action'),
-          icon: <Sparkles className="w-5 h-5 text-primary" />,
+          icon: <Sparkles className="size-[22px] text-primary" strokeWidth={1.75} />,
           onSelect: () => { hapticTap(); setEffectsOpen(true); },
         }, {
           label: t('capture.crop.action'),
-          icon: <CropIcon className="w-5 h-5 text-muted-foreground" />,
+          icon: <CropIcon className="size-[22px] text-primary" strokeWidth={1.75} />,
           onSelect: openPhotoCrop,
         }] : []),
         ...(isOwner ? [
           {
             label: t('capture.detail.deleteCapture'),
-            icon: <Trash2 className="w-5 h-5 text-primary" />,
+            icon: <Trash2 className="size-[22px] text-primary" strokeWidth={1.75} />,
             onSelect: () => { hapticTap(); setConfirmDelete(true); },
           },
         ] : []),
