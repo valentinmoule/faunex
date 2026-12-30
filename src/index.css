@@ -5279,14 +5279,52 @@ button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); 
 @keyframes feed-follow-in { from { transform: scale(.86); } }
 @media (prefers-reduced-motion: reduce) { .feed-follow[data-done] { animation: none; } }
 
-/* Journal des saisons : bandeau compact, palette de la saison reprise des affiches du récap. */
-.season-card, .season-sheet-head { background: var(--season-bg); color: var(--season-fg); isolation: isolate; }
-[data-season="winter"] { --season-bg: var(--recap-sky-bg); --season-fg: var(--recap-sky-fg); --season-accent: var(--recap-sky-accent); }
-[data-season="spring"] { --season-bg: var(--recap-lime-bg); --season-fg: var(--recap-lime-fg); --season-accent: var(--recap-lime-accent); }
-[data-season="summer"] { --season-bg: var(--recap-gold-bg); --season-fg: var(--recap-gold-fg); --season-accent: var(--recap-gold-accent); }
-[data-season="autumn"] { --season-bg: var(--recap-coral-bg); --season-fg: var(--recap-coral-fg); --season-accent: var(--recap-coral-accent); }
-.season-card { min-height: 68px; }
-.season-card:focus-visible { outline: 2px solid var(--season-accent); outline-offset: 3px; }
-.season-card-kicker { font-family: Sora, sans-serif; font-size: 10px; line-height: 1rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--season-accent); }
-.season-card-stamp { font-size: 64px; line-height: 1; letter-spacing: -.04em; color: var(--season-accent); opacity: .13; pointer-events: none; }
-.season-card-stamp[data-size="lg"] { font-size: 120px; }
+/* Journal des saisons : une fenêtre sur la saison — décor en feutre, air animé (flocons, pétales, lucioles, feuilles) et renard. */
+[data-season="winter"] { --season-fg: #f4f8ff; --season-accent: #bcd6ff; --season-shade: 9 22 62; --season-pos: 40%; --season-mote: #ffffff; }
+[data-season="spring"] { --season-fg: #10301b; --season-accent: #1d5a2b; --season-shade: 168 212 108; --season-pos: 50%; --season-mote: #f9b3c6; }
+[data-season="summer"] { --season-fg: #3a1c00; --season-accent: #7a3a00; --season-shade: 250 176 38; --season-pos: 32%; --season-mote: #fff6a8; }
+[data-season="autumn"] { --season-fg: #fff1dc; --season-accent: #ffd08a; --season-shade: 120 34 14; --season-pos: 72%; --season-mote: #f2a23a; }
+.season-window { color: var(--season-fg); background: rgb(var(--season-shade)); isolation: isolate; }
+button.season-window { height: 112px; border-radius: 24px; box-shadow: 0 10px 24px -14px rgb(var(--season-shade) / .9), inset 0 0 0 1px rgb(255 255 255 / .12); }
+button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
+.season-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% var(--season-pos); animation: season-settle 1.6s cubic-bezier(.2, .7, .2, 1) both; }
+.season-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--season-shade) / .82) 0%, rgb(var(--season-shade) / .5) 46%, rgb(var(--season-shade) / 0) 74%); }
+.season-window-text { height: 100%; padding: 0 0 0 18px; }
+.season-window-text .season-kicker { max-width: 82%; }
+.season-window-text .season-title { max-width: 68%; }
+.season-kicker { font-family: Sora, sans-serif; font-size: 10px; line-height: 1rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--season-accent); }
+.season-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 18px; line-height: 1.18; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+.season-fox-peek { position: absolute; right: 16px; bottom: 0; z-index: 3; width: 60px; aspect-ratio: 60 / 48; overflow: hidden; pointer-events: none; }
+.season-fox-peek .funfact-fox { animation: funfact-rise 620ms var(--ease-spring, cubic-bezier(.34, 1.56, .64, 1)) 420ms both, funfact-tilt 5.6s ease-in-out 1.8s infinite; }
+.season-fox-peek .funfact-lids { animation: funfact-blink 4.2s steps(1, end) 2s infinite; }
+.season-air { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.season-air i { position: absolute; top: -8%; left: var(--x); width: var(--s); height: var(--s); background: var(--season-mote); opacity: 0; will-change: transform, opacity; animation: season-fall var(--t) linear var(--d) infinite; }
+[data-season="winter"] .season-air i { border-radius: 50%; filter: blur(.3px); }
+[data-season="spring"] .season-air i { width: calc(var(--s) + 3px); height: calc(var(--s) + 1px); border-radius: 90% 10% 90% 10%; --spin: 300deg; }
+[data-season="autumn"] .season-air i { width: calc(var(--s) + 5px); height: calc(var(--s) + 2px); border-radius: 10% 90% 10% 90%; --spin: -260deg; }
+[data-season="autumn"] .season-air i:nth-child(3n) { background: #d9541e; }
+[data-season="autumn"] .season-air i:nth-child(3n + 1) { background: #f6c64a; }
+[data-season="summer"] .season-air i { top: var(--y); width: 4px; height: 4px; border-radius: 50%; box-shadow: 0 0 8px 3px rgb(255 240 150 / .75); animation: season-glow calc(var(--t) / 2) ease-in-out var(--d) infinite; }
+@keyframes season-settle { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes season-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: .92; }
+  50% { transform: translate3d(var(--sway), calc(var(--season-fall, 132px) * .5), 0) rotate(calc(var(--spin, 0deg) * .5)); }
+  86% { opacity: .85; }
+  100% { transform: translate3d(calc(var(--sway) * -.4), var(--season-fall, 132px), 0) rotate(var(--spin, 0deg)); opacity: 0; }
+}
+@keyframes season-glow {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0; }
+  35% { opacity: 1; }
+  60% { transform: translate3d(var(--sway), -10px, 0); opacity: .25; }
+  78% { opacity: .9; }
+}
+.season-sheet-head { height: 208px; border-radius: 28px 28px 0 0; --season-fall: 236px; }
+.season-sheet-head .season-shade { background: linear-gradient(0deg, rgb(var(--season-shade) / .86) 0%, rgb(var(--season-shade) / .4) 52%, rgb(var(--season-shade) / 0) 100%), linear-gradient(90deg, rgb(var(--season-shade) / .5), rgb(var(--season-shade) / 0) 70%); }
+.season-sheet-head .season-fox-peek { right: 22px; width: 84px; }
+.season-sheet-text { position: absolute; left: 20px; right: 100px; bottom: 20px; }
+.season-sheet-title { font-size: 26px; line-height: 1.12; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) {
+  .season-scene, .season-fox-peek .funfact-fox, .season-fox-peek .funfact-lids { animation: none; transform: none; }
+  .season-air { display: none; }
+}
