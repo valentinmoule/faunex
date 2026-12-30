@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { beginShelveHandoff, dismissShelveHandoff, peekShelveHandoff } from './shelveHandoff';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beginShelveHandoff, dismissShelveHandoff, fadeShelveHandoffSurround, peekShelveHandoff } from './shelveHandoff';
 
 afterEach(() => {
   dismissShelveHandoff(false);
@@ -29,5 +29,24 @@ describe('Relais continu de la révélation', () => {
     dismissShelveHandoff(false);
     expect(source.style.visibility).toBe('');
     expect(peekShelveHandoff()).toBeNull();
+  });
+
+  it('conserve le fond photo de la révélation et le fond en un seul fondu sans sous-couche noire', async () => {
+    const source = document.createElement('div');
+    source.className = 'reveal-stage';
+    source.innerHTML = '<div class="rv-scenery"><img class="rv-scene-photo" alt="" /><div class="rv-backdrop"></div></div><div class="rv-card-front"></div>';
+    document.body.append(source);
+    await beginShelveHandoff();
+    const handoff = peekShelveHandoff()!;
+    const scenery = handoff.root.querySelector<HTMLElement>('.rv-scenery')!;
+    const backdrop = handoff.root.querySelector<HTMLElement>('.rv-backdrop')!;
+    const animate = vi.fn(() => ({ cancel: vi.fn() }) as unknown as Animation);
+    scenery.animate = animate;
+    backdrop.animate = vi.fn();
+    fadeShelveHandoffSurround(handoff, false);
+    expect(scenery.querySelector('.rv-scene-photo')).not.toBeNull();
+    expect(handoff.root.querySelector('.shelve-handoff-under')).toBeNull();
+    expect(animate).toHaveBeenCalledTimes(1);
+    expect(backdrop.animate).not.toHaveBeenCalled();
   });
 });

@@ -131,7 +131,12 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClo
       onClick={phase === 'charging' ? onSkip : undefined}
       role="presentation"
     >
-      <div className={`rv-backdrop ${phase === 'burst' ? 'is-burst' : ''}`} style={{ opacity: 0.55 + rank * 0.05 }} />
+      {/* Le fond appartient à la révélation, pas à la page Capture dont la
+          hauteur change pendant la sauvegarde. Un seul calque au rangement. */}
+      <div className="rv-scenery" aria-hidden="true">
+        {photo && <img src={photo} alt="" className="rv-scene-photo" />}
+        <div className={`rv-backdrop ${phase === 'burst' ? 'is-burst' : ''}`} style={{ opacity: 0.55 + rank * 0.05 }} />
+      </div>
 
       {rank >= 2 && (
         <div className={`rv-rays ${phase === 'burst' ? 'is-burst' : ''}`} style={{ opacity: Math.min(0.25 + rank * 0.1, 0.9) }}>

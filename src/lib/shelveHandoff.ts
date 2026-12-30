@@ -69,20 +69,9 @@ export const beginShelveHandoff = async (): Promise<boolean> => {
   root.style.transform = 'none';
   root.appendChild(card);
 
-  // Sous la révélation, l'écran Capture montre la photo plein cadre : on la
-  // garde dessous pour que le changement de page ne se voie pas par transparence.
-  const under = document.createElement('div');
-  under.className = 'shelve-handoff-under';
-  const photo = document.querySelector<HTMLImageElement>('img[alt="Captured"]');
-  if (photo?.src) {
-    const rect = photo.getBoundingClientRect();
-    const img = document.createElement('img');
-    img.src = photo.src;
-    img.alt = '';
-    Object.assign(img.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-    under.appendChild(img);
-  }
-  root.prepend(under);
+  // La révélation possède déjà son fond photo plein écran (.rv-scenery).
+  // Ne pas recréer un sous-fond noir ni mesurer la photo de la page Capture :
+  // sa hauteur peut changer pendant la sauvegarde.
 
   // Ne jamais superposer les deux voiles semi-transparents : cela assombrit
   // l'écran puis provoque un flash au démontage de l'original.
@@ -119,7 +108,9 @@ export const fadeShelveHandoffSurround = (handoff: ShelveHandoff, reduced: boole
       );
     });
   return [
-    ...fade('.shelve-handoff-under, .rv-backdrop, .rv-rays', 380),
+    // Photo et voile s'effacent ensemble : deux fondus séparés feraient
+    // apparaître une couche noire entre eux.
+    ...fade('.rv-scenery, .rv-rays', 380),
     ...fade('.rv-texts, .rv-discovery', 200, 10),
     ...fade('.rv-actions', 200, 16),
     ...fade('.rv-close, .rv-card-slot > :not(.rv-card)', 160),
