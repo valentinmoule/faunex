@@ -31,7 +31,7 @@ function SoundPlayer({ src, stopped, onReady }: { src: string; stopped: boolean;
   </div>;
 }
 
-export default function LearningPlayer({ initial, onClose, onFinished, onRetry, onClaim, dailyProgress, preview = false, biome = 0 }: { initial: LearningAttempt; onClose: () => void; onFinished: () => void; onRetry: () => void; onClaim?: (xp: number) => void; dailyProgress?: { used: number; limit: number }; preview?: boolean; biome?: number }) {
+export default function LearningPlayer({ initial, onClose, onFinished, onRetry, onClaim, dailyProgress, biome = 0 }: { initial: LearningAttempt; onClose: () => void; onFinished: () => void; onRetry: () => void; onClaim?: (xp: number) => void; dailyProgress?: { used: number; limit: number }; biome?: number }) {
   const { t, i18n } = useTranslation();
   const english = i18n.language.startsWith('en');
   const [attempt, setAttempt] = useState(initial);
@@ -60,7 +60,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
   const isReview = Boolean(attempt.lesson.review);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const streaks = learningStreaks(attempt.answers, questions);
-  const resultMessage = learningResultMessage({ score: result?.score ?? 0, total: result?.total ?? 0, best: streaks.best, daily: dailyProgress, review: isReview, preview });
+  const resultMessage = learningResultMessage({ score: result?.score ?? 0, total: result?.total ?? 0, best: streaks.best, daily: dailyProgress, review: isReview });
   const praiseList = t('learning.praise', { returnObjects: true });
   const praise = Array.isArray(praiseList) && praiseList.length ? praiseList as string[] : [t('learning.correct')];
   const playing = !attempt.finished && Boolean(question);
@@ -96,7 +96,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
     if (checked || lock.current) return;
     lock.current = true; setChoice(i); setBusy(true); setError('');
     try {
-      const next = preview ? { ...attempt, answers: [...attempt.answers, i] } : await answerLesson(attempt.id, index, i);
+      const next = await answerLesson(attempt.id, index, i);
       setAttempt(next);
       if (next.answers[index] === next.lesson.questions[index]?.correct) hapticSuccess(); else hapticError();
     } catch { setError(t('learning.error')); setChoice(i); }
@@ -108,10 +108,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
     if (lock.current) return;
     lock.current = true; setBusy(true); setError('');
     try {
-      if (preview) {
-        const score = attempt.answers.filter((answer, i) => answer === questions[i].correct).length;
-        setAttempt(a => ({ ...a, finished: true, result: { score, total: questions.length, passed: true, reward: 0, balance_delta: 0 } }));
-      } else { setAttempt(await finishLesson(attempt.id)); onFinished(); }
+      setAttempt(await finishLesson(attempt.id)); onFinished();
     } catch (e) { setError(String((e as { message?: string }).message).includes('DAILY_LIMIT') ? t('learning.quota') : t('learning.error')); }
     finally { lock.current = false; setBusy(false); }
   }
@@ -126,7 +123,7 @@ export default function LearningPlayer({ initial, onClose, onFinished, onRetry, 
         {playing ? <>
           <div role="progressbar" aria-label={t('learning.question', { number: index + 1, total: questions.length })} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={attempt.answers.length} className="quiz-progress"><span style={{ width: `${attempt.answers.length / questions.length * 100}%` }}><i key={attempt.answers.length} aria-hidden="true" /></span></div>
           <span key={streaks.current} className="quiz-streak font-display" data-on={streaks.current >= 2} aria-label={t('learning.combo', { count: streaks.current })}><Flame className="h-5 w-5" />{streaks.current}</span>
-        </> : <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{t(preview ? 'learning.preview' : isReview ? 'learning.review' : 'learning.title')}</span>}
+        </> : <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{t(isReview ? 'learning.review' : 'learning.title')}</span>}
       </div>
       {playing && <p className="mx-auto mt-2 max-w-lg truncate pl-[52px] text-xs font-semibold text-muted-foreground">{text(attempt.lesson, 'chapter_title') || text(attempt.lesson, 'title')}</p>}
     </PageHeader>}

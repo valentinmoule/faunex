@@ -30,7 +30,6 @@ const CapturePage = lazyWithRetry(() => loadTab("/capture"));
 const LearningPage = lazyWithRetry(() => loadTab("/apprendre"));
 const ChallengesPage = lazyWithRetry(() => loadTab('/defis'));
 const FieldJournalPage = lazyWithRetry(() => import('./pages/FieldJournalPage'));
-const AdminLearningPage = lazyWithRetry(() => import('./pages/AdminLearningPage'));
 const ExplorersPage = lazyWithRetry(() => loadTab("/explorers"));
 const AuthPage = lazyWithRetry(() => import("./pages/AuthPage"));
 const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
@@ -215,7 +214,6 @@ const AppRoutes = () => {
           <Route path="/defis" element={<ProtectedRoute><ChallengesPage /></ProtectedRoute>} />
           <Route path="/apprendre" element={<ProtectedRoute><LearningPage /></ProtectedRoute>} />
           <Route path="/carnet" element={<ProtectedRoute><FieldJournalPage /></ProtectedRoute>} />
-          <Route path="/admin/apprendre" element={<AdminRoute><AdminLearningPage /></AdminRoute>} />
           <Route path="/collection" element={<CollectionRedirect />} />
           <Route path="/capture" element={<ProtectedRoute><CapturePage /></ProtectedRoute>} />
           <Route path="/profile" element={<Navigate to="/home?profile=1" replace />} />
@@ -264,7 +262,7 @@ const AppRoutes = () => {
       </Suspense>
       {!isCapturePage && !isModerationPage && !isPremiumPage && !isPublicPage && <BottomNav />}
 
-      {!isPremiumPage && location.pathname !== '/apprendre' && !location.pathname.startsWith('/admin/apprendre') && (
+      {!isPremiumPage && location.pathname !== '/apprendre' && (
         <>
           <PushPermissionPrompt />
           <LevelUpCelebration />

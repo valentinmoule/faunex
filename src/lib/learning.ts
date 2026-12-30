@@ -50,10 +50,10 @@ export function learningStreaks(answers: number[], questions: { correct?: number
 }
 
 /** Celebrate facts, not a player's level; daily totals must come from refreshed server status. */
-export function learningResultMessage({ score, total, best, daily, review = false, preview = false }: {
-  score: number; total: number; best: number; daily?: { used: number; limit: number }; review?: boolean; preview?: boolean;
+export function learningResultMessage({ score, total, best, daily, review = false }: {
+  score: number; total: number; best: number; daily?: { used: number; limit: number }; review?: boolean;
 }) {
-  if (!review && !preview && daily && daily.limit > 0 && daily.used >= daily.limit) {
+  if (!review && daily && daily.limit > 0 && daily.used >= daily.limit) {
     return { title: 'learning.resultDaily', line: 'learning.resultDailyLine', values: { count: daily.used } };
   }
   if (total > 0 && score === total) {

@@ -25,7 +25,7 @@ describe('Positive Academy results', () => {
     expect(learningResultMessage({ score: 2, total: 5, best: 2 }).title).toBe('learning.resultComplete');
     expect(learningResultMessage({ score: 0, total: 5, best: 0 }).title).toBe('learning.resultComplete');
   });
-  it.each(['review', 'preview'] as const)('never credits daily lessons for %s', flag => {
-    expect(learningResultMessage({ ...base, daily: { used: 3, limit: 3 }, [flag]: true }).title).toBe('learning.resultPerfect');
+  it('never credits daily lessons for replay', () => {
+    expect(learningResultMessage({ ...base, daily: { used: 3, limit: 3 }, review: true }).title).toBe('learning.resultPerfect');
   });
 });

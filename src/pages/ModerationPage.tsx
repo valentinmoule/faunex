@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Sprout } from 'lucide-react';
 import { ArrowLeft, Check, X, Loader2, AlertTriangle, Sparkles, Lock, RefreshCw, ChevronDown, Maximize2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -575,7 +574,6 @@ const ModerationPage = () => {
               Auto-validation en pause
             </div>
           )}
-          {isAdmin && <Button variant="ghost" size="icon" aria-label={t('learning.admin')} onClick={() => navigate('/admin/apprendre')}><Sprout className="h-5 w-5 text-primary" /></Button>}
         </div>
       </PageHeader>
 
