@@ -96,6 +96,7 @@ import { ProfileButton } from '@/components/ProfileDrawer';
 import OnboardingTour from '@/components/onboarding/OnboardingTour';
 import OnboardingCard from '@/components/onboarding/OnboardingCard';
 import YearRecapCard from '@/components/yearRecap/YearRecapCard';
+import SeasonJournalCard from '@/components/seasons/SeasonJournalCard';
 import { isOnboardingDone, markOnboardingDone, isNewAccount } from '@/lib/onboarding';
 import {
   COLLECTION_REWARD_PREFIX,
@@ -1768,6 +1769,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
           {viewMode === 'mine' && (
             <section>
               <YearRecapCard userId={session?.user?.id} />
+              <SeasonJournalCard />
               {onboardingPending && !onboardingOpen && myCapturedAnimals.length > 0 && (
                 <OnboardingCard onOpen={() => setOnboardingOpen(true)} onDismiss={finishOnboarding} />
               )}

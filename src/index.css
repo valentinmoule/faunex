@@ -5278,3 +5278,15 @@ button.streak-card:active .streak-flame { transform: scale(1.08) rotate(-4deg); 
 .feed-follow[data-done] { padding: 0 12px; color: hsl(var(--muted-foreground)); background: hsl(var(--foreground) / .05); animation: feed-follow-in .36s var(--ease-spring); }
 @keyframes feed-follow-in { from { transform: scale(.86); } }
 @media (prefers-reduced-motion: reduce) { .feed-follow[data-done] { animation: none; } }
+
+/* Journal des saisons : bandeau compact, palette de la saison reprise des affiches du récap. */
+.season-card, .season-sheet-head { background: var(--season-bg); color: var(--season-fg); isolation: isolate; }
+[data-season="winter"] { --season-bg: var(--recap-sky-bg); --season-fg: var(--recap-sky-fg); --season-accent: var(--recap-sky-accent); }
+[data-season="spring"] { --season-bg: var(--recap-lime-bg); --season-fg: var(--recap-lime-fg); --season-accent: var(--recap-lime-accent); }
+[data-season="summer"] { --season-bg: var(--recap-gold-bg); --season-fg: var(--recap-gold-fg); --season-accent: var(--recap-gold-accent); }
+[data-season="autumn"] { --season-bg: var(--recap-coral-bg); --season-fg: var(--recap-coral-fg); --season-accent: var(--recap-coral-accent); }
+.season-card { min-height: 68px; }
+.season-card:focus-visible { outline: 2px solid var(--season-accent); outline-offset: 3px; }
+.season-card-kicker { font-family: Sora, sans-serif; font-size: 10px; line-height: 1rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--season-accent); }
+.season-card-stamp { font-size: 64px; line-height: 1; letter-spacing: -.04em; color: var(--season-accent); opacity: .13; pointer-events: none; }
+.season-card-stamp[data-size="lg"] { font-size: 120px; }
