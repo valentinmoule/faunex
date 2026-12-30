@@ -426,14 +426,63 @@ const SettingsPage = () => {
         )}
 
         {section === 'notifications' && (
-          <div className="space-y-3">
-            {/* Marketing emails toggle */}
-            <div className="flex items-center justify-between px-4 py-3 bg-muted rounded-xl">
-              <div>
-                <span className="text-sm font-display font-semibold text-foreground block">{t('profile.settings.marketingEmails.label')}</span>
-                <span className="text-[11px] text-muted-foreground">{t('profile.settings.marketingEmails.hint')}</span>
-              </div>
-              <button
+          /* Une seule liste à plat : interrupteur général du push, puis chaque activité par canal. */
+          <div className="grid grid-cols-[1fr_auto_auto] gap-x-5 gap-y-4 items-center px-1" data-testid="notif-list">
+            {isPushSupported() && (
+              <>
+                <div className="col-span-2">
+                  <span className="text-sm font-display font-semibold text-foreground block">{t('profile.settings.push.label')}</span>
+                  <span className="text-[11px] text-muted-foreground">{t('profile.settings.push.hint')}</span>
+                </div>
+                <div className="flex justify-center" data-testid="notif-push-master">
+                  <NotifToggle
+                    on={pushEnabled}
+                    disabled={pushBusy}
+                    onClick={async () => {
+                      setPushBusy(true);
+                      if (pushEnabled) {
+                        await unsubscribeFromPush();
+                        setPushEnabled(false);
+                        toast.success(t('profile.settings.push.disabled'));
+                      } else {
+                        const ok = await subscribeToPush();
+                        setPushEnabled(ok);
+                        toast[ok ? 'success' : 'error'](ok ? t('profile.settings.push.enabled') : t('profile.settings.push.denied'));
+                      }
+                      setPushBusy(false);
+                    }}
+                  />
+                </div>
+                <div className="col-span-3 border-t border-border/70" aria-hidden="true" />
+              </>
+            )}
+
+            <span className="text-[11px] text-muted-foreground">{t('profile.settings.notifications.subtitle')}</span>
+            <span className="text-[11px] font-display font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1 justify-center"><Mail className="w-3 h-3" /> {t('profile.settings.notifications.email')}</span>
+            <span className="text-[11px] font-display font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1 justify-center"><Bell className="w-3 h-3" /> {t('profile.settings.notifications.push')}</span>
+
+            {([
+              { label: t('profile.settings.notifications.likes'), emailKey: 'notify_email_likes', pushKey: 'notify_push_likes' },
+              { label: t('profile.settings.notifications.comments'), emailKey: 'notify_email_comments', pushKey: 'notify_push_comments' },
+              { label: t('profile.settings.notifications.follows'), emailKey: 'notify_email_follows', pushKey: 'notify_push_follows' },
+            ] as const).map(({ label, emailKey, pushKey }) => (
+              <Fragment key={label}>
+                <span className="text-sm text-foreground font-body">{label}</span>
+                <div className="flex justify-center"><NotifToggle on={notifPrefs[emailKey]} onClick={() => toggleNotifPref(emailKey)} /></div>
+                <div className="flex justify-center"><NotifToggle on={notifPrefs[pushKey]} onClick={() => toggleNotifPref(pushKey)} /></div>
+              </Fragment>
+            ))}
+
+            {/* Journal des saisons : une notification par mois, en push uniquement. */}
+            <span className="text-sm text-foreground font-body">{t('profile.settings.notifications.seasons')}<span className="block text-[11px] text-muted-foreground">{t('profile.settings.notifications.seasonsHint')}</span></span>
+            <span aria-hidden="true"></span>
+            <div className="flex justify-center" data-testid="notif-push-seasons"><NotifToggle on={notifPrefs.notify_push_seasons} onClick={() => toggleNotifPref('notify_push_seasons')} /></div>
+
+            {/* Emails de relance : par e-mail uniquement. */}
+            <span className="text-sm text-foreground font-body">{t('profile.settings.marketingEmails.label')}<span className="block text-[11px] text-muted-foreground">{t('profile.settings.marketingEmails.hint')}</span></span>
+            <div className="flex justify-center" data-testid="notif-email-marketing">
+              <NotifToggle
+                on={marketingEmails}
                 onClick={async () => {
                   const newVal = !marketingEmails;
                   setMarketingEmails(newVal);
@@ -442,79 +491,15 @@ const SettingsPage = () => {
                     toast.success(newVal ? t('profile.settings.marketingEmails.enabled') : t('profile.settings.marketingEmails.disabled'));
                   }
                 }}
-                className={`game-switch relative w-11 h-6 rounded-full transition-colors ${marketingEmails ? 'bg-primary' : 'bg-muted-foreground/30'}`}
-              >
-                <span className={`game-switch-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${marketingEmails ? 'translate-x-5' : 'translate-x-0'}`} />
-              </button>
+              />
             </div>
+            <span aria-hidden="true"></span>
 
-            {/* Push notifications toggle */}
-            {isPushSupported() && (
-              <div className="flex items-center justify-between px-4 py-3 bg-muted rounded-xl">
-                <div>
-                  <span className="text-sm font-display font-semibold text-foreground flex items-center gap-1.5">
-                    <Bell className="w-3.5 h-3.5" /> {t('profile.settings.push.label')}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">{t('profile.settings.push.hint')}</span>
-                </div>
-                <button
-                  disabled={pushBusy}
-                  onClick={async () => {
-                    setPushBusy(true);
-                    if (pushEnabled) {
-                      await unsubscribeFromPush();
-                      setPushEnabled(false);
-                      toast.success(t('profile.settings.push.disabled'));
-                    } else {
-                      const ok = await subscribeToPush();
-                      setPushEnabled(ok);
-                      toast[ok ? 'success' : 'error'](ok ? t('profile.settings.push.enabled') : t('profile.settings.push.denied'));
-                    }
-                    setPushBusy(false);
-                  }}
-                  className={`game-switch relative w-11 h-6 rounded-full transition-colors ${pushEnabled ? 'bg-primary' : 'bg-muted-foreground/30'} disabled:opacity-50`}
-                >
-                  <span className={`game-switch-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${pushEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
-                </button>
-              </div>
+            {isPushSupported() && !pushEnabled && (
+              <p className="col-span-3 text-[11px] text-muted-foreground">
+                {t('profile.settings.push.enableHint')}
+              </p>
             )}
-
-            {/* Granular notification preferences */}
-            <div className="bg-muted rounded-xl p-4 space-y-3">
-              <div className="flex items-center gap-1.5">
-                <Bell className="w-4 h-4 text-foreground" />
-                <span className="text-sm font-display font-semibold text-foreground">{t('profile.settings.notifications.title')}</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground -mt-1">{t('profile.settings.notifications.subtitle')}</p>
-
-              <div className="grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-3 items-center pt-1">
-                <span></span>
-                <span className="text-[11px] font-display font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1 justify-center"><Mail className="w-3 h-3" /> {t('profile.settings.notifications.email')}</span>
-                <span className="text-[11px] font-display font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1 justify-center"><Bell className="w-3 h-3" /> {t('profile.settings.notifications.push')}</span>
-
-                {([
-                  { label: t('profile.settings.notifications.likes'), emailKey: 'notify_email_likes', pushKey: 'notify_push_likes' },
-                  { label: t('profile.settings.notifications.comments'), emailKey: 'notify_email_comments', pushKey: 'notify_push_comments' },
-                  { label: t('profile.settings.notifications.follows'), emailKey: 'notify_email_follows', pushKey: 'notify_push_follows' },
-                ] as const).map(({ label, emailKey, pushKey }) => (
-                  <Fragment key={label}>
-                    <span className="text-sm text-foreground font-body">{label}</span>
-                    <div className="flex justify-center"><NotifToggle on={notifPrefs[emailKey]} onClick={() => toggleNotifPref(emailKey)} /></div>
-                    <div className="flex justify-center"><NotifToggle on={notifPrefs[pushKey]} onClick={() => toggleNotifPref(pushKey)} /></div>
-                  </Fragment>
-                ))}
-                {/* Journal des saisons : une notification par mois, en push uniquement. */}
-                <span className="text-sm text-foreground font-body">{t('profile.settings.notifications.seasons')}<span className="block text-[11px] text-muted-foreground">{t('profile.settings.notifications.seasonsHint')}</span></span>
-                <span aria-hidden="true"></span>
-                <div className="flex justify-center" data-testid="notif-push-seasons"><NotifToggle on={notifPrefs.notify_push_seasons} onClick={() => toggleNotifPref('notify_push_seasons')} /></div>
-              </div>
-
-              {!pushEnabled && (
-                <p className="text-[11px] text-muted-foreground pt-1">
-                  {t('profile.settings.push.enableHint')}
-                </p>
-              )}
-            </div>
           </div>
         )}
 
@@ -569,12 +554,13 @@ const MenuItem = ({ icon, label, onClick, destructive }: { icon: React.ReactNode
   </button>
 );
 
-const NotifToggle = ({ on, onClick, label }: { on: boolean; onClick: () => void; label?: string }) => (
+const NotifToggle = ({ on, onClick, label, disabled }: { on: boolean; onClick: () => void; label?: string; disabled?: boolean }) => (
   <button
     onClick={onClick}
+    disabled={disabled}
     aria-pressed={on}
     aria-labelledby={label}
-    className={`relative w-10 h-5.5 rounded-full transition-colors ${on ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+    className={`relative w-10 h-5.5 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-primary' : 'bg-muted-foreground/30'}`}
     style={{ width: '2.5rem', height: '1.375rem' }}
   >
     <span className={`absolute top-0.5 left-0.5 w-[1rem] h-[1rem] rounded-full bg-card shadow transition-transform ${on ? 'translate-x-[1.125rem]' : 'translate-x-0'}`} />
