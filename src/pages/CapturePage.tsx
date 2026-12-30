@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, Zap, MapPin, SwitchCamera, X, Loader2, Plus, RefreshCw, PenLine, ZoomIn, Focus, Crosshair, ArrowLeft, Clock, Info, Sparkles, ShieldQuestion, Users, Image as ImageIcon, Flower2, Lock, ScanEye, Crown, Aperture } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
-import { captureXpForRarity, REOBSERVATION_XP, setPendingShelve } from '@/lib/shelveAnimation';
+import { captureXpForRarity, REOBSERVATION_XP, SHINY_BONUS_XP, setPendingShelve } from '@/lib/shelveAnimation';
 import { beginShelveHandoff } from '@/lib/shelveHandoff';
 import { prepareSourceImage, prepareSourceFile } from '@/lib/imageProcessing';
 import { isHeicFile, readExifCameraInfo, exifDateToIso } from '@/lib/exif';
@@ -144,7 +144,7 @@ const quota = useCaptureQuota(session?.user?.id);
     return messages[Math.floor(Math.random() * messages.length)];
   }, [t]);
 
-  const { revealPhase, revealRarity, revealAnimal, triggerReveal, reset: resetReveal, skip: skipReveal, showDetails: showRevealDetails, resume: resumeReveal } =
+  const { revealPhase, revealRarity, revealAnimal, revealShiny, triggerReveal, reset: resetReveal, skip: skipReveal, showDetails: showRevealDetails, resume: resumeReveal } =
     useCaptureReveal(setAnimalResult);
   // Doublon détecté au rangement : la fiche détaillée prend le relais pour comparer les photos.
   useEffect(() => {
@@ -680,7 +680,7 @@ setManualMode(false);
         return;
       }
       consumed = false;
-      finishSave(animalResult, imageUrl, isReobservation ? REOBSERVATION_XP : captureXpForRarity(animalResult.rarity));
+      finishSave(animalResult, imageUrl, (isReobservation ? REOBSERVATION_XP : captureXpForRarity(animalResult.rarity)) + (animalResult.shiny ? SHINY_BONUS_XP : 0));
     } catch (err) {
       cancelPrepare();
       console.error(err);
@@ -986,6 +986,7 @@ setManualMode(false);
           phase={revealPhase}
           rarity={revealRarity}
           animal={revealAnimal}
+          shiny={revealShiny}
           funFact={localizedFacts.funFact || revealAnimal?.fun_fact}
           photo={capturedPhoto}
           speciesNumber={revealSpeciesNumber}

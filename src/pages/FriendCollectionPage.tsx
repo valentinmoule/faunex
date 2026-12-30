@@ -12,6 +12,7 @@ import { Progress } from '@/components/ui/progress';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { rarityTileBorder, normalizeCategory, normalizeSpeciesSearch } from '@/lib/bestiary';
 import RarityBadge from '@/components/RarityBadge';
+import ShinyMark from '@/components/ShinyMark';
 import { useContestWinnerCaptures } from '@/hooks/usePhotoContest';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
 import {
@@ -164,7 +165,7 @@ const FriendCollectionPage = () => {
           habitat: c.habitat || '',
           diet: c.diet || '',
           conservation: c.conservation || '',
-          funFact: c.fun_fact || '',
+          funFact: c.fun_fact || '', isShiny: !!(c as any).is_shiny,
           discoveredAt: c.created_at,
           location: c.location || '',
           latitude: c.latitude,
@@ -462,6 +463,7 @@ const FriendCollectionPage = () => {
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 pt-8">
                     <p className="flex items-baseline gap-1 text-xs font-display font-bold text-white leading-tight">
                       <span className="min-w-0 truncate">{speciesName(card.name)}</span>
+                      {card.isShiny && <ShinyMark className="shrink-0 text-[11px]" />}
                       {winners?.has(card.id) && <CollectorEditionMark className="collector-mark--tile shrink-0 text-[10px]" />}
                     </p>
                     {card.scientificName && (

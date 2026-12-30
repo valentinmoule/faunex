@@ -39,3 +39,6 @@ Bound `created_at` with `CASE WHEN all_time THEN '-infinity' … END` ranges, ne
 
 ## The monthly Seasons journal push mirrors the app
 `send-season-push` keeps copies of the journal calendar and texts (edge functions cannot import `src/`), held identical by `src/test/seasonPush.test.ts`; it sends once per month via the `season_push_runs` claim, because the notification must announce exactly the moment the app shows.
+
+## Shiny is drawn with the identification proof
+The `capture_validations` insert trigger draws once per explorer and species (`shiny_draws`, `shiny_chance`), and `capture_shiny_guard` copies it to `captures.is_shiny`; clients only display the flag, because the reveal needs the result before the capture exists and a client draw could be re-rolled.

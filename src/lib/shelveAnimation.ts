@@ -25,6 +25,9 @@ export interface PendingShelve {
 /** XP d'une nouvelle photo d'une espèce déjà possédée (serveur `xp_on_capture`). */
 export const REOBSERVATION_XP = 0;
 
+/** Bonus d'une capture shiny, identique à celui du déclencheur serveur `xp_on_capture`. */
+export const SHINY_BONUS_XP = 100;
+
 /** Même barème que le déclencheur serveur `xp_on_capture`. */
 export const captureXpForRarity = (rarity: Rarity): number => {
   switch (rarity) {

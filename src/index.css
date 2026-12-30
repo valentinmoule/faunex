@@ -5752,3 +5752,146 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
   [class*='fx-appear--'] { animation: none !important; }
   .fx-entry { display: none; }
 }
+
+/* ───────────── Shiny : tirage serveur 1/200, carte sans cadre, reflet réservé ─────────────
+   Hors @layer : les classes sont posées à l'exécution. */
+.shiny-mark {
+  display: inline-block; font-style: normal; font-weight: 700; line-height: 1;
+  background: linear-gradient(120deg, hsl(330 100% 80%), hsl(48 100% 76%) 35%, hsl(165 95% 72%) 60%, hsl(205 100% 80%) 80%, hsl(285 100% 84%));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 3px hsl(285 100% 80% / .75));
+}
+.shiny-frameless { box-shadow: 0 0 0 1.5px hsl(0 0% 100% / .55), 0 0 26px 2px hsl(285 100% 76% / .45), 0 0 60px 10px hsl(190 100% 70% / .25); }
+.feed-shiny {
+  font-weight: 700;
+  background: linear-gradient(100deg, hsl(322 78% 52%), hsl(32 92% 48%) 35%, hsl(160 70% 36%) 62%, hsl(212 85% 52%) 82%, hsl(280 70% 56%));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Reflet shiny de la fiche : arc-en-ciel gravé + paillettes, visible même au repos. */
+.holo-fx--shiny .holo-shine {
+  background-image:
+    url("/holo/glitter.png"),
+    repeating-linear-gradient(118deg, var(--s1) 0%, var(--s2) 7%, var(--s3) 14%, var(--s4) 21%, var(--s5) 28%, var(--s6) 35%, var(--s1) 42%),
+    repeating-linear-gradient(-62deg, #0e152e 0%, hsl(180 10% 60%) 3.8%, hsl(180 29% 66%) 4.5%, hsl(180 10% 60%) 5.2%, #0e152e 10%, #0e152e 12%),
+    radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y), hsla(0, 0%, 0%, .1) 12%, hsla(0, 0%, 0%, .15) 20%, hsla(0, 0%, 0%, .25) 120%);
+  background-blend-mode: soft-light, hue, hard-light;
+  background-size: 34% auto, 300% 300%, 300% 300%, 200% 100%;
+  /* Positions toujours positives : un décalage négatif fait apparaître une couture. */
+  background-position: center, var(--background-x) var(--background-y), calc(100% - var(--background-x)) var(--background-y), center;
+  filter: brightness(.75) contrast(2.3) saturate(.85);
+  /* Au repos le reflet reste présent mais laisse voir la photo. */
+  opacity: max(calc(var(--card-opacity) * .8), .34);
+}
+.holo-fx--shiny .holo-shine::before {
+  background-image: url("/holo/glitter.png");
+  background-size: 24% auto;
+  background-position: calc(50% - (6px * var(--pointer-from-left)) + 3px) calc(50% - (6px * var(--pointer-from-top)) + 3px);
+  filter: brightness(calc((var(--pointer-from-center) * .6) + .95)) contrast(1.7);
+  mix-blend-mode: color-dodge;
+  opacity: .55;
+}
+.holo-fx--shiny .holo-shine::after {
+  inset: -30%;
+  background-image: linear-gradient(112deg, transparent 40%, hsl(320 100% 90% / .5) 46%, hsl(0 0% 100% / .9) 50%, hsl(190 100% 88% / .5) 54%, transparent 60%);
+  mix-blend-mode: overlay;
+  transform: translate3d(-90%, 0, 0);
+  animation: shiny-sweep 4.2s cubic-bezier(.4, 0, .2, 1) 600ms infinite;
+}
+.holo-fx--shiny .holo-glare {
+  background-image: radial-gradient(farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(0, 0%, 100%, .85) 0%, hsla(300, 60%, 80%, .3) 28%, hsla(240, 30%, 20%, .35) 125%);
+  filter: brightness(.95) contrast(1.3);
+  opacity: max(calc(var(--card-opacity) * .6), .22);
+}
+@keyframes shiny-sweep { 0%, 55% { transform: translate3d(-90%, 0, 0); } 85%, 100% { transform: translate3d(90%, 0, 0); } }
+
+/* Révélation : la carte se pose, puis l'éclat shiny tombe. */
+.rv-card-front, .rv-card-front-inner { transition: padding 300ms cubic-bezier(.2, .9, .2, 1), border-radius 300ms, background-color 300ms; }
+.rv-is-shiny .rv-card-front {
+  padding: 0; background: transparent;
+  animation: rv-shiny-punch 900ms cubic-bezier(.2, 1.3, .3, 1) both;
+  box-shadow: 0 0 0 1.5px hsl(0 0% 100% / .6), 0 0 34px 4px hsl(285 100% 76% / .6), 0 0 90px 18px hsl(190 100% 70% / .35), 0 18px 40px -12px hsl(0 0% 0% / .7);
+}
+.rv-is-shiny .rv-card-front-inner { border-radius: 1.15rem; }
+.rv-is-shiny .rv-card-slot::before {
+  content: ""; position: absolute; inset: -38px; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(hsl(330 100% 74%), hsl(48 100% 70%), hsl(160 100% 68%), hsl(205 100% 72%), hsl(285 100% 76%), hsl(330 100% 74%));
+  filter: blur(34px); opacity: 0;
+  animation: rv-shiny-aura-in 600ms ease-out forwards, rv-spin 9s linear infinite;
+}
+.rv-shiny-foil, .rv-shiny-glitter, .rv-shiny-sweep { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+.rv-shiny-foil {
+  /* Même recette que le reflet de la fiche, animée toute seule faute d'inclinaison. */
+  background-image:
+    url("/holo/glitter.png"),
+    repeating-linear-gradient(118deg, hsl(2 100% 73%) 0%, hsl(53 100% 69%) 7%, hsl(93 100% 69%) 14%, hsl(176 100% 76%) 21%, hsl(228 100% 74%) 28%, hsl(283 100% 73%) 35%, hsl(2 100% 73%) 42%),
+    repeating-linear-gradient(-62deg, #0e152e 0%, hsl(180 10% 60%) 3.8%, hsl(180 29% 66%) 4.5%, hsl(180 10% 60%) 5.2%, #0e152e 10%, #0e152e 12%),
+    radial-gradient(farthest-corner circle at 50% 40%, hsla(0, 0%, 0%, .1) 12%, hsla(0, 0%, 0%, .15) 20%, hsla(0, 0%, 0%, .25) 120%);
+  background-blend-mode: soft-light, hue, hard-light;
+  background-size: 34% auto, 300% 300%, 300% 300%, 200% 100%;
+  mix-blend-mode: color-dodge;
+  filter: brightness(.75) contrast(2.3) saturate(.85);
+  opacity: 0;
+  animation: rv-shiny-foil-in 420ms ease-out forwards, rv-shiny-drift 5.5s ease-in-out infinite alternate;
+}
+.rv-shiny-glitter {
+  background-image: url("/holo/glitter.png"); background-size: 42% auto;
+  mix-blend-mode: color-dodge; opacity: 0;
+  animation: rv-shiny-glitter 2.2s ease-in-out 120ms infinite alternate;
+}
+.rv-shiny-sweep {
+  inset: -30%;
+  background: linear-gradient(112deg, transparent 38%, hsl(320 100% 90% / .55) 45%, hsl(0 0% 100% / .95) 50%, hsl(190 100% 88% / .55) 55%, transparent 62%);
+  mix-blend-mode: overlay;
+  transform: translate3d(-90%, 0, 0);
+  animation: rv-shiny-sweep 2.6s cubic-bezier(.4, 0, .2, 1) 80ms infinite;
+}
+.rv-shiny-flash {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, hsl(0 0% 100%) 0%, hsl(300 100% 88% / .9) 22%, hsl(190 100% 80% / .55) 48%, transparent 78%);
+  animation: rv-shiny-flash 820ms ease-out both;
+}
+.rv-shiny-ring {
+  position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%; opacity: 0;
+  border: 5px solid hsl(0 0% 100%);
+  box-shadow: 0 0 18px 4px hsl(300 100% 78% / .9), inset 0 0 18px 4px hsl(190 100% 76% / .9);
+  animation: rv-shock 900ms cubic-bezier(.2, .7, .3, 1) both;
+}
+.rv-shiny-ring-2 { animation-delay: 170ms; border-width: 3px; }
+.rv-shiny-star {
+  position: absolute; left: -9px; top: -9px; width: 18px; text-align: center; font-size: 18px; line-height: 1; opacity: 0;
+  color: hsl(var(--hue) 100% 84%); text-shadow: 0 0 10px hsl(var(--hue) 100% 70%), 0 0 2px #fff;
+  animation: rv-shiny-star 1300ms cubic-bezier(.1, .8, .2, 1) both;
+}
+.rv-shiny-tag {
+  display: inline-flex; align-items: center; gap: .45em; margin: 0 0 6px;
+  font-size: 14px; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; line-height: 1;
+  background: linear-gradient(90deg, hsl(330 100% 80%), hsl(48 100% 76%), hsl(160 100% 74%), hsl(205 100% 80%), hsl(285 100% 84%), hsl(330 100% 80%));
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 8px hsl(285 100% 72% / .7));
+  animation: rv-pop 520ms cubic-bezier(.34, 1.8, .64, 1) both, rv-shiny-text 3.2s linear infinite;
+}
+.rv-shiny-tag > span { font-size: .8em; letter-spacing: 0; }
+@keyframes rv-shiny-punch {
+  0% { transform: scale(1); } 16% { transform: scale(.9) rotate(1.5deg); } 46% { transform: scale(1.17) rotate(-2.5deg); }
+  68% { transform: scale(.98) rotate(1deg); } 100% { transform: none; }
+}
+@keyframes rv-shiny-aura-in { to { opacity: .75; } }
+@keyframes rv-shiny-foil-in { to { opacity: .62; } }
+@keyframes rv-shiny-drift { from { background-position: center, 10% 20%, 90% 20%, center; } to { background-position: center, 90% 80%, 10% 80%, center; } }
+@keyframes rv-shiny-glitter { from { opacity: .18; background-position: 0 0; } to { opacity: .5; background-position: 14px 9px; } }
+@keyframes rv-shiny-sweep { 0% { transform: translate3d(-90%, 0, 0); } 45%, 100% { transform: translate3d(90%, 0, 0); } }
+@keyframes rv-shiny-flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes rv-shiny-star {
+  0% { opacity: 1; transform: translate(0, 0) scale(0) rotate(0); } 60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(200deg); }
+}
+@keyframes rv-shiny-text { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .rv-shiny-flash, .rv-shiny-ring, .rv-shiny-star, .rv-shiny-sweep { display: none; }
+  .rv-is-shiny .rv-card-front, .rv-shiny-foil, .rv-shiny-glitter, .rv-shiny-tag, .rv-is-shiny .rv-card-slot::before { animation: none; }
+  .rv-shiny-foil { opacity: .5; } .rv-shiny-glitter { opacity: .35; } .rv-is-shiny .rv-card-slot::before { opacity: .6; }
+  .holo-fx--shiny .holo-shine::after { animation: none; opacity: 0; }
+}

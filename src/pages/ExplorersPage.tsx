@@ -63,7 +63,7 @@ const ExplorersPage = () => {
   const { session } = useAuth();
   const userId = session?.user?.id;
   const unreadCount = useUnreadNotifications(userId);
-  const { posts, suggestedIds, refreshFollows, likedPosts, likeCounts, commentCounts, milestoneRanks, feedLoading, feedLoadingMore, feedHasMore, feedOffset, feedFollowingIds, following, followers, followingIds, pendingIds, pendingRequests, followsLoading, fetchFeedPage, fetchFollows, setLikedPosts, setLikeCounts, setCommentCounts, setFollowing, setFollowers, setFollowingIds, setPendingIds, feedError, retryFeed } = useExplorerData(userId);
+  const { posts, suggestedIds, refreshFollows, likedPosts, likeCounts, commentCounts, milestoneRanks, shinyIds, feedLoading, feedLoadingMore, feedHasMore, feedOffset, feedFollowingIds, following, followers, followingIds, pendingIds, pendingRequests, followsLoading, fetchFeedPage, fetchFollows, setLikedPosts, setLikeCounts, setCommentCounts, setFollowing, setFollowers, setFollowingIds, setPendingIds, feedError, retryFeed } = useExplorerData(userId);
   const { isPremium, loading: premiumLoading } = useSubscription(session?.user?.id);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -289,6 +289,7 @@ const ExplorersPage = () => {
     rarity: post.rarity as Rarity, category: post.category || '', description: post.description || '',
     habitat: post.habitat || '', diet: post.diet || '', conservation: post.conservation || '',
     funFact: post.fun_fact || '', discoveredAt: post.created_at, location: '',
+    isShiny: shinyIds.has(post.id),
   });
   openPost.current = (id) => { const post = posts.find(p => p.id === id); if (post) setSelectedCard(toAnimalCard(post)); };
 
@@ -596,6 +597,12 @@ const ExplorersPage = () => {
                         </button>
                         <span className="flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap">
                           <span className="truncate">{isSuggested ? `${t('social.explorers.suggested')} · ${timeAgo(post.created_at)}` : timeAgo(post.created_at)}</span>
+                          {shinyIds.has(post.id) && (
+                            <>
+                              <span aria-hidden>·</span>
+                              <span data-testid="feed-shiny" className="feed-shiny font-display">{t('social.explorers.shinyFound')}</span>
+                            </>
+                          )}
                           {isMilestoneRank(milestone) && (
                             <>
                               <span aria-hidden>·</span>

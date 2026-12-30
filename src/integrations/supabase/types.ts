@@ -524,6 +524,7 @@ export type Database = {
           image_url: string | null
           revoked_at: string | null
           scientific_name: string | null
+          shiny: boolean
           source: string
           user_id: string
         }
@@ -539,6 +540,7 @@ export type Database = {
           image_url?: string | null
           revoked_at?: string | null
           scientific_name?: string | null
+          shiny?: boolean
           source: string
           user_id: string
         }
@@ -553,6 +555,7 @@ export type Database = {
           image_url?: string | null
           revoked_at?: string | null
           scientific_name?: string | null
+          shiny?: boolean
           source?: string
           user_id?: string
         }
@@ -577,6 +580,7 @@ export type Database = {
           habitat: string | null
           id: string
           image_url: string
+          is_shiny: boolean
           iucn_status: string | null
           latitude: number | null
           likes_count: number
@@ -614,6 +618,7 @@ export type Database = {
           habitat?: string | null
           id?: string
           image_url: string
+          is_shiny?: boolean
           iucn_status?: string | null
           latitude?: number | null
           likes_count?: number
@@ -649,6 +654,7 @@ export type Database = {
           habitat?: string | null
           id?: string
           image_url?: string
+          is_shiny?: boolean
           iucn_status?: string | null
           latitude?: number | null
           likes_count?: number
@@ -2514,6 +2520,37 @@ export type Database = {
         }
         Relationships: []
       }
+      shiny_draws: {
+        Row: {
+          capture_id: string | null
+          created_at: string
+          id: string
+          roll_index: number
+          shiny: boolean
+          species_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          capture_id?: string | null
+          created_at?: string
+          id?: string
+          roll_index: number
+          shiny: boolean
+          species_key: string
+          user_id: string
+        }
+        Update: {
+          capture_id?: string | null
+          created_at?: string
+          id?: string
+          roll_index?: number
+          shiny?: boolean
+          species_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       social_reward_grants: {
         Row: {
           created_at: string
@@ -4312,6 +4349,11 @@ export type Database = {
         Returns: Json
       }
       settle_league_group: { Args: { p_group_id: string }; Returns: undefined }
+      shiny_chance: { Args: { p_roll: number }; Returns: number }
+      shiny_species_key: {
+        Args: { p_name: string; p_scientific: string }
+        Returns: string
+      }
       singular_animal_label: { Args: { p: string }; Returns: string }
       species_core_label: { Args: { p: string }; Returns: string }
       species_finder_count: {

@@ -56,6 +56,8 @@ interface Props {
   category?: string | null;
   /** Anecdote déjà localisée par CapturePage, sans nouvel appel d'identification. */
   funFact?: string | null;
+  /** Tirage shiny du serveur, révélé juste après le retournement : carte sans cadre et reflet réservé. */
+  shiny?: boolean;
 }
 
 /**
@@ -63,7 +65,7 @@ interface Props {
  * puis se retourne dans un flash avec onde de choc, confettis et rayons.
  * Intensité proportionnelle au rang de rareté (0 → 7). Uniquement transform/opacity.
  */
-const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClose, stats, actions, speciesNumber, category, funFact }: Props) => {
+const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClose, stats, actions, speciesNumber, category, funFact, shiny = false }: Props) => {
   const { t } = useTranslation();
   const { speciesName } = useSpeciesName();
   const rank = RARITY_RANK[rarity] ?? 0;
@@ -113,7 +115,17 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClo
     }));
   }, [rank]);
 
+  const shinyStars = useMemo(() => {
+    const rnd = seeded(733);
+    return Array.from({ length: 22 }, (_, i) => {
+      const angle = (i / 22) * Math.PI * 2 + rnd() * 0.4;
+      const dist = 120 + rnd() * 170;
+      return { dx: Math.cos(angle) * dist, dy: Math.sin(angle) * dist, delay: rnd() * 180, s: 0.7 + rnd() * 1.1, hue: Math.round(rnd() * 360) };
+    });
+  }, []);
+
   if (phase !== 'charging' && phase !== 'burst') return null;
+  const isShiny = shiny && phase === 'burst';
 
   const label = rank >= 6 ? t('capture.identify.legendary') : rank >= 3 ? t('capture.identify.exceptional') : rank >= 2 ? t('capture.identify.shining') : t('capture.identify.identifying');
 
@@ -126,7 +138,8 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClo
 
   return createPortal(
     <div
-      className={`reveal-stage rv-${finish} ${phase === 'burst' && rank >= 5 ? 'rv-quake' : ''}`}
+      className={`reveal-stage rv-${finish} ${phase === 'burst' && rank >= 5 ? 'rv-quake' : ''} ${isShiny ? 'rv-is-shiny' : ''}`}
+      data-shiny={isShiny ? 'true' : undefined}
       style={vars}
       onClick={phase === 'charging' ? onSkip : undefined}
       role="presentation"
@@ -186,6 +199,24 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClo
         </>
       )}
 
+      {/* Shiny : second éclat, irisé, juste après le retournement */}
+      {isShiny && (
+        <>
+          <div className="rv-shiny-flash" aria-hidden />
+          <div className="rv-center" aria-hidden>
+            <span className="rv-shiny-ring" />
+            <span className="rv-shiny-ring rv-shiny-ring-2" />
+            {shinyStars.map((s, i) => (
+              <span
+                key={i}
+                className="rv-shiny-star"
+                style={{ '--dx': `${s.dx}px`, '--dy': `${s.dy}px`, '--s': s.s, '--hue': s.hue, animationDelay: `${s.delay}ms` } as CSSProperties}
+              >✦</span>
+            ))}
+          </div>
+        </>
+      )}
+
       {onClose && phase === 'burst' && (
         <button
           type="button"
@@ -210,7 +241,14 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClo
             <div className="rv-card rv-card-front">
               <div className="rv-card-front-inner">
                 {photo && <img src={photo} alt="" />}
-                {rank >= 3 && <span className="rv-shine" />}
+                {rank >= 3 && !isShiny && <span className="rv-shine" />}
+                {isShiny && (
+                  <>
+                    <span className="rv-shiny-foil" aria-hidden />
+                    <span className="rv-shiny-glitter" aria-hidden />
+                    <span className="rv-shiny-sweep" aria-hidden />
+                  </>
+                )}
               </div>
               {phase === 'burst' && onPhotoClick && (
                 <button type="button" onClick={onPhotoClick} aria-label={t('capture.reveal.crop')} className="rv-card-crop">
@@ -231,6 +269,11 @@ const RevealStage = ({ phase, rarity, animal, photo, onSkip, onPhotoClick, onClo
         ) : (
           animal && (
             <div className="rv-texts">
+              {isShiny && (
+                <p className="rv-shiny-tag font-display" data-testid="reveal-shiny">
+                  <span aria-hidden>✦</span>{t('capture.reveal.shiny')}<span aria-hidden>✦</span>
+                </p>
+              )}
               <div className="rv-stars">
                 <RarityBadge rarity={rarity} showLabel className="capture-result-rarity" />
               </div>

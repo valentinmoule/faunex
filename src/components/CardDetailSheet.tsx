@@ -58,6 +58,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { subscribeCaptureImageUpdates } from '@/lib/captureImageUpdates';
 import { useCardEffects } from '@/hooks/useCardEffects';
 import EffectGallery from '@/components/cardEffects/EffectGallery';
+import ShinyMark from '@/components/ShinyMark';
 import { CardEffectLayers } from '@/components/cardEffects/CardEffectLayers';
 import { cardFrameClass } from '@/lib/cardEffects';
 
@@ -212,7 +213,10 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
   const [effectsOpen, setEffectsOpen] = useState(false);
   const cosmeticState = useCardEffects(card?.id, open);
   const cardEffects = cosmeticState.data?.effects ?? {};
-  const customHolo = !!cardEffects.holographic;
+  const isShinyCard = !!card?.isShiny;
+  // Le reflet shiny tient lieu de reflet par défaut ; un holographique choisi le remplace sans retirer le statut.
+  const holoFx = cardEffects.holographic ?? (isShinyCard ? 'shiny' : undefined);
+  const customHolo = !!holoFx;
   useEffect(() => {
     setConfirmSpeciesDelete(false);
     setActionsOpen(false);
@@ -976,13 +980,13 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 subjectBox={card.subjectBox}
                 noHolo={isUncaptured}
                 trackTouch={isContestWinner || customHolo}
-                holoEffect={cardEffects.holographic}
+                holoEffect={holoFx}
                 className={`relative mx-auto max-w-[280px] aspect-[4/5] rounded-[1.75rem] ${cardImage ? 'cursor-pointer' : ''} ${isContestWinner && !customHolo ? 'holo-collector' : ''}`}
                 style={{ ['--holo-radius' as any]: '1.75rem' }}
 
               >
                 <div
-                  className={`relative w-full h-full rounded-[1.75rem] overflow-hidden ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner)} transition-[transform,opacity,filter] duration-[420ms] ease-in ${deleteAnimating ? 'scale-[0.72] opacity-0 blur-sm translate-y-5' : ''}`}
+                  className={`relative w-full h-full rounded-[1.75rem] overflow-hidden ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner, isShinyCard)} transition-[transform,opacity,filter] duration-[420ms] ease-in ${deleteAnimating ? 'scale-[0.72] opacity-0 blur-sm translate-y-5' : ''}`}
                   style={deleteAnimating ? { transitionDelay: '180ms' } : undefined}
                 >
                   {/* Pastille de rareté sur la carte */}
@@ -1030,6 +1034,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                     <div className="absolute bottom-0 left-0 right-0 z-20 pointer-events-none p-3 pr-4 pt-10 bg-gradient-to-t from-black/75 via-black/35 to-transparent">
                       <h3 className="text-white font-display font-bold text-base leading-tight drop-shadow-md">
                         {displayName}
+                        {isShinyCard && <ShinyMark className="ml-1.5 text-sm align-middle" />}
                         {isContestWinner && <CollectorEditionMark className="ml-1.5 text-sm align-middle" />}
                       </h3>
                       {card.scientificName && (
@@ -1579,7 +1584,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 subjectBox={card.subjectBox}
                 containInteraction
                 trackTouch={isContestWinner || customHolo}
-                holoEffect={cardEffects.holographic}
+                holoEffect={holoFx}
                 paused={zoomInteracting || zoom.scale > 1.01}
                 className={`holo-fullscreen-photo relative rounded-[1.5rem] pointer-events-auto touch-none ${isContestWinner && !customHolo ? 'holo-collector' : ''}`}
                 style={{ ['--holo-radius' as any]: '1.5rem' }}
@@ -1590,7 +1595,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                   </div>
                 </>}
               >
-                <div className={`relative w-full h-full rounded-[1.5rem] overflow-hidden shadow-2xl ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner)}${isContestWinner && !cardEffects.contour ? '' : ' holo-frame--fullscreen'}`}>
+                <div className={`relative w-full h-full rounded-[1.5rem] overflow-hidden shadow-2xl ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner, isShinyCard)}${isContestWinner && !cardEffects.contour ? '' : ' holo-frame--fullscreen'}`}>
                   <div className="relative w-full h-full rounded-[15px] overflow-hidden bg-black/30">
                     <div className="absolute inset-0">
 
@@ -1738,6 +1743,7 @@ interface SpeciesPhoto {
   longitude: number | null;
   created_at: string;
   subject_bbox: unknown;
+  is_shiny?: boolean;
 }
 
 /** Fiche d'espèce : regroupe toutes les photos validées de l'explorateur pour
@@ -1766,7 +1772,7 @@ const CardDetailSheet = (props: Props) => {
     let cancelled = false;
     supabase
       .from('captures')
-      .select('id, image_url, location, latitude, longitude, created_at, subject_bbox')
+      .select('id, image_url, location, latitude, longitude, created_at, subject_bbox, is_shiny')
       .eq('user_id', userId)
       .eq('status', 'approved')
       .ilike('animal_name', cardName.trim().replace(/[%_\\]/g, (m) => `\\${m}`))
@@ -1798,6 +1804,7 @@ const CardDetailSheet = (props: Props) => {
         longitude: active.longitude,
         discoveredAt: active.created_at,
         subjectBox: (active.subject_bbox as AnimalCard['subjectBox']) ?? undefined,
+        isShiny: !!active.is_shiny,
       }
     : card, [card, active]);
 
@@ -1814,6 +1821,7 @@ const CardDetailSheet = (props: Props) => {
       longitude: latest.longitude,
       discoveredAt: latest.created_at,
       subjectBox: (latest.subject_bbox as AnimalCard['subjectBox']) ?? undefined,
+      isShiny: !!latest.is_shiny,
     } : undefined;
     onDeleted?.(captureId, replacement);
     setIndex((i) => Math.min(i, Math.max(0, next.length - 1)));

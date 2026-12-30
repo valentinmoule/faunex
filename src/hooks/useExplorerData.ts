@@ -19,7 +19,7 @@ interface FollowProfile { user_id: string; profile?: SearchUser }
 interface FeedCursor { followOffset: number; sugOffset: number; followHasMore: boolean; sugHasMore: boolean }
 interface FeedState extends FeedCursor {
   posts: FeedCapture[]; likedPosts: Set<string>; likeCounts: Record<string, number>;
-  commentCounts: Record<string, number>; milestoneRanks: Record<string, number>;
+  commentCounts: Record<string, number>; milestoneRanks: Record<string, number>; shinyIds: Set<string>;
   /** Captures d'explorateurs non suivis, affichées avec la mention « Suggéré ». */
   suggestedIds: Set<string>;
   followingIds: string[]; offset: number; hasMore: boolean;
@@ -33,7 +33,7 @@ export const explorerFeedKey = (uid?: string) => ['explorer-feed', uid] as const
 export const explorerFollowsKey = (uid?: string) => ['explorer-follows', uid] as const;
 const PAGE_SIZE = 25;
 const firstCursor: FeedCursor = { followOffset: 0, sugOffset: 0, followHasMore: true, sugHasMore: true };
-const emptyFeed: FeedState = { posts: [], likedPosts: new Set(), likeCounts: {}, commentCounts: {}, milestoneRanks: {}, suggestedIds: new Set(), followingIds: [], offset: 0, hasMore: false, followOffset: 0, sugOffset: 0, followHasMore: false, sugHasMore: false };
+const emptyFeed: FeedState = { posts: [], likedPosts: new Set(), likeCounts: {}, commentCounts: {}, milestoneRanks: {}, shinyIds: new Set(), suggestedIds: new Set(), followingIds: [], offset: 0, hasMore: false, followOffset: 0, sugOffset: 0, followHasMore: false, sugHasMore: false };
 const emptyFollows: FollowsState = { following: [], followers: [], pendingRequests: [], followingIds: new Set(), pendingIds: new Set() };
 
 async function fetchFeedPage(uid: string, followingIds: string[], cursor: FeedCursor): Promise<FeedState> {
@@ -61,12 +61,14 @@ async function fetchFeedPage(uid: string, followingIds: string[], cursor: FeedCu
   const sugOffset = cursor.sugOffset + suggested.length;
   const users = [...new Set(captures.map(c => c.user_id))];
   const ids = captures.map(c => c.id);
-  const [profiles, likes, allLikes, comments, milestones] = await Promise.all([
+  const [profiles, likes, allLikes, comments, milestones, shinies] = await Promise.all([
     users.length ? supabase.from('profiles').select('user_id, display_name, username, avatar_url').in('user_id', users) : { data: [], error: null },
     ids.length ? supabase.from('feed_likes').select('capture_id').eq('user_id', uid).in('capture_id', ids) : { data: [], error: null },
     ids.length ? supabase.from('feed_likes').select('capture_id').in('capture_id', ids) : { data: [], error: null },
     ids.length ? supabase.from('feed_comments').select('capture_id').in('capture_id', ids) : { data: [], error: null },
     ids.length ? supabase.rpc('capture_milestones', { capture_ids: ids }) : { data: [], error: null },
+    // Suggested captures come from an RPC without this column: one read covers both sources.
+    ids.length ? supabase.from('captures').select('id').in('id', ids).eq('is_shiny', true) : { data: [], error: null },
   ]);
   for (const result of [profiles, likes, allLikes, comments]) if (result.error) throw result.error;
   const profilesById = new Map((profiles.data ?? []).map(p => [p.user_id, p]));
@@ -77,6 +79,7 @@ async function fetchFeedPage(uid: string, followingIds: string[], cursor: FeedCu
     posts: captures.map(c => ({ ...c, profiles: profilesById.get(c.user_id) ?? null })) as unknown as FeedCapture[],
     likedPosts: new Set((likes.data ?? []).map(l => l.capture_id)), likeCounts: counts(allLikes.data ?? []),
     commentCounts: counts(comments.data ?? []), milestoneRanks, followingIds,
+    shinyIds: new Set(((shinies.data ?? []) as { id: string }[]).map(s => s.id)),
     suggestedIds: new Set(suggested.map(c => c.id)),
     followOffset, sugOffset, followHasMore, sugHasMore,
     offset: followOffset + sugOffset, hasMore: followHasMore || sugHasMore,
@@ -146,7 +149,7 @@ export function useExplorerData(uid?: string) {
       qc.setQueryData<FeedState>(key, old => {
         if (!old || old.offset !== offset || old.followingIds !== snapshot.followingIds) return old;
         const seen = new Set(old.posts.map(p => p.id));
-        return { ...page, posts: [...old.posts, ...page.posts.filter(p => !seen.has(p.id))], suggestedIds: new Set([...old.suggestedIds, ...page.suggestedIds]), likedPosts: new Set([...old.likedPosts, ...page.likedPosts]), likeCounts: { ...old.likeCounts, ...page.likeCounts }, commentCounts: { ...old.commentCounts, ...page.commentCounts }, milestoneRanks: { ...old.milestoneRanks, ...page.milestoneRanks } };
+        return { ...page, posts: [...old.posts, ...page.posts.filter(p => !seen.has(p.id))], suggestedIds: new Set([...old.suggestedIds, ...page.suggestedIds]), likedPosts: new Set([...old.likedPosts, ...page.likedPosts]), likeCounts: { ...old.likeCounts, ...page.likeCounts }, commentCounts: { ...old.commentCounts, ...page.commentCounts }, milestoneRanks: { ...old.milestoneRanks, ...page.milestoneRanks }, shinyIds: new Set([...old.shinyIds, ...page.shinyIds]) };
       });
     } catch { /* Keep the loaded pages; the sentinel can retry on the next visit. */ }
     finally { pendingPage.current = null; setLoadingMoreUser(null); }
@@ -155,7 +158,7 @@ export function useExplorerData(uid?: string) {
     await Promise.all([qc.invalidateQueries({ queryKey: followsKey }), qc.invalidateQueries({ queryKey: feedKey })]);
   };
   return {
-    ...follows, posts: feed.posts, likedPosts: feed.likedPosts, likeCounts: feed.likeCounts, commentCounts: feed.commentCounts, milestoneRanks: feed.milestoneRanks,
+    ...follows, posts: feed.posts, likedPosts: feed.likedPosts, likeCounts: feed.likeCounts, commentCounts: feed.commentCounts, milestoneRanks: feed.milestoneRanks, shinyIds: feed.shinyIds,
     feedFollowingIds: feedQuery.data ? feed.followingIds : null, feedOffset: feed.offset, feedHasMore: feed.hasMore,
     feedLoading: feedQuery.isPending, feedLoadingMore: loadingMoreUser === uid, followsLoading: followsQuery.isPending,
     feedError: feedQuery.isError && !feedQuery.data, retryFeed: feedQuery.refetch,

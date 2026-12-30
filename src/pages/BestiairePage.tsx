@@ -427,7 +427,7 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
         id: data.id, name: data.animal_name, scientificName: data.scientific_name || '',
         image: data.image_url, rarity: normalizeRarity(data.rarity), category: data.category || '',
         description: data.description || '', habitat: data.habitat || '', diet: data.diet || '',
-        conservation: data.conservation || '', funFact: data.fun_fact || '',
+        conservation: data.conservation || '', funFact: data.fun_fact || '', isShiny: !!(data as any).is_shiny,
         discoveredAt: data.created_at, location: data.location || '',
         latitude: data.latitude ?? null, longitude: data.longitude ?? null,
       });

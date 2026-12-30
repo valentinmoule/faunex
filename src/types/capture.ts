@@ -21,6 +21,8 @@ export interface AnimalResult {
   iucn_status?: string | null;
   subject_bbox?: { x: number; y: number; w: number; h: number } | null;
   economy_validation_id?: string;
+  /** Tirage shiny décidé par le serveur avec la preuve d'identification (jamais par l'app). */
+  shiny?: boolean;
   analyzed_image?: string;
   economy_crop?: { x: number; y: number; width: number; height: number };
 }

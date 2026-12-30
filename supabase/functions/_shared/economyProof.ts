@@ -25,9 +25,10 @@ export async function issueAiProof(db: SupabaseClient, userId: string, body: Rec
   const { data, error } = await db.from('capture_validations').insert({
     user_id: userId, image_hash: hash, animal_name: animal.animal_name,
     scientific_name: animal.scientific_name ?? null, source: 'ai',
-  }).select('id').single();
-  if (error) { console.error('Economy receipt unavailable', error.code); return body; }
-  return { ...body, animal: { ...animal, economy_validation_id: data.id } };
+  }).select('id, shiny').single();
+  // Never trust a cached or client-supplied flag: the shiny draw is decided by the database on this insert.
+  if (error) { console.error('Economy receipt unavailable', error.code); return { ...body, animal: { ...animal, shiny: false } }; }
+  return { ...body, animal: { ...animal, economy_validation_id: data.id, shiny: data.shiny === true } };
 }
 
 export async function attestModeratedCapture(db: SupabaseClient, captureId: string, source: 'auto_moderation' | 'human_moderation') {

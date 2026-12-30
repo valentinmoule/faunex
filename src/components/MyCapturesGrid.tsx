@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { gridThumbUrl } from '@/lib/imageUrl';
 import type { AnimalCard } from '@/data/mockData';
 import RarityBadge from '@/components/RarityBadge';
+import ShinyMark from '@/components/ShinyMark';
 import FavoriteTileHeart from '@/components/FavoriteTileHeart';
 import { useContestWinnerCaptures } from '@/hooks/usePhotoContest';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
@@ -223,6 +224,7 @@ export const MyCapturesGrid = ({ items, onSelect, onReorder, isFavorite, shelvin
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none">
               <p className="flex items-baseline gap-1 text-xs font-display font-bold text-white leading-tight">
                 <span className="min-w-0 truncate">{speciesName(animal.name)}</span>
+                {animal.isShiny && <ShinyMark className="shrink-0 text-[11px]" />}
                 {winners?.has(animal.id) && <CollectorEditionMark className="collector-mark--tile shrink-0 text-[10px]" />}
               </p>
               {animal.scientificName && (

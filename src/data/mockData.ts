@@ -30,6 +30,8 @@ export interface AnimalCard {
   longitude?: number | null;
   /** Numéro d'espèce fixé à la création de la fiche (N° affiché sur les cartes). */
   speciesNumber?: number | null;
+  /** Capture shiny (tirage serveur) : reflet réservé et carte sans cadre. */
+  isShiny?: boolean;
 }
 
 export interface FeedPost {

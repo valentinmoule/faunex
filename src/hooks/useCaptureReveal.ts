@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type Rarity, RARITY_RANK, normalizeRarity } from '@/data/mockData';
 import type { AnimalResult } from '@/types/capture';
+import { playSfx } from '@/lib/sfx';
+
+/** Délai entre le retournement de la carte et l'éclat shiny : la carte se pose, puis « bim ». */
+export const SHINY_REVEAL_DELAY = 760;
 
 export type RevealPhase = 'idle' | 'charging' | 'burst' | 'done';
 
@@ -36,6 +40,7 @@ export const useCaptureReveal = (onReveal: (animal: AnimalResult) => void) => {
   const [revealPhase, setRevealPhase] = useState<RevealPhase>('idle');
   const [revealRarity, setRevealRarity] = useState<Rarity>('common');
   const [revealAnimal, setRevealAnimal] = useState<AnimalResult | null>(null);
+  const [revealShiny, setRevealShiny] = useState(false);
   const timers = useRef<number[]>([]);
   const animalRef = useRef<AnimalResult | null>(null);
 
@@ -48,6 +53,7 @@ export const useCaptureReveal = (onReveal: (animal: AnimalResult) => void) => {
   const reset = useCallback(() => {
     clear();
     setRevealPhase('idle');
+    setRevealShiny(false);
   }, []);
 
   const burstNow = useCallback(
@@ -58,6 +64,17 @@ export const useCaptureReveal = (onReveal: (animal: AnimalResult) => void) => {
       vibrate(rank >= 6 ? [120, 60, 160, 60, 260] : rank >= 3 ? [90, 50, 140] : [45]);
       nativeImpact(rank >= 3);
       if (rank >= 6) timers.current.push(window.setTimeout(() => nativeImpact(true), 380));
+      // Shiny : la carte se pose d'abord normalement, puis l'éclat tombe presque aussitôt.
+      if (animal.shiny) {
+        const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        timers.current.push(window.setTimeout(() => {
+          setRevealShiny(true);
+          vibrate([70, 40, 70, 40, 220]);
+          nativeImpact(true);
+          playSfx('shiny');
+          timers.current.push(window.setTimeout(() => nativeImpact(true), 260));
+        }, reduced ? 0 : SHINY_REVEAL_DELAY));
+      }
     },
     [onReveal],
   );
@@ -71,6 +88,7 @@ export const useCaptureReveal = (onReveal: (animal: AnimalResult) => void) => {
       animalRef.current = animal;
       setRevealAnimal(animal);
       setRevealRarity(rarity);
+      setRevealShiny(false);
       setRevealPhase('charging');
       // Battements qui accélèrent pendant la montée.
       const ticks = Math.min(2 + rank, 8);
@@ -97,8 +115,12 @@ export const useCaptureReveal = (onReveal: (animal: AnimalResult) => void) => {
   /** Retour à la carte déjà révélée (sortie du formulaire « autre espèce ») : ni vibration ni nouvelle révélation. */
   const resume = useCallback(() => {
     clear();
-    if (animalRef.current) setRevealPhase('burst');
+    if (animalRef.current) {
+      setRevealPhase('burst');
+      // Le shiny appartient au tirage déjà fait : on le retrouve tel quel, sans rejouer l'éclat.
+      setRevealShiny(Boolean(animalRef.current.shiny));
+    }
   }, []);
 
-  return { revealPhase, revealRarity, revealAnimal, triggerReveal, reset, skip, showDetails, resume };
+  return { revealPhase, revealRarity, revealAnimal, revealShiny, triggerReveal, reset, skip, showDetails, resume };
 };

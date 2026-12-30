@@ -2,7 +2,7 @@
  * Petits sons d'interface, synthétisés (aucun fichier à charger) et très discrets.
  * Activés par défaut, coupés depuis les réglages ; le choix reste sur l'appareil.
  */
-export type Sfx = 'like' | 'claim' | 'badge' | 'levelUp' | 'streak';
+export type Sfx = 'like' | 'claim' | 'badge' | 'levelUp' | 'streak' | 'shiny';
 
 const KEY = 'faunex.sfx';
 type Note = { f: number; at: number; dur: number; gain?: number; to?: number };
@@ -13,6 +13,11 @@ const SCORES: Record<Sfx, Note[]> = {
   claim: [{ f: 659, at: 0, dur: 0.2 }, { f: 880, at: 0.085, dur: 0.3 }],
   badge: [{ f: 523, at: 0, dur: 0.2 }, { f: 659, at: 0.09, dur: 0.2 }, { f: 784, at: 0.18, dur: 0.38 }],
   streak: [{ f: 392, at: 0, dur: 0.18 }, { f: 587, at: 0.09, dur: 0.32 }],
+  // Carte shiny : arpège cristallin montant, deux scintillements aigus à la fin.
+  shiny: [
+    { f: 784, at: 0, dur: 0.18 }, { f: 1047, at: 0.07, dur: 0.2 }, { f: 1319, at: 0.14, dur: 0.24 },
+    { f: 1568, at: 0.22, dur: 0.5 }, { f: 2093, at: 0.34, dur: 0.45, gain: 0.035 }, { f: 2637, at: 0.46, dur: 0.4, gain: 0.025 },
+  ],
   levelUp: [
     { f: 523, at: 0, dur: 0.22 }, { f: 659, at: 0.1, dur: 0.22 }, { f: 784, at: 0.2, dur: 0.24 },
     { f: 1047, at: 0.32, dur: 0.6 }, { f: 1319, at: 0.44, dur: 0.5, gain: 0.04 },

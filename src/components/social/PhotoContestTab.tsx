@@ -95,13 +95,13 @@ export default function PhotoContestTab() {
       rarity: preview.rarity as Rarity, category: '', description: '',
       habitat: '', diet: '', conservation: '', funFact: '', discoveredAt: '', location: '',
     });
-    const { data: c } = await supabase.from('captures').select('id, animal_name, scientific_name, image_url, subject_bbox, rarity, category, description, habitat, diet, conservation, fun_fact, created_at').eq('id', preview.id).maybeSingle();
+    const { data: c } = await supabase.from('captures').select('id, animal_name, scientific_name, image_url, subject_bbox, rarity, category, description, habitat, diet, conservation, fun_fact, created_at, is_shiny').eq('id', preview.id).maybeSingle();
     if (!c) return;
     setDetailCard((prev) => (prev && prev.id === c.id ? {
       id: c.id, name: c.animal_name, scientificName: c.scientific_name || '', image: c.image_url,
       subjectBox: c.subject_bbox as any, rarity: c.rarity as Rarity, category: c.category || '', description: c.description || '',
       habitat: c.habitat || '', diet: c.diet || '', conservation: c.conservation || '',
-      funFact: c.fun_fact || '', discoveredAt: c.created_at, location: '',
+      funFact: c.fun_fact || '', isShiny: !!(c as any).is_shiny, discoveredAt: c.created_at, location: '',
     } : prev));
   };
 

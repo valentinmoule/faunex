@@ -1527,6 +1527,20 @@
       "when": 1798667322117,
       "tag": "0215_allow_generic_domestic_mentions_in_breed_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1798669373814,
+      "tag": "0216_shiny_captures",
+      "breakpoints": true
+    },
+    {
+      "idx": 217,
+      "version": "7",
+      "when": 1798669785482,
+      "tag": "0217_shiny_capture_guard_recrop",
+      "breakpoints": true
     }
   ]
 }

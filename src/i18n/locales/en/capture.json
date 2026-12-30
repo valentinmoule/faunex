@@ -159,6 +159,7 @@
     "alsoPossible": "Also possible: {{alternatives}}",
     "requestVerification": "Suggest another species",
     "reveal": {
+      "shiny": "Shiny",
       "shelve": "Add to my Faunex",
       "crop": "Crop"
     },

@@ -325,7 +325,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
       const { data, error } = await fetchAllRows<any>((from, to) =>
         supabase
           .from('captures')
-          .select('id, animal_name, scientific_name, category, rarity, image_url, description, habitat, diet, conservation, fun_fact, location, latitude, longitude, created_at')
+          .select('id, animal_name, scientific_name, category, rarity, image_url, description, habitat, diet, conservation, fun_fact, location, latitude, longitude, created_at, is_shiny')
           .eq('user_id', session.user.id)
           .eq('status', 'approved')
           .not('latitude', 'is', null)
@@ -420,7 +420,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
       habitat: c.habitat || '',
       diet: c.diet || '',
       conservation: c.conservation || '',
-      funFact: c.fun_fact || '',
+      funFact: c.fun_fact || '', isShiny: !!(c as any).is_shiny,
       discoveredAt: c.created_at,
       location: c.location || '',
     });

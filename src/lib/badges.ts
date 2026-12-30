@@ -96,6 +96,8 @@ export const STATIC_BADGE_SEEDS: StaticBadgeSeed[] = [
   { id: 'legendary_5', icon: '🌟', total: 5, group: 'rarete', xp: 600 },
   { id: 'mythic_1', icon: '🔥', total: 1, group: 'rarete', xp: 500 },
   { id: 'mythic_3', icon: '🐉', total: 3, group: 'rarete', xp: 1000 },
+  { id: 'shiny_1', icon: '✨', total: 1, group: 'rarete', xp: 300 },
+  { id: 'shiny_5', icon: '🌈', total: 5, group: 'rarete', xp: 1000 },
 
   // ---- Classement ----
   { id: 'podium_any', icon: '🥉', total: 1, group: 'classement', xp: 300 },

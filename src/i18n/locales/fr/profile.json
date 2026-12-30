@@ -230,6 +230,14 @@
           "name": "Panthéon doré",
           "description": "Trouver 3 espèces de rareté or"
         },
+        "shiny_1": {
+          "name": "Premier shiny",
+          "description": "Découvrir une carte shiny"
+        },
+        "shiny_5": {
+          "name": "Chasseur de shinies",
+          "description": "Découvrir 5 cartes shiny"
+        },
         "podium_any": {
           "name": "Sur le podium",
           "description": "Entrer dans le top 3 d’une catégorie"

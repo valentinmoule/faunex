@@ -113,7 +113,7 @@ export const useBadges = (
         fetchAllRows<any>((from, to) =>
           supabase
             .from('captures')
-            .select('animal_name, scientific_name, category, rarity, latitude, created_at')
+            .select('animal_name, scientific_name, category, rarity, latitude, created_at, is_shiny')
             .eq('user_id', userId)
             .eq('status', 'approved')
             .order('created_at', { ascending: false })
@@ -149,6 +149,8 @@ export const useBadges = (
       });
 
       const total = captures.length;
+      // Shiny belongs to one photo, so every approved capture counts (not one per species).
+      const shinyCount = (capturesRes.data || []).filter((c: any) => c.is_shiny).length;
       const rareCount = captures.filter((c: any) => (RARITY_RANK[normalizeRarity(c.rarity)] ?? 0) >= 2).length;
       const silverCount = captures.filter((c: any) => RARITY_FX[normalizeRarity(c.rarity)] === 'silver').length;
       const goldCount = captures.filter((c: any) => RARITY_FX[normalizeRarity(c.rarity)] === 'gold').length;
@@ -255,6 +257,8 @@ export const useBadges = (
         legendary_5: Math.min(silverCount, 5),
         mythic_1: Math.min(goldCount, 1),
         mythic_3: Math.min(goldCount, 3),
+        shiny_1: Math.min(shinyCount, 1),
+        shiny_5: Math.min(shinyCount, 5),
         podium_any: bestRank != null && bestRank <= 3 ? 1 : 0,
         top10_any: bestRank != null && bestRank <= 10 ? 1 : 0,
         social_3: Math.min(following, 3),

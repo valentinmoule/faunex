@@ -94,3 +94,7 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 - [x] Vérifier galerie, rendu, consommation et droits avec tests et aperçu.
 
 Effets : 24 variantes (8 apparitions, 8 holographiques, 8 contours) ; détourage retiré le 2026-12-30 ; galerie vérifiée sur téléphone avec effets simulés, sans consommation réelle. Gyroscope natif et format ordinateur de la nouvelle galerie non exercés. Aucun shiny.
+
+- [x] Shiny : tirage serveur à l'identification (1/200, garantie au 250ᵉ, une seule fois par espèce, jamais pour une espèce déjà possédée), bonus 100 XP, 8 tests verts.
+- [x] Shiny : révélation (éclat après le retournement, carte sans cadre, son et vibration), fiche, marque ✦ en grille, mention dans le fil, deux badges ; révélation et fiche vérifiées en mobile et ordinateur avec un shiny simulé.
+- [ ] Shiny : à contrôler sur un vrai tirage et un vrai téléphone (vibration, son, inclinaison) ; page des badges et mention du fil non vérifiées à l'écran.

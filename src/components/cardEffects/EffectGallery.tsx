@@ -60,11 +60,11 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
       <DialogTitle className="sr-only">{t('cardEffects.title')}</DialogTitle>
       <div className="fx-gallery-preview">
         <button type="button" aria-label={t('cardEffects.close')} className="ds-icon-btn fx-gallery-close" disabled={mutation.isPending} onClick={onClose}><X size={20} /></button>
-        <HolographicCard key={category === 'appearance' ? `appear-${play}` : 'card'} rarity={card.rarity} holoEffect={preview.holographic} trackTouch containInteraction
+        <HolographicCard key={category === 'appearance' ? `appear-${play}` : 'card'} rarity={card.rarity} holoEffect={preview.holographic ?? (card.isShiny ? 'shiny' : undefined)} trackTouch containInteraction
           showcase={category === 'holographic' ? play : null}
           appearAnimation={category === 'appearance' && preview.appearance ? `fx-appear--${preview.appearance}` : ''}
           className={`fx-preview-card ${winner && !preview.holographic ? 'holo-collector' : ''}`}>
-          <div data-testid="fx-preview-frame" className={`relative h-full w-full overflow-hidden rounded-[22px] ${cardFrameClass(rarityClass, preview.contour, winner)}`}>
+          <div data-testid="fx-preview-frame" className={`relative h-full w-full overflow-hidden rounded-[22px] ${cardFrameClass(rarityClass, preview.contour, winner, !!card.isShiny)}`}>
             <div className="absolute right-3 top-3 z-20"><RarityBadge rarity={card.rarity} plain className="rarity-badge--card" /></div>
             <div className="relative h-full w-full overflow-hidden rounded-[14px]">
               <img src={card.image} alt={card.name} className="h-full w-full object-cover" draggable={false} />

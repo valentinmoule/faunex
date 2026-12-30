@@ -158,7 +158,7 @@ export const useBestiaryData = (userId: string | undefined, opts?: { light?: boo
       habitat: capture.habitat || '',
       diet: capture.diet || '',
       conservation: capture.conservation || '',
-      funFact: capture.fun_fact || '',
+      funFact: capture.fun_fact || '', isShiny: !!(capture as any).is_shiny,
       discoveredAt: capture.created_at,
       location: capture.location || '',
       latitude: capture.latitude ?? null,

@@ -230,6 +230,14 @@
           "name": "Golden pantheon",
           "description": "Find 3 gold rarity species"
         },
+        "shiny_1": {
+          "name": "First shiny",
+          "description": "Discover a shiny card"
+        },
+        "shiny_5": {
+          "name": "Shiny hunter",
+          "description": "Discover 5 shiny cards"
+        },
         "podium_any": {
           "name": "On the podium",
           "description": "Reach the top 3 of a category"
