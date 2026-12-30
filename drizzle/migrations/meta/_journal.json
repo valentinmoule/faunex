@@ -1450,6 +1450,13 @@
       "when": 1798640511135,
       "tag": "0204_profile_show_season_journal",
       "breakpoints": true
+    },
+    {
+      "idx": 205,
+      "version": "7",
+      "when": 1798642804347,
+      "tag": "0205_season_journal_monthly_push",
+      "breakpoints": true
     }
   ]
 }

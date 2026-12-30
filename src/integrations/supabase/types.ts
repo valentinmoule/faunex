@@ -2081,7 +2081,9 @@ export type Database = {
           notify_push_comments: boolean
           notify_push_follows: boolean
           notify_push_likes: boolean
+          notify_push_seasons: boolean
           regions_explored: number
+          season_zone: string | null
           show_season_journal: boolean
           total_captures: number
           updated_at: string
@@ -2109,7 +2111,9 @@ export type Database = {
           notify_push_comments?: boolean
           notify_push_follows?: boolean
           notify_push_likes?: boolean
+          notify_push_seasons?: boolean
           regions_explored?: number
+          season_zone?: string | null
           show_season_journal?: boolean
           total_captures?: number
           updated_at?: string
@@ -2136,7 +2140,9 @@ export type Database = {
           notify_push_comments?: boolean
           notify_push_follows?: boolean
           notify_push_likes?: boolean
+          notify_push_seasons?: boolean
           regions_explored?: number
+          season_zone?: string | null
           show_season_journal?: boolean
           total_captures?: number
           updated_at?: string
@@ -2296,6 +2302,28 @@ export type Database = {
         Update: {
           definition?: NonNullable<Json>
           rule_key?: string
+        }
+        Relationships: []
+      }
+      season_push_runs: {
+        Row: {
+          delivered: number
+          month: string
+          recipients: number
+          sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          delivered?: number
+          month: string
+          recipients?: number
+          sent_at?: string
+        }
+        Update: {
+          delivered?: number
+          month?: string
+          recipients?: number
+          sent_at?: string
         }
         Relationships: []
       }
@@ -3626,7 +3654,9 @@ export type Database = {
           notify_push_comments: boolean
           notify_push_follows: boolean
           notify_push_likes: boolean
+          notify_push_seasons: boolean
           regions_explored: number
+          season_zone: string | null
           show_season_journal: boolean
           total_captures: number
           updated_at: string
@@ -4049,6 +4079,10 @@ export type Database = {
       reward_species_group: {
         Args: { p_category: string; p_name: string; p_scientific: string }
         Returns: string
+      }
+      season_push_recipients: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       settle_league_group: { Args: { p_group_id: string }; Returns: undefined }
       singular_animal_label: { Args: { p: string }; Returns: string }

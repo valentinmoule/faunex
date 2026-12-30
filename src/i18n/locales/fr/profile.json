@@ -333,7 +333,9 @@
         "push": "Push",
         "likes": "Likes",
         "comments": "Commentaires",
-        "follows": "Nouveaux abonnés & demandes"
+        "follows": "Nouveaux abonnés & demandes",
+        "seasons": "Journal des saisons",
+        "seasonsHint": "1 fois par mois"
       },
       "save": "Sauvegarder",
       "errors": {

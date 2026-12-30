@@ -43,3 +43,6 @@ verify_jwt = false
 
 [functions.atlas-refresh-presence]
 verify_jwt = false
+
+[functions.send-season-push]
+verify_jwt = false

@@ -86,6 +86,7 @@ const SettingsPage = () => {
     notify_push_likes: boolean;
     notify_push_comments: boolean;
     notify_push_follows: boolean;
+    notify_push_seasons: boolean;
   };
   const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>({
     notify_email_likes: true,
@@ -94,6 +95,7 @@ const SettingsPage = () => {
     notify_push_likes: true,
     notify_push_comments: true,
     notify_push_follows: true,
+    notify_push_seasons: true,
   });
 
   useEffect(() => {
@@ -119,6 +121,7 @@ const SettingsPage = () => {
           notify_push_likes: d.notify_push_likes ?? true,
           notify_push_comments: d.notify_push_comments ?? true,
           notify_push_follows: d.notify_push_follows ?? true,
+          notify_push_seasons: d.notify_push_seasons ?? true,
         });
       }
       setLoading(false);
@@ -500,6 +503,10 @@ const SettingsPage = () => {
                     <div className="flex justify-center"><NotifToggle on={notifPrefs[pushKey]} onClick={() => toggleNotifPref(pushKey)} /></div>
                   </Fragment>
                 ))}
+                {/* Journal des saisons : une notification par mois, en push uniquement. */}
+                <span className="text-sm text-foreground font-body">{t('profile.settings.notifications.seasons')}<span className="block text-[11px] text-muted-foreground">{t('profile.settings.notifications.seasonsHint')}</span></span>
+                <span aria-hidden="true"></span>
+                <div className="flex justify-center" data-testid="notif-push-seasons"><NotifToggle on={notifPrefs.notify_push_seasons} onClick={() => toggleNotifPref('notify_push_seasons')} /></div>
               </div>
 
               {!pushEnabled && (

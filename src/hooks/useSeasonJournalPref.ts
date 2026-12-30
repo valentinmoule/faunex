@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { deviceSeasonZone } from '@/lib/seasonJournal';
 
 const HINT_KEY = 'faunex.seasonJournal';
 const queryKey = (userId?: string) => ['season-journal-pref', userId];
@@ -26,7 +27,11 @@ export const useSeasonJournalPref = (userId?: string) => {
     queryFn: async () => {
       const { data: profile, error } = await supabase.rpc('get_my_profile');
       if (error) throw error;
-      const shown = (profile as { show_season_journal?: boolean } | null)?.show_season_journal ?? true;
+      const row = profile as { show_season_journal?: boolean; season_zone?: string | null } | null;
+      const shown = row?.show_season_journal ?? true;
+      // Zone du téléphone gardée sur le compte : la notification mensuelle annonce la bonne saison.
+      const zone = deviceSeasonZone();
+      if (row && row.season_zone !== zone) await supabase.from('profiles').update({ season_zone: zone }).eq('user_id', userId!);
       writeHint(userId!, shown);
       return shown;
     },

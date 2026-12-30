@@ -36,3 +36,6 @@ Edge functions read it via `_shared/cronSecret.ts` (`internal_cron_secret()`, se
 
 ## Ranking period filters stay index-friendly
 Bound `created_at` with `CASE WHEN all_time THEN '-infinity' … END` ranges, never `all_time OR (range)`, and wrap `auth.uid()`/role checks in `(SELECT …)` inside policies, because the OR form scanned every capture (1.8 s per weekly rank) and bare calls re-run per row.
+
+## The monthly Seasons journal push mirrors the app
+`send-season-push` keeps copies of the journal calendar and texts (edge functions cannot import `src/`), held identical by `src/test/seasonPush.test.ts`; it sends once per month via the `season_push_runs` claim, because the notification must announce exactly the moment the app shows.
