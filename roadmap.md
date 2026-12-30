@@ -77,3 +77,8 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 ## Retrait de l’administration des parcours
 - [x] Retirer le bouton, l’éditeur, sa route et ses outils exclusifs sans modifier les contenus ni les progrès.
 - [x] Vérifier la modération sur téléphone, l’ancienne adresse (404) et l’Académie ; 31 tests liés passent, sans démarrer de leçon réelle.
+
+## Lisibilité de la modération
+- [x] Respecter les proportions des photos dans la file, en plein écran et dans la vérification.
+- [x] Clarifier les informations et séparer le refus de correction du rejet de capture.
+- [x] Vérifier les interactions et le rendu téléphone/ordinateur.

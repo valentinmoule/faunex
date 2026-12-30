@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, Check, X, Loader2, AlertTriangle, Sparkles, Lock, RefreshCw, ChevronDown, Maximize2, ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Check, X, Loader2, Sparkles, Lock, RefreshCw, ChevronDown, Maximize2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -12,7 +12,6 @@ import { useStaffRole } from '@/hooks/useStaffRole';
 import { toast } from 'sonner';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import HolographicCard from '@/components/HolographicCard';
 import { type Rarity } from '@/data/mockData';
 import RarityBadge from '@/components/RarityBadge';
 import { isPlaceholderName } from '@/lib/placeholderNames';
@@ -602,62 +601,41 @@ const ModerationPage = () => {
             ) : (
               <div className="space-y-6">
                 {captures.map(capture => (
-                  <div key={capture.id} className="bg-card rounded-2xl border border-border overflow-hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                    <div className="relative w-full min-w-0 bg-muted/40 md:self-start md:sticky md:top-24">
-                      <button className="block w-full relative" onClick={() => setFullPhoto(capture)} aria-label={t('social.moderation.enlargePhoto', { name: capture.animal_name })}>
-                        <img src={capture.image_url} alt={capture.animal_name} className="w-full h-[240px] sm:h-[320px] md:h-auto md:max-h-[65vh] object-contain" loading="lazy" />
-                        <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1.5 text-xs text-foreground"><Maximize2 className="h-3.5 w-3.5" />{t('social.moderation.enlarge')}</span>
+                  <article key={capture.id} aria-label={capture.animal_name} className="bg-card rounded-2xl border border-border overflow-hidden md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+                    <header className="px-4 py-4 sm:px-5 md:col-span-2 border-b border-border/60">
+                      <p className={`text-[11px] font-semibold mb-1 ${capture.correction_name ? 'text-primary' : 'text-muted-foreground'}`}>
+                        {t(capture.correction_name ? 'social.moderation.correction' : 'social.moderation.pending')}
+                      </p>
+                      <h3 className="text-lg font-display font-bold text-foreground leading-snug break-words">{capture.animal_name}</h3>
+                      {capture.scientific_name && <p className="text-sm text-muted-foreground italic mt-0.5">{capture.scientific_name}</p>}
+                    </header>
+                    <div className="min-w-0 p-3 md:p-5 md:self-start md:sticky md:top-24">
+                      <button className="flex w-fit max-w-full mx-auto relative justify-center rounded-xl overflow-hidden" onClick={() => setFullPhoto(capture)} aria-label={t('social.moderation.enlargePhoto', { name: capture.animal_name })}>
+                        <img src={capture.image_url} alt={capture.animal_name} className="block w-auto h-auto max-w-full max-h-[42dvh] md:max-h-[480px] object-contain" loading="lazy" />
+                        <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1.5 text-xs text-foreground"><Maximize2 className="h-3.5 w-3.5" />{t('social.moderation.enlarge')}</span>
                       </button>
-
-                      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-1 bg-background/95 text-foreground rounded-full px-2.5 py-1">
-                        <AlertTriangle className="w-3 h-3" />
-                        <span className="text-[10px] font-display font-bold uppercase">{t(capture.correction_name ? 'social.moderation.correction' : 'social.moderation.pending')}</span>
-                      </div>
                     </div>
-
-                    <div className="p-4 sm:p-5 space-y-3 min-w-0">
-                      <div>
-                        <h3 className="text-base font-display font-bold text-foreground">{capture.animal_name}</h3>
-
-                        {capture.scientific_name && (
-                          <p className="text-xs text-muted-foreground italic">{capture.scientific_name}</p>
-                        )}
-                      </div>
-
+                    <div className="px-4 pb-4 sm:px-5 md:py-5 space-y-4 min-w-0">
                       {capture.correction_name && (
-                        <div className="border-l-2 border-primary pl-3 py-1 space-y-1">
-                          <p className="text-[10px] font-bold uppercase tracking-wide text-primary">{t('social.moderation.correction')}</p>
+                        <div className="border-l-2 border-primary pl-3 space-y-1">
+                          <p className="text-xs font-semibold text-muted-foreground">{t('social.moderation.proposedIdentity')}</p>
                           <div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">{capture.animal_name}</span><ArrowRight className="h-3.5 w-3.5 text-primary" /><span className="font-semibold text-foreground">{capture.correction_name}</span></div>
-                          {capture.correction_scientific_name && <p className="text-xs italic text-muted-foreground">{capture.correction_scientific_name}</p>}
-                          {capture.correction_note && <p className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{capture.correction_note}</p>}
+                          {capture.correction_scientific_name && <p className="text-sm italic text-muted-foreground">{capture.correction_scientific_name}</p>}
+                          {capture.correction_note && <p className="text-sm text-foreground whitespace-pre-wrap break-words pt-1">{capture.correction_note}</p>}
                         </div>
                       )}
-
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                        <span>Par {capture.user_display_name}</span>
-                        <span>·</span>
-                        <span>Il y a {timeAgo(capture.created_at)}</span>
-                        {capture.location && (
-                          <>
-                            <span>·</span>
-                            <span>{capture.location}</span>
-                          </>
-                        )}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground leading-relaxed">
+                        <span className="font-medium text-foreground">{capture.user_display_name}</span>
+                        <span>· {timeAgo(capture.created_at)}</span>
+                        {capture.location && <span>· {capture.location}</span>}
+                        <span>· {t(capture.observation_context === 'captive' ? 'capture.observation.captive' : capture.observation_context === 'wild' ? 'capture.observation.wild' : 'capture.observation.notProvided')}</span>
                       </div>
-
-                      <p className="text-xs font-semibold text-muted-foreground">
-                        {t('capture.observation.label')} : {t(capture.observation_context === 'captive' ? 'capture.observation.captive' : capture.observation_context === 'wild' ? 'capture.observation.wild' : 'capture.observation.notProvided')}
-                      </p>
-
                       {(capture.description || capture.caption) && (
-                        <details className="border-t border-border pt-2">
-                          <summary className="cursor-pointer text-xs font-display font-semibold text-muted-foreground">{t('social.moderation.explorerDescription')}</summary>
-                          <p className="text-sm text-foreground whitespace-pre-wrap break-words">
-                            {capture.description || capture.caption}
-                          </p>
-                        </details>
+                        <div className="space-y-1">
+                          <p className="text-xs font-semibold text-muted-foreground">{t('social.moderation.explorerDescription')}</p>
+                          <p className="text-sm text-foreground whitespace-pre-wrap break-words">{capture.description || capture.caption}</p>
+                        </div>
                       )}
-
 
                       {failures[capture.id] && (
                         <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 space-y-2">
@@ -724,21 +702,11 @@ const ModerationPage = () => {
                           <textarea
                             value={customNotes[capture.id] ?? ''}
                             onChange={e => setCustomNotes(prev => ({ ...prev, [capture.id]: e.target.value.slice(0, 500) }))}
-                            placeholder="Motif du refus (facultatif) : écris-le toi-même…"
+                            placeholder={t('social.moderation.correctionRefusalNote')}
                             rows={2}
                             autoFocus
                             className="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs resize-none"
                           />
-                        )}
-                        {capture.correction_name && correctionNoteFor !== capture.id && (
-                          <button
-                            onClick={() => setCorrectionNoteFor(capture.id)}
-                            disabled={processing === capture.id}
-                            className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-muted text-foreground text-xs font-display font-semibold disabled:opacity-50 hover:bg-muted/80 transition-colors"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            Refuser la correction — garder « {capture.animal_name} »
-                          </button>
                         )}
                         {capture.correction_name && correctionNoteFor === capture.id && (
                           <div className="flex gap-2">
@@ -754,36 +722,39 @@ const ModerationPage = () => {
                               disabled={processing === capture.id}
                               className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-destructive/10 text-destructive text-xs font-display font-semibold disabled:opacity-50"
                             >
-                              <X className="w-3.5 h-3.5" /> Confirmer le refus
+                              <X className="w-3.5 h-3.5" /> {t('social.moderation.confirmKeep')}
                             </button>
                           </div>
                         )}
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => setRejectMenuFor(rejectMenuFor === capture.id ? null : capture.id)}
-                            disabled={processing === capture.id}
-                            className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-destructive/10 text-destructive text-xs font-display font-semibold disabled:opacity-50 hover:bg-destructive/20 transition-colors"
-                          >
-                            <X className="w-3.5 h-3.5" /> {t('social.moderation.reject')}
-                          </button>
+                        <div className="flex flex-wrap gap-2">
                           <button
                             onClick={() => prepareApprove(capture)}
                             disabled={processing === capture.id}
-                            className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-display font-semibold disabled:opacity-50"
+                            className="min-h-11 flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-primary text-primary-foreground text-sm font-display font-semibold disabled:opacity-50"
                           >
                             {processing === capture.id ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
                               <Sparkles className="w-3.5 h-3.5" />
                             )}
-                            {processing === capture.id ? t('social.moderation.generating') : t('social.moderation.preview')}
+                            {processing === capture.id ? t('social.moderation.generating') : t(capture.correction_name ? 'social.moderation.checkCorrection' : 'social.moderation.preview')}
                           </button>
+                          {capture.correction_name ? (
+                            <button onClick={() => setCorrectionNoteFor(capture.id)} disabled={processing === capture.id || correctionNoteFor === capture.id} className="min-h-11 flex-1 px-3 py-2.5 rounded-2xl border border-border text-sm font-semibold disabled:opacity-50">
+                              {t('social.moderation.keepCurrent')}
+                            </button>
+                          ) : (
+                            <button onClick={() => setRejectMenuFor(capture.id)} disabled={processing === capture.id} className="min-h-11 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl border border-border text-destructive text-sm font-semibold disabled:opacity-50">
+                              <X className="w-4 h-4" />{t('social.moderation.reject')}
+                            </button>
+                          )}
                         </div>
                         <details className="group border-t border-border pt-3">
                           <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-display font-semibold text-muted-foreground py-1">
                             {t('social.moderation.advanced')}<ChevronDown className="h-4 w-4 group-open:rotate-180 transition-transform" />
                           </summary>
                           <div className="pt-3">
+                            {capture.correction_name && <button onClick={() => setRejectMenuFor(capture.id)} disabled={processing === capture.id} className="mb-4 text-sm text-destructive font-semibold disabled:opacity-50">{t('social.moderation.rejectCapture')}</button>}
                         {/* Nom proposé par le modérateur */}
                         <div className="space-y-2">
                           <p className="text-[10px] font-display font-bold uppercase tracking-wide text-muted-foreground">
@@ -863,7 +834,7 @@ const ModerationPage = () => {
                       </div>
 
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}
@@ -934,36 +905,23 @@ const ModerationPage = () => {
       <Dialog open={!!fullPhoto} onOpenChange={open => { if (!open) setFullPhoto(null); }}>
         <DialogContent className="max-w-4xl w-[calc(100%-2rem)] p-3 sm:rounded-2xl" aria-describedby={undefined}>
           <DialogTitle className="text-sm pr-8">{fullPhoto?.animal_name}</DialogTitle>
-          {fullPhoto && <img src={fullPhoto.image_url} alt={fullPhoto.animal_name} className="w-full max-h-[78dvh] object-contain" />}
+          {fullPhoto && <img src={fullPhoto.image_url} alt={fullPhoto.animal_name} className="block mx-auto w-auto h-auto max-w-full max-h-[78dvh] object-contain" />}
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!preview} onOpenChange={(open) => { if (!open && !confirming) setPreview(null); }}>
-        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto" aria-describedby={undefined}>
+        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
           <DialogHeader>
-            <DialogTitle className="font-display">Aperçu de la carte enrichie</DialogTitle>
+            <DialogTitle className="font-display">{t('social.moderation.previewTitle')}</DialogTitle>
           </DialogHeader>
 
           {preview && (
             <div className="space-y-4">
-              <HolographicCard
-                rarity={preview.animal.rarity}
-                subjectBox={preview.animal.subject_bbox ?? null}
-                className="w-full aspect-[4/5] rounded-2xl overflow-hidden"
-              >
-                <img
-                  src={preview.capture.image_url}
-                  alt={preview.animal.animal_name}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
-                  <p className="text-sm font-display font-bold text-white">{preview.animal.animal_name}</p>
-                  {preview.animal.scientific_name && (
-                    <p className="text-[11px] italic text-white/80">{preview.animal.scientific_name}</p>
-                  )}
-                </div>
-              </HolographicCard>
-
+              <img src={preview.capture.image_url} alt={preview.animal.animal_name} className="block mx-auto w-auto h-auto max-w-full max-h-[38dvh] object-contain rounded-xl" />
+              <div>
+                <h3 className="text-lg font-display font-bold">{preview.animal.animal_name}</h3>
+                {preview.animal.scientific_name && <p className="text-sm italic text-muted-foreground">{preview.animal.scientific_name}</p>}
+              </div>
               <div className="flex items-center gap-2">
                 <RarityBadge rarity={preview.animal.rarity} showLabel />
               </div>
@@ -998,21 +956,21 @@ const ModerationPage = () => {
                 )}
               </div>
 
-              <div className="flex gap-2 pt-1">
+              <div className="sticky bottom-0 flex gap-2 pt-3 pb-1 bg-background border-t border-border">
                 <button
                   onClick={() => setPreview(null)}
                   disabled={confirming}
                   className="flex-1 px-4 py-2.5 rounded-xl bg-muted text-foreground text-xs font-display font-semibold disabled:opacity-50"
                 >
-                  Annuler
+                  {t('social.moderation.cancel')}
                 </button>
                 <button
                   onClick={confirmApprove}
                   disabled={confirming}
-                  className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-display font-semibold disabled:opacity-50"
+                  className="min-h-11 flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-primary text-primary-foreground text-sm font-display font-semibold disabled:opacity-50"
                 >
                   {confirming ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                  Approuver
+                  {t('social.moderation.approve')}
                 </button>
               </div>
             </div>

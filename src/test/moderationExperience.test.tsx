@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
@@ -49,6 +49,20 @@ describe('Moderation presentation preserves decisions', () => {
     expect(screen.getByRole('button', { name: 'Rejeter avec ce motif' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(mocks.writes).not.toHaveBeenCalled();
+    expect(mocks.invoke).not.toHaveBeenCalled();
+  });
+  it('separates keeping the current species from rejecting a correction capture', async () => {
+    open();
+    await screen.findByRole('heading', { name: 'Araignée crabe' });
+    const correction = within(screen.getByRole('article', { name: 'Araignée crabe' }));
+    fireEvent.click(correction.getByRole('button', { name: 'Garder l’espèce actuelle' }));
+    expect(correction.getByRole('button', { name: 'Confirmer et garder' })).toBeInTheDocument();
+    fireEvent.click(correction.getByRole('button', { name: 'Annuler' }));
+    expect(correction.queryByRole('button', { name: 'Confirmer et garder' })).not.toBeInTheDocument();
+    fireEvent.click(correction.getByText('Identification avancée'));
+    fireEvent.click(correction.getByRole('button', { name: 'Rejeter la capture…' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(mocks.writes).not.toHaveBeenCalled();
     expect(mocks.invoke).not.toHaveBeenCalled();
   });

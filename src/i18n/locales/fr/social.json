@@ -1,6 +1,14 @@
 {
   "social": {
     "moderation": {
+      "proposedIdentity": "Identification proposée",
+      "keepCurrent": "Garder l’espèce actuelle",
+      "checkCorrection": "Vérifier la correction",
+      "rejectCapture": "Rejeter la capture…",
+      "correctionRefusalNote": "Pourquoi garder l’espèce actuelle ? (facultatif)",
+      "confirmKeep": "Confirmer et garder",
+      "previewTitle": "Vérifier l’identification",
+      "approve": "Approuver",
       "commonName": "Nom commun",
       "scientificName": "Nom scientifique",
       "reject": "Rejeter",
