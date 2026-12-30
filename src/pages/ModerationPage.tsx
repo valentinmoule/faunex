@@ -100,7 +100,7 @@ const duplicateMessage = (
     : '';
   if (wasReidentified) {
     const scientific = identifiedAs?.scientific_name ? ` (${identifiedAs.scientific_name})` : '';
-    return `La capture proposée comme « ${submittedName} » a été identifiée par l'IA comme « ${identifiedName} »${scientific}, une espèce déjà présente dans le bestiaire.${existing} Vérifie l'identification ou force le nom proposé ; ne la rejette comme doublon que si cette identification est correcte.`;
+    return `La capture proposée comme « ${submittedName} » a été identifiée par l'IA comme « ${identifiedName} »${scientific}, une espèce déjà présente dans le bestiaire.${existing} Vérifie ou corrige l'identification ; ne la rejette comme doublon que si cette identification est correcte.`;
   }
   return `${submittedName} : l'explorateur possède déjà cette espèce dans son bestiaire (1 capture par espèce).${existing} Renomme l'espèce ou rejette la capture en doublon.`;
 };
@@ -715,22 +715,13 @@ const ModerationPage = () => {
                                 <X className="w-3.5 h-3.5" /> Rejeter (doublon)
                               </button>
                             ) : (
-                              <>
-                                <button
-                                  onClick={() => prepareApprove(capture, 'high')}
-                                  disabled={processing === capture.id}
-                                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-display font-semibold disabled:opacity-50"
-                                >
-                                  <Sparkles className="w-3.5 h-3.5" /> Réessayer (modèle avancé)
-                                </button>
-                                <button
-                                  onClick={() => prepareApprove(capture, 'standard', true)}
-                                  disabled={processing === capture.id}
-                                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-muted text-foreground text-xs font-display font-semibold disabled:opacity-50"
-                                >
-                                  <Lock className="w-3.5 h-3.5" /> Forcer « {capture.animal_name} »
-                                </button>
-                              </>
+                              <button
+                                onClick={() => prepareApprove(capture, 'high')}
+                                disabled={processing === capture.id}
+                                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-display font-semibold disabled:opacity-50"
+                              >
+                                <Sparkles className="w-3.5 h-3.5" /> Réessayer (modèle avancé)
+                              </button>
                             )}
                           </div>
                         </div>
@@ -801,17 +792,8 @@ const ModerationPage = () => {
                             {t('social.moderation.advanced')}<ChevronDown className="h-4 w-4 group-open:rotate-180 transition-transform" />
                           </summary>
                           <div className="pt-3">
-                        <button
-                          onClick={() => prepareApprove(capture, 'standard', true)}
-                          disabled={processing === capture.id}
-                          className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-muted text-foreground text-xs font-display font-semibold disabled:opacity-50 hover:bg-muted/80 transition-colors"
-                        >
-                          <Lock className="w-3.5 h-3.5" />
-                          Forcer le nom de l'explorateur (fiche seule)
-                        </button>
-
                         {/* Nom proposé par le modérateur */}
-                        <div className="border-t border-border pt-3 mt-3 space-y-2">
+                        <div className="space-y-2">
                           <p className="text-[10px] font-display font-bold uppercase tracking-wide text-muted-foreground">
                             Mon identification
                           </p>
