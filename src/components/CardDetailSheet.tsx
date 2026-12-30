@@ -981,12 +981,12 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 noHolo={isUncaptured}
                 trackTouch={isContestWinner || customHolo}
                 holoEffect={holoFx}
-                className={`relative mx-auto max-w-[280px] aspect-[4/5] rounded-[1.75rem] ${cardImage ? 'cursor-pointer' : ''} ${isContestWinner && !customHolo ? 'holo-collector' : ''}`}
-                style={{ ['--holo-radius' as any]: '1.75rem' }}
+                className={`relative mx-auto max-w-[280px] aspect-[4/5] rounded-[1.25rem] ${cardImage ? 'cursor-pointer' : ''} ${isContestWinner && !customHolo ? 'holo-collector' : ''}`}
+                style={{ ['--holo-radius' as any]: '1.25rem' }}
 
               >
                 <div
-                  className={`relative w-full h-full rounded-[1.75rem] overflow-hidden ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner, isShinyCard)} transition-[transform,opacity,filter] duration-[420ms] ease-in ${deleteAnimating ? 'scale-[0.72] opacity-0 blur-sm translate-y-5' : ''}`}
+                  className={`relative w-full h-full rounded-[1.25rem] overflow-hidden ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner, isShinyCard)} transition-[transform,opacity,filter] duration-[420ms] ease-in ${deleteAnimating ? 'scale-[0.72] opacity-0 blur-sm translate-y-5' : ''}`}
                   style={deleteAnimating ? { transitionDelay: '180ms' } : undefined}
                 >
                   {/* Pastille de rareté sur la carte */}
@@ -998,7 +998,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                     <SpeciesNumberBadge speciesNumber={card.speciesNumber} category={card.category} />
                   </div>
 
-                  <div className="relative w-full h-full rounded-[19px] overflow-hidden">
+                  <div className="relative w-full h-full rounded-[11px] overflow-hidden">
 
                     {cardImage ? (
                       <img src={cardImage} alt={displayName} loading="eager" decoding="async" fetchpriority="high" className={`w-full h-full object-cover pointer-events-none select-none`} draggable={false} />
@@ -1586,8 +1586,8 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 trackTouch={isContestWinner || customHolo}
                 holoEffect={holoFx}
                 paused={zoomInteracting || zoom.scale > 1.01}
-                className={`holo-fullscreen-photo relative rounded-[1.5rem] pointer-events-auto touch-none ${isContestWinner && !customHolo ? 'holo-collector' : ''}`}
-                style={{ ['--holo-radius' as any]: '1.5rem' }}
+                className={`holo-fullscreen-photo relative rounded-[1.125rem] pointer-events-auto touch-none ${isContestWinner && !customHolo ? 'holo-collector' : ''}`}
+                style={{ ['--holo-radius' as any]: '1.125rem' }}
                 overlay={<>
                   <div className="holo-fullscreen-rarity"><RarityBadge rarity={card.rarity} plain /></div>
                   <div className="holo-fullscreen-species-number">
@@ -1595,8 +1595,8 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                   </div>
                 </>}
               >
-                <div className={`relative w-full h-full rounded-[1.5rem] overflow-hidden shadow-2xl ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner, isShinyCard)}${isContestWinner && !cardEffects.contour ? '' : ' holo-frame--fullscreen'}`}>
-                  <div className="relative w-full h-full rounded-[15px] overflow-hidden bg-black/30">
+                <div className={`relative w-full h-full rounded-[1.125rem] overflow-hidden shadow-2xl ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner, isShinyCard)}${isContestWinner && !cardEffects.contour ? '' : ' holo-frame--fullscreen'}`}>
+                  <div className="relative w-full h-full rounded-[9px] overflow-hidden bg-black/30">
                     <div className="absolute inset-0">
 
                       <img
