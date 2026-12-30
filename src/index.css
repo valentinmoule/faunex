@@ -5813,6 +5813,16 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
   filter: drop-shadow(0 0 3px hsl(285 100% 80% / .75));
 }
 .shiny-frameless { box-shadow: 0 0 0 1.5px hsl(0 0% 100% / .55), 0 0 26px 2px hsl(285 100% 76% / .45), 0 0 60px 10px hsl(190 100% 70% / .25); }
+.shiny-inner-line {
+  position: absolute;
+  inset: 12px;
+  z-index: 15;
+  border: 1px solid hsl(0 0% 100% / .38);
+  border-radius: 8px;
+  box-shadow: 0 0 1px hsl(0 0% 100% / .2);
+  pointer-events: none;
+}
+.shiny-inner-line--fullscreen { inset: 14px; border-radius: 5px; }
 .feed-shiny {
   font-weight: 700;
   background: linear-gradient(100deg, hsl(322 78% 52%), hsl(32 92% 48%) 35%, hsl(160 70% 36%) 62%, hsl(212 85% 52%) 82%, hsl(280 70% 56%));

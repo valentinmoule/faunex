@@ -1031,6 +1031,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                     {/* Édition collector : calques originaux du package fourni */}
                     {cardImage && <CardEffectLayers effects={cardEffects} />}
                     {isContestWinner && !customHolo && cardImage && <WinnerHoloEffect />}
+                    {isShinyCard && cardImage && <div aria-hidden className="shiny-inner-line" />}
                     {/* Name overlay bottom-left */}
                     <div className="absolute bottom-0 left-0 right-0 z-20 pointer-events-none p-3 pr-4 pt-10 bg-gradient-to-t from-black/75 via-black/35 to-transparent">
                       <h3 className="text-white font-display font-bold text-base leading-tight drop-shadow-md">
@@ -1615,6 +1616,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                       {!isContestWinner && !customHolo && isRare && <div className="detail-rare-glass detail-glass--fullscreen" />}
                       {<CardEffectLayers effects={cardEffects} />}
                       {isContestWinner && !customHolo && <WinnerHoloEffect />}
+                      {isShinyCard && <div aria-hidden className="shiny-inner-line shiny-inner-line--fullscreen" />}
                     </div>
                     {/* Name overlay bottom-left */}
                     <div className="absolute bottom-0 left-0 right-0 z-20 pointer-events-none p-5 pr-6 pt-16 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
