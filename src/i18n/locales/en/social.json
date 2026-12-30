@@ -22,15 +22,7 @@
       "refresh": "Refresh moderation",
       "queue": "Captures",
       "reports": "Reported entries",
-      "filters": "Filter captures",
-      "filtersLabel": {
-        "all": "All",
-        "corrections": "Corrections",
-        "new": "New",
-        "errors": "Errors"
-      },
       "empty": "All captures have been reviewed",
-      "emptyFilter": "No captures in this filter",
       "loadError": "Unable to load captures. Please try again.",
       "enlargePhoto": "Enlarge the photo of {{name}}",
       "enlarge": "Enlarge",

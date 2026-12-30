@@ -22,15 +22,7 @@
       "refresh": "Actualiser la modération",
       "queue": "Captures",
       "reports": "Fiches signalées",
-      "filters": "Filtrer les captures",
-      "filtersLabel": {
-        "all": "Toutes",
-        "corrections": "Corrections",
-        "new": "Nouvelles",
-        "errors": "En erreur"
-      },
       "empty": "Toutes les captures ont été traitées",
-      "emptyFilter": "Aucune capture dans ce filtre",
       "loadError": "Impossible de charger les captures. Réessaie.",
       "enlargePhoto": "Agrandir la photo de {{name}}",
       "enlarge": "Agrandir",

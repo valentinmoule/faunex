@@ -117,7 +117,6 @@ const ModerationPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') || 'moderation';
-  const activeFilter = searchParams.get('filter') || 'all';
   const updateParam = (key: string, value: string) => setSearchParams(prev => {
     const next = new URLSearchParams(prev);
     next.set(key, value);
@@ -549,16 +548,6 @@ const ModerationPage = () => {
     return `${Math.floor(hours / 24)}j`;
   };
 
-  const filteredCaptures = captures.filter(capture =>
-    activeFilter === 'corrections' ? !!capture.correction_name :
-    activeFilter === 'new' ? !capture.correction_name :
-    activeFilter === 'errors' ? !!failures[capture.id] : true);
-  const filterCounts = {
-    all: captures.length,
-    corrections: captures.filter(c => !!c.correction_name).length,
-    new: captures.filter(c => !c.correction_name).length,
-    errors: captures.filter(c => !!failures[c.id]).length,
-  };
   const rejectCapture = captures.find(c => c.id === rejectMenuFor);
 
   return (
@@ -606,17 +595,6 @@ const ModerationPage = () => {
           </TabsList>
 
           <TabsContent value="moderation">
-            <div className="flex gap-1 overflow-x-auto pb-3 mb-2" aria-label={t('social.moderation.filters')}>
-              {(['all', 'corrections', 'new', 'errors'] as const).map(filter => (
-                <Button key={filter} variant={activeFilter === filter ? 'chip' : 'ghost'} size="sm"
-                  aria-pressed={activeFilter === filter} onClick={() => updateParam('filter', filter)}
-                  className={`shrink-0 px-2 text-[11px] sm:text-xs ${activeFilter === filter ? 'text-primary' : 'text-muted-foreground'}`}>
-                  {t(`social.moderation.filtersLabel.${filter}`)} <span className="tabular-nums">{filterCounts[filter]}</span>
-                </Button>
-              ))}
-            </div>
-
-
             {loading ? (
               <InlineLoader label="Chargement…" className="py-16" />
             ) : loadError ? (
@@ -624,14 +602,14 @@ const ModerationPage = () => {
                 <p className="text-sm text-muted-foreground">{t('social.moderation.loadError')}</p>
                 <Button variant="outline" onClick={() => void fetchPending()}>{t('species.reportsAdmin.retry')}</Button>
               </div>
-            ) : filteredCaptures.length === 0 ? (
+            ) : captures.length === 0 ? (
               <div className="text-center py-16">
                 <ShieldCheck className="w-10 h-10 text-primary mx-auto mb-3" />
-                <p className="text-muted-foreground font-display">{t(captures.length === 0 ? 'social.moderation.empty' : 'social.moderation.emptyFilter')}</p>
+                <p className="text-muted-foreground font-display">{t('social.moderation.empty')}</p>
               </div>
             ) : (
               <div className="space-y-6">
-                {filteredCaptures.map(capture => (
+                {captures.map(capture => (
                   <div key={capture.id} className="bg-card rounded-2xl border border-border overflow-hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <div className="relative w-full min-w-0 bg-muted/40 md:self-start md:sticky md:top-24">
                       <button className="block w-full relative" onClick={() => setFullPhoto(capture)} aria-label={t('social.moderation.enlargePhoto', { name: capture.animal_name })}>
