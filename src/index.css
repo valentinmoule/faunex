@@ -5385,8 +5385,15 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
 .fx-preview-name { position: absolute; bottom: 0; left: 0; right: 0; padding: 32px 14px 12px; color: white; z-index: 20; background: linear-gradient(transparent, #000b); font-size: 14px; pointer-events: none; }
 .fx-preview-name small { display: block; font-size: 10px; font-style: italic; }
 .fx-gallery-bank { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 28px 28px 0 0; background: hsl(var(--card)); padding: 20px 20px 0; border-top: 1px solid hsl(var(--border)); }
-.fx-gallery-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.fx-gallery-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.fx-premium-status, .fx-premium-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 650; line-height: 1; white-space: nowrap; }
+.fx-premium-status { color: hsl(var(--primary)); }
+.fx-premium-pill { padding: 6px 10px; border-radius: 999px; background: hsl(var(--primary) / .1); color: hsl(var(--primary)); transition: background .15s ease, transform .15s ease; }
+.fx-premium-pill:active { transform: scale(.97); background: hsl(var(--primary) / .16); }
 .fx-categories { flex-shrink: 0; margin-bottom: 4px; }
+.fx-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.fx-tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1; background: hsl(var(--primary) / .14); color: hsl(var(--primary)); }
+.fx-tab-btn[data-active=true] .fx-tab-count { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 .fx-gallery-scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -20px; padding: 12px 20px 16px; }
 .fx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
 .fx-option { min-width: 0; text-align: center; outline-offset: 3px; font-family: inherit; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }
