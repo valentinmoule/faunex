@@ -877,11 +877,6 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
           icon: <Share2 className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
           onSelect: () => { hapticTap(); handleShare(); },
         }] : []),
-        ...(session ? [{
-          label: t(isOwner ? 'capture.correction.title' : 'species.report.action'),
-          icon: <ScanSearch className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
-          onSelect: openPhotoCorrection,
-        }] : []),
         ...(isOwner && cardImage ? [{
           label: t('cardEffects.action'),
           icon: <Sparkles className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
@@ -890,6 +885,11 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
           label: t('capture.crop.action'),
           icon: <CropIcon className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
           onSelect: openPhotoCrop,
+        }] : []),
+        ...(session ? [{
+          label: t(isOwner ? 'capture.correction.title' : 'species.report.action'),
+          icon: <ScanSearch className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
+          onSelect: openPhotoCorrection,
         }] : []),
         ...(isOwner ? [
           {
