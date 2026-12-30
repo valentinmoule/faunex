@@ -1548,6 +1548,13 @@
       "when": 1798672546388,
       "tag": "0218_contest_shiny_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1798672957388,
+      "tag": "0219_designer_badges",
+      "breakpoints": true
     }
   ]
 }

@@ -3,8 +3,8 @@ import { RARITY_FX, RARITY_RANK, normalizeRarity } from '@/data/mockData';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAll';
-import { getSpeciesGroup, BREED_GROUPS, MIN_BREEDS_PER_GROUP } from '@/lib/breedGroups';
 import { getCategoryEmoji, normalizeCategory } from '@/lib/bestiary';
+import { isThemeActive, themeSlots, type ThemedCollection } from '@/lib/themedCollections';
 import {
   STATIC_BADGE_SEEDS,
   academyBadgeProgress,
@@ -109,7 +109,7 @@ export const useBadges = (
         setLoading(true);
       }
 
-      const [capturesRes, claimedRes, followersRes, followingRes, catalogue, premiumRes, adventRes, contestWinsRes, learningRes] = await readProgress(`${userId}:${refreshKey}`, () => Promise.all([
+      const [capturesRes, claimedRes, followersRes, followingRes, catalogue, premiumRes, adventRes, contestWinsRes, learningRes, effectsRes, themedRes] = await readProgress(`${userId}:${refreshKey}`, () => Promise.all([
         fetchAllRows<any>((from, to) =>
           supabase
             .from('captures')
@@ -127,6 +127,18 @@ export const useBadges = (
         supabase.rpc('advent_badge_progress', { p_user: userId }),
         supabase.from('photo_contest_winners').select('week_start', { count: 'exact', head: true }).eq('user_id', userId),
         supabase.from('learning_completions').select('lesson_id', { count: 'exact', head: true }).eq('user_id', userId),
+        supabase
+          .from('capture_card_effects')
+          .select('capture_id, captures!inner(user_id, status)')
+          .eq('captures.user_id', userId)
+          .eq('captures.status', 'approved'),
+        supabase
+          .from('themed_collections')
+          .select('*')
+          .eq('published', true)
+          .eq('event_kind', 'collection')
+          .order('min_level', { ascending: true })
+          .order('sort_order', { ascending: true }),
       ]));
 
       if (cancelled) return;
@@ -151,6 +163,7 @@ export const useBadges = (
       const total = captures.length;
       // Shiny belongs to one photo, so every approved capture counts (not one per species).
       const shinyCount = (capturesRes.data || []).filter((c: any) => c.is_shiny).length;
+      const designerCount = new Set((effectsRes.data || []).map((e: any) => e.capture_id)).size;
       const rareCount = captures.filter((c: any) => (RARITY_RANK[normalizeRarity(c.rarity)] ?? 0) >= 2).length;
       const silverCount = captures.filter((c: any) => RARITY_FX[normalizeRarity(c.rarity)] === 'silver').length;
       const goldCount = captures.filter((c: any) => RARITY_FX[normalizeRarity(c.rarity)] === 'gold').length;
@@ -163,33 +176,32 @@ export const useBadges = (
         captures.map((c: any) => normalizeCategory(c.category || '')).filter(Boolean),
       );
 
-      // ---- Collection progress ----
+      // ---- Collection progress (published booster collections) ----
       const capturedNames = new Set(captures.map((c: any) => (c.animal_name || '').toLowerCase()));
-      const groupStats = new Map<string, { total: number; captured: number }>();
-      catalogue.forEach((a) => {
-        const group = getSpeciesGroup(a.name, a.scientific_name, a.category);
-        if (!group) return;
-        const entry = groupStats.get(group.key) || { total: 0, captured: 0 };
-        entry.total++;
-        if (capturedNames.has(a.name.toLowerCase())) entry.captured++;
-        groupStats.set(group.key, entry);
-      });
-
-      const collectionBadges: BadgeProgress[] = BREED_GROUPS.flatMap((group) => {
-        const stats = groupStats.get(group.key);
-        if (!stats || stats.total < MIN_BREEDS_PER_GROUP) return [];
-        // Only surface collections the user already started (or completed),
-        // otherwise the list would be unreadable.
-        if (stats.captured === 0 && !claimedSet.has(`collection_${group.key}`)) return [];
-        const def = collectionBadge(t, group.key, group.label, group.emoji, stats.total);
+      const catalogueWithCaptured = catalogue.map((a) => ({
+        name: a.name,
+        scientific_name: a.scientific_name,
+        category: a.category,
+        captured: capturedNames.has(a.name.toLowerCase()),
+      }));
+      const themedRows = ((themedRes.data || []) as unknown as ThemedCollection[]).filter((tc) => isThemeActive(tc));
+      const isEn = i18n.language.startsWith('en');
+      const collectionBadges: BadgeProgress[] = themedRows.flatMap((tc) => {
+        const slots = themeSlots(tc, catalogueWithCaptured);
+        const slotTotal = slots.length;
+        if (slotTotal < 2) return [];
+        const captured = slots.filter((s) => s.captured).length;
+        const label = isEn && tc.title_en ? tc.title_en : tc.title;
+        const def = collectionBadge(t, `theme:${tc.id}`, label, '📚', slotTotal);
+        const unlockedByLevel = level >= (tc.min_level ?? 1);
         return [{
           badge: def,
-          progress: stats.captured,
-          earned: stats.captured >= stats.total,
+          progress: captured,
+          earned: (captured >= slotTotal && unlockedByLevel) || claimedSet.has(def.id),
           claimed: claimedSet.has(def.id),
           claimedAt: claimedSet.has(def.id) ? claimedAtMap.get(def.id) ?? null : null,
         }];
-      }).sort((a, b) => a.badge.name.localeCompare(b.badge.name, 'fr'));
+      });
 
       // ---- Leaderboard ranks ----
       const cats = Array.from(myCategories);
@@ -241,6 +253,8 @@ export const useBadges = (
         night_owl: nightOwl ? 1 : 0,
         early_bird: earlyBird ? 1 : 0,
         ...academyBadgeProgress(learningRes.count || 0),
+        designer_1: Math.min(designerCount, 1),
+        designer_10: Math.min(designerCount, 10),
         birds_5: Math.min(catCount(captures, 'oiseau'), 5),
         mammals_5: Math.min(catCount(captures, 'mammif'), 5),
         insects_5: Math.min(catCount(captures, 'insecte'), 5),

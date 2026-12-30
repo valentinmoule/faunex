@@ -76,6 +76,8 @@ export const STATIC_BADGE_SEEDS: StaticBadgeSeed[] = [
   { id: 'early_bird', icon: '🌅', total: 1, group: 'progression', xp: 150 },
   { id: 'academy_5', icon: '📖', total: 5, group: 'progression', xp: 100 },
   { id: 'academy_25', icon: '🎓', total: 25, group: 'progression', xp: 300 },
+  { id: 'designer_1', icon: '🎨', total: 1, group: 'progression', xp: 100 },
+  { id: 'designer_10', icon: '🖌️', total: 10, group: 'progression', xp: 300 },
 
   // ---- Espèces (catégories) ----
   { id: 'birds_5', icon: '🐦', total: 5, group: 'especes', xp: 100 },
@@ -127,7 +129,7 @@ export const collectionBadge = (t: TFunction, key: string, label: string, emoji:
   description: t('profile.badges.collectionDescription', { label: label.toLowerCase() }),
   total,
   group: 'collections',
-  xp: Math.min(1000, 100 + total * 20),
+  xp: Math.min(500, 100 + total * 20),
 });
 
 /** One badge per category where the explorer is #1 of the leaderboard. */
