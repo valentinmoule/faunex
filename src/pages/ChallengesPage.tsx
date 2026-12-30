@@ -99,13 +99,11 @@ export default function ChallengesPage() {
 
         <StreakCard userId={session?.user?.id} />
 
-        <QuestsInline />
-
         <button
           type="button"
           onClick={() => navigate('/apprendre')}
           className="calm-card calm-press calm-enter block w-full overflow-hidden p-4 text-left"
-          style={{ animationDelay: '240ms' }}
+          style={{ animationDelay: '60ms' }}
         >
           <QuestRow
             art={<MascotScene src={foxThink} className="fox-fur h-14 w-14" />}
@@ -119,6 +117,8 @@ export default function ChallengesPage() {
             <Play className="h-4 w-4 fill-current" />{cta}
           </span>
         </button>
+
+        <QuestsInline />
       </div>
       )}
     </main>
