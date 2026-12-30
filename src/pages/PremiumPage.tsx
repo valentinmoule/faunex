@@ -3,7 +3,7 @@ import { foxJump as premiumFox } from '@/assets/mascot';
 import MascotScene from '@/components/MascotScene';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Loader2, Crown, UserRound, Users, ScanLine, Radar, BookOpen, Target, GraduationCap, Crop } from 'lucide-react';
+import { Check, Loader2, Crown, UserRound, Users, ScanLine, Radar, BookOpen, Target, GraduationCap, Crop, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { PaymentTestModeBanner } from '@/components/PaymentTestModeBanner';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,7 @@ const BENEFITS = [
   { icon: Target, key: 'quest' },
   { icon: GraduationCap, key: 'learning' },
   { icon: Crop, key: 'crop' },
+  { icon: Sparkles, key: 'effects' },
 ] as const;
 
 const usePlans = (t: (key: string) => string) => ({
