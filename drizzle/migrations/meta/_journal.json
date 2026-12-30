@@ -1478,6 +1478,13 @@
       "when": 1798646876276,
       "tag": "0208_academy_content_staging",
       "breakpoints": true
+    },
+    {
+      "idx": 209,
+      "version": "7",
+      "when": 1798661817683,
+      "tag": "0209_card_effects_inventory_and_rewards",
+      "breakpoints": true
     }
   ]
 }

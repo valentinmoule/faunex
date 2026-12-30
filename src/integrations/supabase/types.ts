@@ -434,6 +434,87 @@ export type Database = {
         }
         Relationships: []
       }
+      capture_card_effects: {
+        Row: {
+          capture_id: string
+          category: string
+          effect_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          capture_id: string
+          category: string
+          effect_id: string
+        }
+        Update: {
+          capture_id?: string
+          category?: string
+          effect_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capture_card_effects_capture_id_fkey"
+            columns: ["capture_id"]
+            isOneToOne: false
+            referencedRelation: "captures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capture_card_effects_capture_id_fkey"
+            columns: ["capture_id"]
+            isOneToOne: false
+            referencedRelation: "ml_dataset_captures"
+            referencedColumns: ["capture_id"]
+          },
+          {
+            foreignKeyName: "capture_card_effects_effect_id_fkey"
+            columns: ["effect_id"]
+            isOneToOne: false
+            referencedRelation: "card_effect_catalogue"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      capture_effect_media: {
+        Row: {
+          capture_id: string
+          created_at: string
+          cutout_url: string | null
+          source_image: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          capture_id: string
+          created_at?: string
+          cutout_url?: string | null
+          source_image: string
+          status?: string
+        }
+        Update: {
+          capture_id?: string
+          created_at?: string
+          cutout_url?: string | null
+          source_image?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capture_effect_media_capture_id_fkey"
+            columns: ["capture_id"]
+            isOneToOne: true
+            referencedRelation: "captures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capture_effect_media_capture_id_fkey"
+            columns: ["capture_id"]
+            isOneToOne: true
+            referencedRelation: "ml_dataset_captures"
+            referencedColumns: ["capture_id"]
+          },
+        ]
+      }
       capture_favorites: {
         Row: {
           capture_id: string
@@ -632,6 +713,97 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "taxa"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_effect_catalogue: {
+        Row: {
+          category: string
+          depth: boolean
+          id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          depth?: boolean
+          id: string
+          sort_order: number
+        }
+        Update: {
+          category?: string
+          depth?: boolean
+          id?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      card_effect_vouchers: {
+        Row: {
+          category: string | null
+          consumed_at: string | null
+          consumed_capture_id: string | null
+          created_at: string
+          effect_id: string | null
+          id: string
+          kind: string
+          source: string
+          source_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          consumed_at?: string | null
+          consumed_capture_id?: string | null
+          created_at?: string
+          effect_id?: string | null
+          id?: string
+          kind: string
+          source: string
+          source_key: string
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          consumed_at?: string | null
+          consumed_capture_id?: string | null
+          created_at?: string
+          effect_id?: string | null
+          id?: string
+          kind?: string
+          source?: string
+          source_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_effect_vouchers_consumed_capture_id_fkey"
+            columns: ["consumed_capture_id"]
+            isOneToOne: false
+            referencedRelation: "captures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_effect_vouchers_consumed_capture_id_fkey"
+            columns: ["consumed_capture_id"]
+            isOneToOne: false
+            referencedRelation: "ml_dataset_captures"
+            referencedColumns: ["capture_id"]
+          },
+          {
+            foreignKeyName: "card_effect_vouchers_effect_id_fkey"
+            columns: ["effect_id"]
+            isOneToOne: false
+            referencedRelation: "card_effect_catalogue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_effect_vouchers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -3393,6 +3565,10 @@ export type Database = {
         Args: { p_batch: string; p_old: string }
         Returns: string
       }
+      apply_card_effect: {
+        Args: { p_capture: string; p_category: string; p_effect?: string }
+        Returns: undefined
+      }
       apply_hybrid_rarity: { Args: { p_limit?: number }; Returns: number }
       atlas_capture_impact: { Args: { p_capture_id: string }; Returns: Json }
       atlas_capture_verdict: {
@@ -3747,6 +3923,16 @@ export type Database = {
           username: string
         }[]
       }
+      grant_card_effect: {
+        Args: {
+          p_category: string
+          p_key: string
+          p_kind: string
+          p_source: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       grant_xp: {
         Args: { p_amount: number; p_user_id: string }
         Returns: undefined
@@ -3916,6 +4102,27 @@ export type Database = {
         Returns: undefined
       }
       my_advent_calendars: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_card_effect_inventory: {
+        Args: { p_timezone?: string }
+        Returns: {
+          category: string | null
+          consumed_at: string | null
+          consumed_capture_id: string | null
+          created_at: string
+          effect_id: string | null
+          id: string
+          kind: string
+          source: string
+          source_key: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "card_effect_vouchers"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       my_category_rank: {
         Args: { p_category: string; p_period?: string; p_scope?: string }
         Returns: {

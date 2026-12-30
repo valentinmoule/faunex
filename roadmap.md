@@ -82,3 +82,11 @@ Chevaux/poneys : 69 fiches examinées, 9 doublons fusionnés (16 photos déplac�
 - [x] Respecter les proportions des photos dans la file, en plein écran et dans la vérification.
 - [x] Clarifier les informations et séparer le refus de correction du rejet de capture.
 - [x] Vérifier les interactions et le rendu téléphone/ordinateur.
+
+## Effets de cartes (sans shiny)
+- [x] Créer les trois familles visuelles et la galerie avec aperçu sur la capture.
+- [x] Enregistrer les effets par photo, remplacer le holo existant et conserver W.
+- [x] Sécuriser les usages uniques et les récompenses validées.
+- [x] Vérifier galerie, rendu, consommation et droits avec tests et aperçu.
+
+Effets : 24 variantes ; récompenses vérifiées sur la migration, galerie mobile/ordinateur et application simulée sans consommation réelle. Détourage déployé et contrôlé en types/auth ; qualité du détourage sur une vraie photo et gyroscope natif non exercés. Aucun shiny.

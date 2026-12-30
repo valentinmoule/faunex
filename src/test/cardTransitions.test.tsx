@@ -66,6 +66,7 @@ vi.mock('vaul', () => ({ Drawer: {
   Root: ({ children, open }: { children: React.ReactNode; open: boolean }) => open ? <>{children}</> : null,
   Portal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   Overlay: () => null,
+  Title: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => <h2 {...props}>{children}</h2>,
   Content: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 } }));
 

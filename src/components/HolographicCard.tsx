@@ -20,6 +20,8 @@ interface Props {
   trackTouch?: boolean;
   /** Disable holo shine/glare/tilt entirely (e.g. uncaptured silhouettes). */
   noHolo?: boolean;
+  /** Replace the default foil while preserving the shared tilt and spring. */
+  customHolo?: boolean;
   /** Freeze the effect (e.g. while pinch-zooming). Recalibrates the gyro on resume. */
   paused?: boolean;
   /** Kept for API compatibility (unused). */
@@ -92,6 +94,7 @@ const HolographicCard = ({
   containInteraction = false,
   trackTouch = false,
   noHolo = false,
+  customHolo = false,
   paused = false,
 }: Props) => {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -337,6 +340,7 @@ return (
       data-contain={containInteraction ? 'true' : undefined}
       data-subject={subjectBox ? 'on' : undefined}
       data-paused={paused ? 'true' : undefined}
+      data-custom-holo={customHolo ? 'true' : undefined}
       style={cosmosStyle}
       onMouseMove={(e) => handlePointer(e.clientX, e.clientY)}
       onMouseLeave={handleLeave}
@@ -362,8 +366,8 @@ return (
       <div className="holo-rotator">
         <div className="holo-card">
           <div className="holo-content">{children}</div>
-          <div className="holo-shine" aria-hidden />
-          <div className="holo-glare" aria-hidden />
+          {!customHolo && <div className="holo-shine" aria-hidden />}
+          {!customHolo && <div className="holo-glare" aria-hidden />}
           {overlay && <div className="holo-overlay">{overlay}</div>}
         </div>
       </div>

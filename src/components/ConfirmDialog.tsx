@@ -11,6 +11,8 @@ interface ConfirmDialogProps {
   icon?: ReactNode;
   /** Empêche la fermeture et les doubles validations pendant l'action. */
   busy?: boolean;
+  /** Keep a nested confirmation inside the active modal's stacking and focus context. */
+  portalContainer?: HTMLElement | null;
   onConfirm: () => void;
   onOpenChange: (open: boolean) => void;
 }
@@ -27,6 +29,7 @@ export function ConfirmDialog({
   cancelLabel,
   icon,
   busy = false,
+  portalContainer,
   onConfirm,
   onOpenChange,
 }: ConfirmDialogProps) {
@@ -81,7 +84,7 @@ export function ConfirmDialog({
         </div>
       </div>
     </div>,
-    document.querySelector('[role="dialog"][data-state="open"]') ?? document.querySelector('[role="dialog"]') ?? document.body,
+    portalContainer ?? document.querySelector('[role="dialog"][data-state="open"]') ?? document.querySelector('[role="dialog"]') ?? document.body,
   );
 }
 
