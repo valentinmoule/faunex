@@ -10,7 +10,10 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ session: { user: { 
 vi.mock('@/hooks/useSubscription', () => ({ useSubscription: () => ({ isPremium: true, loading: false }) }));
 vi.mock('@/components/CaptureQuotaBadge', () => ({ default: () => null }));
 vi.mock('@/components/LearningPlayer', () => ({ default: ({ onClaim }: { onClaim: (xp: number) => void }) => <div data-testid="revision"><button onClick={() => onClaim(15)}>Collect XP</button></div> }));
-vi.mock('@/lib/learning', () => ({
+vi.mock('@/lib/learning', async importOriginal => ({
+  // The chest state is pure display logic: keep the real one.
+  chapterChestState: (await importOriginal<typeof import('@/lib/learning')>()).chapterChestState,
+  claimChapterChest: async () => ({ xp: 0, claimed: false }),
   learningText: (item: Record<string, string>, key: string) => item[key],
   startLesson: mocks.start,
   learningStatus: async () => ({ used: mocks.used ?? mocks.limit, limit: mocks.limit, premium: mocks.premium, reset_at: '2026-10-26T00:00:00Z', completed: [{ path_id: 'path', lesson_id: 'done' }], paths: [{ id: 'path', title: 'Parcours', chapters: [{ title: 'Jardin', lessons: [{ id: 'done', title: 'Déjà faite' }, { id: 'next', title: 'À faire' }] }] }] }),

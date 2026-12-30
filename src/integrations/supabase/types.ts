@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      academy_content_staging: {
+        Row: {
+          content: NonNullable<Json>
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          created_at?: string
+          id: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       advent_completion_rewards: {
         Row: {
           collection_id: string

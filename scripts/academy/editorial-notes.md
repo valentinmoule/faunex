@@ -24,3 +24,12 @@
 - Aperçu connecté : vrai parcours et vraie révision de Merle noir ; nouvelles parties simulées pour ne modifier aucun progrès. Photos personnelles chargées (largeur naturelle 800), quatre jeux FR et reconnaissance EN.
 - La seule tentative de révision créée par le contrôle a été retirée par son identifiant, sans toucher aux tentatives préexistantes.
 - Appareils natifs non testés.
+
+# Ajout du 30 décembre 2026 — chapitres 43 à 47 du parcours
+
+- 5 chapitres, 50 étapes (identifiants `c41-01` à `c45-10`), 250 questions écrites à la main en français et en anglais dans `chapters_2027/` : Les sens des animaux, Intelligences animales, Naître et grandir, Animaux bâtisseurs, L'art de l'esquive.
+- Ajoutés à la fin du parcours : aucun identifiant ni ordre existant n'est modifié, `legacy_content` est inchangé.
+- QCM et vrai/faux uniquement, sans image ni son. Les mauvaises réponses ont été rallongées pour que la bonne ne se repère pas à sa longueur.
+- Ces chapitres n'existent pas dans `legacy_content` : leurs jeux personnels piochent dans toutes les photos approuvées de l'explorateur, sans filtre d'espèces.
+- Faits rédigés de mémoire, sans relecture source par source : à faire relire avant toute communication qui s'appuierait dessus.
+- Chargement : `build.py` → `academy_content_staging` (COPY) → fusion en une requête → ligne de dépôt supprimée.
