@@ -5389,7 +5389,7 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
 .fx-categories { flex-shrink: 0; margin-bottom: 4px; }
 .fx-gallery-scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -20px; padding: 12px 20px 16px; }
 .fx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
-.fx-option { min-width: 0; text-align: center; outline-offset: 3px; font-family: inherit; }
+.fx-option { min-width: 0; text-align: center; outline-offset: 3px; font-family: inherit; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; }
 .fx-option > span { display: block; font-size: 12px; font-weight: 650; line-height: 1.25; margin-top: 8px; }
 .fx-option > small { display: block; font-size: 10px; color: hsl(var(--muted-foreground)); margin-top: 3px; }
 .fx-thumbnail { position: relative; border-radius: 16px; aspect-ratio: 4/5; overflow: hidden; isolation: isolate; background: hsl(var(--muted));
