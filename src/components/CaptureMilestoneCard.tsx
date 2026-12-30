@@ -21,8 +21,11 @@ const CaptureMilestoneCard = ({ rank }: { rank: MilestoneRank }) => {
   const { Icon, text } = CONFIG[rank];
 
   return (
-    <span data-testid="capture-milestone" className={`inline-flex items-center gap-1 font-display font-bold ${text}`}>
-      <Icon className="h-3 w-3 shrink-0" aria-hidden />
+    <span
+      data-testid="capture-milestone"
+      className={`capture-milestone inline-flex items-center gap-1 font-display font-bold ${text}`}
+    >
+      <Icon className="capture-milestone-icon h-3 w-3 shrink-0" aria-hidden />
       {t(`social.explorers.milestone.label_${rank}`)}
     </span>
   );

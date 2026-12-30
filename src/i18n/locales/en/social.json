@@ -112,11 +112,11 @@
       "caughtUp": "You're all caught up ✨",
       "searchError": "Search error",
       "milestone": {
-        "label_1": "1st capture",
-        "label_10": "10th capture",
-        "label_25": "25th capture",
-        "label_50": "50th capture",
-        "label_100": "100th capture"
+        "label_1": "1st capture!",
+        "label_10": "10th capture!",
+        "label_25": "25th capture!",
+        "label_50": "50th capture!",
+        "label_100": "100th capture!"
       }
     },
     "feed": {
