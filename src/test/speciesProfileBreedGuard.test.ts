@@ -26,6 +26,10 @@ describe('the deployed profile guard separates domestic breeds', () => {
         ('Welsh Corgi Pembroke','Canis lupus familiaris'),
         ('Welsh Corgi Cardigan','Canis lupus familiaris'),
         ('Labrador Retriever','Canis lupus familiaris'),
+        ('Lapin bélier','Oryctolagus cuniculus'),
+        ('Lapin domestique','Oryctolagus cuniculus domesticus'),
+        ('Lapin Rex','Oryctolagus cuniculus'),
+        ('Cheval domestique','Equus caballus'),
         ('Ancien nom du Labrador','Canis lupus familiaris'),
         ('Criquet égyptien','Anacridium aegyptium'),
         ('Anacridie égyptienne','Anacridium aegyptium'),
@@ -35,6 +39,7 @@ describe('the deployed profile guard separates domestic breeds', () => {
     `);
     await db.exec(readFileSync('drizzle/migrations/0112_shared_domestic_binomials_breeds.sql','utf8'));
     await db.exec(readFileSync('drizzle/migrations/0181_protect_species_profiles_distinct_domestic_breeds.sql','utf8'));
+    await db.exec(readFileSync('drizzle/migrations/0215_allow_generic_domestic_mentions_in_breed_profiles.sql','utf8'));
     const guardMigration = readFileSync('drizzle/migrations/0032_protect_species_fact_identity.sql','utf8');
     await db.exec(guardMigration.slice(
       guardMigration.indexOf('CREATE OR REPLACE FUNCTION public.guard_species_profile_description()'),
@@ -60,6 +65,21 @@ describe('the deployed profile guard separates domestic breeds', () => {
   });
   it('still rejects a different wild species', async () => {
     expect(await mentions('Salamandre de Corse','La Salamandre tachetée est un amphibien.')).toBe(true);
+  });
+  it('allows a breed description to mention its generic domestic parent', async () => {
+    expect(await mentions('Lapin bélier','Ce lapin domestique se caractérise par ses longues oreilles tombantes.')).toBe(false);
+  });
+  it('does not allow another rabbit breed even with the same binomial', async () => {
+    expect(await mentions('Lapin bélier','Le Lapin Rex possède un pelage velouté.')).toBe(true);
+  });
+  it('does not turn the generic parent exception into a reverse breed fallback', async () => {
+    expect(await mentions('Lapin domestique','Le Lapin bélier possède des oreilles tombantes.')).toBe(true);
+  });
+  it('still refuses a generic domestic animal of a different species', async () => {
+    expect(await mentions('Lapin bélier','Ce cheval domestique possède des sabots.')).toBe(true);
+  });
+  it('rejects a different breed even when the valid generic parent is also mentioned', async () => {
+    expect(await mentions('Lapin bélier','Ce lapin domestique est un Lapin Rex au pelage velouté.')).toBe(true);
   });
   it('blocks storage through the existing profile trigger', async () => {
     await expect(db.query('INSERT INTO species_profiles(animal_name,scientific_name,description) VALUES($1,$2,$3)',[
