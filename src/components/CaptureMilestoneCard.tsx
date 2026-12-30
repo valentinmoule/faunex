@@ -7,35 +7,24 @@ export type MilestoneRank = (typeof MILESTONE_RANKS)[number];
 export const isMilestoneRank = (rank: number | undefined): rank is MilestoneRank =>
   typeof rank === 'number' && (MILESTONE_RANKS as readonly number[]).includes(rank);
 
-const CONFIG: Record<MilestoneRank, { Icon: typeof Medal; from: string; to: string; ring: string; text: string }> = {
-  1: { Icon: Sparkles, from: 'from-primary/20', to: 'to-primary/5', ring: 'ring-primary/25', text: 'text-primary' },
-  10: { Icon: Medal, from: 'from-sky-500/20', to: 'to-sky-500/5', ring: 'ring-sky-500/25', text: 'text-sky-600' },
-  25: { Icon: Award, from: 'from-violet-500/20', to: 'to-violet-500/5', ring: 'ring-violet-500/25', text: 'text-violet-600' },
-  50: { Icon: Trophy, from: 'from-amber-500/20', to: 'to-amber-500/5', ring: 'ring-amber-500/25', text: 'text-amber-600' },
-  100: { Icon: Crown, from: 'from-rose-500/20', to: 'to-rose-500/5', ring: 'ring-rose-500/25', text: 'text-rose-600' },
+const CONFIG: Record<MilestoneRank, { Icon: typeof Medal; text: string }> = {
+  1: { Icon: Sparkles, text: 'text-primary' },
+  10: { Icon: Medal, text: 'text-sky-600' },
+  25: { Icon: Award, text: 'text-violet-600' },
+  50: { Icon: Trophy, text: 'text-amber-600' },
+  100: { Icon: Crown, text: 'text-rose-600' },
 };
 
-/** Petite carte "jalon" à la Strava affichée au-dessus d'une capture marquante. */
-const CaptureMilestoneCard = ({ rank, userName }: { rank: MilestoneRank; userName: string }) => {
+/** Jalon discret intégré à la ligne de l'auteur d'une capture marquante (1re, 10e, 25e…). */
+const CaptureMilestoneCard = ({ rank }: { rank: MilestoneRank }) => {
   const { t } = useTranslation();
-  const { Icon, from, to, ring, text } = CONFIG[rank];
+  const { Icon, text } = CONFIG[rank];
 
   return (
-    <div
-      className={`relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r ${from} ${to} px-3 py-2.5 ring-1 ${ring}`}
-    >
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-card shadow-sm ${text}`}>
-        <Icon className="h-5 w-5" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className={`line-clamp-2 font-display text-xs font-bold leading-snug ${text}`}>
-          {t(`social.explorers.milestone.message_${rank}`, { name: userName })}
-        </p>
-        <p className="truncate font-body text-[11px] text-muted-foreground">
-          {t('social.explorers.milestone.subtitle')}
-        </p>
-      </div>
-    </div>
+    <span data-testid="capture-milestone" className={`inline-flex items-center gap-1 font-display font-bold ${text}`}>
+      <Icon className="h-3 w-3 shrink-0" aria-hidden />
+      {t(`social.explorers.milestone.label_${rank}`)}
+    </span>
   );
 };
 

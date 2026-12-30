@@ -580,12 +580,6 @@ const ExplorersPage = () => {
                 <article key={post.id} className="py-3">
 
 
-                  {isMilestoneRank(milestone) && (
-                    <div className="px-4 mt-2">
-                      <CaptureMilestoneCard rank={milestone} userName={userName} />
-                    </div>
-                  )}
-
                   <div className="px-4 mt-2">
                     <div className="flex items-center gap-2.5 min-w-0 mb-2.5">
                       <button onClick={() => navigate(`/explorer/${post.user_id}/collection`)}>
@@ -600,8 +594,14 @@ const ExplorersPage = () => {
                         <button onClick={() => navigate(`/explorer/${post.user_id}/collection`)} className="block max-w-full text-sm font-display font-semibold text-foreground truncate hover:underline">
                           {userName}
                         </button>
-                        <span className="block text-[11px] text-muted-foreground">
-                          {isSuggested ? `${t('social.explorers.suggested')} · ${timeAgo(post.created_at)}` : timeAgo(post.created_at)}
+                        <span className="flex items-center gap-1 text-[11px] text-muted-foreground whitespace-nowrap">
+                          <span className="truncate">{isSuggested ? `${t('social.explorers.suggested')} · ${timeAgo(post.created_at)}` : timeAgo(post.created_at)}</span>
+                          {isMilestoneRank(milestone) && (
+                            <>
+                              <span aria-hidden>·</span>
+                              <CaptureMilestoneCard rank={milestone} />
+                            </>
+                          )}
                         </span>
                       </div>
                       {isSuggested && (followed || requested ? (
