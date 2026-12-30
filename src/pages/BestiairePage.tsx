@@ -1741,7 +1741,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
 
           {/* View toggle — floating gamified tab bar */}
           {viewMode !== 'leaderboard' && viewMode !== 'badges' && viewMode !== 'map' && (
-          <div className={`hub-tabbar sticky z-30 -mx-4 !-mt-2 px-4 pt-2 pb-2 ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'} ${viewMode === 'mine' && !showMineControls ? '' : 'hub-tabbar--veil'}`}>
+          <div className={`hub-tabbar hub-tabbar--veil sticky z-30 -mx-4 !-mt-2 px-4 pt-2 pb-2 ${headerHidden ? 'top-0 hub-tabbar--hidden' : 'top-[73px]'}`}>
             <div className="game-tabs flex items-center w-full" role="tablist">
               {([
                 { key: 'mine' as const, label: t('bestiary.tabs.mine'), icon: Images },
@@ -1770,7 +1770,7 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
             <section>
               <YearRecapCard userId={session?.user?.id} />
               <SeasonJournalCard userId={session?.user?.id} />
-              {onboardingPending && !onboardingOpen && myCapturedAnimals.length > 0 && (
+              {onboardingPending && !onboardingOpen && (
                 <OnboardingCard onOpen={() => setOnboardingOpen(true)} onDismiss={finishOnboarding} />
               )}
               <OnboardingTour open={onboardingOpen} onClose={finishOnboarding} />
@@ -1871,9 +1871,6 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
                   <EmptyCaptureState
                     userName={userDisplayName}
                     onCapture={() => navigate('/capture')}
-                    header={onboardingPending && !onboardingOpen ? (
-                      <OnboardingCard onOpen={() => setOnboardingOpen(true)} onDismiss={finishOnboarding} />
-                    ) : undefined}
                   />
                 )
               ) : (

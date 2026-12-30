@@ -15,7 +15,7 @@ export const ExplorersEmptyState = ({ onSearch }: ExplorersEmptyStateProps) => {
   const { t } = useTranslation();
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-[70svh] px-4 text-center">
+    <div className="relative isolate -mx-4 flex flex-col items-center justify-center overflow-hidden min-h-[26rem] px-4 py-12 text-center">
       <SwirlAvatarsBackdrop />
       <div className="relative z-10 w-full max-w-sm px-2 py-4">
         <MascotScene src={foxBinoculars} className="fox-fur empty-state-fox mx-auto mb-3 h-36 w-36" />

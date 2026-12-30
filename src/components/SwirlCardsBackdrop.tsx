@@ -95,20 +95,27 @@ const Card = ({
 );
 
 export const SwirlCardsBackdrop = () => (
-  <div className="swirl-stage pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-    <div className="absolute left-1/2 top-1/2 h-[160vmax] w-[160vmax] -translate-x-1/2 -translate-y-1/2">
+  <div
+    className="swirl-stage pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    style={{
+      maskImage: 'linear-gradient(to bottom, transparent, black 12%, black 88%, transparent)',
+      WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 12%, black 88%, transparent)',
+    }}
+    aria-hidden="true"
+  >
+    <div className="absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2">
       <div className="swirl-ring" style={{ ['--swirl-duration' as string]: '70s' }}>
         {OUTER.map((card, i) => (
-          <Card key={`o-${i}`} card={card} width="7.5rem" radius="46vmax" blur="0px" opacity={1} showName />
+          <Card key={`o-${i}`} card={card} width="5.25rem" radius="clamp(165px, 44vw, 215px)" blur="0px" opacity={0.78} showName />
         ))}
       </div>
       <div className="swirl-ring swirl-ring-rev" style={{ ['--swirl-duration' as string]: '48s' }}>
         {INNER.map((card, i) => (
-          <Card key={`i-${i}`} card={card} width="4.6rem" radius="26vmax" blur="3.5px" opacity={0.5} showName={false} />
+          <Card key={`i-${i}`} card={card} width="3.6rem" radius="clamp(115px, 30vw, 150px)" blur="3px" opacity={0.35} showName={false} />
         ))}
       </div>
     </div>
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--background))_16%,hsl(var(--background)/0.86)_40%,hsl(var(--background)/0.35)_70%,transparent_100%)]" />
+    <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_64%_at_center,hsl(var(--background))_42%,hsl(var(--background)/0.88)_64%,hsl(var(--background)/0.2)_100%)]" />
   </div>
 );
 
