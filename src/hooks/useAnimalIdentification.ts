@@ -6,6 +6,13 @@ import type { AnimalResult } from '@/types/capture';
 import { logDatasetEvent, setPendingImageHash } from '@/lib/dataset';
 import { hapticSuccess } from '@/lib/haptics';
 import { isVagueGroupName } from '@/lib/placeholderNames';
+import {
+  IDENTIFICATION_CACHE_KEY,
+  IDENTIFICATION_CACHE_MAX,
+  IDENTIFICATION_CACHE_TTL,
+  purgeLocalIdentificationCache,
+  withoutAnalyzedImage,
+} from '@/lib/identificationCache';
 
 /** Motifs de refus explicites (l'utilisateur peut toujours demander une modération). */
 export type RejectionKind = 'representation' | 'internet' | 'human' | 'dead';
@@ -162,9 +169,9 @@ const inFlight = new Map<string, Promise<IdentifyOutcome>>();
  * empreinte d'image. Une même photo relancée après un rechargement de page, un
  * retour arrière ou une réinstallation ne déclenche AUCUN appel réseau ni IA.
  */
-const LOCAL_CACHE_KEY = 'faunex.identify.cache.v1';
-const LOCAL_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
-const LOCAL_CACHE_MAX = 60;
+const LOCAL_CACHE_KEY = IDENTIFICATION_CACHE_KEY;
+const LOCAL_CACHE_TTL = IDENTIFICATION_CACHE_TTL;
+const LOCAL_CACHE_MAX = IDENTIFICATION_CACHE_MAX;
 
 type LocalCacheEntry = { at: number; outcome: IdentifyOutcome; rejectionVersion?: number };
 
@@ -188,8 +195,12 @@ const getLocalOutcome = (hash: string): IdentifyOutcome | null => {
 const setLocalOutcome = (hash: string, outcome: IdentifyOutcome) => {
   if (outcome.status === 'error') return;
   try {
+    purgeLocalIdentificationCache();
     const store = readLocalCache();
-    store[hash] = { at: Date.now(), outcome, rejectionVersion: 2 };
+    const cachedOutcome = outcome.status === 'identified'
+      ? { ...outcome, animal: withoutAnalyzedImage(outcome.animal) }
+      : outcome;
+    store[hash] = { at: Date.now(), outcome: cachedOutcome, rejectionVersion: 2 };
     const entries = Object.entries(store)
       .sort((a, b) => b[1].at - a[1].at)
       .slice(0, LOCAL_CACHE_MAX);

@@ -8,8 +8,11 @@ import { setupNativeStatusBar } from "./lib/nativeUI";
 import { setupAuthDeepLinks } from "./lib/authDeepLinks";
 import { setupStaleBuildRecovery } from "./lib/appRecovery";
 import { prefetchTabs } from "./lib/routePreload";
+import { purgeLocalIdentificationCache } from "./lib/identificationCache";
 
 setupStaleBuildRecovery();
+// Libère les anciennes photos mises en cache avant toute sauvegarde de session.
+purgeLocalIdentificationCache();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("App root missing");

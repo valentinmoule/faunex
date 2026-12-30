@@ -66,6 +66,38 @@ describe('useAnimalIdentification', () => {
     expect(typeof opts.body.requestId).toBe('string');
   });
 
+  it('keeps the analyzed photo out of the persistent local cache', async () => {
+    const photo = `data:image/jpeg;base64,${'a'.repeat(2048)}`;
+    invokeMock.mockResolvedValueOnce({
+      data: {
+        success: true,
+        animal: {
+          animal_name: 'Renard roux',
+          scientific_name: 'Vulpes vulpes',
+          category: 'Mammifères',
+          rarity: 'common',
+        },
+      },
+      error: null,
+    });
+
+    const { result } = renderHook(() => useAnimalIdentification());
+    let outcome: Awaited<ReturnType<typeof result.current.identify>> | undefined;
+    await act(async () => {
+      outcome = await result.current.identify(photo);
+    });
+
+    expect(outcome).toMatchObject({ status: 'identified', animal: { analyzed_image: photo } });
+    const raw = localStorage.getItem('faunex.identify.cache.v1');
+    expect(raw).toBeTruthy();
+    expect(raw).not.toContain('analyzed_image');
+    expect(raw).not.toContain(photo);
+    const cached = JSON.parse(raw!);
+    expect(Object.values(cached)[0]).toMatchObject({
+      outcome: { status: 'identified', animal: { animal_name: 'Renard roux' } },
+    });
+  });
+
   it('recovers from a dropped network response by probing the server cache', async () => {
     vi.useFakeTimers();
     invokeMock
