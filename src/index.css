@@ -5396,7 +5396,7 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
   --pointer-x: 32%; --pointer-y: 26%; --background-x: 41%; --background-y: 42%; --pointer-from-center: .6; --pointer-from-left: .32; --pointer-from-top: .26; --card-opacity: 1; --cosmos-x: 120px; --cosmos-y: 260px; }
 .fx-thumbnail img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .fx-thumbnail.holo-frame { --frame-w: 5px; background-color: transparent; background-image: linear-gradient(hsl(var(--card)), hsl(var(--card))), var(--frame-grad); background-origin: border-box; background-clip: padding-box, border-box; }
-.fx-thumbnail.holo-frame > img { border-radius: 11px; }
+.fx-thumbnail.holo-frame > img { border-radius: 10px; }
 .fx-thumbnail--none { display: grid; place-items: center; color: hsl(var(--muted-foreground)); }
 .fx-option[aria-pressed=true] .fx-thumbnail { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
 .fx-selected, .fx-locked { position: absolute; z-index: 25; right: 6px; top: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: hsl(var(--primary)); color: white; }
@@ -5594,26 +5594,61 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
 
 /* ── Contours : une matière ou un motif gravé sur le cadre, qui garde la couleur de la rareté ── */
 .holo-frame.fx-frame {
-  --frame-w: 10px; --fx-tile: 12px;
-  background-image: linear-gradient(hsl(var(--card)), hsl(var(--card))), var(--fx-pattern, none), var(--frame-grad);
+  --fx-tile: 10px;
+  --fx-blend: hard-light;
+  background-image:
+    linear-gradient(hsl(var(--card)), hsl(var(--card))),
+    linear-gradient(125deg, transparent 22%, rgb(255 255 255 / .42) 44%, rgb(255 255 255 / .08) 54%, transparent 74%),
+    var(--fx-pattern, none),
+    var(--frame-grad);
   background-origin: border-box;
-  background-clip: padding-box, border-box, border-box;
-  background-size: 100% 100%, var(--fx-tile) auto, 260% 260%;
-  background-position: 0 0, 0 0, var(--background-x, 50%) var(--background-y, 50%);
-  background-repeat: no-repeat, repeat, no-repeat;
-  background-blend-mode: normal, overlay, normal;
+  background-clip: padding-box, border-box, border-box, border-box;
+  background-size: 100% 100%, 240% 240%, var(--fx-tile) auto, 260% 260%;
+  background-position: 0 0, var(--background-x, 50%) var(--background-y, 50%), 0 0, var(--background-x, 50%) var(--background-y, 50%);
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+  background-blend-mode: normal, soft-light, var(--fx-blend), normal;
   animation: none;
 }
-.fx-preview-card .holo-frame.fx-frame { --frame-w: 9px; }
-.fx-thumbnail.holo-frame.fx-frame { --frame-w: 8px; }
-.fx-frame--gold-thread { --fx-tile: 8px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cg stroke-linecap='square'%3E%3Cpath d='M-1 5L5 -1M3 9L9 3' stroke='white' stroke-width='2' opacity='.8'/%3E%3Cpath d='M-1 9L9 -1M-1 1L1 -1M7 9L9 7' stroke='black' stroke-width='1.1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E"); }
-.fx-frame--botanical { --fx-tile: 15px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2 9C2 4 6 2 10 2C10 6 8 10 2 9Z' fill='white' opacity='.85'/%3E%3Cpath d='M2.6 8.6L9 3' stroke='black' stroke-width='.7' opacity='.55'/%3E%3Cpath d='M8 13C8 10.5 10 9 13 9C13 11.5 11.5 13.5 8 13Z' fill='black' opacity='.45'/%3E%3C/svg%3E"); }
-.fx-frame--frosted-glass { --fx-tile: 64px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -.75'/%3E%3C/filter%3E%3Crect width='64' height='64' fill='white' opacity='.38'/%3E%3Crect width='64' height='64' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.fx-frame--watercolor { --fx-tile: 10px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cg fill='none'%3E%3Cpath d='M0 0A5 5 0 0 0 10 0M-5 4A5 5 0 0 0 5 4M5 4A5 5 0 0 0 15 4M0 8A5 5 0 0 0 10 8' stroke='black' stroke-width='1' opacity='.6'/%3E%3Cpath d='M0 .9A5 5 0 0 0 10 .9M-5 4.9A5 5 0 0 0 5 4.9M5 4.9A5 5 0 0 0 15 4.9' stroke='white' stroke-width='.8' opacity='.7'/%3E%3C/g%3E%3C/svg%3E"); }
-.fx-frame--atlas { --fx-tile: 24px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none'%3E%3Cpath d='M0 4Q6 0 12 4T24 4M0 12Q6 8 12 12T24 12M0 20Q6 16 12 20T24 20' stroke='white' stroke-width='1.1' opacity='.8'/%3E%3Cpath d='M0 8Q6 4 12 8T24 8M0 16Q6 12 12 16T24 16M0 24Q6 20 12 24T24 24' stroke='black' stroke-width='.8' opacity='.5'/%3E%3C/g%3E%3C/svg%3E"); }
-.fx-frame--dew { --fx-tile: 16px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cg stroke='black' stroke-opacity='.45' stroke-width='.5' fill='white' fill-opacity='.4'%3E%3Ccircle cx='4' cy='4' r='2.3'/%3E%3Ccircle cx='11' cy='9' r='3'/%3E%3Ccircle cx='5' cy='13' r='1.5'/%3E%3C/g%3E%3Cg fill='white'%3E%3Ccircle cx='3.2' cy='3.2' r='.75'/%3E%3Ccircle cx='9.9' cy='7.9' r='1'/%3E%3Ccircle cx='4.5' cy='12.5' r='.5'/%3E%3C/g%3E%3C/svg%3E"); }
-.fx-frame--bronze { --fx-tile: 12px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3CradialGradient id='g' cx='.38' cy='.36' r='.7'%3E%3Cstop offset='0' stop-color='white' stop-opacity='.8'/%3E%3Cstop offset='.6' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='black' stop-opacity='.6'/%3E%3C/radialGradient%3E%3Cg fill='url(%23g)'%3E%3Ccircle cx='3' cy='3' r='3.3'/%3E%3Ccircle cx='9' cy='4' r='2.9'/%3E%3Ccircle cx='5' cy='9.5' r='3'/%3E%3Ccircle cx='11' cy='10' r='2.6'/%3E%3Ccircle cx='-1' cy='10' r='2.6'/%3E%3C/g%3E%3C/svg%3E"); }
-.fx-frame--firefly { --fx-tile: 8px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cg fill='none'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' stroke='white' stroke-width='.9' opacity='.8'/%3E%3Cpath d='M0 0L8 8M8 0L0 8' stroke='black' stroke-width='.6' opacity='.5'/%3E%3C/g%3E%3C/svg%3E"); }
+/* Torsade : cannelure métallique 3D nette sans pixelisation */
+.fx-frame--gold-thread {
+  --fx-tile: 100%;
+  --fx-pattern: repeating-linear-gradient(132deg, rgb(255 255 255 / .72) 0 1.4px, rgb(255 255 255 / .12) 1.4px 3px, rgb(0 0 0 / .44) 3px 4.5px, rgb(255 255 255 / .18) 4.5px 6px);
+}
+/* Filigrane : arabesques gravées continues façon joaillerie */
+.fx-frame--botanical {
+  --fx-tile: 12px;
+  --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0 6C2 1.8 4.2 1.8 6 6S10 10.2 12 6M0 12C2 7.8 4.2 7.8 6 12M6 0C8 4.2 10.2 4.2 12 0' stroke='black' stroke-opacity='.52' stroke-width='1.15' transform='translate(.5 .6)'/%3E%3Cpath d='M0 6C2 1.8 4.2 1.8 6 6S10 10.2 12 6M0 12C2 7.8 4.2 7.8 6 12M6 0C8 4.2 10.2 4.2 12 0' stroke='white' stroke-opacity='.78' stroke-width='.95'/%3E%3Ccircle cx='3' cy='6' r='.9' fill='white' fill-opacity='.65'/%3E%3Ccircle cx='9' cy='6' r='.9' fill='black' fill-opacity='.38'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Cristal : éclats et facettes de givre taillées */
+.fx-frame--frosted-glass {
+  --fx-tile: 14px;
+  --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpolygon points='0,0 9,0 5,7' fill='white' fill-opacity='.52'/%3E%3Cpolygon points='9,0 16,0 16,6 5,7' fill='black' fill-opacity='.24'/%3E%3Cpolygon points='0,0 5,7 0,11' fill='black' fill-opacity='.36'/%3E%3Cpolygon points='5,7 16,6 11,14' fill='white' fill-opacity='.34'/%3E%3Cpolygon points='0,11 5,7 11,14 4,16 0,16' fill='white' fill-opacity='.14'/%3E%3Cpolygon points='16,6 16,16 11,14' fill='black' fill-opacity='.42'/%3E%3Cpath d='M0 0L5 7L9 0M5 7L16 6M5 7L11 14L16 6M0 11L5 7' fill='none' stroke='white' stroke-opacity='.65' stroke-width='.55'/%3E%3C/svg%3E");
+}
+/* Écailles : relief bombé éclairé par le haut */
+.fx-frame--watercolor {
+  --fx-tile: 10px;
+  --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cdefs%3E%3CradialGradient id='s' cx='.5' cy='.18' r='.75'%3E%3Cstop offset='0' stop-color='white' stop-opacity='.55'/%3E%3Cstop offset='.65' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='black' stop-opacity='.5'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 0A5 4.2 0 0 0 10 0Z' fill='url(%23s)'/%3E%3Cpath d='M-5 4A5 4.2 0 0 0 5 4Z' fill='url(%23s)'/%3E%3Cpath d='M5 4A5 4.2 0 0 0 15 4Z' fill='url(%23s)'/%3E%3Cpath d='M0 8A5 4.2 0 0 0 10 8Z' fill='url(%23s)'/%3E%3Cg fill='none'%3E%3Cpath d='M0 0A5 4.2 0 0 0 10 0M-5 4A5 4.2 0 0 0 5 4M5 4A5 4.2 0 0 0 15 4' stroke='black' stroke-opacity='.55' stroke-width='.85'/%3E%3Cpath d='M0 .7A5 4.2 0 0 0 10 .7M-5 4.7A5 4.2 0 0 0 5 4.7M5 4.7A5 4.2 0 0 0 15 4.7' stroke='white' stroke-opacity='.72' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Lignes de niveau : gravure topographique fine */
+.fx-frame--atlas {
+  --fx-tile: 16px;
+  --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg fill='none'%3E%3Cpath d='M-2 12C3 6 7 14 12 8S17 2 22 6M-2 2C3 -4 7 4 12 -2M8 22C13 16 17 24 22 18M-2 19C4 14 9 19 15 14T22 13' stroke='black' stroke-opacity='.58' stroke-width='1.2' transform='translate(.5 .6)'/%3E%3Cpath d='M-2 12C3 6 7 14 12 8S17 2 22 6M-2 2C3 -4 7 4 12 -2M8 22C13 16 17 24 22 18M-2 19C4 14 9 19 15 14T22 13' stroke='white' stroke-opacity='.82' stroke-width='.95'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Facettes : clous de Paris taillés en pyramide 3D */
+.fx-frame--dew {
+  --fx-tile: 7px;
+  --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpolygon points='0,0 8,0 4,4' fill='white' fill-opacity='.72'/%3E%3Cpolygon points='0,0 4,4 0,8' fill='white' fill-opacity='.24'/%3E%3Cpolygon points='8,0 8,8 4,4' fill='black' fill-opacity='.34'/%3E%3Cpolygon points='0,8 4,4 8,8' fill='black' fill-opacity='.62'/%3E%3C/svg%3E");
+}
+/* Martelé : métal forgé à la main à alvéoles concaves */
+.fx-frame--bronze {
+  --fx-tile: 14px;
+  --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cdefs%3E%3CradialGradient id='h' cx='.68' cy='.68' r='.72'%3E%3Cstop offset='0' stop-color='white' stop-opacity='.68'/%3E%3Cstop offset='.55' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='black' stop-opacity='.56'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='url(%23h)'%3E%3Cellipse cx='4' cy='4' rx='4.3' ry='3.6' transform='rotate(-14 4 4)'/%3E%3Cellipse cx='12' cy='5' rx='3.8' ry='4.2' transform='rotate(18 12 5)'/%3E%3Cellipse cx='7' cy='12.5' rx='4.4' ry='3.4' transform='rotate(8 7 12.5)'/%3E%3Cellipse cx='15' cy='13' rx='3.5' ry='3.8'/%3E%3Cellipse cx='-1' cy='13' rx='3.5' ry='3.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Guilloché : tressage sinusoïdal haute horlogerie */
+.fx-frame--firefly {
+  --fx-tile: 8px;
+  --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cg fill='none'%3E%3Cpath d='M0 5Q2.5 0 5 5T10 5M0 5Q2.5 10 5 5T10 5' stroke='black' stroke-opacity='.56' stroke-width='1.15' transform='translate(.4 .5)'/%3E%3Cpath d='M0 5Q2.5 0 5 5T10 5M0 5Q2.5 10 5 5T10 5' stroke='white' stroke-opacity='.78' stroke-width='.85'/%3E%3Cpath d='M5 0Q0 2.5 5 5T5 10M5 0Q10 2.5 5 5T5 10' stroke='white' stroke-opacity='.42' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E");
+}
 
 /* ── Apparitions : la carte entre en scène, puis les calques s'effacent ── */
 .fx-entry { position: absolute; inset: 0; z-index: 15; pointer-events: none; border-radius: inherit; overflow: hidden; }

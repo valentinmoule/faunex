@@ -60,7 +60,7 @@ export default function EffectGallery({ card, open, onClose, current, winner }: 
           className={`fx-preview-card ${winner && !preview.holographic ? 'holo-collector' : ''}`}>
           <div data-testid="fx-preview-frame" className={`relative h-full w-full overflow-hidden rounded-[22px] ${cardFrameClass(rarityClass, preview.contour, winner)}`}>
             <div className="absolute right-3 top-3 z-20"><RarityBadge rarity={card.rarity} plain className="rarity-badge--card" /></div>
-            <div className="relative h-full w-full overflow-hidden rounded-[16px]">
+            <div className="relative h-full w-full overflow-hidden rounded-[14px]">
               <img src={card.image} alt={card.name} className="h-full w-full object-cover" draggable={false} />
               {category === 'appearance' && <CardEffectLayers effects={{ appearance: preview.appearance }} />}
               {winner && !preview.holographic && <WinnerHoloEffect />}

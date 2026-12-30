@@ -994,7 +994,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                     <SpeciesNumberBadge speciesNumber={card.speciesNumber} category={card.category} />
                   </div>
 
-                  <div className="relative w-full h-full rounded-[1.25rem] overflow-hidden">
+                  <div className="relative w-full h-full rounded-[19px] overflow-hidden">
 
                     {cardImage ? (
                       <img src={cardImage} alt={displayName} loading="eager" decoding="async" fetchpriority="high" className={`w-full h-full object-cover pointer-events-none select-none`} draggable={false} />
@@ -1591,7 +1591,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                 </>}
               >
                 <div className={`relative w-full h-full rounded-[1.5rem] overflow-hidden shadow-2xl ${cardFrameClass(normalizeRarity(card.rarity).replace(/_/g, '-'), cardEffects.contour, isContestWinner)}${isContestWinner && !cardEffects.contour ? '' : ' holo-frame--fullscreen'}`}>
-                  <div className="relative w-full h-full rounded-2xl overflow-hidden bg-black/30">
+                  <div className="relative w-full h-full rounded-[15px] overflow-hidden bg-black/30">
                     <div className="absolute inset-0">
 
                       <img
