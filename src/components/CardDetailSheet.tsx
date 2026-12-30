@@ -243,17 +243,17 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
   }] : [];
   if (canMergeSpecies) speciesDeleteItems.unshift({
     label: t('species.reportsAdmin.vernacular'),
-    icon: <PencilLine className="size-[22px] text-primary" strokeWidth={1.75} />,
+    icon: <PencilLine className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
     tone: 'default' as const,
     onSelect: () => { void openSpeciesMerge('vernacular'); },
   }, {
     label: t('species.reportsAdmin.scientific'),
-    icon: <Microscope className="size-[22px] text-primary" strokeWidth={1.75} />,
+    icon: <Microscope className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
     tone: 'default' as const,
     onSelect: () => { void openSpeciesMerge('scientific'); },
   }, {
     label: t('species.reportsAdmin.merge'),
-    icon: <Merge className="size-[22px] text-primary" strokeWidth={1.75} />,
+    icon: <Merge className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
     tone: 'default' as const,
     onSelect: () => { void openSpeciesMerge('merge'); },
   });
@@ -866,7 +866,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     ? [
         {
           label: t('species.report.action'),
-          icon: <ScanSearch className="size-[22px] text-primary" strokeWidth={1.75} />,
+          icon: <ScanSearch className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
           onSelect: openPhotoCorrection,
         },
         ...speciesDeleteItems,
@@ -874,27 +874,27 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     : [
         ...(cardImage ? [{
           label: t('capture.detail.share'),
-          icon: <Share2 className="size-[22px] text-primary" strokeWidth={1.75} />,
+          icon: <Share2 className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
           onSelect: () => { hapticTap(); handleShare(); },
         }] : []),
         ...(session ? [{
           label: t(isOwner ? 'capture.correction.title' : 'species.report.action'),
-          icon: <ScanSearch className="size-[22px] text-primary" strokeWidth={1.75} />,
+          icon: <ScanSearch className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
           onSelect: openPhotoCorrection,
         }] : []),
         ...(isOwner && cardImage ? [{
           label: t('cardEffects.action'),
-          icon: <Sparkles className="size-[22px] text-primary" strokeWidth={1.75} />,
+          icon: <Sparkles className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
           onSelect: () => { hapticTap(); setEffectsOpen(true); },
         }, {
           label: t('capture.crop.action'),
-          icon: <CropIcon className="size-[22px] text-primary" strokeWidth={1.75} />,
+          icon: <CropIcon className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
           onSelect: openPhotoCrop,
         }] : []),
         ...(isOwner ? [
           {
             label: t('capture.detail.deleteCapture'),
-            icon: <Trash2 className="size-[22px] text-primary" strokeWidth={1.75} />,
+            icon: <Trash2 className="size-[22px] text-muted-foreground" strokeWidth={1.75} />,
             onSelect: () => { hapticTap(); setConfirmDelete(true); },
           },
         ] : []),
