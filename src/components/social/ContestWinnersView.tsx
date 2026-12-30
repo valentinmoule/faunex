@@ -8,7 +8,7 @@ import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 
 interface ContestWinnersViewProps {
   winners: ContestWinner[];
-  onOpenCapture: (preview: { id: string; name: string; image: string; rarity: string }) => void;
+  onOpenCapture: (preview: { id: string; name: string; image: string; rarity: string; isShiny?: boolean }) => void;
 }
 
 export default function ContestWinnersView({ winners, onOpenCapture }: ContestWinnersViewProps) {
@@ -35,10 +35,10 @@ export default function ContestWinnersView({ winners, onOpenCapture }: ContestWi
           image={latest.image_url}
           rarity={latest.rarity}
           name={speciesName(latest.animal_name)}
+          isShiny={Boolean(latest.is_shiny)}
           frameless
           size={900}
-          aspectClass="aspect-[4/5]"
-          onOpen={() => onOpenCapture({ id: latest.capture_id, name: latest.animal_name, image: latest.image_url, rarity: latest.rarity })}
+          onOpen={() => onOpenCapture({ id: latest.capture_id, name: latest.animal_name, image: latest.image_url, rarity: latest.rarity, isShiny: Boolean(latest.is_shiny) })}
         />
         <button
           type="button"
@@ -58,7 +58,7 @@ export default function ContestWinnersView({ winners, onOpenCapture }: ContestWi
       {previous.length > 0 && (
         <div className="space-y-3">
           <h3 className="ds-section">{t('social.contest.previousWinnersTitle')}</h3>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-5">
+          <div className="grid grid-cols-2 gap-x-2 gap-y-5">
             {previous.map((w) => {
               const author = w.display_name || w.username || t('social.common.anonymous');
               return (
@@ -67,8 +67,9 @@ export default function ContestWinnersView({ winners, onOpenCapture }: ContestWi
                     image={w.image_url}
                     rarity={w.rarity}
                     name={speciesName(w.animal_name)}
+                    isShiny={Boolean(w.is_shiny)}
                     frameless
-                    onOpen={() => onOpenCapture({ id: w.capture_id, name: w.animal_name, image: w.image_url, rarity: w.rarity })}
+                    onOpen={() => onOpenCapture({ id: w.capture_id, name: w.animal_name, image: w.image_url, rarity: w.rarity, isShiny: Boolean(w.is_shiny) })}
                   />
                   <button
                     type="button"

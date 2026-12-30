@@ -88,12 +88,12 @@ export default function PhotoContestTab() {
   const [confirmEntry, setConfirmEntry] = useState<BallotEntry | null>(null);
   const [xpPop, setXpPop] = useState(false);
   const [detailCard, setDetailCard] = useState<AnimalCard | null>(null);
-  const openCapture = async (preview: { id: string; name: string; image: string; rarity: string }) => {
+  const openCapture = async (preview: { id: string; name: string; image: string; rarity: string; isShiny?: boolean }) => {
     primeGyroscopePermission();
     setDetailCard({
       id: preview.id, name: preview.name, scientificName: '', image: preview.image,
       rarity: preview.rarity as Rarity, category: '', description: '',
-      habitat: '', diet: '', conservation: '', funFact: '', discoveredAt: '', location: '',
+      habitat: '', diet: '', conservation: '', funFact: '', isShiny: Boolean(preview.isShiny), discoveredAt: '', location: '',
     });
     const { data: c } = await supabase.from('captures').select('id, animal_name, scientific_name, image_url, subject_bbox, rarity, category, description, habitat, diet, conservation, fun_fact, created_at, is_shiny').eq('id', preview.id).maybeSingle();
     if (!c) return;
@@ -109,7 +109,7 @@ export default function PhotoContestTab() {
     if (!userId) return;
     const { data } = await supabase
       .from('captures')
-      .select('id, image_url, animal_name, rarity')
+      .select('id, image_url, animal_name, rarity, is_shiny')
       .eq('user_id', userId)
       .eq('status', 'approved')
       .gte('created_at', currentContestWeekStart().toISOString())
@@ -128,13 +128,13 @@ export default function PhotoContestTab() {
       supabase.rpc('contest_ballot'),
       supabase.rpc('contest_recent_winners', { p_limit: 20 }),
       supabase.rpc('contest_week'),
-      supabase.from('photo_contest_entries').select('week_start, capture_id, captures(image_url, animal_name, rarity)').eq('user_id', userId).order('week_start', { ascending: false }).limit(1),
+      supabase.from('photo_contest_entries').select('week_start, capture_id, captures(image_url, animal_name, rarity, is_shiny)').eq('user_id', userId).order('week_start', { ascending: false }).limit(1),
     ]);
     setBallot((ballotRes.data as BallotEntry[]) ?? []);
     setWinners((winnersRes.data as ContestWinner[]) ?? []);
     const row: any = entryRes.data?.[0];
     setMyEntry(row && row.week_start === weekRes.data && row.captures
-      ? { capture_id: row.capture_id, image_url: row.captures.image_url, animal_name: row.captures.animal_name, rarity: row.captures.rarity }
+      ? { capture_id: row.capture_id, image_url: row.captures.image_url, animal_name: row.captures.animal_name, rarity: row.captures.rarity, is_shiny: Boolean(row.captures.is_shiny) }
       : null);
     setLoading(false);
     loadEligible();
@@ -280,7 +280,7 @@ export default function PhotoContestTab() {
                 </DialogDescription>
               </DialogHeader>
               <div className="mx-auto w-52 max-w-full">
-                <ContestTile image={confirmEntry.image_url} rarity={confirmEntry.rarity} name={speciesName(confirmEntry.animal_name)} />
+                <ContestTile image={confirmEntry.image_url} rarity={confirmEntry.rarity} name={speciesName(confirmEntry.animal_name)} isShiny={Boolean(confirmEntry.is_shiny)} />
               </div>
               <DialogFooter>
                 <Button variant="secondary" disabled={busy} onClick={() => setConfirmEntry(null)} className="h-12 w-full sm:w-auto">

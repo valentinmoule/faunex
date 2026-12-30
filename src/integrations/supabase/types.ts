@@ -3792,6 +3792,7 @@ export type Database = {
           entry_id: string
           image_url: string
           is_mine: boolean
+          is_shiny: boolean
           rarity: string
           scientific_name: string
           user_id: string
@@ -3809,6 +3810,7 @@ export type Database = {
           capture_id: string
           display_name: string
           image_url: string
+          is_shiny: boolean
           rarity: string
           user_id: string
           username: string

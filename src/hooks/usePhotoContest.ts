@@ -29,6 +29,7 @@ export interface BallotEntry {
   is_mine: boolean;
   voted_for: boolean;
   vote_count: number;
+  is_shiny?: boolean;
 }
 
 export interface ContestWinner {
@@ -42,6 +43,7 @@ export interface ContestWinner {
   display_name: string | null;
   username: string | null;
   avatar_url: string | null;
+  is_shiny?: boolean;
 }
 
 /** True when there is at least one other explorer's photo to vote on and the user hasn't voted yet. */

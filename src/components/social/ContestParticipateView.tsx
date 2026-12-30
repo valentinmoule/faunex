@@ -14,6 +14,7 @@ export interface MyContestEntry {
   image_url: string;
   animal_name: string;
   rarity: string;
+  is_shiny?: boolean;
 }
 
 export interface EligibleWeekCapture {
@@ -21,6 +22,7 @@ export interface EligibleWeekCapture {
   image_url: string;
   animal_name: string;
   rarity: string;
+  is_shiny?: boolean;
 }
 
 interface ContestParticipateViewProps {
@@ -33,7 +35,7 @@ interface ContestParticipateViewProps {
   onSubmit: (captureId: string) => void;
   onReplace: (captureId: string) => void;
   onWithdraw: () => void;
-  onOpenCapture: (preview: { id: string; name: string; image: string; rarity: string }) => void;
+  onOpenCapture: (preview: { id: string; name: string; image: string; rarity: string; isShiny?: boolean }) => void;
 }
 
 export default function ContestParticipateView({
@@ -61,8 +63,8 @@ export default function ContestParticipateView({
             <Check className="h-4 w-4" strokeWidth={3} />{t('social.contest.entryRegistered')}
           </div>
           <div className="mx-auto w-[74%]">
-            <ContestTile image={myEntry.image_url} rarity={myEntry.rarity} name={speciesName(myEntry.animal_name)}
-              onOpen={() => onOpenCapture({ id: myEntry.capture_id, name: myEntry.animal_name, image: myEntry.image_url, rarity: myEntry.rarity })} />
+            <ContestTile image={myEntry.image_url} rarity={myEntry.rarity} name={speciesName(myEntry.animal_name)} isShiny={Boolean(myEntry.is_shiny)}
+              onOpen={() => onOpenCapture({ id: myEntry.capture_id, name: myEntry.animal_name, image: myEntry.image_url, rarity: myEntry.rarity, isShiny: Boolean(myEntry.is_shiny) })} />
           </div>
           <p className="mt-4 text-center text-xs text-muted-foreground">{t('social.contest.voteNextMonday')}</p>
           <div className="mt-5 flex items-center gap-3">
@@ -96,12 +98,12 @@ export default function ContestParticipateView({
             <h3 className="text-base font-display font-bold text-foreground">{t('social.contest.pickTitle')}</h3>
             {changing && <Button variant="ghost" size="sm" onClick={onToggleChanging} disabled={busy}>{t('social.contest.cancel')}</Button>}
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             {eligible.map((c) => (
               <button key={c.id} type="button" disabled={busy}
                 onClick={() => { hapticTap(); myEntry ? onReplace(c.id) : onSubmit(c.id); }}
                 className="text-left transition-transform active:scale-[0.97] disabled:opacity-50 motion-reduce:transition-none">
-                <ContestTile image={c.image_url} rarity={c.rarity} name={speciesName(c.animal_name)} />
+                <ContestTile image={c.image_url} rarity={c.rarity} name={speciesName(c.animal_name)} isShiny={Boolean(c.is_shiny)} />
               </button>
             ))}
           </div>

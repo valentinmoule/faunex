@@ -14,7 +14,7 @@ interface ContestVoteViewProps {
   hasVoted: boolean;
   busy: boolean;
   onRequestVote: (entry: BallotEntry) => void;
-  onOpenCapture: (preview: { id: string; name: string; image: string; rarity: string }) => void;
+  onOpenCapture: (preview: { id: string; name: string; image: string; rarity: string; isShiny?: boolean }) => void;
 }
 
 export default function ContestVoteView({
@@ -49,7 +49,7 @@ export default function ContestVoteView({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-x-3 gap-y-5">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-5">
         {ballot.map((e) => {
           const author = e.display_name || e.username || t('social.common.anonymous');
           return (
@@ -58,7 +58,8 @@ export default function ContestVoteView({
                 image={e.image_url}
                 rarity={e.rarity}
                 name={speciesName(e.animal_name)}
-                onOpen={() => onOpenCapture({ id: e.capture_id, name: e.animal_name, image: e.image_url, rarity: e.rarity })}
+                isShiny={Boolean(e.is_shiny)}
+                onOpen={() => onOpenCapture({ id: e.capture_id, name: e.animal_name, image: e.image_url, rarity: e.rarity, isShiny: Boolean(e.is_shiny) })}
               >
                 {e.voted_for && (
                   <img src={voteSeal} alt={t('social.contest.voted')} width={52} height={52} className="contest-vote-seal" />

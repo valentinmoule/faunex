@@ -1,4 +1,5 @@
 import RarityBadge from '@/components/RarityBadge';
+import ShinyMark from '@/components/ShinyMark';
 import { CollectorEditionMark } from '@/components/social/CollectorEdition';
 import type { Rarity } from '@/data/mockData';
 import { rarityTileBorder } from '@/lib/bestiary';
@@ -9,6 +10,7 @@ export interface ContestTileProps {
   image: string;
   rarity: string;
   name: string;
+  isShiny?: boolean;
   frameless?: boolean;
   size?: number;
   aspectClass?: string;
@@ -20,15 +22,16 @@ export default function ContestTile({
   image,
   rarity,
   name,
+  isShiny,
   frameless,
   size = 600,
-  aspectClass = 'aspect-[4/5]',
+  aspectClass = 'aspect-[3/4]',
   onOpen,
   children,
 }: ContestTileProps) {
   return (
     <div
-      className={`${onOpen ? 'cursor-pointer active:scale-[0.985] transition-transform ' : ''}game-tile relative block w-full ${aspectClass} rounded-2xl overflow-hidden bg-card ${frameless ? 'tile-frame-none' : `border-[5px] ${rarityTileBorder[rarity as Rarity] || 'tile-border-plain border-border'}`}`}
+      className={`${onOpen ? 'cursor-pointer active:scale-[0.985] transition-transform ' : ''}game-tile relative block w-full ${aspectClass} rounded-xl overflow-hidden bg-card ${frameless ? 'tile-frame-none' : `border-[5px] ${rarityTileBorder[rarity as Rarity] || 'tile-border-plain border-border'}`}`}
     >
       {onOpen ? (
         <button
@@ -48,6 +51,7 @@ export default function ContestTile({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/85 via-foreground/35 to-transparent p-2.5 pt-10">
         <p className="flex items-baseline gap-1 text-xs font-display font-bold leading-tight text-background">
           <span className="min-w-0 truncate">{name}</span>
+          {isShiny && <ShinyMark className="shrink-0 text-[11px]" />}
           {frameless && <CollectorEditionMark className="collector-mark--tile shrink-0 text-[10px]" />}
         </p>
       </div>
