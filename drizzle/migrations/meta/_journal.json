@@ -1520,6 +1520,13 @@
       "when": 1798667030709,
       "tag": "0214_card_effect_styles_independent_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
+      "when": 1798667322117,
+      "tag": "0215_allow_generic_domestic_mentions_in_breed_profiles",
+      "breakpoints": true
     }
   ]
 }
