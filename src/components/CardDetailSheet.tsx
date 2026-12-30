@@ -1622,6 +1622,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                     <div className="absolute bottom-0 left-0 right-0 z-20 pointer-events-none p-5 pr-6 pt-16 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
                       <h3 className="text-white font-display font-bold text-2xl leading-tight drop-shadow-lg">
                         {displayName}
+                        {isShinyCard && <ShinyMark className="ml-2 text-xl align-middle" />}
                         {isContestWinner && <CollectorEditionMark className="ml-2 text-xl align-middle" />}
                       </h3>
                       {card.scientificName && (
