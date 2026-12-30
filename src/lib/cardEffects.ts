@@ -12,6 +12,6 @@ export const effectById = (id?: string | null) => CARD_EFFECTS.find(e => e.id ==
 export interface EffectVoucher { id: string; kind: EffectKind; category: EffectCategory | null; source: string; consumed_capture_id: string | null; effect_id: string | null; consumed_at: string | null }
 export const canUseVoucher = (v: EffectVoucher, e: CardEffect) => !v.consumed_at && v.kind === (e.category === 'holographic' ? 'holographic' : 'style') && (!v.category || v.category === e.category);
 export const hasAttachedEffect = (v: EffectVoucher, captureId: string, effectId: string) => v.consumed_capture_id === captureId && v.effect_id === effectId;
-/** A chosen contour replaces the card's own frame; without one the rarity (or collector) frame stays. */
+/** A chosen contour engraves a pattern on the rarity frame, whose colour stays; without one the rarity (or collector) frame stays. */
 export const cardFrameClass = (rarityClass: string, contour: string | undefined, winner: boolean) =>
-  contour ? `holo-frame fx-frame fx-frame--${contour}` : winner ? 'collector-card' : `holo-frame holo-frame--${rarityClass}`;
+  contour ? `holo-frame holo-frame--${rarityClass} fx-frame fx-frame--${contour}` : winner ? 'collector-card' : `holo-frame holo-frame--${rarityClass}`;

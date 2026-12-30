@@ -42,8 +42,10 @@ describe('Card cosmetic gallery',()=>{
   mount();await screen.findByText('0 styles · 1 holographiques');
   fireEvent.click(screen.getByRole('tab',{name:'Contours'}));
   expect(screen.getByTestId('fx-preview-frame')).toHaveClass('holo-frame--rare');
-  fireEvent.click(screen.getByRole('button',{name:'Or rose'}));
+  fireEvent.click(screen.getByRole('button',{name:'Torsade'}));
   expect(screen.getByTestId('fx-preview-frame')).toHaveClass('fx-frame--gold-thread');
+  // Le contour ajoute un motif mais garde la couleur de la rareté.
+  expect(screen.getByTestId('fx-preview-frame')).toHaveClass('holo-frame--rare');
   expect(screen.getByRole('button',{name:'À obtenir'})).toBeDisabled();
   expect(screen.queryByRole('button',{name:'Appliquer'})).toBeNull();
   expect(mock.rpc).not.toHaveBeenCalledWith('apply_card_effect',expect.anything());

@@ -5592,20 +5592,28 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
   opacity: calc(var(--card-opacity) * 0.45);
 }
 
-/* ── Contours : le cadre de la carte change de matière et glisse avec l'inclinaison ── */
+/* ── Contours : une matière ou un motif gravé sur le cadre, qui garde la couleur de la rareté ── */
 .holo-frame.fx-frame {
-  background-size: 100% 100%, 260% 260%;
-  background-position: 0 0, var(--background-x, 50%) var(--background-y, 50%);
+  --frame-w: 10px; --fx-tile: 12px;
+  background-image: linear-gradient(hsl(var(--card)), hsl(var(--card))), var(--fx-pattern, none), var(--frame-grad);
+  background-origin: border-box;
+  background-clip: padding-box, border-box, border-box;
+  background-size: 100% 100%, var(--fx-tile) auto, 260% 260%;
+  background-position: 0 0, 0 0, var(--background-x, 50%) var(--background-y, 50%);
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-blend-mode: normal, overlay, normal;
   animation: none;
 }
-.fx-frame--gold-thread { --frame-grad: linear-gradient(135deg, hsl(22 48% 36%) 0%, hsl(30 82% 84%) 13%, hsl(20 58% 54%) 25%, hsl(36 95% 93%) 34%, hsl(18 50% 38%) 48%, hsl(26 78% 76%) 64%, hsl(16 50% 34%) 78%, hsl(34 92% 90%) 89%, hsl(22 60% 52%) 100%); }
-.fx-frame--botanical { --frame-grad: linear-gradient(135deg, hsl(158 75% 16%) 0%, hsl(150 62% 62%) 13%, hsl(160 78% 27%) 25%, hsl(140 75% 84%) 34%, hsl(165 82% 18%) 48%, hsl(152 66% 50%) 64%, hsl(160 80% 15%) 78%, hsl(145 72% 80%) 89%, hsl(158 72% 30%) 100%); }
-.fx-frame--frosted-glass { --frame-grad: linear-gradient(135deg, hsl(0 0% 100%) 0%, hsl(198 90% 86%) 14%, hsl(320 80% 90%) 28%, hsl(0 0% 100%) 40%, hsl(48 95% 86%) 54%, hsl(168 75% 85%) 68%, hsl(265 85% 90%) 84%, hsl(0 0% 100%) 100%); }
-.fx-frame--watercolor { --frame-grad: linear-gradient(135deg, hsl(18 98% 74%) 0%, hsl(335 90% 76%) 18%, hsl(268 85% 77%) 36%, hsl(198 92% 72%) 54%, hsl(152 72% 70%) 72%, hsl(46 98% 72%) 88%, hsl(18 98% 74%) 100%); }
-.fx-frame--atlas { --frame-grad: linear-gradient(135deg, hsl(220 14% 7%) 0%, hsl(220 8% 46%) 13%, hsl(220 12% 14%) 25%, hsl(215 10% 70%) 34%, hsl(220 16% 6%) 48%, hsl(220 8% 38%) 64%, hsl(220 14% 8%) 78%, hsl(215 10% 62%) 89%, hsl(220 12% 16%) 100%); }
-.fx-frame--dew { --frame-grad: linear-gradient(135deg, hsl(208 88% 40%) 0%, hsl(194 100% 88%) 13%, hsl(212 92% 56%) 25%, hsl(188 100% 96%) 34%, hsl(216 84% 38%) 48%, hsl(198 96% 76%) 64%, hsl(212 86% 36%) 78%, hsl(190 100% 92%) 89%, hsl(208 90% 54%) 100%); }
-.fx-frame--bronze { --frame-grad: linear-gradient(135deg, hsl(16 68% 26%) 0%, hsl(24 88% 70%) 13%, hsl(15 74% 40%) 25%, hsl(30 98% 84%) 34%, hsl(13 66% 26%) 48%, hsl(22 82% 60%) 64%, hsl(14 68% 24%) 78%, hsl(28 95% 80%) 89%, hsl(16 74% 42%) 100%); }
-.fx-frame--firefly { --frame-grad: linear-gradient(135deg, hsl(150 45% 7%) 0%, hsl(78 100% 62%) 13%, hsl(150 45% 9%) 25%, hsl(95 100% 76%) 34%, hsl(160 45% 6%) 48%, hsl(70 100% 58%) 64%, hsl(150 45% 7%) 78%, hsl(88 100% 70%) 89%, hsl(150 45% 9%) 100%); box-shadow: 0 0 18px -2px hsl(82 100% 60% / 0.55); }
+.fx-preview-card .holo-frame.fx-frame { --frame-w: 9px; }
+.fx-thumbnail.holo-frame.fx-frame { --frame-w: 8px; }
+.fx-frame--gold-thread { --fx-tile: 8px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cg stroke-linecap='square'%3E%3Cpath d='M-1 5L5 -1M3 9L9 3' stroke='white' stroke-width='2' opacity='.8'/%3E%3Cpath d='M-1 9L9 -1M-1 1L1 -1M7 9L9 7' stroke='black' stroke-width='1.1' opacity='.6'/%3E%3C/g%3E%3C/svg%3E"); }
+.fx-frame--botanical { --fx-tile: 15px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2 9C2 4 6 2 10 2C10 6 8 10 2 9Z' fill='white' opacity='.85'/%3E%3Cpath d='M2.6 8.6L9 3' stroke='black' stroke-width='.7' opacity='.55'/%3E%3Cpath d='M8 13C8 10.5 10 9 13 9C13 11.5 11.5 13.5 8 13Z' fill='black' opacity='.45'/%3E%3C/svg%3E"); }
+.fx-frame--frosted-glass { --fx-tile: 64px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.2 -.75'/%3E%3C/filter%3E%3Crect width='64' height='64' fill='white' opacity='.38'/%3E%3Crect width='64' height='64' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.fx-frame--watercolor { --fx-tile: 10px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cg fill='none'%3E%3Cpath d='M0 0A5 5 0 0 0 10 0M-5 4A5 5 0 0 0 5 4M5 4A5 5 0 0 0 15 4M0 8A5 5 0 0 0 10 8' stroke='black' stroke-width='1' opacity='.6'/%3E%3Cpath d='M0 .9A5 5 0 0 0 10 .9M-5 4.9A5 5 0 0 0 5 4.9M5 4.9A5 5 0 0 0 15 4.9' stroke='white' stroke-width='.8' opacity='.7'/%3E%3C/g%3E%3C/svg%3E"); }
+.fx-frame--atlas { --fx-tile: 24px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none'%3E%3Cpath d='M0 4Q6 0 12 4T24 4M0 12Q6 8 12 12T24 12M0 20Q6 16 12 20T24 20' stroke='white' stroke-width='1.1' opacity='.8'/%3E%3Cpath d='M0 8Q6 4 12 8T24 8M0 16Q6 12 12 16T24 16M0 24Q6 20 12 24T24 24' stroke='black' stroke-width='.8' opacity='.5'/%3E%3C/g%3E%3C/svg%3E"); }
+.fx-frame--dew { --fx-tile: 16px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cg stroke='black' stroke-opacity='.45' stroke-width='.5' fill='white' fill-opacity='.4'%3E%3Ccircle cx='4' cy='4' r='2.3'/%3E%3Ccircle cx='11' cy='9' r='3'/%3E%3Ccircle cx='5' cy='13' r='1.5'/%3E%3C/g%3E%3Cg fill='white'%3E%3Ccircle cx='3.2' cy='3.2' r='.75'/%3E%3Ccircle cx='9.9' cy='7.9' r='1'/%3E%3Ccircle cx='4.5' cy='12.5' r='.5'/%3E%3C/g%3E%3C/svg%3E"); }
+.fx-frame--bronze { --fx-tile: 12px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3CradialGradient id='g' cx='.38' cy='.36' r='.7'%3E%3Cstop offset='0' stop-color='white' stop-opacity='.8'/%3E%3Cstop offset='.6' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='black' stop-opacity='.6'/%3E%3C/radialGradient%3E%3Cg fill='url(%23g)'%3E%3Ccircle cx='3' cy='3' r='3.3'/%3E%3Ccircle cx='9' cy='4' r='2.9'/%3E%3Ccircle cx='5' cy='9.5' r='3'/%3E%3Ccircle cx='11' cy='10' r='2.6'/%3E%3Ccircle cx='-1' cy='10' r='2.6'/%3E%3C/g%3E%3C/svg%3E"); }
+.fx-frame--firefly { --fx-tile: 8px; --fx-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cg fill='none'%3E%3Cpath d='M0 4L4 0L8 4L4 8Z' stroke='white' stroke-width='.9' opacity='.8'/%3E%3Cpath d='M0 0L8 8M8 0L0 8' stroke='black' stroke-width='.6' opacity='.5'/%3E%3C/g%3E%3C/svg%3E"); }
 
 /* ── Apparitions : la carte entre en scène, puis les calques s'effacent ── */
 .fx-entry { position: absolute; inset: 0; z-index: 15; pointer-events: none; border-radius: inherit; overflow: hidden; }
