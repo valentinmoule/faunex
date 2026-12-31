@@ -5,7 +5,6 @@ import { isAuthRejection } from '@/lib/captureSession';
 
 const mocks = vi.hoisted(() => ({ insert: vi.fn(), update: vi.fn(), upload: vi.fn(), refresh: vi.fn() }));
 vi.mock('@/lib/dataset', () => ({ logDatasetEvent: vi.fn() }));
-vi.mock('@/lib/atlasImpact', () => ({ announceAtlasImpact: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   auth: { getSession: async () => ({ data: { session: { user: { id: 'owner' } } } }), refreshSession: mocks.refresh },
   rpc: async () => ({ data: { default_share_captures: true } }),

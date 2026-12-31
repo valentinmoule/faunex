@@ -85,7 +85,7 @@ Register FCM devices with server auth, remove before logout, and dispatch verifi
 
 ## The zone radar is unlimited and server-masked
 
-Max 10 cards, sightings first; `nearby-animals` caches potentials per zone/month and masks all but the first card for non-Premium. The unreleased Guide view is admin-only.
+Max 10 cards, sightings first; `nearby-animals` caches potentials per zone/month and masks all but the first card for non-Premium. Retire Guide UI; keep its backend for reuse.
 
 ## Private preferences use the owner RPC
 

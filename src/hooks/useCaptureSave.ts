@@ -5,7 +5,6 @@ import type { AnimalResult, GeoTag } from '@/types/capture';
 import { logDatasetEvent } from '@/lib/dataset';
 import { isSpeciesBinomial } from '@/lib/sharedBinomials';
 import { isPlaceholderName } from '@/lib/placeholderNames';
-import { announceAtlasImpact } from '@/lib/atlasImpact';
 import { isAuthRejection, noRowWrittenError } from '@/lib/captureSession';
 
 interface SaveContext {
@@ -191,7 +190,6 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
         });
         if (!written) return null;
         const { imageUrl, value: inserted } = written;
-        if (inserted?.id) void announceAtlasImpact(inserted.id, animal.animal_name);
         // Dataset : l'explorateur a accepté la proposition de l'IA.
         void logDatasetEvent({
           event_type: 'user_accepted',

@@ -1,5 +1,5 @@
 import { categoryLineIcon } from '@/components/icons/CategoryIcons';
-import { Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
@@ -19,7 +19,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
 import { RareRadarLayer, RareRadarDeck, type RareSighting } from '@/components/premium/RareRadar';
 import { mergeRadarSources, type PotentialSpecies } from '@/lib/radarSources';
-import { useStaffRole } from '@/hooks/useStaffRole';
 import LoadingScreen from '@/components/LoadingScreen';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import CardDetailSheet from '@/components/CardDetailSheet';
@@ -32,15 +31,6 @@ import { getCategoryIcon as getBestiaryCategoryIcon } from '@/lib/bestiary';
 import { RarityBadge } from '@/components/RarityBadge';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { hapticTap } from '@/lib/haptics';
-import { useSearchParams } from 'react-router-dom';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import InlineLoader from '@/components/InlineLoader';
-import { guidePoint, type GuideSpeciesDetail, type GuideSpot } from '@/lib/localGuide';
-
-const LocalGuide = lazyWithRetry(() => import('@/components/guide/LocalGuide').then(m => ({ default: m.LocalGuide })));
-const GuideSpeciesSheet = lazyWithRetry(() => import('@/components/guide/GuideSpeciesSheet').then(m => ({ default: m.GuideSpeciesSheet })));
-const SpotsLayer = lazyWithRetry(() => import('@/components/guide/SpotsLayer').then(m => ({ default: m.SpotsLayer })));
-
 interface CaptureMarker {
   id: string;
   animal_name: string;
@@ -201,7 +191,6 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
   const hasSavedView = useRef(initialView.z !== 6 || initialView.c[0] !== 46.6);
   const [animateRecenter, setAnimateRecenter] = useState(false);
   const centerRef = useRef<L.LatLng | null>(null);
-  const [mapAway, setMapAway] = useState(false);
   const [scanHere, setScanHere] = useState(false);
   const userPosRef = useRef<[number, number] | null>(null);
   userPosRef.current = userPos;
@@ -254,22 +243,6 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
     }, Math.max(0, 1800 - (Date.now() - started)));
   };
   const [showCaptures, setShowCaptures] = useState(true);
-  // Guide local : en préparation, visible des administrateurs uniquement.
-  const { isAdmin } = useStaffRole(session?.user?.id);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const guideMode = isAdmin && searchParams.get('view') === 'guide';
-  const setParam = (key: string, value: string) => setSearchParams((prev) => {
-    const next = new URLSearchParams(prev);
-    if (value) next.set(key, value); else next.delete(key);
-    return next;
-  }, { replace: true });
-  const setGuideMode = (on: boolean) => { if (on === guideMode) return; hapticTap(); if (on) setRareOpen(false); setParam('view', on ? 'guide' : ''); };
-  // Le guide suit la position de l'explorateur, ou la zone affichée sur la carte s'il le demande.
-  const [guideFromMap, setGuideFromMap] = useState(false);
-  const [guideSpecies, setGuideSpecies] = useState<string | null>(null);
-  const [spots, setSpots] = useState<{ name: string; km: number; points: GuideSpot[] } | null>(null);
-  const guideOrigin = guidePoint(guideFromMap || !userPos ? (centerRef.current ? [centerRef.current.lat, centerRef.current.lng] : center) : userPos);
-  const showSpots = (d: GuideSpeciesDetail) => { setGuideSpecies(null); setSpots({ name: d.name, km: d.spot_km, points: d.spots }); setParam('view', ''); };
   const [hintSeen, setHintSeen] = useState(() => { try { return localStorage.getItem('faunex.map.zoneHint') === '1'; } catch { return false; } });
   const dismissHint = () => { setHintSeen(true); try { localStorage.setItem('faunex.map.zoneHint', '1'); } catch { /* ignore */ } };
 
@@ -547,14 +520,9 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
       {/* Contrôles flottants sous l'en-tête */}
       <div className={`absolute left-0 right-0 z-20 px-4 pointer-events-none ${embedded ? 'top-[calc(env(safe-area-inset-top)+92px)]' : 'top-[max(1rem,env(safe-area-inset-top))]'}`}>
         <div className="max-w-lg mx-auto flex items-start justify-between gap-2">
-          {isAdmin ? (
-            <div className="guide-seg pointer-events-auto" role="tablist">
-              <button type="button" role="tab" aria-selected={!guideMode} onClick={() => setGuideMode(false)} className="guide-seg-item">{t('map.guide.modeMap')}</button>
-              <button type="button" role="tab" aria-selected={guideMode} onClick={() => setGuideMode(true)} className="guide-seg-item">{t('map.guide.modeGuide')}</button>
-            </div>
-          ) : <span />}
+          <span />
           <button
-            onClick={() => { setGuideFromMap(false); locateMe(); }}
+            onClick={locateMe}
             className="pointer-events-auto press p-2.5 rounded-full bg-card/90 backdrop-blur-xl border border-border/60 shadow-card"
             aria-label={t('map.header.locateMe')}
           >
@@ -562,17 +530,6 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
           </button>
         </div>
         <div className="max-w-lg mx-auto mt-2 flex">
-          {guideMode ? null : spots ? (
-            <button
-              onClick={() => { hapticTap(); setSpots(null); }}
-              aria-label={t('map.guide.clearSpots')}
-              data-testid="guide-spots-chip"
-              className="pointer-events-auto press flex items-center gap-1.5 rounded-full bg-foreground text-background shadow-card pl-3.5 pr-2.5 py-2 text-[12.5px] font-display font-bold"
-            >
-              {t('map.guide.spotsChip', { name: speciesName(spots.name), count: spots.points.length })}
-              <X className="w-4 h-4" />
-            </button>
-          ) : (
             <button
               onClick={() => { hapticTap(); setShowCaptures((v) => !v); }}
               aria-pressed={showCaptures}
@@ -581,30 +538,11 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
               {showCaptures ? <Eye className="w-4 h-4 text-primary" /> : <EyeOff className="w-4 h-4" />}
               {t('map.controls.myCaptures', { count: captures.length })}
             </button>
-          )}
         </div>
       </div>
 
-      {guideMode && (
-        <div className={`absolute inset-0 z-10 bg-background ${embedded ? 'pt-[calc(env(safe-area-inset-top)+148px)]' : 'pt-[calc(max(1rem,env(safe-area-inset-top))+56px)]'}`}>
-          <div className="ds-fade h-full overflow-y-auto overscroll-contain">
-            <Suspense fallback={<InlineLoader label={t('common.loading')} />}><LocalGuide
-              origin={guideOrigin}
-              userId={session?.user?.id}
-              query={searchParams.get('gq') ?? ''}
-              onQuery={(value) => setParam('gq', value)}
-              category={searchParams.get('gc') ?? ''}
-              onCategory={(value) => setParam('gc', value)}
-              originSwitch={userPos && mapAway ? (guideFromMap ? 'toMe' : 'toMap') : null}
-              onSwitchOrigin={() => setGuideFromMap((v) => !v)}
-              onOpenSpecies={setGuideSpecies}
-            /></Suspense>
-          </div>
-        </div>
-      )}
-
       {/* Capsule radar au-dessus de la barre de navigation */}
-      <div className={`absolute inset-x-0 z-20 px-4 pointer-events-none bottom-[calc(env(safe-area-inset-bottom)+112px)] ${rareOpen || guideMode || spots ? 'hidden' : ''}`}>
+      <div className={`absolute inset-x-0 z-20 px-4 pointer-events-none bottom-[calc(env(safe-area-inset-bottom)+112px)] ${rareOpen ? 'hidden' : ''}`}>
         <button
           onClick={() => { void startRareScan(); }}
           aria-label={t(scanHere ? 'map.controls.scanAreaTitle' : 'map.controls.scanTitle')}
@@ -645,7 +583,6 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
           onMove={(c) => {
             centerRef.current = c;
             setScanHere(!userPosRef.current || c.distanceTo(L.latLng(userPosRef.current[0], userPosRef.current[1])) > 1500);
-            setMapAway(!!userPosRef.current && c.distanceTo(L.latLng(userPosRef.current[0], userPosRef.current[1])) > 10000);
             try { localStorage.setItem('faunex.map.view', JSON.stringify({ c: [c.lat, c.lng], z: zoom })); } catch { /* ignore */ }
           }}
           onZoom={(z) => {
@@ -660,10 +597,9 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
             icon={userIcon}
           />
         )}
-        {showCaptures && !rareOpen && !guideMode && !spots && markers}
+        {showCaptures && !rareOpen && markers}
         {rareOpen && rareState !== 'nolocation' && <RareRadarLayer origin={rareOrigin} items={rareItems} selected={rareSel} onSelect={setRareSel} pulseKey={rarePulse} />}
         <MapResizer dep={rareOpen ? deckH : 0} />
-        {spots && <Suspense fallback={null}><SpotsLayer points={spots.points} km={spots.km} /></Suspense>}
       </MapContainer>
       </div>
 
@@ -673,7 +609,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         href="https://www.openstreetmap.org/copyright"
         target="_blank"
         rel="noreferrer"
-        className={`absolute bottom-[calc(env(safe-area-inset-bottom)+66px)] right-2 z-20 text-[9px] text-muted-foreground/80 ${guideMode ? 'hidden' : ''}`}
+        className="absolute bottom-[calc(env(safe-area-inset-bottom)+66px)] right-2 z-20 text-[9px] text-muted-foreground/80"
       >
         © OpenStreetMap · OpenFreeMap
       </a>
@@ -767,8 +703,6 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
           )}
         </SheetContent>
       </Sheet>
-
-      {guideMode && <Suspense fallback={null}><GuideSpeciesSheet name={guideSpecies} origin={guideOrigin} onClose={() => setGuideSpecies(null)} onShowSpots={showSpots} /></Suspense>}
 
       <Sheet open={!!groupItems} onOpenChange={(o) => !o && setGroupItems(null)}>
         <SheetContent side="bottom" className="max-h-[75vh] overflow-y-auto z-[1200]">

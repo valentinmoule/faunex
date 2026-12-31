@@ -1,4 +1,7 @@
 # Roadmap
+## Retrait du Guide (31 décembre)
+- [x] Supprimer tous les écrans, messages et fichiers client du Guide, sans modifier le serveur.
+- [x] Terrain, captures affichées/masquées, scan simulé et anciennes adresses Guide vérifiés en 393×815 et 1280×1800, sans appel Guide ni erreur ; 14 tests de sauvegarde et préchargement verts. Serveur inchangé.
 ## Allègement Terrain et renard (31 décembre)
 - [x] Charger Terrain et les autres onglets uniquement sur intention, pas automatiquement au démarrage.
 - [x] Séparer le Guide admin et réutiliser les icônes de captures pendant les zooms.
