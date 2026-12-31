@@ -375,7 +375,7 @@
       "s8FinalBold": "30 days",
       "s9Title": "9. Applicable law",
       "s9Text": "This legal notice is governed by French law. Any dispute will be submitted to the jurisdiction of French courts.",
-      "footerDates": "First published (V.0.0): March 8, 2026 · Current version: 4.3 · Last updated: December 31, 2026"
+      "footerDates": "First published (V.0.0): March 8, 2026 · Current version: 4.3.1 · Last updated: December 31, 2026"
     },
     "privacy": {
       "meta": {
@@ -470,7 +470,7 @@
       "s11Text": "We may update this privacy policy to reflect legal or functional changes. In case of substantial changes, we will notify you beforehand. The last update date is shown at the bottom of the page.",
       "s12Title": "12. Contact",
       "s12Text": "For any question about this policy or the protection of your data, contact us at: {{email}}.",
-      "footerDates": "First published: March 8, 2026 · Current version: 4.3 · Last updated: December 31, 2026"
+      "footerDates": "First published: March 8, 2026 · Current version: 4.3.1 · Last updated: December 31, 2026"
     },
     "refund": {
       "meta": {
