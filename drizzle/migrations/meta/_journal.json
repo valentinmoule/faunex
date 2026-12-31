@@ -1569,6 +1569,13 @@
       "when": 1798714262030,
       "tag": "0221_feed_suggestions_premium_boost",
       "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1798714553429,
+      "tag": "0222_feed_suggestions_shiny_boost",
+      "breakpoints": true
     }
   ]
 }
