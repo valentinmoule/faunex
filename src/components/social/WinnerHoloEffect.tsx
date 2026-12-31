@@ -1,5 +1,6 @@
 import "@/styles/winner-holo.css";
-import prismAsset from "@/assets/effects/faunex-winner-prism.png.asset.json";
+// Fichier embarqué : une adresse hébergée n'existe pas dans les apps iOS/Android.
+import prismUrl from "@/assets/effects/faunex-winner-prism.png";
 
 /**
  * Calque visuel de la carte primée ✦ W.
@@ -13,7 +14,7 @@ export function WinnerHoloEffect() {
     <div className="faunex-winner-holo" aria-hidden="true">
       <img
         className="faunex-winner-holo__prism"
-        src={prismAsset.url}
+        src={prismUrl}
         alt=""
         draggable={false}
       />

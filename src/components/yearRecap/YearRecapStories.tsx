@@ -15,7 +15,8 @@ import RecapCollectionCard from './RecapCollectionCard';
 import CategoryChipIcon from '@/components/CategoryChipIcon';
 import { recapMascot, pioneerArt } from './artwork';
 import { useRecapMusic } from './useRecapMusic';
-import musicAsset from '@/assets/audio/faunex-recap-celebration.mp3.asset.json';
+// Fichier embarqué : une adresse hébergée n'existe pas dans les apps iOS/Android.
+import musicUrl from '@/assets/audio/faunex-recap-celebration.mp3';
 
 const DURATION = 6500;
 
@@ -28,7 +29,7 @@ const YearRecapStories = ({ recap, pioneers, onClose }: Props) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const { muted, toggleMute } = useRecapMusic(musicAsset.url, paused || sharing);
+  const { muted, toggleMute } = useRecapMusic(musicUrl, paused || sharing);
   const pressStart = useRef(0);
   const [busy, setBusy] = useState(false);
   const s = slides[index];

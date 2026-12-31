@@ -20,8 +20,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Faunex 🦊';
   const options = {
     body: data.body || 'Reviens explorer la faune autour de toi !',
-    icon: data.icon || '/icon-192.png',
-    badge: data.badge || '/icon-192.png',
+    icon: data.icon || '/pwa-icon-192.png',
+    badge: data.badge || '/pwa-icon-192.png',
     vibrate: [100, 50, 100],
     tag: data.tag || 'faunex-notification',
     data: { url: data.url || '/home' },
