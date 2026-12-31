@@ -1,4 +1,8 @@
 # Roadmap
+## Vérification du rangement (31 décembre)
+- [x] Vérifier le trajet normal sur téléphone et ordinateur sans enregistrer de capture réelle.
+- [x] Sécuriser les images lentes, le relais sans stockage et la correspondance exacte de la case, sans trou de transparence.
+- [x] Contrôler les clics rapides, une seconde photo dans une case éloignée, les interruptions et les animations réduites ; six scénarios navigateur sans erreur, 23 tests de régression.
 - [x] Corriger le faux blocage des mentions d'espèce domestique dans une fiche de race, sans confondre les races.
 - [x] Restaurer 117 captures vidées par ce blocage (68 Lapin bélier + 49 autres races de lapin), photos et identités conservées ; anecdote et carte vérifiées sur le compte test en mobile et ordinateur.
 - [x] Tester les protections des races et le contrôle TypeScript (14 tests verts, compilation OK).

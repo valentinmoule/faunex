@@ -18,6 +18,11 @@ const PageTransition = ({ children }: { children: ReactNode }) => {
   const dir = useRef('');
   const ref = useRef<HTMLDivElement>(null);
   const [completedPath, setCompletedPath] = useState<string | null>(null);
+  // La suppression du relais au départ du vol ne doit jamais réactiver
+  // l'entrée de page au milieu du trajet.
+  const shelvingPath = useRef<string | null>(null);
+  if (shelvingPath.current !== location.pathname) shelvingPath.current = null;
+  if (location.pathname === '/home' && peekPendingShelve()) shelvingPath.current = '/home';
 
   if (prevPath.current !== location.pathname) {
     const d = slideDirection(prevSlot.current, slot);
@@ -42,7 +47,7 @@ const PageTransition = ({ children }: { children: ReactNode }) => {
 
   // Le rangement d'une capture se joue sur Mon Faunex : aucune transformation
   // autour de la page, sinon la carte volante (position fixe) serait décalée.
-  const skip = location.pathname === '/home' && peekPendingShelve();
+  const skip = shelvingPath.current === location.pathname;
   return (
     <div
       ref={ref}

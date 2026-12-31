@@ -35,16 +35,17 @@ const prepareImage = (src: string) => new Promise<void>((resolve) => {
   const finish = () => {
     if (settled) return;
     settled = true;
+    window.clearTimeout(timeout);
+    image.onload = null;
+    image.onerror = null;
     resolve();
   };
   const timeout = window.setTimeout(finish, 700);
   image.onload = () => {
-    window.clearTimeout(timeout);
     if (typeof image.decode === 'function') image.decode().catch(() => undefined).finally(finish);
     else finish();
   };
   image.onerror = () => {
-    window.clearTimeout(timeout);
     finish();
   };
   image.src = src;
@@ -80,6 +81,7 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
   const ran = useRef(false);
   const slotEl = useRef<HTMLElement | null>(null);
   const prepared = useRef(false);
+  const completionTimer = useRef<number>();
 
   // Le compteur d'XP a sa propre durée de vie : il reste affiché après
   // l'atterrissage de la carte, le temps de jouer tout son fondu.
@@ -92,7 +94,12 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
   useEffect(() => {
     const peeked = peekPendingShelve();
     if (peeked) { setShelveRunning(true); setPendingShelve(peeked); }
-    return () => setShelveRunning(false);
+    return () => {
+      window.clearTimeout(completionTimer.current);
+      consumePendingShelve();
+      dismissShelveHandoff(false);
+      setShelveRunning(false);
+    };
   }, []);
 
   useEffect(() => {
@@ -131,10 +138,12 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
 
       // La photo doit être décodée avant l'apparition de la carte volante :
       // son chargement ne vient ainsi plus couper la première image du vol.
-      await prepareImage(pendingShelve.imageUrl);
       // La case utilise une vignette distincte de la photo de révélation :
-      // décoder aussi cette image avant de préparer son relais.
-      await Promise.all(Array.from(slot.querySelectorAll('img')).map((img) => prepareImage(img.currentSrc || img.src)));
+      // une seule attente plafonnée, même si decode() ne se termine jamais.
+      await Promise.all([
+        prepareImage(pendingShelve.imageUrl),
+        ...Array.from(slot.querySelectorAll('img')).map((img) => prepareImage(img.currentSrc || img.src)),
+      ]);
       if (cancelled) return;
 
       // Deux frames : la virtualisation et le scroll sont stabilisés.
@@ -248,8 +257,9 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
           { opacity: 1, offset: 0.86 }, { opacity: 1 },
         ], { duration, fill: 'forwards' }));
         anims.push(card.animate([
-          { opacity: 1 }, { opacity: 1, offset: 0.5 },
-          { opacity: 0, offset: 0.86 }, { opacity: 0 },
+          // Garder un fond opaque sous la case pendant son apparition :
+          // deux fondus inverses à 50 % laissent voir le décor au travers.
+          { opacity: 1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 },
         ], { duration, fill: 'forwards' }));
       }
       return card.animate(
@@ -303,12 +313,14 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
         setFlight(null);
         setPendingShelve(null);
         // Laisser le flash de la case démarrer avant la montée de niveau.
-        window.setTimeout(() => setShelveRunning(false), reduced ? 1 : 350);
+        completionTimer.current = window.setTimeout(() => setShelveRunning(false), reduced ? 1 : 350);
       } catch {
         // Animation annulée (démontage) : on nettoie.
+        if (cancelled) return;
         if (slotEl.current) slotEl.current.style.visibility = '';
         if (handoff) dismissShelveHandoff();
         setFlight(null);
+        setPendingShelve(null);
         setShelveRunning(false);
       }
     };

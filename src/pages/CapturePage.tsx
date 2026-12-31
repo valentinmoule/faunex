@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, Zap, MapPin, SwitchCamera, X, Loader2, Plus, RefreshCw, PenLine, ZoomIn, Focus, Crosshair, ArrowLeft, Clock, Info, Sparkles, ShieldQuestion, Users, Image as ImageIcon, Flower2, Lock, ScanEye, Crown, Aperture } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
-import { captureXpForRarity, REOBSERVATION_XP, SHINY_BONUS_XP, setPendingShelve } from '@/lib/shelveAnimation';
+import { captureXpForRarity, REOBSERVATION_XP, SHINY_BONUS_XP, setPendingShelve, peekPendingShelve } from '@/lib/shelveAnimation';
 import { beginShelveHandoff } from '@/lib/shelveHandoff';
 import { prepareSourceImage, prepareSourceFile } from '@/lib/imageProcessing';
 import { isHeicFile, readExifCameraInfo, exifDateToIso } from '@/lib/exif';
@@ -609,7 +609,7 @@ setManualMode(false);
       }
       // La carte se range dans Mon Faunex (grille de mes captures) : on y va
       // directement pour que l'animation de rangement s'y joue.
-      if (window.sessionStorage.getItem('faunex:pending-shelve')) {
+      if (peekPendingShelve()) {
         window.dispatchEvent(new Event('faunex:shelve-pending'));
         // La carte révélée reste à l'écran et part elle-même vers sa case.
         await beginShelveHandoff();
@@ -1471,7 +1471,7 @@ setManualMode(false);
               onClick={async () => {
                 setPremiumPrompt(false);
                 window.dispatchEvent(new Event('faunex:shelve-pending'));
-                if (window.sessionStorage.getItem('faunex:pending-shelve')) await beginShelveHandoff();
+                if (peekPendingShelve()) await beginShelveHandoff();
                 navigate('/home');
               }}
               className="mt-2 w-full rounded-full px-4 py-3 font-display text-sm font-semibold text-muted-foreground"

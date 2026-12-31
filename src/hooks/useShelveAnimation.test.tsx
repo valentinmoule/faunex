@@ -1,12 +1,58 @@
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setPendingShelve } from '@/lib/shelveAnimation';
+import { isShelveBusy, peekPendingShelve, setPendingShelve } from '@/lib/shelveAnimation';
 import { useShelveAnimation } from './useShelveAnimation';
 
 vi.mock('@/lib/haptics', () => ({ hapticDiscovery: vi.fn() }));
 
 describe('Placement de la carte rangée', () => {
+  it('libère la révélation et le relais si on quitte Mon Faunex avant le vol', async () => {
+    const source = document.createElement('div');
+    source.className = 'reveal-stage';
+    source.innerHTML = '<div class="rv-card-front"></div>';
+    document.body.appendChild(source);
+    const { beginShelveHandoff, peekShelveHandoff } = await import('@/lib/shelveHandoff');
+    await beginShelveHandoff();
+    setPendingShelve({ animalName: 'Renard roux', category: 'Mammifères', rarity: 'common', imageUrl: '' });
+    const Stage = () => { useShelveAnimation({ loading: true, resolveSlot: () => null }); return null; };
+    const view = render(<Stage />);
+    expect(isShelveBusy()).toBe(true);
+    view.unmount();
+    expect(peekShelveHandoff()).toBeNull();
+    expect(peekPendingShelve()).toBeNull();
+    expect(isShelveBusy()).toBe(false);
+    expect(source.style.visibility).toBe('');
+    source.remove();
+  });
+
+  it('démarre même si le décodage de la photo chargée ne se termine jamais', async () => {
+    class SlowImage {
+      onload: (() => void) | null = null;
+      onerror = null;
+      complete = false;
+      decode = () => new Promise<void>(() => {});
+      set src(_value: string) { queueMicrotask(() => this.onload?.()); }
+    }
+    vi.stubGlobal('Image', SlowImage);
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => window.setTimeout(() => callback(performance.now()), 0));
+    const animate = vi.fn(() => ({ finished: Promise.resolve(), cancel: vi.fn() }) as unknown as Animation);
+    Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
+    const slot = document.createElement('div');
+    slot.getBoundingClientRect = () => ({ left: 100, top: 150, width: 160, height: 200, right: 260, bottom: 350, x: 100, y: 150, toJSON: () => ({}) });
+    document.body.append(slot);
+    setPendingShelve({ animalName: 'Renard roux', category: 'Mammifères', rarity: 'common', imageUrl: 'slow.jpg' });
+    const resolveSlot = () => slot;
+    const Stage = () => {
+      const { flight, cardRef } = useShelveAnimation({ loading: false, resolveSlot });
+      return flight ? <div ref={cardRef} /> : null;
+    };
+    const view = render(<Stage />);
+    await waitFor(() => expect(animate).toHaveBeenCalledWith(expect.any(Array), expect.objectContaining({ duration: 480 })), { timeout: 2000 });
+    await waitFor(() => expect(slot.style.visibility).toBe(''));
+    view.unmount();
+    slot.remove();
+  });
   beforeEach(() => { sessionStorage.clear(); });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -123,6 +169,10 @@ describe('Placement de la carte rangée', () => {
     expect(landing).toBeTruthy();
     expect(landing?.textContent).toBe(slot.textContent);
     expect(landing?.hasAttribute('data-shelve-slot')).toBe(false);
+    // La révélation reste opaque jusqu'à ce que la case soit entièrement visible.
+    expect(animate).toHaveBeenCalledWith([
+      { opacity: 1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 },
+    ], expect.objectContaining({ duration: 640 }));
     // Une seule courbe à deux extrémités, sans petit bond intermédiaire.
     expect(animate).toHaveBeenCalledWith([
       { transform: 'translate3d(0px, 0px, 0) scale(1, 1) rotate(0deg)' },

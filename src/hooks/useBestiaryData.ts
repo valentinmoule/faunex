@@ -38,12 +38,14 @@ export const useBestiaryData = (userId: string | undefined, opts?: { light?: boo
     const pending = shelveAtMount.current;
     const pendingName = pending?.animalName.trim().toLocaleLowerCase('fr');
     const pendingScientific = pending?.scientificName?.trim().toLowerCase();
-    return (cachedAtMount.current?.entries || [])
+    const entries = cachedAtMount.current?.entries || [];
+    const nameHit = entries.some(entry => entry.name.trim().toLocaleLowerCase('fr') === pendingName);
+    const sciHits = !nameHit && pendingScientific
+      ? entries.filter(entry => entry.scientific_name?.trim().toLowerCase() === pendingScientific) : [];
+    const pendingTarget = nameHit ? pendingName : sciHits.length === 1 ? sciHits[0].name.trim().toLocaleLowerCase('fr') : null;
+    return entries
       .map((entry) => {
-        const isPending = !!pending && (
-          entry.name.trim().toLocaleLowerCase('fr') === pendingName
-          || (!!pendingScientific && entry.scientific_name?.trim().toLowerCase() === pendingScientific)
-        );
+        const isPending = !!pending && entry.name.trim().toLocaleLowerCase('fr') === pendingTarget;
         return {
         name: entry.name,
         scientific_name: entry.scientific_name || '',

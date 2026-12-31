@@ -62,7 +62,7 @@ import { MIN_BREEDS_PER_GROUP, BREED_GROUPS, getBreedGroup, getSpeciesGroup, typ
 import { useBestiaryData } from '@/hooks/useBestiaryData';
 import { useCitySearch } from '@/hooks/useCitySearch';
 import { useShelveAnimation } from '@/hooks/useShelveAnimation';
-import { type PendingShelve } from '@/lib/shelveAnimation';
+import { resolveShelveTarget, type PendingShelve } from '@/lib/shelveAnimation';
 import { VirtualSpeciesGrid } from '@/components/VirtualSpeciesGrid';
 import { useZoneSubscriptions } from '@/hooks/useZoneSubscriptions';
 import { useSpeciesCollections } from '@/hooks/useSpeciesCollections';
@@ -504,13 +504,8 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
   const [shelveScrollDone, setShelveScrollDone] = useState(false);
   const shelveTargetIndexRef = useRef<number | null>(null);
   const resolveShelveSlot = useCallback((shelve: PendingShelve) => {
-    const name = shelve.animalName.trim().toLocaleLowerCase('fr');
-    const sci = shelve.scientificName?.trim().toLowerCase();
     const slots = Array.from(document.querySelectorAll<HTMLElement>('[data-shelve-slot]'));
-    return slots.find(el => el.dataset.shelveSlot === name && (!sci || el.dataset.shelveSci === sci))
-      ?? slots.find(el => el.dataset.shelveSlot === name)
-      ?? slots.find(el => sci && el.dataset.shelveSci === sci)
-      ?? null;
+    return resolveShelveTarget(slots, shelve);
   }, []);
 
   const { pendingShelve, flight, xpReward, cardRef: shelveCardRef, labelRef: shelveLabelRef, isFlashing, isHidden } = useShelveAnimation({
@@ -929,7 +924,10 @@ const [selectedCard, setSelectedCard] = useState<AnimalCard | null>(null);
     const target = pendingShelve.animalName.trim().toLocaleLowerCase('fr');
     let idx = browseAnimals.findIndex(a => a.name.trim().toLocaleLowerCase('fr') === target && (!sci || a.scientific_name?.trim().toLowerCase() === sci));
     if (idx < 0) idx = browseAnimals.findIndex(a => a.name.trim().toLocaleLowerCase('fr') === target);
-    if (idx < 0 && sci) idx = browseAnimals.findIndex(a => a.scientific_name?.trim().toLowerCase() === sci);
+    if (idx < 0 && sci) {
+      const matches = browseAnimals.map((a, index) => a.scientific_name?.trim().toLowerCase() === sci ? index : -1).filter(index => index >= 0);
+      if (matches.length === 1) idx = matches[0];
+    }
     return idx >= 0 ? idx : null;
   }, [pendingShelve, browseAnimals]);
   shelveTargetIndexRef.current = shelveTargetIndex;

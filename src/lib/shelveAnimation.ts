@@ -9,6 +9,8 @@ import type { Rarity } from '@/data/mockData';
  */
 
 const STORAGE_KEY = 'faunex:pending-shelve';
+// Relais éphémère uniquement : la capture enregistrée reste sur Lovable Cloud.
+let memoryFallback: PendingShelve | null = null;
 
 export interface PendingShelve {
   animalName: string;
@@ -43,19 +45,24 @@ export const captureXpForRarity = (rarity: Rarity): number => {
 };
 
 export const setPendingShelve = (data: Omit<PendingShelve, 'ts'>) => {
+  const pending = { ...data, ts: Date.now() };
+  memoryFallback = null;
   try {
     sessionStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ ...data, ts: Date.now() }),
+      JSON.stringify(pending),
     );
   } catch {
-    // ignore (private mode etc.)
+    memoryFallback = pending;
   }
 };
 
 export const consumePendingShelve = (): PendingShelve | null => {
+  const fallback = memoryFallback;
+  memoryFallback = null;
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (fallback) { sessionStorage.removeItem(STORAGE_KEY); return Date.now() - fallback.ts <= 30_000 ? fallback : null; }
     if (!raw) return null;
     sessionStorage.removeItem(STORAGE_KEY);
     const parsed = JSON.parse(raw) as PendingShelve;
@@ -63,11 +70,15 @@ export const consumePendingShelve = (): PendingShelve | null => {
     if (!parsed.ts || Date.now() - parsed.ts > 30_000) return null;
     return parsed;
   } catch {
-    return null;
+    return fallback && Date.now() - fallback.ts <= 30_000 ? fallback : null;
   }
 };
 
 export const peekPendingShelve = (): PendingShelve | null => {
+  if (memoryFallback) {
+    if (Date.now() - memoryFallback.ts <= 30_000) return memoryFallback;
+    memoryFallback = null;
+  }
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
@@ -80,6 +91,16 @@ export const peekPendingShelve = (): PendingShelve | null => {
   } catch {
     return null;
   }
+};
+
+/** Le nom commun prime ; un binôme partagé ne désigne jamais une autre race. */
+export const resolveShelveTarget = (slots: readonly HTMLElement[], shelve: PendingShelve): HTMLElement | null => {
+  const name = shelve.animalName.trim().toLocaleLowerCase('fr');
+  const sci = shelve.scientificName?.trim().toLowerCase();
+  const byName = slots.filter(el => el.dataset.shelveSlot?.trim().toLocaleLowerCase('fr') === name);
+  if (byName.length) return byName.find(el => !sci || el.dataset.shelveSci?.trim().toLowerCase() === sci) ?? byName[0];
+  const byScientific = sci ? slots.filter(el => el.dataset.shelveSci?.trim().toLowerCase() === sci) : [];
+  return byScientific.length === 1 ? byScientific[0] : null;
 };
 
 /* ── Coordination avec les autres célébrations (montée de niveau…) ── */
