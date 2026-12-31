@@ -529,7 +529,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
             <Compass className="w-5 h-5 text-foreground" />
           </button>
         </div>
-        <div className="max-w-lg mx-auto mt-2 flex">
+        <div className="max-w-lg mx-auto mt-2 flex justify-end">
             <button
               onClick={() => { hapticTap(); setShowCaptures((v) => !v); }}
               aria-pressed={showCaptures}
