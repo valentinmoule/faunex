@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => {
   feedQuery.eq.mockImplementation(() => feedQuery);
   const captureQuery = {
     select: vi.fn(() => { const chain: Record<string, unknown> = { maybeSingle: vi.fn(async () => ({ data: { user_id: 'owner' } })), single: vi.fn(async () => ({ data: { location: null, observation_context: null }, error: null })), then: (resolve: (v: unknown) => unknown) => Promise.resolve({ data: photos }).then(resolve) }; for (const k of ['eq', 'ilike', 'order']) chain[k] = vi.fn(() => chain); return chain; }),
-    delete: vi.fn(() => ({ eq: deleteCapture })),
+    delete: vi.fn(() => ({ eq: (...args: unknown[]) => ({ select: () => deleteCapture(...args) }) })),
   };
   return { deleteCapture, captureQuery, feedQuery, rpc, saveCrop, cropPhoto, photos };
 });
@@ -80,7 +80,7 @@ const card: AnimalCard = {
 
 beforeEach(() => {
   mocks.photos.length = 0;
-  mocks.deleteCapture.mockResolvedValue({ error: null });
+  mocks.deleteCapture.mockResolvedValue({ data: [{ id: 'released' }], error: null });
   sessionStorage.clear();
 });
 afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });

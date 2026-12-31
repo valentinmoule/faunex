@@ -63,3 +63,21 @@ describe('capture save when the server rejects the session', () => {
     expect(isAuthRejection({ code: '42501', message: 'DAILY_CAPTURE_LIMIT' })).toBe(false);
   });
 });
+
+describe('edits and releases of an existing capture', () => {
+  beforeEach(() => { vi.clearAllMocks(); mocks.refresh.mockResolvedValue({ data: { session: { user: { id: 'owner' } } }, error: null }); });
+
+  it('never reports success when nothing was written', async () => {
+    const { writeCaptureRows } = await import('@/lib/captureSession');
+    const run = vi.fn().mockResolvedValue({ data: [], error: null });
+    const { error } = await writeCaptureRows(run);
+    expect(error).toBeTruthy();
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it('succeeds once the renewed session is accepted', async () => {
+    const { writeCaptureRows } = await import('@/lib/captureSession');
+    const run = vi.fn().mockResolvedValueOnce({ data: [], error: null }).mockResolvedValueOnce({ data: [{ id: 'c1' }], error: null });
+    expect((await writeCaptureRows(run)).error).toBeNull();
+  });
+});

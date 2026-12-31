@@ -14,6 +14,7 @@ import { MapPin, Leaf, UtensilsCrossed, Shield, Sparkles, Heart, MessageCircle, 
 import { FrogIcon } from '@/components/icons/FrogIcon';
 import { SpiderIcon } from '@/components/icons/SpiderIcon';
 import { fetchCaptureComments } from '@/lib/captureComments';
+import { writeCaptureRows } from '@/lib/captureSession';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import HolographicCard from '@/components/HolographicCard';
@@ -497,7 +498,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
       payload.longitude = null;
       payload.latitude = null;
     }
-    const { error } = await supabase.from('captures').update(payload).eq('id', card.id);
+    const { error } = await writeCaptureRows(() => supabase.from('captures').update(payload).eq('id', card.id).select('id'));
     setSavingLocation(false);
     if (error) {
       toast({ title: t('capture.detail.toastLocationNotSaved'), description: t('capture.detail.toastRetry'), variant: 'destructive' });
@@ -525,7 +526,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     if (Number.isNaN(date.getTime()) || date.getTime() > Date.now() + 86400000) return;
     setSavingDate(true);
     const iso = date.toISOString();
-    const { error } = await supabase.from('captures').update({ taken_at: iso }).eq('id', card.id);
+    const { error } = await writeCaptureRows(() => supabase.from('captures').update({ taken_at: iso }).eq('id', card.id).select('id'));
     setSavingDate(false);
     if (error) {
       toast({ title: t('capture.detail.toastDateNotSaved'), description: t('capture.detail.toastRetry'), variant: 'destructive' });
@@ -539,7 +540,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     if (!card || savingNote) return;
     const clean = noteDraft.trim().slice(0, 500);
     setSavingNote(true);
-    const { error } = await supabase.from('captures').update({ note: clean || null }).eq('id', card.id);
+    const { error } = await writeCaptureRows(() => supabase.from('captures').update({ note: clean || null }).eq('id', card.id).select('id'));
     setSavingNote(false);
     if (error) {
       toast({ title: t('capture.detail.toastNoteNotSaved'), description: t('capture.detail.toastRetry'), variant: 'destructive' });
@@ -559,7 +560,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     hapticTap();
 
     const snapshot = { id: card.id, image: cardImage, rarity: card.rarity, name: displayName };
-    const { error } = await supabase.from('captures').delete().eq('id', card.id);
+    const { error } = await writeCaptureRows(() => supabase.from('captures').delete().eq('id', card.id).select('id'));
     setDeleting(false);
     if (error) {
       deleteInProgressRef.current = false;
