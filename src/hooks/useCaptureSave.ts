@@ -6,6 +6,7 @@ import { logDatasetEvent } from '@/lib/dataset';
 import { isSpeciesBinomial } from '@/lib/sharedBinomials';
 import { isPlaceholderName } from '@/lib/placeholderNames';
 import { announceAtlasImpact } from '@/lib/atlasImpact';
+import { isAuthRejection, noRowWrittenError } from '@/lib/captureSession';
 
 interface SaveContext {
   userId: string | undefined;
@@ -36,9 +37,12 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
   const resolveSessionUserId = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
     let id = data.session?.user?.id ?? null;
-    if (!id) {
+    const expiresAt = data.session?.expires_at;
+    // Jeton absent ou sur le point d'expirer : on le renouvelle avant d'écrire,
+    // sinon la requête part sans identité et les règles d'accès la refusent.
+    if (!id || (expiresAt && expiresAt * 1000 < Date.now() + 30_000)) {
       const { data: refreshed } = await supabase.auth.refreshSession();
-      id = refreshed.session?.user?.id ?? null;
+      id = refreshed?.session?.user?.id ?? null;
     }
     if (!id) throw new Error('SESSION_EXPIRED');
     return id;
@@ -55,6 +59,35 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
     const { data: urlData } = supabase.storage.from('captures').getPublicUrl(fileName);
     return urlData.publicUrl;
   }, [photo, userId]);
+
+  /** Téléverse la photo puis écrit la capture. Si le serveur refuse l'écriture
+   *  faute de session valide, la session est renouvelée et l'écriture rejouée
+   *  une fois, en réutilisant la photo déjà téléversée pour ce compte. */
+  const writeWithSession = useCallback(
+    async <T,>(write: (ownerId: string, imageUrl: string) => Promise<T>): Promise<{ imageUrl: string; value: T } | null> => {
+      const uploaded = new Map<string, string>();
+      const attempt = async (ownerId: string) => {
+        let imageUrl = uploaded.get(ownerId) ?? null;
+        if (!imageUrl) {
+          imageUrl = await uploadImage(ownerId);
+          if (!imageUrl) return null;
+          uploaded.set(ownerId, imageUrl);
+        }
+        return { imageUrl, value: await write(ownerId, imageUrl) };
+      };
+      const ownerId = await resolveSessionUserId();
+      try {
+        return await attempt(ownerId);
+      } catch (err) {
+        if (!isAuthRejection(err)) throw err;
+        const { data, error } = await supabase.auth.refreshSession();
+        const freshId = data?.session?.user?.id;
+        if (error || !freshId) throw new Error('SESSION_EXPIRED');
+        return await attempt(freshId);
+      }
+    },
+    [resolveSessionUserId, uploadImage]
+  );
 
   const findByName = useCallback(
     async (animalName: string) => {
@@ -130,9 +163,7 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
       if (!photo || !userId) return null;
       setSaving(true);
       try {
-        const ownerId = await resolveSessionUserId();
-        const imageUrl = await uploadImage(ownerId);
-        if (!imageUrl) return null;
+        const written = await writeWithSession(async (ownerId, imageUrl) => {
         const { data: inserted, error } = await supabase.from('captures').insert({
           user_id: ownerId,
           image_url: imageUrl,
@@ -156,6 +187,10 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
           economy_validation_id: animal.economy_validation_id ?? null,
         }).select('id').single();
         if (error) throw error;
+        return inserted;
+        });
+        if (!written) return null;
+        const { imageUrl, value: inserted } = written;
         if (inserted?.id) void announceAtlasImpact(inserted.id, animal.animal_name);
         // Dataset : l'explorateur a accepté la proposition de l'IA.
         void logDatasetEvent({
@@ -181,7 +216,7 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
         setSaving(false);
       }
     },
-    [photo, userId, uploadImage, resolveSessionUserId, defaultShare, geo, takenAt]
+    [photo, userId, writeWithSession, defaultShare, geo, takenAt]
   );
 
   const replaceCapture = useCallback(
@@ -189,10 +224,8 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
       if (!photo || !userId) return null;
       setSaving(true);
       try {
-        const ownerId = await resolveSessionUserId();
-        const imageUrl = await uploadImage(ownerId);
-        if (!imageUrl) return null;
-        const { error } = await supabase
+        const written = await writeWithSession(async (_ownerId, imageUrl) => {
+        const { data: updated, error } = await supabase
           .from('captures')
           .update({
             image_url: imageUrl,
@@ -213,14 +246,19 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
             longitude: geo.coords?.lng || null,
             subject_bbox: animal.subject_bbox ?? null,
           })
-          .eq('id', captureId);
+          .eq('id', captureId)
+          .select('id');
         if (error) throw error;
-        return imageUrl;
+        // Sans session valide, la mise à jour ne touche aucune ligne et ne
+        // renvoie aucune erreur : l'ancienne photo restait en place en silence.
+        if (!updated?.length) throw noRowWrittenError();
+        });
+        return written?.imageUrl ?? null;
       } finally {
         setSaving(false);
       }
     },
-    [photo, userId, uploadImage, resolveSessionUserId, defaultShare, geo, takenAt]
+    [photo, userId, writeWithSession, defaultShare, geo, takenAt]
   );
 
   const submitManualEntry = useCallback(
@@ -229,9 +267,7 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
       if (isPlaceholderName(entry.name)) return false;
       setSaving(true);
       try {
-        const ownerId = await resolveSessionUserId();
-        const imageUrl = await uploadImage(ownerId);
-        if (!imageUrl) return false;
+        const written = await writeWithSession(async (ownerId, imageUrl) => {
         const { data: inserted, error } = await supabase
           .from('captures')
           .insert({
@@ -258,6 +294,10 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
           .select('id')
           .single();
         if (error) throw error;
+        return inserted;
+        });
+        if (!written) return false;
+        const { imageUrl, value: inserted } = written;
         // Dataset : saisie manuelle de l'explorateur (correction ou contestation
         // de l'IA). Le label n'est PAS une vérité terrain avant modération.
         void logDatasetEvent({
@@ -287,7 +327,7 @@ export const useCaptureSave = ({ userId, photo, geo, takenAt = null }: SaveConte
         setSaving(false);
       }
     },
-    [photo, userId, uploadImage, resolveSessionUserId, defaultShare, geo, takenAt]
+    [photo, userId, writeWithSession, defaultShare, geo, takenAt]
   );
 
   return { saving, defaultShare, findDuplicate, insertCapture, replaceCapture, submitManualEntry };
