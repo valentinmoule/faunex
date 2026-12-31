@@ -51,9 +51,9 @@ Server-side, from captures before `now() - 24h`, same scope/period/category.
 
 Match captures (including pending shelves) to tiles by exact common name first; use the scientific name only when it points to a single tile, because domestic breeds share one binomial and would all get the same photo.
 
-## Bundle every media file the app shows
+## Bundle shown media
 
-Import images and sounds as files, never `.asset.json` pointers: hosted asset routes do not exist in native builds.
+No hosted asset routes natively.
 
 ## Collection artwork keeps explicit group assignments
 
