@@ -1,5 +1,5 @@
 import { categoryLineIcon } from '@/components/icons/CategoryIcons';
-import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
@@ -33,11 +33,13 @@ import { RarityBadge } from '@/components/RarityBadge';
 import { useSpeciesName } from '@/hooks/useSpeciesLocale';
 import { hapticTap } from '@/lib/haptics';
 import { useSearchParams } from 'react-router-dom';
-import { LocalGuide } from '@/components/guide/LocalGuide';
-import { GuideSpeciesSheet } from '@/components/guide/GuideSpeciesSheet';
-import { SpotsLayer } from '@/components/guide/SpotsLayer';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import InlineLoader from '@/components/InlineLoader';
 import { guidePoint, type GuideSpeciesDetail, type GuideSpot } from '@/lib/localGuide';
 
+const LocalGuide = lazyWithRetry(() => import('@/components/guide/LocalGuide').then(m => ({ default: m.LocalGuide })));
+const GuideSpeciesSheet = lazyWithRetry(() => import('@/components/guide/GuideSpeciesSheet').then(m => ({ default: m.GuideSpeciesSheet })));
+const SpotsLayer = lazyWithRetry(() => import('@/components/guide/SpotsLayer').then(m => ({ default: m.SpotsLayer })));
 
 interface CaptureMarker {
   id: string;
@@ -374,8 +376,10 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
 
   const [heading, setHeading] = useState<number | null>(null);
   const compassOn = useRef(false);
+  const compassCleanup = useRef<(() => void) | null>(null);
+  const compassMounted = useRef(true);
   const startCompass = () => {
-    if (compassOn.current) return;
+    if (!compassMounted.current || compassOn.current) return;
     compassOn.current = true;
     let last = -999;
     const handler = (e: DeviceOrientationEvent) => {
@@ -388,6 +392,11 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
     };
     window.addEventListener('deviceorientationabsolute' as 'deviceorientation', handler as EventListener);
     window.addEventListener('deviceorientation', handler);
+    compassCleanup.current = () => {
+      window.removeEventListener('deviceorientationabsolute' as 'deviceorientation', handler as EventListener);
+      window.removeEventListener('deviceorientation', handler);
+      compassOn.current = false;
+    };
   };
   const requestCompass = () => {
     const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
@@ -396,9 +405,15 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
     } else startCompass();
   };
   useEffect(() => {
+    compassMounted.current = true;
     // Android et navigateurs sans permission : boussole dès l'ouverture
     const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
     if (DOE && !DOE.requestPermission) startCompass();
+    return () => {
+      compassMounted.current = false;
+      compassCleanup.current?.();
+      compassCleanup.current = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const userIcon = useMemo(() => L.divIcon({
@@ -442,6 +457,21 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
     });
   }, [captures]);
 
+  // Les mêmes icônes survivent aux zooms : pas de sérialisation SVG ni de nouvelle
+  // vignette Leaflet à chaque changement d'échelle.
+  const markerIcon = useMemo(() => {
+    const cache = new Map<string, L.DivIcon>();
+    return (capture: CaptureMarker, count: number) => {
+      const key = `${capture.id}:${count}`;
+      let icon = cache.get(key);
+      if (!icon) {
+        icon = buildIcon(capture.rarity, capture.category, count, capture.image_url);
+        cache.set(key, icon);
+      }
+      return icon;
+    };
+  }, [captures]);
+
   const markers = useMemo(
     () =>
       groups.flatMap((g) => {
@@ -480,7 +510,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
                 <Marker
                   key={c.id}
                   position={[lat, lng]}
-                  icon={buildIcon(c.rarity, c.category, 1, c.image_url)}
+                  icon={markerIcon(c, 1)}
                   eventHandlers={{ click: () => openCapture(c) }}
                 />
               );
@@ -492,14 +522,14 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
           <Marker
             key={g.key}
             position={[g.lead.latitude, g.lead.longitude]}
-            icon={buildIcon(g.lead.rarity, g.lead.category, g.items.length, g.lead.image_url)}
+            icon={markerIcon(g.lead, g.items.length)}
             eventHandlers={{
               click: () => (g.items.length === 1 ? openCapture(g.lead) : setGroupItems(g.items)),
             }}
           />,
         ];
       }),
-    [groups, zoom],
+    [groups, zoom, markerIcon],
   );
 
 
@@ -558,7 +588,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
       {guideMode && (
         <div className={`absolute inset-0 z-10 bg-background ${embedded ? 'pt-[calc(env(safe-area-inset-top)+148px)]' : 'pt-[calc(max(1rem,env(safe-area-inset-top))+56px)]'}`}>
           <div className="ds-fade h-full overflow-y-auto overscroll-contain">
-            <LocalGuide
+            <Suspense fallback={<InlineLoader label={t('common.loading')} />}><LocalGuide
               origin={guideOrigin}
               userId={session?.user?.id}
               query={searchParams.get('gq') ?? ''}
@@ -568,7 +598,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
               originSwitch={userPos && mapAway ? (guideFromMap ? 'toMe' : 'toMap') : null}
               onSwitchOrigin={() => setGuideFromMap((v) => !v)}
               onOpenSpecies={setGuideSpecies}
-            />
+            /></Suspense>
           </div>
         </div>
       )}
@@ -633,7 +663,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         {showCaptures && !rareOpen && !guideMode && !spots && markers}
         {rareOpen && rareState !== 'nolocation' && <RareRadarLayer origin={rareOrigin} items={rareItems} selected={rareSel} onSelect={setRareSel} pulseKey={rarePulse} />}
         <MapResizer dep={rareOpen ? deckH : 0} />
-        {spots && <SpotsLayer points={spots.points} km={spots.km} />}
+        {spots && <Suspense fallback={null}><SpotsLayer points={spots.points} km={spots.km} /></Suspense>}
       </MapContainer>
       </div>
 
@@ -738,7 +768,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         </SheetContent>
       </Sheet>
 
-      <GuideSpeciesSheet name={guideMode ? guideSpecies : null} origin={guideOrigin} onClose={() => setGuideSpecies(null)} onShowSpots={showSpots} />
+      {guideMode && <Suspense fallback={null}><GuideSpeciesSheet name={guideSpecies} origin={guideOrigin} onClose={() => setGuideSpecies(null)} onShowSpots={showSpots} /></Suspense>}
 
       <Sheet open={!!groupItems} onOpenChange={(o) => !o && setGroupItems(null)}>
         <SheetContent side="bottom" className="max-h-[75vh] overflow-y-auto z-[1200]">

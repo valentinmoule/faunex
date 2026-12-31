@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-const mocks = vi.hoisted(() => ({ imports: 0 }));
+const mocks = vi.hoisted(() => ({ imports: 0, mapImports: 0 }));
 vi.mock('@/pages/ExplorersPage', () => { mocks.imports++; return { default: () => null }; });
-import { loadTab, prefetchRoute, prefetchTabs } from '@/lib/routePreload';
+vi.mock('@/pages/MapPage', () => { mocks.mapImports++; return { default: () => null }; });
+import { loadTab, loadMapPage, prefetchRoute } from '@/lib/routePreload';
 
 describe('Navigation preloading', () => {
   afterEach(() => { vi.restoreAllMocks(); });
@@ -12,11 +13,17 @@ describe('Navigation preloading', () => {
     await first;
     expect(mocks.imports).toBe(1);
   });
-  it('does not preload pages in the background on data-saving connections', () => {
+  it('does not preload Terrain on data-saving connections', () => {
     Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } });
-    const schedule = vi.spyOn(window, 'setTimeout');
-    prefetchTabs();
-    expect(schedule).not.toHaveBeenCalled();
+    prefetchRoute('/home?tab=map');
+    expect(mocks.mapImports).toBe(0);
     Object.defineProperty(navigator, 'connection', { configurable: true, value: undefined });
+  });
+  it('preloads Terrain on intent and shares its import with navigation', async () => {
+    prefetchRoute('/home?tab=map');
+    const first = loadMapPage();
+    expect(loadMapPage()).toBe(first);
+    await first;
+    expect(mocks.mapImports).toBe(1);
   });
 });

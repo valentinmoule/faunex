@@ -71,9 +71,9 @@ const BottomNav = () => {
           return (
             <button
               key={tab.labelKey}
-              onPointerDown={() => prefetchRoute(tab.path)}
-                onMouseEnter={() => prefetchRoute(tab.path)}
-                onFocus={() => prefetchRoute(tab.path)}
+              onPointerDown={() => prefetchRoute(tab.tab ? `${tab.path}?tab=${tab.tab}` : tab.path)}
+                onMouseEnter={() => prefetchRoute(tab.tab ? `${tab.path}?tab=${tab.tab}` : tab.path)}
+                onFocus={() => prefetchRoute(tab.tab ? `${tab.path}?tab=${tab.tab}` : tab.path)}
                 onClick={() => go(tab)}
               className="relative flex flex-col items-center justify-center gap-1 py-2 px-3 press"
             >

@@ -7,7 +7,6 @@ import { registerAppSW } from "./lib/registerSW";
 import { setupNativeStatusBar } from "./lib/nativeUI";
 import { setupAuthDeepLinks } from "./lib/authDeepLinks";
 import { setupStaleBuildRecovery } from "./lib/appRecovery";
-import { prefetchTabs } from "./lib/routePreload";
 import { purgeLocalIdentificationCache } from "./lib/identificationCache";
 
 setupStaleBuildRecovery();
@@ -25,12 +24,5 @@ createRoot(root).render(
 registerAppSW();
 setupNativeStatusBar();
 setupAuthDeepLinks();
-
-// Préchargement en tâche de fond des onglets principaux : la navigation
-// entre pages devient instantanée, sans alourdir le premier affichage.
-window.addEventListener("load", () => {
-  const idle = (window as any).requestIdleCallback || ((cb: () => void) => setTimeout(cb, 2000));
-  idle(prefetchTabs, { timeout: 4000 });
-});
 
 

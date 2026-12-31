@@ -1,4 +1,9 @@
 # Roadmap
+## Allègement Terrain et renard (31 décembre)
+- [x] Charger Terrain et les autres onglets uniquement sur intention, pas automatiquement au démarrage.
+- [x] Séparer le Guide admin et réutiliser les icônes de captures pendant les zooms.
+- [x] Recompresser les cinq renards en gardant dimensions, images par seconde, transparence et durées ; 748 Ko gagnés (14,3 %), images fixes séparées de 12–15 Ko en mouvement réduit.
+- [x] Vérifier les 17 tests, Terrain/Guide/fiches et renard animé/fixe dans l'aperçu 393×815 et 1280×1800, zoom et quatre allers-retours sans erreur ; arrêt des écouteurs de boussole à la sortie. Compilation OK ; téléphone natif non testé. Deux moteurs conservés pour préserver fond vectoriel, zones, radar et marqueurs.
 ## Vérification du rangement (31 décembre)
 - [x] Vérifier le trajet normal sur téléphone et ordinateur sans enregistrer de capture réelle.
 - [x] Sécuriser les images lentes, le relais sans stockage et la correspondance exacte de la case, sans trou de transparence.

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { mascotStill } from '@/assets/mascot/stills';
 
 /**
  * Scène animée de la mascotte (voir `@/assets/mascot`). Quand l'appareil demande
@@ -7,9 +8,10 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
  */
 export default function MascotScene({ src, className = '' }: { src: string; className?: string }) {
   const still = usePrefersReducedMotion();
+  const stillSrc = still ? mascotStill(src) : undefined;
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (!still) return;
+    if (!still || stillSrc) return;
     let cancelled = false;
     const image = new Image();
     image.onload = () => {
@@ -21,8 +23,8 @@ export default function MascotScene({ src, className = '' }: { src: string; clas
     };
     image.src = src;
     return () => { cancelled = true; };
-  }, [src, still]);
-  return still
+  }, [src, still, stillSrc]);
+  return still && !stillSrc
     ? <canvas ref={canvas} width={400} height={400} aria-hidden className={`object-contain ${className}`} />
-    : <img src={src} alt="" aria-hidden draggable={false} className={`object-contain ${className}`} />;
+    : <img src={stillSrc ?? src} alt="" aria-hidden draggable={false} decoding="async" className={`object-contain ${className}`} />;
 }
