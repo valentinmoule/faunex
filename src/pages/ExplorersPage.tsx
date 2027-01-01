@@ -628,7 +628,7 @@ const ExplorersPage = () => {
 
                       onClick={() => { hapticTap(); primeGyroscopePermission(); tapPhoto(post.id); }}
                       className={`game-tile tile-grid-1 relative block w-full aspect-[4/5] rounded-2xl overflow-hidden text-left active:scale-[0.99] transition-transform ${
-                        contestWinners?.has(post.id)
+                        shinyIds.has(post.id) || contestWinners?.has(post.id)
                           ? 'tile-frame-none'
                           : `border-[8px] ${rarityTileBorder[post.rarity as Rarity] || 'tile-border-plain border-border'}`
                       } bg-card`}
