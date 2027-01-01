@@ -4321,6 +4321,7 @@ html.is-native-android body {
   background: linear-gradient(112deg, transparent 15%, hsl(var(--booster-paper) / .13) var(--booster-light-position, 50%), transparent 85%);
 }
 .booster-carousel-item { transform-origin: center center; }
+.booster-carousel-item[data-near="true"] { will-change: transform; }
 /* Booster scellé : sachet entier désaturé, comme un bouton désactivé */
 .collection-booster-locked { filter: grayscale(1) opacity(.55) var(--booster-contour-shadow); }
 /* Titre imprimé dans l'illustration : ombre portée et lumière fondues dans l'image */

@@ -75,7 +75,7 @@ const CollectionTile = ({
         variant="ghost"
         onClick={onOpen}
         onPointerMove={illustrated ? (e) => {
-          if (lockedLevel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (e.pointerType !== 'mouse' || e.currentTarget.closest('[data-scrolling="true"]') || lockedLevel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           const rect = e.currentTarget.getBoundingClientRect();
           const x = Math.min(100, Math.max(0, (e.clientX - rect.left) / rect.width * 100));
           const y = Math.min(100, Math.max(0, (e.clientY - rect.top) / rect.height * 100));

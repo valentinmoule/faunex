@@ -17,35 +17,75 @@ const BoosterCarousel = ({ children, resetKey = 'all' }: { children: ReactNode; 
   const items = Children.toArray(children);
   const activeRef = useRef(rememberedKey === resetKey ? Math.min(rememberedActive, items.length - 1) : 0);
 
+  const geometry = useRef<{ node: HTMLElement; mid: number; width: number; side?: number; ratio?: number; reduced?: boolean }[]>([]);
+  const frame = useRef<number | null>(null);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const snapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrolling = useRef(false);
+
+  // Read layout together, only when sizes change; never between style writes.
+  const measure = useCallback(() => {
+    geometry.current = Array.from(ref.current?.children ?? []).map(child => {
+      const node = child as HTMLElement;
+      return { node, mid: node.offsetLeft + node.offsetWidth / 2, width: node.offsetWidth };
+    });
+  }, []);
+
   const update = useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    const center = el.scrollLeft + el.clientWidth / 2;
+    const viewportWidth = el.clientWidth;
+    const center = el.scrollLeft + viewportWidth / 2;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let best = 0;
     let bestDist = Infinity;
-    Array.from(el.children).forEach((child, i) => {
-      const node = child as HTMLElement;
-      const mid = node.offsetLeft + node.offsetWidth / 2;
+    geometry.current.forEach((item, i) => {
+      const { node, mid, width } = item;
+      if (!width) return;
       const dist = Math.abs(mid - center);
-      const ratio = Math.min(dist / node.offsetWidth, 1);
-      const side = Math.max(-1, Math.min(1, (mid - center) / node.offsetWidth));
-      node.style.transform = reducedMotion ? 'none' : `perspective(1000px) translateY(${ratio * 5}px) rotateY(${-side * 14}deg) rotateZ(${side * 1.8}deg) scale(${1 - ratio * 0.13})`;
-      node.style.setProperty('--booster-light-position', `${50 - side * 24}%`);
-      node.style.opacity = String(1 - ratio * 0.18);
+      const ratio = Math.min(dist / width, 1);
+      const side = Math.max(-1, Math.min(1, (mid - center) / width));
+      const near = dist < viewportWidth / 2 + width;
+      if (node.dataset.near !== String(near)) node.dataset.near = String(near);
+      if (item.side !== side || item.ratio !== ratio || item.reduced !== reducedMotion) {
+        node.style.transform = reducedMotion ? 'none' : `perspective(1000px) translateY(${ratio * 5}px) rotateY(${-side * 14}deg) rotateZ(${side * 1.8}deg) scale(${1 - ratio * 0.13})`;
+        node.style.opacity = String(1 - ratio * 0.18);
+        item.side = side;
+        item.ratio = ratio;
+        item.reduced = reducedMotion;
+      }
+      // Keep the foil raster stable while the native scroll moves the wrapper.
+      if (!scrolling.current && near) node.style.setProperty('--booster-light-position', `${50 - side * 24}%`);
       if (dist < bestDist) { bestDist = dist; best = i; }
     });
     activeRef.current = best;
   }, []);
 
-  useEffect(() => {
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, [update, items.length]);
+  const scheduleUpdate = useCallback(() => {
+    if (frame.current !== null) return;
+    frame.current = requestAnimationFrame(() => { frame.current = null; update(); });
+  }, [update]);
+
+  const onScroll = useCallback(() => {
+    scrolling.current = true;
+    if (ref.current) ref.current.dataset.scrolling = 'true';
+    scheduleUpdate();
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    idleTimer.current = setTimeout(() => {
+      scrolling.current = false;
+      if (ref.current) ref.current.dataset.scrolling = 'false';
+      scheduleUpdate();
+    }, 120);
+  }, [scheduleUpdate]);
+
+  useEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    if (snapTimer.current) clearTimeout(snapTimer.current);
+  }, []);
 
   // Largeur du booster dérivée de la hauteur réellement disponible : tout
-  // (titre, sachet, stepper) tient dans l'écran sans défilement vertical.
+  // (titre et sachet) tient dans l'écran sans défilement vertical.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -55,14 +95,28 @@ const BoosterCarousel = ({ children, resetKey = 'all' }: { children: ReactNode; 
         el.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
       // Garder une portion lisible des voisins, même après leur réduction.
       const w = Math.min(available * 0.56, 320, el.clientWidth * 0.68);
-      el.parentElement?.style.setProperty('--booster-w', `${Math.round(w)}px`);
+      const value = `${Math.round(w)}px`;
+      if (el.parentElement?.style.getPropertyValue('--booster-w') !== value) {
+        el.parentElement?.style.setProperty('--booster-w', value);
+      }
+      measure();
       update();
     };
     fit();
-    const ro = new ResizeObserver(fit);
+    let fitFrame: number | null = null;
+    const scheduleFit = () => {
+      if (fitFrame !== null) return;
+      fitFrame = requestAnimationFrame(() => { fitFrame = null; fit(); });
+    };
+    const ro = new ResizeObserver(scheduleFit);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [update, items.length]);
+    window.addEventListener('resize', scheduleFit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', scheduleFit);
+      if (fitFrame !== null) cancelAnimationFrame(fitFrame);
+    };
+  }, [measure, update, items.length]);
 
   // Retour d'une collection : replacer le carrousel sur le dernier sachet centré.
   const restoredRef = useRef(false);
@@ -79,14 +133,18 @@ const BoosterCarousel = ({ children, resetKey = 'all' }: { children: ReactNode; 
     const el = ref.current;
     if (!el || restoredRef.current || rememberedKey !== resetKey || rememberedActive <= 0 || rememberedActive >= items.length) return;
     restoredRef.current = true;
-    const raf = requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
+    let innerRaf: number | null = null;
+    const raf = requestAnimationFrame(() => {
+      innerRaf = requestAnimationFrame(() => {
         const node = ref.current?.children[rememberedActive] as HTMLElement | undefined;
         if (!ref.current || !node) return;
         ref.current.scrollLeft = node.offsetLeft - (ref.current.clientWidth - node.offsetWidth) / 2;
-      }),
-    );
-    return () => cancelAnimationFrame(raf);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      if (innerRaf !== null) cancelAnimationFrame(innerRaf);
+    };
   }, [items.length, resetKey]);
 
   // Mémorise la position au démontage (ouverture d'une collection, autre onglet…).
@@ -132,7 +190,8 @@ const BoosterCarousel = ({ children, resetKey = 'all' }: { children: ReactNode; 
       if (Math.abs(mid - center) < bestDist) { bestDist = Math.abs(mid - center); target = mid - el.clientWidth / 2; }
     });
     el.scrollTo({ left: target, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    window.setTimeout(() => { if (ref.current) ref.current.style.scrollSnapType = ''; }, 400);
+    if (snapTimer.current) clearTimeout(snapTimer.current);
+    snapTimer.current = setTimeout(() => { if (ref.current) ref.current.style.scrollSnapType = ''; }, 400);
   };
 
   // Un appui sur un sachet voisin le recentre au lieu d'ouvrir la collection.
@@ -148,7 +207,7 @@ const BoosterCarousel = ({ children, resetKey = 'all' }: { children: ReactNode; 
     <div className="booster-carousel -mx-4 flex min-h-0 flex-1 flex-col">
       <div
         ref={ref}
-        onScroll={update}
+        onScroll={onScroll}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -176,7 +235,7 @@ const BoosterCarousel = ({ children, resetKey = 'all' }: { children: ReactNode; 
               suppressClick.current = false;
               scrollToItem(i);
             }}
-            className="booster-carousel-item w-[var(--booster-w)] shrink-0 snap-center transition-[transform,opacity] duration-100 ease-out will-change-transform"
+            className="booster-carousel-item w-[var(--booster-w)] shrink-0 snap-center"
           >
             {child}
           </div>

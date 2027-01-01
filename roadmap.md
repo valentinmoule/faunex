@@ -1,4 +1,7 @@
 # Roadmap
+## Fluidité des collections
+- [x] Caler la parallaxe sur les images affichées, mémoriser les mesures, stabiliser les reflets au glissement et limiter les couches actives.
+- [x] Défilement de 100 images avec CPU ×4 simulé, ouverture/retour, 393×815 et 1280×1800, mouvement réduit : aucune erreur ; 3 tests verts et compilation OK. Aucun gain avant/après ni téléphone réel mesuré.
 ## Proposition sur Hôtes du Jardin
 - [x] Tester un titre manuscrit en haut dans le ciel, reflet plus net et XP de couleur fixe sans survol.
 - [x] Vérifier titre pinceau dans le ciel, reflets et XP stables en 393×815 et 1280×1800, FR/EN, mode réduit, ouverture et seconde collection inchangée. Compilation OK ; téléphone natif non testé.
