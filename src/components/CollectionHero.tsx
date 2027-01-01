@@ -2,6 +2,7 @@ import { ChevronLeft, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import BoosterLettering, { boosterTheme } from '@/components/BoosterLettering';
+import { bundledBoosterCover } from '@/lib/boosterCovers';
 
 interface CollectionHeroProps {
   image: string;
@@ -23,12 +24,12 @@ interface CollectionHeroProps {
 }
 
 // Focus on each illustration's leading animal, not the centre of the tall wrapper.
-const themeFocus: Record<string, string> = {
-  jardin: '50% 29%', nuit: '50% 22%', mares: '50% 26%',
-  foret: '50% 18%', canape: '50% 27%', bitume: '50% 20%',
-  ciel: '50% 42%', sommets: '50% 29%', papillons: '50% 38%',
-  rivages: '50% 23%', recifs: '50% 25%', savane: '50% 32%',
-  jungle: '50% 30%', polaire: '50% 20%',
+const themeFocus: Record<string, number> = {
+  jardin: 29, nuit: 22, mares: 26,
+  foret: 18, canape: 27, bitume: 20,
+  ciel: 42, sommets: 29, papillons: 38,
+  rivages: 23, recifs: 25, savane: 32,
+  jungle: 30, polaire: 20,
 };
 
 export function CollectionHero({
@@ -39,16 +40,28 @@ export function CollectionHero({
   const pct = total > 0 ? Math.round((captured / total) * 100) : 0;
   const theme = letteringImage ? boosterTheme(letteringImage) : undefined;
   const illustrated = theme && theme !== 'advent';
+  const focus = (theme && themeFocus[theme]) ?? 50;
+  const bundled = illustrated && useThemeCrop ? bundledBoosterCover(theme) : undefined;
   const resolvedRemoveLabel = removeLabel ?? t('bestiary.collectionHero.remove');
 
   return (
     <header className={`relative w-full overflow-hidden ${illustrated ? `h-80 max-w-lg mx-auto collection-booster-illustrated collection-booster-theme-${theme} ${theme === 'jardin' ? 'collection-booster-garden-proposal' : ''}` : 'h-64 sm:h-72'}`}>
-      <img
-        src={image}
-        alt={t('bestiary.collectionHero.altIllustration', { title })}
-        className="absolute inset-0 w-full h-full object-cover"
-        style={{ objectPosition: illustrated && useThemeCrop ? themeFocus[theme] ?? 'center' : 'center' }}
-      />
+      {bundled ? (
+        // Même cadrage que la couverture d'origine : la bande de ciel ajoutée en haut est sautée.
+        <img
+          src={bundled.src}
+          alt={t('bestiary.collectionHero.altIllustration', { title })}
+          className="absolute left-0 w-full h-auto max-w-none"
+          style={{ top: `${focus}%`, transform: `translateY(-${(bundled.skyBand * 100 + focus).toFixed(2)}%)` }}
+        />
+      ) : (
+        <img
+          src={image}
+          alt={t('bestiary.collectionHero.altIllustration', { title })}
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ objectPosition: illustrated && useThemeCrop ? `50% ${focus}%` : 'center' }}
+        />
+      )}
       <div className="absolute inset-0" style={{ background: illustrated ? undefined : overlay }} />
       <div className={`absolute inset-0 ${illustrated ? 'bg-gradient-to-t from-black/75 via-black/10 to-black/10' : 'bg-gradient-to-t from-black/50 via-black/15 to-transparent'}`} />
 
