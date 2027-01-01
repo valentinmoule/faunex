@@ -129,17 +129,16 @@ const CollectionTile = ({
         )}
         <div className="collection-booster-lettering-area absolute inset-x-[8%] bottom-[8%] z-10 text-center">
           {!illustrated && <BoosterLettering title={title} image={image} />}
-          {gold && !lockedLevel && (
-            <span className="collection-booster-completion-label inline-flex items-center gap-1 font-display text-[11px] font-bold">
-              <Check aria-hidden="true" className="!h-3 !w-3" strokeWidth={2.5} />
-              {t('bestiary.collections.completed')}
-            </span>
-          )}
           <div className="collection-booster-stats mt-2 flex items-center justify-between gap-2">
             <span className="collection-booster-count font-display text-[11px] font-bold tabular-nums">
               {captured}<span className="opacity-70"> / {total}</span>
             </span>
-            {xp ? <span className="collection-booster-xp inline-flex items-center font-display text-[10px] font-extrabold">{claimed ? '✓ ' : ''}+{xp} XP</span> : null}
+            {gold && !lockedLevel ? (
+              <span className="collection-booster-completion-label inline-flex items-center gap-1 font-display text-[11px] font-bold">
+                <Check aria-hidden="true" className="!h-3 !w-3" strokeWidth={2.5} />
+                {t('bestiary.collections.completed')}
+              </span>
+            ) : xp ? <span className="collection-booster-xp inline-flex items-center font-display text-[10px] font-extrabold">+{xp} XP</span> : null}
           </div>
           {!lockedLevel && total > 0 && (
             <div
