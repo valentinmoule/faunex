@@ -1,4 +1,3 @@
-import { categoryLineIcon } from '@/components/icons/CategoryIcons';
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet';
@@ -62,47 +61,32 @@ const RARITY_COLORS: Record<string, string> = {
   hyper_rare: 'hsl(24 98% 50%)',
 };
 
-// Cadre de la vignette = teinte du cadre de carte de cette rareté
-const RARITY_FRAMES: Record<string, string> = {
-  common: 'var(--pin-frame-neutral)',
-  uncommon: 'var(--pin-frame-neutral)',
-  rare: 'var(--pin-frame-neutral)',
-  very_rare: 'var(--pin-frame-gold)',
-  ultra_rare: 'var(--pin-frame-gold)',
-  illustration_rare: 'var(--pin-frame-gold)',
-  special_rare: 'var(--rarity-frame-mythic)',
-  hyper_rare: 'var(--rarity-frame-legendary)',
-};
-
-
-
-
-const getCategoryIcon = categoryLineIcon;
-
 const RARITY_ORDER_LOCAL = RARITY_ORDER;
 
-const buildIcon = (rarity: string, category: string, count = 1, imageUrl?: string | null) => {
-  const color = RARITY_COLORS[rarity] || RARITY_COLORS.common;
-  const frame = RARITY_FRAMES[rarity] || RARITY_FRAMES.common;
-  const CatIcon = getCategoryIcon(category);
-  const iconSvg = renderToStaticMarkup(
-    <CatIcon color={color} strokeWidth={2.2} />
+const buildIcon = (count: number, previews: CaptureMarker[]) => {
+  const largeGroup = count > 5;
+  const paired = count > 1 && !largeGroup;
+  const width = largeGroup ? (count >= 100 ? 64 : 56) : paired ? 94 : 50;
+  const height = largeGroup ? width : 50;
+  const html = renderToStaticMarkup(
+    <div className={`faunex-pin-outer${largeGroup ? ' faunex-pin-cluster' : paired ? ' faunex-pin-pair' : ''}`}>
+      {largeGroup ? <span>{count}</span> : <>
+        {previews.slice(0, paired ? 2 : 1).map((capture) => (
+          <div className="faunex-pin-inner" key={capture.id}>
+            {capture.image_url ? (
+              <img className="faunex-pin-photo" src={thumbUrl(capture.image_url, 160, 72)} alt="" width={44} height={44} draggable={false} />
+            ) : <MapPin className="faunex-pin-placeholder" aria-hidden="true" />}
+          </div>
+        ))}
+        {count > 2 && <span className="faunex-pin-count">+{count - 2}</span>}
+      </>}
+    </div>,
   );
-  const photo = imageUrl
-    ? `<img class="faunex-pin-photo" src="${thumbUrl(imageUrl, 160, 72)}" alt="" width="42" height="42" draggable="false" />`
-    : `<span class="faunex-pin-icon">${iconSvg}</span>`;
   return L.divIcon({
     className: 'faunex-pin',
-    html: `
-      <div class="faunex-pin-outer" style="--pin-color:${color};--pin-frame:${frame}">
-        <div class="faunex-pin-inner">
-          ${photo}
-        </div>
-        ${count > 1 ? `<span class="faunex-pin-count">${count > 99 ? '99+' : count}</span>` : ''}
-      </div>
-    `,
-    iconSize: [54, 70],
-    iconAnchor: [27, 66],
+    html,
+    iconSize: [width, height + (largeGroup ? 0 : 7)],
+    iconAnchor: [width / 2, height + (largeGroup ? 0 : 7)],
   });
 };
 
@@ -434,11 +418,11 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
   // vignette Leaflet à chaque changement d'échelle.
   const markerIcon = useMemo(() => {
     const cache = new Map<string, L.DivIcon>();
-    return (capture: CaptureMarker, count: number) => {
-      const key = `${capture.id}:${count}`;
+    return (capture: CaptureMarker, count: number, previews = [capture]) => {
+      const key = `${capture.id}:${count}:${previews.slice(0, 2).map((item) => item.id).join(':')}`;
       let icon = cache.get(key);
       if (!icon) {
-        icon = buildIcon(capture.rarity, capture.category, count, capture.image_url);
+        icon = buildIcon(count, previews);
         cache.set(key, icon);
       }
       return icon;
@@ -482,6 +466,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
               return (
                 <Marker
                   key={c.id}
+                  title={c.animal_name}
                   position={[lat, lng]}
                   icon={markerIcon(c, 1)}
                   eventHandlers={{ click: () => openCapture(c) }}
@@ -494,15 +479,16 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         return [
           <Marker
             key={g.key}
+            title={g.items.length === 1 ? g.lead.animal_name : t('map.groupSheet.count', { count: g.items.length })}
             position={[g.lead.latitude, g.lead.longitude]}
-            icon={markerIcon(g.lead, g.items.length)}
+            icon={markerIcon(g.lead, g.items.length, g.items)}
             eventHandlers={{
               click: () => (g.items.length === 1 ? openCapture(g.lead) : setGroupItems(g.items)),
             }}
           />,
         ];
       }),
-    [groups, zoom, markerIcon],
+    [groups, zoom, markerIcon, t],
   );
 
 
