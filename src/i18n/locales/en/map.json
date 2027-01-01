@@ -62,7 +62,7 @@
       "successToast": "Notifications enabled 🦊",
       "errorToast": "Couldn't enable notifications",
       "title": "Enable notifications",
-      "description": "Get a little reminder when new species appear near you.",
+      "description": "Stay updated on approved captures, reactions and contests. Choose your reminders in settings.",
       "enable": "Enable",
       "later": "Later",
       "close": "Close"

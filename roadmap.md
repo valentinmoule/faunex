@@ -1,4 +1,8 @@
 # Roadmap
+## Permissions au bon moment
+- [x] Push après rangement terminé ou action sociale réussie, hors caméra et célébrations ; refus sans erreur.
+- [x] GPS silencieux au lancement de Terrain et pendant Capture, demande sur recentrage/scan uniquement ; coordination push/GPS avec une minute minimale, réglages inclus.
+- [x] Tests des règles et aperçu mobile/ordinateur : Terrain sans GPS à froid, GPS au clic, push après action simulée, refus sans erreur. Suite générale : 761 tests verts ; permissions système iPhone/Android non vérifiées sur téléphone.
 ## Graphique saisonnier des espèces
 - [x] Courbe mensuelle historique GBIF : zone locale puis pays, aucun repli mondial ni donnée Faunex.
 - [x] 16 tests verts ; quatre scénarios navigateur avec GBIF simulé : local, repli pays, masquage, sans GPS. Données réelles du Criquet égyptien contrôlées séparément (13 684 observations en France). Téléphone natif non testé.

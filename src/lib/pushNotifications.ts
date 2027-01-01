@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { Capacitor } from '@capacitor/core';
 import { subscribeNativePush, unsubscribeNativePush, hasNativePushSubscription, nativePushPermission } from './nativePushNotifications';
+import { beginPermissionRequest, endPermissionRequest } from './permissionTiming';
 
 // Clé publique VAPID (publique par nature, OK en clair)
 export const VAPID_PUBLIC_KEY =
@@ -45,6 +46,14 @@ async function getOrRegisterSW(): Promise<ServiceWorkerRegistration | null> {
 }
 
 export async function subscribeToPush(): Promise<boolean> {
+  if (!isPushSupported() || (!Capacitor.isNativePlatform() && window.top !== window.self)) return false;
+  const needsPermission = await getPushPermission() !== 'granted';
+  if (needsPermission && !beginPermissionRequest()) return false;
+  try { return await registerPushSubscription(); }
+  finally { if (needsPermission) endPermissionRequest(); }
+}
+
+async function registerPushSubscription(): Promise<boolean> {
   if (Capacitor.isNativePlatform()) return subscribeNativePush();
   if (!isPushSupported()) return false;
   if (window.top !== window.self) return false;

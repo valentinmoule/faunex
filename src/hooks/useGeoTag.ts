@@ -36,7 +36,7 @@ export const useGeoTag = () => {
         void apply({ lat: pos.coords.latitude, lng: pos.coords.longitude });
       },
       () => reset(),
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 10000, requestPermission: false }
     );
   }, [apply, reset]);
 

@@ -62,7 +62,7 @@
       "successToast": "Notifications activées 🦊",
       "errorToast": "Impossible d'activer les notifications",
       "title": "Active les notifications",
-      "description": "Reçois un petit rappel quand de nouvelles espèces apparaissent près de toi.",
+      "description": "Reste informé de tes captures validées, des réactions et des concours. Choisis tes rappels dans les réglages.",
       "enable": "Activer",
       "later": "Plus tard",
       "close": "Fermer"

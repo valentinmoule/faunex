@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { markPermissionOpportunity } from './permissionTiming';
 
 /**
  * Follow a user, respecting their privacy setting.
@@ -28,6 +29,7 @@ export async function followUser(followerId: string, targetId: string): Promise<
     return { status: followStatus, error: error.message };
   }
 
+  markPermissionOpportunity();
   // Fire-and-forget email notification to target user
   supabase.functions.invoke('notify-friend-request', {
     body: { requester_id: followerId, addressee_id: targetId },

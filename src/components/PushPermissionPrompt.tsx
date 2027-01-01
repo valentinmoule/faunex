@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bell, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { isPushSupported, subscribeToPush, getPushPermission } from '@/lib/pushNotifications';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
+import { isShelveBusy } from '@/lib/shelveAnimation';
+import { finishPermissionOpportunity, hasPermissionOpportunity, permissionDelay, PERMISSION_ACTIVITY_EVENT, resetPermissionOpportunity } from '@/lib/permissionTiming';
 
 const STORAGE_KEY = 'faunex_push_prompt_dismissed_at';
 const DISMISS_DAYS = 14;
@@ -12,11 +15,18 @@ const DISMISS_DAYS = 14;
 export function PushPermissionPrompt() {
   const { t } = useTranslation();
   const { session } = useAuth();
+  const { pathname } = useLocation();
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  const account = useRef(session?.user.id);
 
   useEffect(() => {
-    if (!session) return;
+    setShow(false);
+    if (account.current !== session?.user.id) {
+      resetPermissionOpportunity();
+      account.current = session?.user.id;
+    }
+    if (!session) { resetPermissionOpportunity(); return; }
     if (!isPushSupported()) return;
 
     const dismissed = localStorage.getItem(STORAGE_KEY);
@@ -25,29 +35,52 @@ export function PushPermissionPrompt() {
       if (days < DISMISS_DAYS) return;
     }
 
-    // Petit délai pour ne pas s'afficher en même temps que le banner PWA install
-    const t = setTimeout(() => {
-      getPushPermission().then(permission => {
-        if (permission === 'default' || permission === 'prompt' || permission === 'prompt-with-rationale') setShow(true);
-      });
-    }, 4000);
-    return () => clearTimeout(t);
-  }, [session]);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let checkedPermission: string | undefined;
+    const check = async () => {
+      clearTimeout(timer);
+      if (!hasPermissionOpportunity() || !['/home', '/explorers', '/defis'].includes(pathname)) { setShow(false); return; }
+      if (permissionDelay() > 0 || isShelveBusy() || document.querySelector('[role="dialog"], .levelup-screen')) {
+        setShow(false);
+        timer = setTimeout(check, Math.max(1000, permissionDelay()));
+        return;
+      }
+      const permission = checkedPermission ?? await getPushPermission();
+      if (cancelled) return;
+      checkedPermission = permission;
+      if (!['default', 'prompt', 'prompt-with-rationale'].includes(permission)) {
+        finishPermissionOpportunity(); setShow(false); return;
+      }
+      if (!cancelled && permissionDelay() === 0 && !isShelveBusy() && !document.querySelector('[role="dialog"], .levelup-screen')) {
+        setShow(['default', 'prompt', 'prompt-with-rationale'].includes(permission));
+      }
+      if (!cancelled) timer = setTimeout(check, 1000);
+    };
+    const schedule = () => { checkedPermission = undefined; setShow(false); clearTimeout(timer); timer = setTimeout(check, 1500); };
+    window.addEventListener(PERMISSION_ACTIVITY_EVENT, schedule);
+    schedule();
+    return () => { cancelled = true; clearTimeout(timer); window.removeEventListener(PERMISSION_ACTIVITY_EVENT, schedule); };
+  }, [session?.user.id, pathname]);
 
   const handleEnable = async () => {
+    if (permissionDelay() > 0) { setShow(false); return; }
     setLoading(true);
-    const ok = await subscribeToPush();
-    setLoading(false);
-    if (ok) {
-      toast.success(t('map.pushPrompt.successToast'));
-      setShow(false);
-    } else {
-      toast.error(t('map.pushPrompt.errorToast'));
+    try {
+      const ok = await subscribeToPush();
+      if (ok) toast.success(t('map.pushPrompt.successToast'));
+      else if (await getPushPermission() === 'granted') toast.error(t('map.pushPrompt.errorToast'));
+    } catch {
+      if (await getPushPermission() === 'granted') toast.error(t('map.pushPrompt.errorToast'));
+    } finally {
+      finishPermissionOpportunity();
+      setLoading(false);
       handleDismiss();
     }
   };
 
   const handleDismiss = () => {
+    finishPermissionOpportunity();
     localStorage.setItem(STORAGE_KEY, Date.now().toString());
     setShow(false);
   };
@@ -77,13 +110,14 @@ export function PushPermissionPrompt() {
               >
                 {loading ? '…' : t('map.pushPrompt.enable')}
               </Button>
-              <Button size="sm" variant="ghost" onClick={handleDismiss}>
+              <Button size="sm" variant="ghost" onClick={handleDismiss} disabled={loading}>
                 {t('map.pushPrompt.later')}
               </Button>
             </div>
           </div>
           <button
             onClick={handleDismiss}
+            disabled={loading}
             className="text-muted-foreground hover:text-foreground p-1"
             aria-label={t('map.pushPrompt.close')}
           >

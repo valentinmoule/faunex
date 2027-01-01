@@ -12,6 +12,7 @@ import ConfirmDialog from '@/components/ConfirmDialog';
 import CardDetailSheet from '@/components/CardDetailSheet';
 import { type AnimalCard, type Rarity } from '@/data/mockData';
 import { fetchCaptureComments } from '@/lib/captureComments';
+import { markPermissionOpportunity } from '@/lib/permissionTiming';
 import { supabase } from '@/integrations/supabase/client';
 import { thumbUrl, avatarThumbUrl } from '@/lib/imageUrl';
 import { useAuth } from '@/contexts/AuthContext';
@@ -262,7 +263,7 @@ const ExplorersPage = () => {
     if (!session?.user || !newComment.trim() || submittingComment) return;
     setSubmittingComment(true);
     const { data: savedComment, error } = await supabase.from('feed_comments').insert({ user_id: session.user.id, capture_id: captureId, content: newComment.trim() }).select('id').single();
-    if (!error) { notifyCaptureInteraction(captureId, session.user.id, 'comment', savedComment?.id); setNewComment(''); setCommentCounts(prev => ({ ...prev, [captureId]: (prev[captureId] || 0) + 1 })); await loadComments(captureId); }
+    if (!error) { notifyCaptureInteraction(captureId, session.user.id, 'comment', savedComment?.id); markPermissionOpportunity(); setNewComment(''); setCommentCounts(prev => ({ ...prev, [captureId]: (prev[captureId] || 0) + 1 })); await loadComments(captureId); }
     setSubmittingComment(false);
   }, [session, newComment, loadComments, submittingComment]);
 

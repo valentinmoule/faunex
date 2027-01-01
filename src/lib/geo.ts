@@ -1,4 +1,5 @@
 import { IS_NATIVE_APP } from '@/lib/platform';
+import { beginPermissionRequest, endPermissionRequest } from './permissionTiming';
 
 export interface SimplePosition {
   coords: { latitude: number; longitude: number; accuracy?: number };
@@ -7,6 +8,7 @@ export interface SimplePosition {
 interface GeoOptions {
   enableHighAccuracy?: boolean;
   timeout?: number;
+  requestPermission?: boolean;
 }
 
 /**
@@ -21,14 +23,19 @@ export const getCurrentPosition = async (
   onError?: (err?: unknown) => void,
   options: GeoOptions = {},
 ): Promise<void> => {
-  const { enableHighAccuracy = false, timeout = 10000 } = options;
+  const { enableHighAccuracy = false, timeout = 10000, requestPermission = true } = options;
 
   if (IS_NATIVE_APP) {
     try {
       const { Geolocation } = await import('@capacitor/geolocation');
       let status = await Geolocation.checkPermissions();
       if (status.location !== 'granted' && status.coarseLocation !== 'granted') {
-        status = await Geolocation.requestPermissions({ permissions: ['location'] });
+        if (!requestPermission || status.location === 'denied' || !beginPermissionRequest()) {
+          onError?.(new Error('permission-unavailable'));
+          return;
+        }
+        try { status = await Geolocation.requestPermissions({ permissions: ['location'] }); }
+        finally { endPermissionRequest(); }
       }
       if (status.location !== 'granted' && status.coarseLocation !== 'granted') {
         onError?.(new Error('permission-denied'));
@@ -53,9 +60,19 @@ export const getCurrentPosition = async (
     onError?.(new Error('unavailable'));
     return;
   }
+  let permission: PermissionState | undefined;
+  try { permission = (await navigator.permissions.query({ name: 'geolocation' })).state; }
+  catch { /* Without a permission read, silent calls must not risk a prompt. */ }
+  if (permission !== 'granted') {
+    if (!requestPermission || permission === 'denied' || !beginPermissionRequest()) {
+      onError?.(new Error('permission-unavailable'));
+      return;
+    }
+  }
+  const requested = permission !== 'granted';
   navigator.geolocation.getCurrentPosition(
-    (pos) => onSuccess(pos),
-    (err) => onError?.(err),
+    (pos) => { if (requested) endPermissionRequest(); onSuccess(pos); },
+    (err) => { if (requested) endPermissionRequest(); onError?.(err); },
     { enableHighAccuracy, timeout },
   );
 };

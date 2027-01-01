@@ -311,7 +311,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
         setUserPos(p);
       },
       () => {},
-      { enableHighAccuracy: false, timeout: 8000 },
+      { enableHighAccuracy: false, timeout: 8000, requestPermission: false },
     );
   }, []);
 

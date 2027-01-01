@@ -14,6 +14,7 @@ import { MapPin, Leaf, UtensilsCrossed, Shield, Sparkles, Heart, MessageCircle, 
 import { FrogIcon } from '@/components/icons/FrogIcon';
 import { SpiderIcon } from '@/components/icons/SpiderIcon';
 import { fetchCaptureComments } from '@/lib/captureComments';
+import { markPermissionOpportunity } from '@/lib/permissionTiming';
 import { writeCaptureRows } from '@/lib/captureSession';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -682,6 +683,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
     }).select('id').single();
     if (!error) {
       notifyCaptureInteraction(card.id, session.user.id, 'comment', savedComment?.id);
+      markPermissionOpportunity();
       setNewComment('');
       const rows = await fetchCaptureComments(card.id);
       if (rows && rows.length > 0) {

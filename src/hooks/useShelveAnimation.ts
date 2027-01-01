@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { consumePendingShelve, peekPendingShelve, setShelveRunning, type PendingShelve } from '@/lib/shelveAnimation';
+import { markPermissionOpportunity } from '@/lib/permissionTiming';
 import { hapticDiscovery } from '@/lib/haptics';
 import { dismissShelveHandoff, fadeShelveHandoffSurround, peekShelveHandoff } from '@/lib/shelveHandoff';
 
@@ -119,6 +120,7 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
       dismissShelveHandoff();
       consumePendingShelve();
       setShelveRunning(false);
+      markPermissionOpportunity();
       setPendingShelve(null);
     };
 
@@ -313,7 +315,10 @@ export const useShelveAnimation = ({ loading, ready = true, onPrepare, resolveSl
         setFlight(null);
         setPendingShelve(null);
         // Laisser le flash de la case démarrer avant la montée de niveau.
-        completionTimer.current = window.setTimeout(() => setShelveRunning(false), reduced ? 1 : 350);
+        completionTimer.current = window.setTimeout(() => {
+          setShelveRunning(false);
+          markPermissionOpportunity();
+        }, reduced ? 1 : 350);
       } catch {
         // Animation annulée (démontage) : on nettoie.
         if (cancelled) return;
