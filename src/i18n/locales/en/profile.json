@@ -522,6 +522,8 @@
           "other": "Other reason"
         },
         "commentPlaceholder": "Anything to add? (optional)",
+        "missingFeaturesQuestion": "What's missing from the paid version?",
+        "missingFeaturesPlaceholder": "A feature or improvement you'd like? (optional)",
         "continue": "Continue to cancellation",
         "stay": "Keep Premium"
       }

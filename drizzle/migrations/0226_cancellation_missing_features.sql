@@ -1,0 +1,2 @@
+ALTER TABLE public.cancellation_feedback ADD COLUMN missing_features text;
+COMMENT ON COLUMN public.cancellation_feedback.missing_features IS 'Optional answer to what is missing from Premium, separate from the cancellation reason and comment.';

@@ -395,6 +395,7 @@ export type Database = {
           comment: string | null
           created_at: string
           id: string
+          missing_features: string | null
           reason: string
           user_id: string
         }
@@ -403,6 +404,7 @@ export type Database = {
           comment?: string | null
           created_at?: string
           id?: string
+          missing_features?: string | null
           reason: string
           user_id: string
         }
@@ -410,6 +412,7 @@ export type Database = {
           comment?: string | null
           created_at?: string
           id?: string
+          missing_features?: string | null
           reason?: string
           user_id?: string
         }

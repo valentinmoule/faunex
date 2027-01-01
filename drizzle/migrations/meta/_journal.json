@@ -1597,6 +1597,13 @@
       "when": 1798806229777,
       "tag": "0225_card_effect_welcome_gift",
       "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1798810060058,
+      "tag": "0226_cancellation_missing_features",
+      "breakpoints": true
     }
   ]
 }

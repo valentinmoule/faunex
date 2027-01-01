@@ -522,6 +522,8 @@
           "other": "Autre raison"
         },
         "commentPlaceholder": "Un détail à ajouter ? (facultatif)",
+        "missingFeaturesQuestion": "Qu'est-ce qu'il manque à la version payante ?",
+        "missingFeaturesPlaceholder": "Une fonction ou une amélioration que tu aimerais ? (facultatif)",
         "continue": "Continuer vers la résiliation",
         "stay": "Garder Premium"
       }

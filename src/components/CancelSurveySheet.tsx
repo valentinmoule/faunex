@@ -20,20 +20,22 @@ export const CancelSurveySheet = ({ open, onOpenChange, userId, onContinue }: Pr
   const { t } = useTranslation();
   const [reason, setReason] = useState<string | null>(null);
   const [comment, setComment] = useState('');
+  const [missingFeatures, setMissingFeatures] = useState('');
   const [sent, setSent] = useState(false);
 
   const submit = () => {
     // Un builder PostgREST n'émet la requête que si on branche un .then() :
     // sans lui, rien n'est écrit en base. On l'appelle sans attendre pour ne
     // pas sortir du geste utilisateur (l'ouverture du portail s'en sert).
-    if (reason && !sent) {
+    if ((reason || missingFeatures.trim()) && !sent) {
       setSent(true);
       supabase
         .from('cancellation_feedback')
         .insert({
           user_id: userId,
-          reason,
+          reason: reason || 'other',
           comment: comment.trim().slice(0, 1000) || null,
+          missing_features: missingFeatures.trim().slice(0, 1000) || null,
         })
         .then(({ error }) => {
           if (error) console.error('[cancel-survey] enregistrement impossible:', error.message);
@@ -45,7 +47,7 @@ export const CancelSurveySheet = ({ open, onOpenChange, userId, onContinue }: Pr
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="z-[70] rounded-t-[2rem] pb-[calc(20px+env(safe-area-inset-bottom))]">
+      <SheetContent side="bottom" className="z-[70] max-h-[90dvh] overflow-y-auto rounded-t-[2rem] pb-[calc(20px+env(safe-area-inset-bottom))]">
         <SheetHeader className="text-left">
           <SheetTitle className="font-display">{t('profile.premium.cancelSurvey.title')}</SheetTitle>
           <SheetDescription>{t('profile.premium.cancelSurvey.subtitle')}</SheetDescription>
@@ -73,6 +75,20 @@ export const CancelSurveySheet = ({ open, onOpenChange, userId, onContinue }: Pr
             className="mt-3 w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm"
           />
         )}
+        <div className="mt-4">
+          <label htmlFor="premium-missing-features" className="text-sm font-medium">
+            {t('profile.premium.cancelSurvey.missingFeaturesQuestion')}
+          </label>
+          <textarea
+            id="premium-missing-features"
+            value={missingFeatures}
+            onChange={(e) => setMissingFeatures(e.target.value)}
+            maxLength={1000}
+            rows={2}
+            placeholder={t('profile.premium.cancelSurvey.missingFeaturesPlaceholder')}
+            className="mt-2 w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm"
+          />
+        </div>
         <Button onClick={submit} className="mt-4 h-12 w-full rounded-2xl">
           {t('profile.premium.cancelSurvey.continue')}
         </Button>

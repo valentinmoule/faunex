@@ -50,4 +50,31 @@ describe('CancelSurveySheet', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(onContinue).toHaveBeenCalled();
   });
+
+  it('enregistre le manque séparément du motif et du commentaire', () => {
+    render(<CancelSurveySheet open onOpenChange={vi.fn()} userId="u-1" onContinue={vi.fn()} />);
+    fireEvent.click(screen.getByText('profile.premium.cancelSurvey.reasons.free_enough'));
+    fireEvent.change(screen.getByPlaceholderText('profile.premium.cancelSurvey.commentPlaceholder'), { target: { value: ' Mon motif ' } });
+    fireEvent.change(screen.getByLabelText('profile.premium.cancelSurvey.missingFeaturesQuestion'), { target: { value: ' Mode hors ligne ' } });
+    fireEvent.click(screen.getByText('profile.premium.cancelSurvey.continue'));
+    expect(executed).toBe(true);
+    expect(insertedRow).toMatchObject({ reason: 'free_enough', comment: 'Mon motif', missing_features: 'Mode hors ligne' });
+  });
+
+  it('accepte une suggestion sans motif et ne bloque pas la résiliation', () => {
+    const onContinue = vi.fn();
+    render(<CancelSurveySheet open onOpenChange={vi.fn()} userId="u-1" onContinue={onContinue} />);
+    fireEvent.change(screen.getByLabelText('profile.premium.cancelSurvey.missingFeaturesQuestion'), { target: { value: ' Une amélioration ' } });
+    fireEvent.click(screen.getByText('profile.premium.cancelSurvey.continue'));
+    expect(insertedRow).toMatchObject({ reason: 'other', missing_features: 'Une amélioration' });
+    expect(onContinue).toHaveBeenCalledOnce();
+  });
+
+  it('permet de passer toutes les questions sans enregistrer de réponse vide', () => {
+    const onContinue = vi.fn();
+    render(<CancelSurveySheet open onOpenChange={vi.fn()} userId="u-1" onContinue={onContinue} />);
+    fireEvent.click(screen.getByText('profile.premium.cancelSurvey.continue'));
+    expect(executed).toBe(false);
+    expect(onContinue).toHaveBeenCalledOnce();
+  });
 });
