@@ -6,7 +6,8 @@
 - [x] Vérifier reflets au pointeur et au défilement, mode réduit fixe, FR/EN, ouverture et seconde collection inchangée en mobile/ordinateur ; compilation OK. Gyroscope/téléphone réel non testé.
 - [x] Limiter le nouveau lettrage et le sachet aux couleurs continues à la première collection.
 - [x] Vérifier le rendu en 393×815 et 1280×1800, FR/EN et ouverture ; seconde collection inchangée, compilation OK. Téléphone natif non testé.
-- [ ] Décliner les autres sachets uniquement après validation de la direction par Valentin.
+- [x] Décliner les treize autres sachets : typographies propres, espace dans le décor, scellages continus et holographie sélective.
+- [x] Contrôler les quatorze sachets FR/EN en 393×815 et 1280×1800, XP fixes, reflets, mouvement réduit et ouverture Mares ; 23 tests passent. Téléphone réel et gyroscope natif non testés.
 ## Nouvelles illustrations des boosters
 - [x] Créer Récifs, Savane, Canopée et Glaces dans le style des dix illustrations fournies.
 - [x] Intégrer les quatorze couvertures via les données partagées ; URLs publiques compatibles avec les apps installées, pointeurs médias conservés.
@@ -146,4 +147,4 @@ Effets : 24 variantes (8 apparitions, 8 holographiques, 8 contours) ; détourage
 - [x] Éviter le téléchargement automatique de toutes les illustrations sur le site, les garder après consultation (13,1 Mio exclus du précache).
 - [x] Vérifier les tests ciblés, l’ouverture connectée (catalogue complet : 11 pages uniques, aucun doublon badges) et le précache de production (7,77 Mio).
 
-- [ ] Boosters : titre d’Hôtes du Jardin refait (ciel dégagé, pinceau épais crème à plat, passe derrière l’écureuil) ; image et masque embarqués pour l’essai, à déplacer avec les autres couvertures après validation ; 13 autres sachets en attente.
+- [x] Boosters : direction Jardin validée, déclinaison des autres sachets autorisée.

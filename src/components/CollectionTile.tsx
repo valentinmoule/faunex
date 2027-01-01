@@ -2,7 +2,7 @@ import { Check, Gift, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useBoosterTint } from '@/lib/dominantColor';
-import BoosterLettering from '@/components/BoosterLettering';
+import BoosterLettering, { boosterTheme } from '@/components/BoosterLettering';
 import gardenTitleCover from '@/assets/boosters-illustrated/jardin-title.webp';
 import gardenTitleMask from '@/assets/boosters-illustrated/jardin-title-mask.png';
 
@@ -31,6 +31,10 @@ export interface CollectionTileProps {
   event?: boolean;
 }
 
+const titleCovers = import.meta.glob<string>('/src/assets/boosters-illustrated/*-title.webp', { eager: true, import: 'default', query: '?url' });
+
+const titleMasks = import.meta.glob<string>('/src/assets/boosters-illustrated/*-title-mask.png', { eager: true, import: 'default', query: '?url' });
+
 const CollectionTile = ({
   title,
   image,
@@ -49,7 +53,10 @@ const CollectionTile = ({
   const readyToClaim = complete && !claimed;
   const gold = readyToClaim || claimed;
   const tint = useBoosterTint(image);
-  // Art-direction proposal on the first collection only, before a wider rollout.
+  const theme = boosterTheme(image);
+  const illustrated = theme !== 'advent';
+  const themedCover = titleCovers[`/src/assets/boosters-illustrated/${theme}-title.webp`];
+  const themedMask = titleMasks[`/src/assets/boosters-illustrated/${theme}-title-mask.png`];
   const gardenProposal = /boosters-illustrated(?:%2F|\/)jardin-2027\./i.test(image);
   const progress = total > 0 ? Math.min(100, Math.max(0, captured / total * 100)) : 0;
   // Scellages métalliques teintés par la couleur dominante de l'illustration
@@ -63,11 +70,11 @@ const CollectionTile = ({
     : undefined;
 
   return (
-    <div className={`collection-booster relative w-full rounded-[7px] ${gardenProposal ? 'collection-booster-garden-proposal' : ''} ${lockedLevel ? 'collection-booster-locked' : ''} ${gold ? 'collection-booster-gold' : ''} ${readyToClaim && !lockedLevel ? 'collection-booster-ready' : ''} ${event ? 'collection-booster-event' : ''}`} style={tintStyle}>
+    <div className={`collection-booster relative w-full rounded-[7px] ${illustrated ? `collection-booster-illustrated collection-booster-theme-${theme}` : ''} ${gardenProposal ? 'collection-booster-garden-proposal' : ''} ${lockedLevel ? 'collection-booster-locked' : ''} ${gold ? 'collection-booster-gold' : ''} ${readyToClaim && !lockedLevel ? 'collection-booster-ready' : ''} ${event ? 'collection-booster-event' : ''}`} style={tintStyle}>
       <Button
         variant="ghost"
         onClick={onOpen}
-        onPointerMove={gardenProposal ? (e) => {
+        onPointerMove={illustrated ? (e) => {
           if (lockedLevel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           const rect = e.currentTarget.getBoundingClientRect();
           const x = Math.min(100, Math.max(0, (e.clientX - rect.left) / rect.width * 100));
@@ -75,7 +82,7 @@ const CollectionTile = ({
           e.currentTarget.style.setProperty('--booster-foil-x', `${x}%`);
           e.currentTarget.style.setProperty('--booster-foil-y', `${y}%`);
         } : undefined}
-        onPointerLeave={gardenProposal ? (e) => {
+        onPointerLeave={illustrated ? (e) => {
           e.currentTarget.style.removeProperty('--booster-foil-x');
           e.currentTarget.style.removeProperty('--booster-foil-y');
         } : undefined}
@@ -84,12 +91,12 @@ const CollectionTile = ({
       >
         {/* Illustration pleine largeur */}
         <img
-          src={gardenProposal ? gardenTitleCover : image}
+          src={gardenProposal ? gardenTitleCover : themedCover ?? image}
           alt=""
           aria-hidden="true"
           loading="lazy"
           draggable={false}
-          className={`absolute inset-0 h-full w-full object-cover `}
+          className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="collection-booster-print absolute inset-0" />
 
@@ -128,8 +135,11 @@ const CollectionTile = ({
             <div className="garden-title-top absolute"><BoosterLettering title={title} image={image} /></div>
           </div>
         )}
+        {illustrated && !gardenProposal && (
+          <div className="garden-title-layer pointer-events-none absolute inset-0 z-10" style={themedMask ? { WebkitMaskImage: `url(${themedMask})`, maskImage: `url(${themedMask})` } : undefined}><div className="themed-title-top absolute"><BoosterLettering title={title} image={image} /></div></div>
+        )}
         <div className="collection-booster-lettering-area absolute inset-x-[8%] bottom-[8%] z-10 text-center">
-          {!gardenProposal && <BoosterLettering title={title} image={image} />}
+          {!illustrated && <BoosterLettering title={title} image={image} />}
           <div className="collection-booster-stats mt-2 flex items-center justify-between gap-2">
             <span className="collection-booster-count font-display text-[11px] font-bold tabular-nums">
               {captured}<span className="opacity-70"> / {total}</span>
@@ -159,7 +169,7 @@ const CollectionTile = ({
 
         {/* Reflets plastique */}
         <div className="collection-booster-gloss pointer-events-none absolute inset-0" />
-        {gardenProposal && !lockedLevel && (
+        {illustrated && !lockedLevel && (
           <>
             <div aria-hidden="true" className="garden-wrapper-metal pointer-events-none absolute inset-0" />
             <div aria-hidden="true" className="garden-wrapper-holo pointer-events-none absolute inset-0" />

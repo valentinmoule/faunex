@@ -5925,3 +5925,127 @@ button.season-window:focus-visible { outline: 2px solid hsl(var(--primary)); out
   .rv-shiny-foil { opacity: .5; } .rv-shiny-glitter { opacity: .35; } .rv-is-shiny .rv-card-slot::before { opacity: .6; }
   .holo-fx--shiny .holo-shine::after { animation: none; opacity: 0; }
 }
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./assets/fonts/barlow-condensed.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./assets/fonts/bebas-neue.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./assets/fonts/cinzel.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'DM Serif Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./assets/fonts/dm-serif-display.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Lilita One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./assets/fonts/lilita-one.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Satisfy';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./assets/fonts/satisfy.woff2) format('woff2');
+}
+
+/* Printed theme editions: the original artwork also colours both crimped ends. */
+.collection-booster-illustrated {
+  --garden-foil-cyan: 185 90% 76%;
+  --garden-foil-pink: 315 88% 79%;
+  --garden-foil-gold: 45 95% 73%;
+  --garden-foil-violet: 260 85% 80%;
+  --edition-ink: 42 100% 94%;
+  --edition-shadow: 204 63% 23%;
+  --edition-font: 'Fraunces', Georgia, serif;
+  --edition-weight: 900;
+  --edition-size: 76px;
+  --edition-angle: 0deg;
+  --edition-spacing: -1px;
+}
+.collection-booster-illustrated .collection-booster-seal {
+  background: repeating-linear-gradient(90deg, hsl(var(--booster-paper) / .18) 0 1px, hsl(var(--booster-ink) / .16) 1px 2px, transparent 2px 4px);
+  box-shadow: inset 0 1px hsl(var(--booster-paper) / .25), inset 0 -1px hsl(var(--booster-ink) / .16);
+}
+.collection-booster-illustrated .collection-booster-crimp,
+.collection-booster-illustrated .collection-booster-hang,
+.collection-booster-illustrated .collection-booster-title-fade { display: none; }
+.collection-booster-illustrated .collection-booster-print {
+  background: linear-gradient(180deg, transparent 65%, hsl(var(--booster-ink) / .12) 80%, hsl(var(--booster-ink) / .68) 100%);
+}
+.collection-booster-illustrated .collection-booster-lettering-area { left: 8%; right: 8%; bottom: 8%; }
+.collection-booster-illustrated .collection-booster-stats { text-shadow: 0 1px 3px hsl(var(--booster-ink) / .9); }
+.collection-booster-illustrated .collection-booster-count { color: hsl(var(--booster-paper)); }
+.themed-title-top { top: 8%; left: 5%; right: 5%; transform: rotate(var(--edition-angle)); }
+.themed-title-ink { fill: hsl(var(--edition-ink)); }
+.themed-title-shadow { fill: hsl(var(--edition-shadow)); }
+.themed-title-intro { font: 700 24px 'Manrope', sans-serif; letter-spacing: 1.2px; }
+.themed-title-main { font-family: var(--edition-font); font-weight: var(--edition-weight); font-size: var(--edition-size); letter-spacing: var(--edition-spacing); }
+.collection-booster-theme-nuit { --edition-font: 'Bebas Neue', sans-serif; --edition-weight: 400; --edition-size: 100px; --edition-spacing: 5px; --edition-ink: 220 32% 93%; --edition-shadow: 254 40% 28%; }
+.collection-booster-theme-mares { --edition-font: 'Lilita One', sans-serif; --edition-weight: 400; --edition-angle: -3deg; --edition-ink: 55 97% 90%; --edition-shadow: 176 73% 25%; }
+.collection-booster-theme-foret { --edition-font: 'Cinzel', serif; --edition-weight: 800; --edition-size: 74px; --edition-ink: 41 64% 88%; --edition-shadow: 146 45% 17%; }
+.collection-booster-theme-canape { --edition-font: 'Lilita One', sans-serif; --edition-weight: 400; --edition-spacing: 1px; --edition-angle: 3deg; --edition-ink: 22 76% 42%; --edition-shadow: 40 87% 88%; }
+.collection-booster-theme-bitume { --edition-font: 'Barlow Condensed', sans-serif; --edition-weight: 800; --edition-size: 94px; --edition-angle: -7deg; --edition-ink: 332 100% 88%; --edition-shadow: 240 42% 25%; }
+.collection-booster-theme-ciel { --edition-font: 'Bebas Neue', sans-serif; --edition-weight: 400; --edition-size: 104px; --edition-spacing: 4px; --edition-angle: -2deg; --edition-ink: 45 100% 96%; --edition-shadow: 210 75% 30%; }
+.collection-booster-theme-sommets { --edition-font: 'Barlow Condensed', sans-serif; --edition-weight: 800; --edition-size: 88px; --edition-spacing: 1px; --edition-ink: 211 68% 26%; --edition-shadow: 329 68% 92%; }
+.collection-booster-theme-papillons { --edition-font: 'Satisfy', cursive; --edition-weight: 400; --edition-size: 96px; --edition-angle: -5deg; --edition-ink: 40 100% 91%; --edition-shadow: 325 68% 42%; }
+.collection-booster-theme-rivages { --edition-font: 'DM Serif Display', serif; --edition-weight: 400; --edition-size: 77px; --edition-angle: 2deg; --edition-ink: 42 85% 94%; --edition-shadow: 215 78% 25%; }
+.collection-booster-theme-recifs { --edition-font: 'Lilita One', sans-serif; --edition-weight: 400; --edition-size: 84px; --edition-angle: -4deg; --edition-ink: 172 91% 85%; --edition-shadow: 228 69% 24%; }
+.collection-booster-theme-savane { --edition-font: 'Cinzel', serif; --edition-weight: 800; --edition-size: 74px; --edition-ink: 47 100% 87%; --edition-shadow: 21 74% 33%; }
+.collection-booster-theme-jungle { --edition-font: 'Satisfy', cursive; --edition-weight: 400; --edition-size: 80px; --edition-angle: -4deg; --edition-ink: 45 85% 85%; --edition-shadow: 152 61% 16%; }
+.collection-booster-theme-polaire { --edition-font: 'DM Serif Display', serif; --edition-weight: 400; --edition-size: 87px; --edition-spacing: 3px; --edition-ink: 218 58% 27%; --edition-shadow: 185 91% 95%; }
+.collection-booster-theme-nuit .themed-title-main,
+.collection-booster-theme-bitume .themed-title-main,
+.collection-booster-theme-ciel .themed-title-main,
+.collection-booster-theme-sommets .themed-title-main,
+.collection-booster-theme-savane .themed-title-main,
+.collection-booster-theme-polaire .themed-title-main { text-transform: uppercase; }
+.collection-booster-illustrated .collection-booster-gloss {
+  background: linear-gradient(112deg, transparent 34%, hsl(var(--booster-paper) / .06) 44%, hsl(var(--booster-paper) / .3) 49%, hsl(var(--booster-ink) / .12) 51%, hsl(var(--booster-paper) / .07) 54%, transparent 64%);
+  background-size: 240% 180%;
+  background-position: var(--booster-foil-x, var(--booster-light-position, 50%)) var(--booster-foil-y, 35%);
+  mix-blend-mode: soft-light;
+}
+/* Foil hits the printed title, crimping and habitat edges; no opaque animal veil. */
+.collection-booster-illustrated .garden-wrapper-holo {
+  -webkit-mask-image: linear-gradient(to bottom, black 0 7%, transparent 8% 94%, black 95%), radial-gradient(ellipse 42% 9% at 50% 20%, black 10%, transparent 90%), radial-gradient(ellipse 16% 28% at 3% 73%, black, transparent 90%), radial-gradient(ellipse 16% 28% at 97% 73%, black, transparent 90%);
+  mask-image: linear-gradient(to bottom, black 0 7%, transparent 8% 94%, black 95%), radial-gradient(ellipse 42% 9% at 50% 20%, black 10%, transparent 90%), radial-gradient(ellipse 16% 28% at 3% 73%, black, transparent 90%), radial-gradient(ellipse 16% 28% at 97% 73%, black, transparent 90%);
+}
+.collection-booster-theme-nuit .garden-wrapper-holo { opacity: .38; }
+.collection-booster-theme-mares .garden-wrapper-holo,
+.collection-booster-theme-recifs .garden-wrapper-holo { background-size: 310% 170%, 100% 100%; }
+.collection-booster-theme-papillons .garden-wrapper-holo { background-size: 180% 310%, 100% 100%; }
+.collection-booster-theme-foret .garden-wrapper-holo,
+.collection-booster-theme-savane .garden-wrapper-holo { --garden-foil-cyan: 44 90% 70%; --garden-foil-pink: 28 75% 70%; --garden-foil-violet: 95 40% 70%; }
+@media (prefers-reduced-motion: reduce) {
+  .collection-booster-illustrated .collection-booster-gloss,
+  .collection-booster-illustrated .garden-wrapper-metal,
+  .collection-booster-illustrated .garden-wrapper-holo,
+  .collection-booster-illustrated .garden-wrapper-holo::after { background-position: center; }
+  .collection-booster-illustrated .garden-wrapper-holo { opacity: .16; }
+}
