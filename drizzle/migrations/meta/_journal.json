@@ -1590,6 +1590,13 @@
       "when": 1798804602507,
       "tag": "0224_feed_suggestions_premium_candidates",
       "breakpoints": true
+    },
+    {
+      "idx": 225,
+      "version": "7",
+      "when": 1798806229777,
+      "tag": "0225_card_effect_welcome_gift",
+      "breakpoints": true
     }
   ]
 }
