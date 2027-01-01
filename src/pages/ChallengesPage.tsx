@@ -4,7 +4,7 @@ import ExplorersLeaderboard from '@/components/ExplorersLeaderboard';
 import { hapticTap } from '@/lib/haptics';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Bell, ChevronRight, Play, Sprout } from 'lucide-react';
+import { Bell, Play, Sprout } from 'lucide-react';
 import LeagueWeekRecap from '@/components/league/LeagueWeekRecap';
 import { PageHeader } from '@/components/PageHeader';
 import HeaderLevelPill from '@/components/HeaderLevelPill';
@@ -17,9 +17,9 @@ import { usePendingQuestRewards } from '@/hooks/usePendingQuestRewards';
 import { foxBinoculars as foxThink } from '@/assets/mascot';
 import MascotScene from '@/components/MascotScene';
 import StreakCard from '@/components/StreakCard';
-import { useUnreadNotifications } from '@/hooks/useHeaderData';
+import { useHeaderProfile, useUnreadNotifications } from '@/hooks/useHeaderData';
 import { challengesViewParams, parseChallengesView, type ChallengesTab, type LeaderboardBoard } from '@/lib/leaderboardBoard';
-import { getBadgeArt } from '@/lib/badgeArt';
+import ProfileBadgesRow from '@/components/ProfileBadgesRow';
 
 
 /** Onglet « Défis » : Académie mise en avant, puis les quêtes. */
@@ -29,6 +29,7 @@ export default function ChallengesPage() {
   const { session } = useAuth();
   const { isPremium, loading: premiumLoading } = useSubscription(session?.user?.id);
   const unreadCount = useUnreadNotifications(session?.user?.id);
+  const { data: profile } = useHeaderProfile(session?.user?.id);
   const [searchParams, setSearchParams] = useSearchParams();
   const { tab, board } = parseChallengesView(searchParams.get('tab'), searchParams.get('board'));
   const setView = (nextTab: ChallengesTab, nextBoard: LeaderboardBoard = 'league') => setSearchParams(challengesViewParams(nextTab, nextBoard), { replace: true });
@@ -121,19 +122,17 @@ export default function ChallengesPage() {
 
         <QuestsInline />
 
-        <button
-          type="button"
-          aria-label={t('profile.page.drawer.badgesSeeAll')}
-          onClick={() => { hapticTap(); navigate('/home?tab=badges'); }}
-          className="calm-card calm-press flex w-full items-center gap-4 p-4 text-left"
-        >
-          <img src={getBadgeArt('level_5')} alt="" aria-hidden loading="lazy" className="h-16 w-16 shrink-0 object-contain" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-display font-bold text-foreground">{t('profile.badges.title')}</span>
-            <span className="mt-1 block text-sm text-muted-foreground">{t('profile.page.drawer.badgesSeeAll')}</span>
-          </span>
-          <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
-        </button>
+        {session?.user?.id && profile && (
+          <section className="py-3" aria-label={t('profile.badges.title')}>
+            <ProfileBadgesRow
+              userId={session.user.id}
+              level={profile.level}
+              regionsExplored={profile.regions_explored}
+              spacious
+              onOpenAll={() => { hapticTap(); navigate('/home?tab=badges'); }}
+            />
+          </section>
+        )}
       </div>
       )}
     </main>

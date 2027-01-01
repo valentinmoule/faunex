@@ -12,10 +12,11 @@ interface Props {
   regionsExplored: number;
   onOpenAll: () => void;
   onClaimed?: () => void;
+  spacious?: boolean;
 }
 
 /** Ligne « Badges » de la modale profil : badges à récupérer d'abord, puis les 4 derniers récupérés. */
-const ProfileBadgesRow = ({ userId, level, regionsExplored, onOpenAll, onClaimed }: Props) => {
+const ProfileBadgesRow = ({ userId, level, regionsExplored, onOpenAll, onClaimed, spacious = false }: Props) => {
   const { t } = useTranslation();
   const { badges, markClaimed } = useBadges(userId, level, regionsExplored);
   const [recentIds, setRecentIds] = useState<string[]>([]);
@@ -52,20 +53,20 @@ const ProfileBadgesRow = ({ userId, level, regionsExplored, onOpenAll, onClaimed
   };
 
   return (
-    <div className="mt-4">
+    <div className={spacious ? '' : 'mt-4'}>
       <button
         type="button"
         onClick={onOpenAll}
         aria-label={t('profile.page.drawer.badgesSeeAll')}
         className="flex w-full items-center justify-between pt-1 text-left"
       >
-        <span className="text-xs font-display font-bold text-foreground">{t('profile.page.drawer.badgesTitle')}</span>
-        <span className="flex items-center gap-0.5 text-[11px] text-muted-foreground">
+        <span className={`${spacious ? 'text-base' : 'text-xs'} font-display font-bold text-foreground`}>{t('profile.page.drawer.badgesTitle')}</span>
+        <span className={`flex items-center gap-0.5 ${spacious ? 'text-xs' : 'text-[11px]'} text-muted-foreground`}>
           {t('profile.page.drawer.badgesSeeAll')}
           <ChevronRight className="size-3.5" />
         </span>
       </button>
-      <div className="flex items-center gap-3 pb-1 pt-3">
+      <div className={`flex items-center ${spacious ? 'gap-2 pt-6' : 'gap-3 pt-3'} pb-1`}>
         {items.length === 0 ? (
           <button type="button" onClick={onOpenAll} className="w-full py-2 text-left text-xs text-muted-foreground">
             {t('profile.page.drawer.badgesEmpty')}
@@ -87,15 +88,15 @@ const ProfileBadgesRow = ({ userId, level, regionsExplored, onOpenAll, onClaimed
                     group={entry.badge.group}
                     fallbackEmoji={entry.badge.icon}
                     state={ready ? 'claimable' : 'claimed'}
-                    size={48}
+                    size={spacious ? 64 : 48}
                   />
                   {ready && (
-                    <span className="absolute -top-1.5 -left-2 z-10 rounded-[5px] bg-destructive px-1.5 py-0.5 text-[8px] font-display font-black uppercase tracking-wide text-destructive-foreground shadow-sm">
+                    <span className={`absolute -top-1.5 ${spacious ? 'left-1/2 -translate-x-1/2 text-[10px]' : '-left-2 text-[8px]'} z-10 rounded-[5px] bg-destructive px-1.5 py-0.5 font-display font-black uppercase tracking-wide text-destructive-foreground shadow-sm`}>
                       {t('profile.page.drawer.newTag')}
                     </span>
                   )}
                 </span>
-                <span className={`w-full truncate text-center text-[10px] ${ready ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
+                <span className={`w-full truncate text-center ${spacious ? 'mt-1 text-[11px]' : 'text-[10px]'} ${ready ? 'font-bold text-primary' : 'text-muted-foreground'}`}>
                   {entry.badge.name}
                 </span>
 
