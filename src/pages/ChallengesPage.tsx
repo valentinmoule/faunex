@@ -4,7 +4,7 @@ import ExplorersLeaderboard from '@/components/ExplorersLeaderboard';
 import { hapticTap } from '@/lib/haptics';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Bell, Play, Sprout } from 'lucide-react';
+import { Bell, ChevronRight, Play, Sprout } from 'lucide-react';
 import LeagueWeekRecap from '@/components/league/LeagueWeekRecap';
 import { PageHeader } from '@/components/PageHeader';
 import HeaderLevelPill from '@/components/HeaderLevelPill';
@@ -19,6 +19,7 @@ import MascotScene from '@/components/MascotScene';
 import StreakCard from '@/components/StreakCard';
 import { useUnreadNotifications } from '@/hooks/useHeaderData';
 import { challengesViewParams, parseChallengesView, type ChallengesTab, type LeaderboardBoard } from '@/lib/leaderboardBoard';
+import { getBadgeArt } from '@/lib/badgeArt';
 
 
 /** Onglet « Défis » : Académie mise en avant, puis les quêtes. */
@@ -119,6 +120,20 @@ export default function ChallengesPage() {
         </button>
 
         <QuestsInline />
+
+        <button
+          type="button"
+          aria-label={t('profile.page.drawer.badgesSeeAll')}
+          onClick={() => { hapticTap(); navigate('/home?tab=badges'); }}
+          className="calm-card calm-press flex w-full items-center gap-4 p-4 text-left"
+        >
+          <img src={getBadgeArt('level_5')} alt="" aria-hidden loading="lazy" className="h-16 w-16 shrink-0 object-contain" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display font-bold text-foreground">{t('profile.badges.title')}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">{t('profile.page.drawer.badgesSeeAll')}</span>
+          </span>
+          <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
+        </button>
       </div>
       )}
     </main>
