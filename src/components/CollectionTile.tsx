@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useBoosterTint } from '@/lib/dominantColor';
 import BoosterLettering from '@/components/BoosterLettering';
+import gardenTitleCover from '@/assets/boosters-illustrated/jardin-title.webp';
+import gardenTitleMask from '@/assets/boosters-illustrated/jardin-title-mask.png';
 
 /**
  * Collection présentée comme un vrai booster de cartes à collectionner :
@@ -82,7 +84,7 @@ const CollectionTile = ({
       >
         {/* Illustration pleine largeur */}
         <img
-          src={image}
+          src={gardenProposal ? gardenTitleCover : image}
           alt=""
           aria-hidden="true"
           loading="lazy"
@@ -120,7 +122,12 @@ const CollectionTile = ({
 
         {/* Fondu plein cadre : le titre est imprimé sur l’illustration. */}
         <div aria-hidden="true" className="collection-booster-title-fade pointer-events-none absolute inset-x-0 bottom-[4.5%] h-[40%]" />
-        {gardenProposal && <div className="garden-title-top pointer-events-none absolute z-10"><BoosterLettering title={title} image={image} /></div>}
+        {/* Le titre passe derrière l'écureuil : masque découpé sur le ciel de l'illustration. */}
+        {gardenProposal && (
+          <div className="garden-title-layer pointer-events-none absolute inset-0 z-10" style={{ WebkitMaskImage: `url(${gardenTitleMask})`, maskImage: `url(${gardenTitleMask})` }}>
+            <div className="garden-title-top absolute"><BoosterLettering title={title} image={image} /></div>
+          </div>
+        )}
         <div className="collection-booster-lettering-area absolute inset-x-[8%] bottom-[8%] z-10 text-center">
           {!gardenProposal && <BoosterLettering title={title} image={image} />}
           <div className="collection-booster-stats mt-2 flex items-center justify-between gap-2">

@@ -4356,9 +4356,10 @@ html.is-native-android body {
 }
 /* First-booster proposal: continuous printed wrapper, not a framed cover. */
 .collection-booster-garden-proposal {
-  --garden-title-light: 49 100% 96%;
+  --garden-title-light: 38 100% 93%;
   --garden-title-warm: 43 83% 81%;
   --garden-title-shadow: 151 47% 18%;
+  --garden-title-shade: 212 78% 36%;
   --garden-foil-cyan: 185 90% 76%;
   --garden-foil-pink: 315 88% 79%;
   --garden-foil-gold: 45 95% 73%;
@@ -4379,33 +4380,23 @@ html.is-native-android body {
 .collection-booster-garden-proposal .collection-booster-lettering-area {
   left: 6%; right: 6%; bottom: 8%;
 }
+.garden-title-layer {
+  -webkit-mask-size: cover; mask-size: cover;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
 .garden-title-top {
-  top: 9%; left: 5%; right: 11%;
-  transform: rotate(-6deg);
+  top: 8.5%; left: 5%; right: 5%;
+  transform: rotate(-4deg);
   transform-origin: center;
 }
 .collection-booster-garden-proposal .collection-booster-title-fade { display: none; }
-.garden-ink-light { stop-color: hsl(var(--garden-title-light)); }
-.garden-ink-warm { stop-color: hsl(var(--garden-title-warm)); }
-.garden-title-relief {
-  paint-order: stroke fill;
-  stroke: hsl(var(--garden-title-shadow));
-  stroke-width: 1px;
-  stroke-linejoin: round;
-  filter: drop-shadow(1px 2px 0 hsl(var(--garden-title-shadow) / .6));
-}
-.garden-title-intro {
-  font-family: 'Manrope', sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 4px;
-}
-.garden-title-main {
-  font-family: 'Caveat', cursive;
-  font-size: 96px;
-  font-weight: 700;
-  letter-spacing: -3px;
-}
+.garden-title-ink { fill: hsl(var(--garden-title-light)); }
+.garden-title-shade { fill: hsl(var(--garden-title-shade)); }
+.garden-title-intro,
+.garden-title-main { font-family: 'Knewave', 'Caveat', cursive; font-weight: 400; }
+.garden-title-intro { font-size: 27px; letter-spacing: .5px; }
+.garden-title-main { font-size: 86px; letter-spacing: -1px; }
 .collection-booster-garden-proposal .collection-booster-stats { margin: 6px 7px 0; }
 .collection-booster-garden-proposal .collection-booster-volume {
   background: linear-gradient(90deg, hsl(var(--booster-ink) / .2), transparent 7%, transparent 93%, hsl(var(--booster-ink) / .2));

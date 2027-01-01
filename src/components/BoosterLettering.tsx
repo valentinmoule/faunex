@@ -22,8 +22,9 @@ export default function BoosterLettering({ title, image }: { title: string; imag
       if (cancelled) return;
       svgRef.current?.querySelectorAll('text').forEach(text => {
         text.removeAttribute('textLength');
-        if (text.getComputedTextLength() > 264) {
-          text.setAttribute('textLength', '264');
+        const max = Number(text.dataset.max ?? 264);
+        if (text.getComputedTextLength() > max) {
+          text.setAttribute('textLength', String(max));
           text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
         }
       });
@@ -35,24 +36,28 @@ export default function BoosterLettering({ title, image }: { title: string; imag
 
   if (garden) {
     const gardenLines = title === 'Hôtes du Jardin' ? ['Hôtes du', 'Jardin'] : title === 'Garden Guests' ? ['Garden', 'Guests'] : lines;
+    // Flat cream brush lettering with the illustration's own pencil grain,
+    // and a darker-sky print shadow instead of an outline or gradient.
+    const layer = (className: string, dx = 0, dy = 0) => (
+      <g className={className} transform={`translate(${dx} ${dy})`}>
+        <text x="12" y="30" className="garden-title-intro" data-max="150">{gardenLines[0]}</text>
+        <text x="150" y="104" textAnchor="middle" className="garden-title-main" data-max="284">{gardenLines[1] ?? ''}</text>
+      </g>
+    );
     return (
-      <svg ref={svgRef} className="booster-lettering booster-lettering--garden !h-auto !w-full" viewBox="0 0 300 110" role="img" aria-label={title}>
+      <svg ref={svgRef} className="booster-lettering booster-lettering--garden !h-auto !w-full" viewBox="0 0 300 118" role="img" aria-label={title}>
         <defs>
-          <linearGradient id={`${id}-ink`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" className="garden-ink-light" />
-            <stop offset=".3" className="garden-ink-warm" />
-            <stop offset=".46" className="garden-ink-light" />
-            <stop offset=".54" className="garden-ink-light" />
-            <stop offset=".7" className="garden-ink-warm" />
-            <stop offset="1" className="garden-ink-warm" />
-          </linearGradient>
-          <path id={`${id}-curve`} d="M 18,96 Q 150,79 282,96" />
+          <filter id={`${id}-crayon`} x="-5%" y="-10%" width="110%" height="125%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="wobble" />
+            <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.4" result="rough" />
+            <feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="1" seed="9" result="grain" />
+            <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.75" result="stipple" />
+            <feComposite in="rough" in2="stipple" operator="in" />
+          </filter>
         </defs>
-        <g className="garden-title-relief">
-          <text x="143" y="22" textAnchor="middle" className="garden-title-intro" fill={`url(#${id}-ink)`}>{gardenLines[0].toLocaleUpperCase()}</text>
-          <text className="garden-title-main" fill={`url(#${id}-ink)`} textAnchor="middle">
-            <textPath href={`#${id}-curve`} startOffset="50%">{gardenLines[1]}</textPath>
-          </text>
+        <g filter={`url(#${id}-crayon)`}>
+          {layer('garden-title-shade', 2.5, 3.5)}
+          {layer('garden-title-ink')}
         </g>
       </svg>
     );

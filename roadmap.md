@@ -145,3 +145,5 @@ Effets : 24 variantes (8 apparitions, 8 holographiques, 8 contours) ; détourage
 - [x] Mutualiser le catalogue entre grille et badges, conserver le cache complet en cas d’erreur.
 - [x] Éviter le téléchargement automatique de toutes les illustrations sur le site, les garder après consultation (13,1 Mio exclus du précache).
 - [x] Vérifier les tests ciblés, l’ouverture connectée (catalogue complet : 11 pages uniques, aucun doublon badges) et le précache de production (7,77 Mio).
+
+- [ ] Boosters : titre d’Hôtes du Jardin refait (ciel dégagé, pinceau épais crème à plat, passe derrière l’écureuil) ; image et masque embarqués pour l’essai, à déplacer avec les autres couvertures après validation ; 13 autres sachets en attente.
