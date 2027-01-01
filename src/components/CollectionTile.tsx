@@ -29,6 +29,8 @@ export interface CollectionTileProps {
   xp?: number;
   /** Booster éphémère d'événement : packaging spécial rouge et or. */
   event?: boolean;
+  /** Small static wrapper illustration, without controls or progress. */
+  preview?: boolean;
 }
 
 const titleCovers = import.meta.glob<string>('/src/assets/boosters-illustrated/*-title.webp', { eager: true, import: 'default', query: '?url' });
@@ -48,6 +50,7 @@ const CollectionTile = ({
   lockedLevel,
   xp,
   event,
+  preview = false,
 }: CollectionTileProps) => {
   const { t } = useTranslation();
   const readyToClaim = complete && !claimed;
@@ -59,6 +62,7 @@ const CollectionTile = ({
   const themedMask = titleMasks[`/src/assets/boosters-illustrated/${theme}-title-mask.png`];
   const gardenProposal = /boosters-illustrated(?:%2F|\/)jardin-2027\./i.test(image);
   const progress = total > 0 ? Math.min(100, Math.max(0, captured / total * 100)) : 0;
+  const Face = preview ? 'div' : Button;
   // Scellages métalliques teintés par la couleur dominante de l'illustration
   // (le doré de complétion reste prioritaire).
   const tintStyle = !gold && !event && tint
@@ -71,10 +75,9 @@ const CollectionTile = ({
 
   return (
     <div className={`collection-booster relative w-full rounded-[7px] ${illustrated ? `collection-booster-illustrated collection-booster-theme-${theme}` : ''} ${gardenProposal ? 'collection-booster-garden-proposal' : ''} ${lockedLevel ? 'collection-booster-locked' : ''} ${gold ? 'collection-booster-gold' : ''} ${readyToClaim && !lockedLevel ? 'collection-booster-ready' : ''} ${event ? 'collection-booster-event' : ''}`} style={tintStyle}>
-      <Button
-        variant="ghost"
-        onClick={onOpen}
-        onPointerMove={illustrated ? (e) => {
+      <Face
+        {...(!preview ? { variant: 'ghost' as const, onClick: onOpen } : { role: 'img' })}
+        onPointerMove={illustrated && !preview ? (e) => {
           if (e.pointerType !== 'mouse' || e.currentTarget.closest('[data-scrolling="true"]') || lockedLevel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           const rect = e.currentTarget.getBoundingClientRect();
           const x = Math.min(100, Math.max(0, (e.clientX - rect.left) / rect.width * 100));
@@ -82,11 +85,11 @@ const CollectionTile = ({
           e.currentTarget.style.setProperty('--booster-foil-x', `${x}%`);
           e.currentTarget.style.setProperty('--booster-foil-y', `${y}%`);
         } : undefined}
-        onPointerLeave={illustrated ? (e) => {
+        onPointerLeave={illustrated && !preview ? (e) => {
           e.currentTarget.style.removeProperty('--booster-foil-x');
           e.currentTarget.style.removeProperty('--booster-foil-y');
         } : undefined}
-        aria-label={`${title} ${captured}/${total}${gold ? ` — ${t('bestiary.collections.completed')}` : ''}`}
+        aria-label={preview ? title : `${title} ${captured}/${total}${gold ? ` — ${t('bestiary.collections.completed')}` : ''}`}
         className="collection-booster-face relative block h-auto w-full aspect-[0.56] overflow-hidden p-0 text-left whitespace-normal hover:bg-transparent [&_svg]:size-3"
       >
         {/* Illustration pleine largeur */}
@@ -129,7 +132,7 @@ const CollectionTile = ({
         )}
         <div className="collection-booster-lettering-area absolute inset-x-[8%] bottom-[8%] z-10 text-center">
           {!illustrated && <BoosterLettering title={title} image={image} />}
-          <div className="collection-booster-stats mt-2 flex items-center justify-between gap-2">
+          {!preview && <div className="collection-booster-stats mt-2 flex items-center justify-between gap-2">
             <span className="collection-booster-count font-display text-[11px] font-bold tabular-nums">
               {captured}<span className="opacity-70"> / {total}</span>
             </span>
@@ -139,8 +142,8 @@ const CollectionTile = ({
                 {t('bestiary.collections.completed')}
               </span>
             ) : xp ? <span className="collection-booster-xp inline-flex items-center font-display text-[10px] font-extrabold">+{xp} XP</span> : null}
-          </div>
-          {!lockedLevel && total > 0 && (
+          </div>}
+          {!preview && !lockedLevel && total > 0 && (
             <div
               role="progressbar"
               aria-label={t('bestiary.collections.progressLabel', { title })}
@@ -169,9 +172,9 @@ const CollectionTile = ({
             <div aria-hidden="true" className="garden-wrapper-holo pointer-events-none absolute inset-0" />
           </>
         )}
-      </Button>
+      </Face>
 
-      {readyToClaim && !lockedLevel && (
+      {!preview && readyToClaim && !lockedLevel && (
         <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 translate-y-1/2">
           <Button
             variant="collection"

@@ -1633,6 +1633,20 @@ const activeFilterCount = rarityFilter.length + popularityFilter.length;
           captured={selectedCollection.captured}
           total={selectedCollection.total}
           xp={selectedCollection.group.key.startsWith(THEME_PREFIX) ? collectionRewardXp(selectedCollection.total) : undefined}
+          booster={selectedCollection.group.key.startsWith(THEME_PREFIX) ? (
+            <CollectionTile
+              preview
+              title={selectedCollection.group.label}
+              image={themedEntries.find((e) => e.group.key === selectedCollection.group.key)?.cover || getCollectionArt(selectedCollection.group.key, selectedCollection.group.label).image}
+              overlay=""
+              captured={selectedCollection.captured}
+              total={selectedCollection.total}
+              complete={selectedCollection.total > 0 && selectedCollection.captured >= selectedCollection.total}
+              claimed={isClaimed(`${COLLECTION_REWARD_PREFIX}${selectedCollection.group.key}`)}
+              onOpen={() => {}}
+              onClaim={() => {}}
+            />
+          ) : undefined}
           onBack={() => setSelectedCollectionKey(null)}
           actions={
             <OverflowMenu
