@@ -47,6 +47,7 @@ import { Button } from '@/components/ui/button';
 import SpeciesNaturalHistory from '@/components/SpeciesNaturalHistory';
 import SpeciesCallRow from '@/components/SpeciesCallRow';
 import HabitatMap from '@/components/species/HabitatMap';
+import SeasonalityGraph from '@/components/species/SeasonalityGraph';
 import { FieldSection, FieldStatStrip, IucnScale } from '@/components/species/FieldNotes';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { removeCatalogueEntry } from '@/lib/bestiaryCache';
@@ -1351,6 +1352,7 @@ const CardDetailSheetInner = ({ card, open, onClose, communityFinders, onDeleted
                     <HabitatMap key={card.scientificName} scientificName={card.scientificName} />
                   </FieldSection>
                 )}
+                <SeasonalityGraph key={card.scientificName} scientificName={card.scientificName} />
                 {facts.diet && (
                   <FieldSection title={t('capture.detail.diet')}>
                     <p className="text-sm leading-relaxed text-foreground/85">{facts.diet}</p>

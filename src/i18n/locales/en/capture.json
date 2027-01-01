@@ -325,6 +325,16 @@
       "map": {
         "observations": "Recorded observations"
       },
+      "seasonality": {
+        "title": "When to see it",
+        "nearby": "Near you · approx. 100 km",
+        "country": "Observations: {{country}}",
+        "chooseCountry": "Choose country",
+        "today": "Today",
+        "chartLabel": "Monthly observations, peak in {{month}}",
+        "source": "GBIF · {{count, number}} observations · {{from}}–{{to}}",
+        "frequency": "Recorded frequency, not a forecast"
+      },
       "sections": {
         "labelSong": "Song",
         "labelCries": "Calls",

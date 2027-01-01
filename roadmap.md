@@ -1,4 +1,7 @@
 # Roadmap
+## Graphique saisonnier des espèces
+- [x] Courbe mensuelle historique GBIF : zone locale puis pays, aucun repli mondial ni donnée Faunex.
+- [x] 16 tests verts ; quatre scénarios navigateur avec GBIF simulé : local, repli pays, masquage, sans GPS. Données réelles du Criquet égyptien contrôlées séparément (13 684 observations en France). Téléphone natif non testé.
 ## Ouverture caméra sans perte de qualité
 - [x] Afficher le flux avant les réglages, conserver la résolution demandée et attendre les réglages au déclenchement.
 - [x] Éviter les ouvertures concurrentes et retenir le palier accepté pendant la session.

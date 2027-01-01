@@ -325,6 +325,16 @@
       "map": {
         "observations": "Observations répertoriées"
       },
+      "seasonality": {
+        "title": "Quand l’observer",
+        "nearby": "Autour de vous · environ 100 km",
+        "country": "Observations : {{country}}",
+        "chooseCountry": "Choisir le pays",
+        "today": "Aujourd’hui",
+        "chartLabel": "Observations par mois, pic en {{month}}",
+        "source": "GBIF · {{count, number}} observations · {{from}}–{{to}}",
+        "frequency": "Fréquence observée, pas une prévision"
+      },
       "sections": {
         "labelSong": "Chant",
         "labelCries": "Cris",
