@@ -29,7 +29,7 @@ Edge functions read it via `_shared/cronSecret.ts` (`internal_cron_secret()`, se
 `match_animal` and identify-animal refuse a family/genus/order name shared by several tiles (moderation instead), because picking the oldest tile filed vague answers under an unrelated name.
 
 ## Feed suggestions are ranked in the database
-`feed_suggestions` (recency, likes, rarity, a modest Premium boost, a strong shiny boost, 2 per author, internal accounts excluded) feeds the Explorers feed; the client only interleaves via `src/lib/feedMix.ts`, because ranking in the browser would download every recent capture.
+`feed_suggestions` (recency, likes, rarity, a modest Premium boost, a strong shiny boost, 2 per author, internal accounts excluded) feeds the Explorers feed; the client only interleaves via `src/lib/feedMix.ts`, because ranking in the browser would download every recent capture. Premium is checked once per candidate author in a MATERIALIZED CTE listing every entitlement source (subscriptions, family, staff), because a per-capture `is_premium` call took 3 s; feed counters come from the invoker RPC `feed_capture_stats`.
 
 ## The atlas only counts observations proven wild
 `atlas_observations` is filled by the capture trigger through `atlas_capture_verdict` (not domestic, outside OSM zoo/aquarium cells, GBIF presence in the country unless marked wild); clients read aggregates only via the `local_guide*` RPCs, because most captures carry no wild/captive context and zoo photos would pollute the inventory.

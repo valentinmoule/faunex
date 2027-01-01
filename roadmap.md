@@ -1,4 +1,10 @@
 # Roadmap
+## Ouverture plus rapide (1er janvier)
+- [x] Suggestions du fil : statut Premium vérifié une fois par explorateur, réponse passée de ~2,9 s à ~0,3 s, mêmes captures dans le même ordre.
+- [x] Mes captures : affichage sans attendre les compteurs de découvreurs ni le calcul des badges ; calculs de collections et de groupes mémorisés.
+- [x] Fil : suggestions demandées en même temps que les abonnements, compteurs de likes/commentaires/shiny en une requête.
+- [x] Lancement : écran d'arrivée chargé pendant la vérification de session, pseudo non relu à chaque ouverture, vignettes gardées en cache sur le site.
+- [x] Mesuré en simulant un téléphone (3 mesures, médiane) : Mes captures 9,5 s → 2,6 s, fil 6,6 s → 1,9 s ; aperçu vérifié avec un compte connecté. Téléphone natif non testé.
 ## Retrait du Guide (31 décembre)
 - [x] Supprimer tous les écrans, messages et fichiers client du Guide, sans modifier le serveur.
 - [x] Terrain, captures affichées/masquées, scan simulé et anciennes adresses Guide vérifiés en 393×815 et 1280×1800, sans appel Guide ni erreur ; 14 tests de sauvegarde et préchargement verts. Serveur inchangé.

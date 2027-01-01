@@ -9,3 +9,8 @@ Keep the original coordinates when the place is unchanged; clear them for a manu
 ## Comments load with their authors in one request
 
 Read a capture's comments through `fetchCaptureComments` (`capture_comments` RPC, caller's RLS), never comments then profiles, because the second round trip left the list empty on mobile networks.
+
+## Catalogue-wide matching is memoised
+
+`themeSlots` and `getSpeciesGroup` run over ~10,000 species on every opening: normalise each text once and index a species list once for all collections, because re-normalising per collection froze phones for several seconds.
+
