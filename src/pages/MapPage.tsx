@@ -8,7 +8,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import '@maplibre/maplibre-gl-leaflet';
 import { buildFaunexMapStyle, makeTreePattern, pickZoneLayer, zoneKindOfLayer, ZONE_LAYERS, type ZoneKind } from '@/lib/faunexMap';
-import { Check, Compass, Radar, X, Eye, EyeOff, MapPin, Bird, Fish, Bug, Turtle, Shell, Snail, Waves, PawPrint } from 'lucide-react';
+import { Check, Compass, Radar, X, MapPin, Bird, Fish, Bug, Turtle, Shell, Snail, Waves, PawPrint } from 'lucide-react';
 import { FrogIcon } from '@/components/icons/FrogIcon';
 import { SpiderIcon } from '@/components/icons/SpiderIcon';
 import { supabase } from '@/integrations/supabase/client';
@@ -226,7 +226,6 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
       setRareItems(mergeRadarSources(sightings, potentials)); setRareState('ready');
     }, Math.max(0, 1800 - (Date.now() - started)));
   };
-  const [showCaptures, setShowCaptures] = useState(true);
   const [hintSeen, setHintSeen] = useState(() => { try { return localStorage.getItem('faunex.map.zoneHint') === '1'; } catch { return false; } });
   const dismissHint = () => { setHintSeen(true); try { localStorage.setItem('faunex.map.zoneHint', '1'); } catch { /* ignore */ } };
 
@@ -515,16 +514,6 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
             <Compass className="w-5 h-5 text-foreground" />
           </button>
         </div>
-        <div className="max-w-lg mx-auto mt-2 flex justify-end">
-            <button
-              onClick={() => { hapticTap(); setShowCaptures((v) => !v); }}
-              aria-pressed={showCaptures}
-              className={`pointer-events-auto press flex items-center gap-1.5 rounded-full backdrop-blur-xl border shadow-card pl-3 pr-3.5 py-2 text-[12.5px] font-display font-bold transition-colors ${showCaptures ? 'bg-card/90 border-border/60 text-foreground' : 'bg-muted/90 border-border/60 text-muted-foreground'}`}
-            >
-              {showCaptures ? <Eye className="w-4 h-4 text-primary" /> : <EyeOff className="w-4 h-4" />}
-              {t('map.controls.myCaptures', { count: captures.length })}
-            </button>
-        </div>
       </div>
 
       {/* Capsule radar au-dessus de la barre de navigation */}
@@ -583,7 +572,7 @@ const MapPage = ({ embedded = false }: MapPageProps) => {
             icon={userIcon}
           />
         )}
-        {showCaptures && !rareOpen && markers}
+        {!rareOpen && markers}
         {rareOpen && rareState !== 'nolocation' && <RareRadarLayer origin={rareOrigin} items={rareItems} selected={rareSel} onSelect={setRareSel} pulseKey={rarePulse} />}
         <MapResizer dep={rareOpen ? deckH : 0} />
       </MapContainer>
