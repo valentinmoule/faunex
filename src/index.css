@@ -4278,6 +4278,11 @@ html.is-native-android body {
   color: hsl(var(--booster-paper));
   clip-path: polygon(0 0, 100% 0, 99% 3%, 98% 16%, 98.5% 50%, 98% 85%, 99% 97%, 100% 100%, 0 100%, 1% 97%, 2% 85%, 1.5% 50%, 2% 16%, 1% 3%);
 }
+.collection-booster-face:hover { color: hsl(var(--booster-paper)); }
+.collection-booster-xp {
+  color: hsl(var(--booster-paper));
+  transition: none;
+}
 /* Scellage aluminium : stries de sertissage verticales, reflet brossé,
    dégradé métal dans la hauteur et bord cranté côté illustration. */
 .collection-booster-seal {
@@ -4374,28 +4379,32 @@ html.is-native-android body {
 .collection-booster-garden-proposal .collection-booster-lettering-area {
   left: 6%; right: 6%; bottom: 8%;
 }
+.garden-title-top {
+  top: 9%; left: 5%; right: 11%;
+  transform: rotate(-6deg);
+  transform-origin: center;
+}
 .collection-booster-garden-proposal .collection-booster-title-fade { display: none; }
 .garden-ink-light { stop-color: hsl(var(--garden-title-light)); }
 .garden-ink-warm { stop-color: hsl(var(--garden-title-warm)); }
 .garden-title-relief {
   paint-order: stroke fill;
   stroke: hsl(var(--garden-title-shadow));
-  stroke-width: 1.8px;
+  stroke-width: 1px;
   stroke-linejoin: round;
-  filter: drop-shadow(0 2px 0 hsl(var(--garden-title-shadow) / .85)) drop-shadow(0 3px 2px hsl(var(--booster-ink) / .18));
+  filter: drop-shadow(1px 2px 0 hsl(var(--garden-title-shadow) / .6));
 }
 .garden-title-intro {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 30px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 18px;
   font-weight: 700;
-  font-style: italic;
-  letter-spacing: .4px;
+  letter-spacing: 4px;
 }
 .garden-title-main {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 64px;
-  font-weight: 900;
-  letter-spacing: -2.5px;
+  font-family: 'Caveat', cursive;
+  font-size: 96px;
+  font-weight: 700;
+  letter-spacing: -3px;
 }
 .collection-booster-garden-proposal .collection-booster-stats { margin: 6px 7px 0; }
 .collection-booster-garden-proposal .collection-booster-volume {
@@ -4403,7 +4412,7 @@ html.is-native-android body {
   box-shadow: inset 0 0 0 1px hsl(var(--booster-ink) / .12);
 }
 .collection-booster-garden-proposal .collection-booster-gloss {
-  background: linear-gradient(112deg, transparent 25%, hsl(var(--booster-paper) / .08) 39%, hsl(var(--booster-paper) / .42) 48%, hsl(var(--booster-ink) / .14) 52%, hsl(var(--booster-paper) / .16) 57%, transparent 72%);
+  background: linear-gradient(112deg, transparent 34%, hsl(var(--booster-paper) / .04) 44%, hsl(var(--booster-paper) / .24) 49%, hsl(var(--booster-ink) / .12) 51%, hsl(var(--booster-paper) / .07) 54%, transparent 64%);
   background-size: 240% 180%;
   background-position: var(--booster-foil-x, var(--booster-light-position, 50%)) var(--booster-foil-y, 35%);
   mix-blend-mode: soft-light;
@@ -4430,15 +4439,24 @@ html.is-native-android body {
   background-size: 260% 240%, 100% 100%;
   background-position: var(--booster-foil-x, var(--booster-light-position, 50%)) var(--booster-foil-y, 35%), center;
   background-blend-mode: soft-light;
-  mix-blend-mode: color-dodge;
-  opacity: .32;
+  mix-blend-mode: overlay;
+  opacity: .58;
   -webkit-mask-image: linear-gradient(to bottom, black 0 7%, transparent 8% 94%, black 95% 100%), radial-gradient(ellipse 22% 17% at 6% 75%, black 12%, transparent 90%), radial-gradient(ellipse 21% 24% at 96% 73%, black 12%, transparent 90%), radial-gradient(ellipse 40% 8% at 50% 93%, black, transparent);
   mask-image: linear-gradient(to bottom, black 0 7%, transparent 8% 94%, black 95% 100%), radial-gradient(ellipse 22% 17% at 6% 75%, black 12%, transparent 90%), radial-gradient(ellipse 21% 24% at 96% 73%, black 12%, transparent 90%), radial-gradient(ellipse 40% 8% at 50% 93%, black, transparent);
+}
+.garden-wrapper-holo::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(112deg, transparent 30%, hsl(var(--booster-paper) / .12) 45%, hsl(var(--booster-paper) / .9) 49%, transparent 51%, hsl(var(--booster-paper) / .4) 53%, transparent 62%);
+  background-size: 230% 200%;
+  background-position: var(--booster-foil-x, var(--booster-light-position, 50%)) var(--booster-foil-y, 35%);
+  mix-blend-mode: screen;
 }
 @media (prefers-reduced-motion: reduce) {
   .collection-booster-garden-proposal .collection-booster-gloss,
   .garden-wrapper-metal, .garden-wrapper-holo { background-position: center; }
   .garden-wrapper-holo { opacity: .16; }
+  .garden-wrapper-holo::after { background-position: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal-stage *, .reveal-stage { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; }

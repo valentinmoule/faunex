@@ -120,8 +120,9 @@ const CollectionTile = ({
 
         {/* Fondu plein cadre : le titre est imprimé sur l’illustration. */}
         <div aria-hidden="true" className="collection-booster-title-fade pointer-events-none absolute inset-x-0 bottom-[4.5%] h-[40%]" />
+        {gardenProposal && <div className="garden-title-top pointer-events-none absolute z-10"><BoosterLettering title={title} image={image} /></div>}
         <div className="collection-booster-lettering-area absolute inset-x-[8%] bottom-[8%] z-10 text-center">
-          <BoosterLettering title={title} image={image} />
+          {!gardenProposal && <BoosterLettering title={title} image={image} />}
           <div className="collection-booster-stats mt-2 flex items-center justify-between gap-2">
             <span className="collection-booster-count font-display text-[11px] font-bold tabular-nums">
               {captured}<span className="opacity-70"> / {total}</span>

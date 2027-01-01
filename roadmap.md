@@ -1,5 +1,7 @@
 # Roadmap
 ## Proposition sur Hôtes du Jardin
+- [x] Tester un titre manuscrit en haut dans le ciel, reflet plus net et XP de couleur fixe sans survol.
+- [x] Vérifier titre pinceau dans le ciel, reflets et XP stables en 393×815 et 1280×1800, FR/EN, mode réduit, ouverture et seconde collection inchangée. Compilation OK ; téléphone natif non testé.
 - [x] Ajouter un test de reflets métalliques/holographiques sélectifs sur les scellages et les bords fleuris du premier paquet.
 - [x] Vérifier reflets au pointeur et au défilement, mode réduit fixe, FR/EN, ouverture et seconde collection inchangée en mobile/ordinateur ; compilation OK. Gyroscope/téléphone réel non testé.
 - [x] Limiter le nouveau lettrage et le sachet aux couleurs continues à la première collection.

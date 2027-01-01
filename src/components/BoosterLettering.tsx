@@ -36,7 +36,7 @@ export default function BoosterLettering({ title, image }: { title: string; imag
   if (garden) {
     const gardenLines = title === 'Hôtes du Jardin' ? ['Hôtes du', 'Jardin'] : title === 'Garden Guests' ? ['Garden', 'Guests'] : lines;
     return (
-      <svg ref={svgRef} className="booster-lettering booster-lettering--garden !h-auto !w-full" viewBox="0 0 300 122" role="img" aria-label={title}>
+      <svg ref={svgRef} className="booster-lettering booster-lettering--garden !h-auto !w-full" viewBox="0 0 300 110" role="img" aria-label={title}>
         <defs>
           <linearGradient id={`${id}-ink`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" className="garden-ink-light" />
@@ -46,10 +46,10 @@ export default function BoosterLettering({ title, image }: { title: string; imag
             <stop offset=".7" className="garden-ink-warm" />
             <stop offset="1" className="garden-ink-warm" />
           </linearGradient>
-          <path id={`${id}-curve`} d="M 22,103 Q 150,86 278,103" />
+          <path id={`${id}-curve`} d="M 18,96 Q 150,79 282,96" />
         </defs>
         <g className="garden-title-relief">
-          <text x="150" y="36" textAnchor="middle" className="garden-title-intro" fill={`url(#${id}-ink)`}>{gardenLines[0]}</text>
+          <text x="143" y="22" textAnchor="middle" className="garden-title-intro" fill={`url(#${id}-ink)`}>{gardenLines[0].toLocaleUpperCase()}</text>
           <text className="garden-title-main" fill={`url(#${id}-ink)`} textAnchor="middle">
             <textPath href={`#${id}-curve`} startOffset="50%">{gardenLines[1]}</textPath>
           </text>
