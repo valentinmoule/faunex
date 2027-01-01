@@ -50,9 +50,10 @@ const fetchCatalogue = (): Promise<CatalogueRow[]> => {
   if (cataloguePromise) return cataloguePromise;
   const pageSize = 1000;
   cataloguePromise = (async () => {
-    // Réutilise le catalogue local du Bestiaire (24 h) : aucune requête serveur.
+    // Réutilise le catalogue local du Bestiaire, même de la veille : Mon Faunex le revalide à
+    // chaque ouverture, inutile de le retélécharger ici pour la progression des collections.
     const local = readCatalogueCache();
-    if (local?.fresh) return local.entries.map(({ name, scientific_name, category }) => ({ name, scientific_name, category: category || '' }));
+    if (local) return local.entries.map(({ name, scientific_name, category }) => ({ name, scientific_name, category: category || '' }));
     const { count } = await supabase.from('animals').select('*', { count: 'exact', head: true });
     const pages = Math.max(1, Math.ceil((count || 0) / pageSize));
     const results = await Promise.all(
@@ -72,6 +73,8 @@ const fetchCatalogue = (): Promise<CatalogueRow[]> => {
   return cataloguePromise;
 };
 
+const STARTUP_WINDOW_MS = 6000;
+const STARTUP_DELAY_MS = 1800;
 /** Last computed list per user: shown instantly on revisit while refreshing in background. */
 const badgesCache = new Map<string, BadgeProgress[]>();
 const RANKS_TTL_MS = 5 * 60_000;
@@ -107,6 +110,13 @@ export const useBadges = (
         setLoading(false);
       } else {
         setLoading(true);
+      }
+
+      // Au lancement, la pastille du profil (fenêtre fermée) passe après l'écran demandé :
+      // ses lectures ne doivent pas concurrencer celles de Mon Faunex ou du fil.
+      if (!cached && !includeRanks && performance.now() < STARTUP_WINDOW_MS) {
+        await new Promise((resolve) => setTimeout(resolve, STARTUP_DELAY_MS));
+        if (cancelled) return;
       }
 
       const [capturesRes, claimedRes, followersRes, followingRes, catalogue, premiumRes, adventRes, contestWinsRes, learningRes, effectsRes, themedRes] = await readProgress(`${userId}:${refreshKey}`, () => Promise.all([

@@ -43,23 +43,30 @@ interface Payload {
   r: Row[];
 }
 
+/** Dernier catalogue décodé : ~10 000 lignes relues à chaque rendu sinon (le texte stocké fait foi). */
+let decoded: { raw: string; at: number; count: number; entries: CatalogueEntry[] } | null = null;
+
 export const readCatalogueCache = (): { entries: CatalogueEntry[]; count: number; fresh: boolean } | null => {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
-    const p = JSON.parse(raw) as Payload;
-    if (!p?.r?.length) return null;
-    return {
-      count: p.c,
-      fresh: Date.now() - p.t < TTL,
-      entries: p.r.map(([name, scientific_name, rarity, category, species_number]) => ({
-        name,
-        scientific_name: scientific_name || null,
-        rarity,
-        category: category || null,
-        species_number: typeof species_number === 'number' ? species_number : null,
-      })),
-    };
+    if (decoded?.raw !== raw) {
+      const p = JSON.parse(raw) as Payload;
+      if (!p?.r?.length) return null;
+      decoded = {
+        raw,
+        at: p.t,
+        count: p.c,
+        entries: p.r.map(([name, scientific_name, rarity, category, species_number]) => ({
+          name,
+          scientific_name: scientific_name || null,
+          rarity,
+          category: category || null,
+          species_number: typeof species_number === 'number' ? species_number : null,
+        })),
+      };
+    }
+    return { count: decoded.count, fresh: Date.now() - decoded.at < TTL, entries: decoded.entries };
   } catch {
     return null;
   }

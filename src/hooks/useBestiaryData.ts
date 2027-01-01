@@ -1,4 +1,4 @@
-import { fetchFinderCounts } from '@/lib/finderCounts';
+import { fetchFinderCounts, peekFinderCounts } from '@/lib/finderCounts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAll';
@@ -23,6 +23,8 @@ type SessionSnapshot = {
 /** Cache mémoire de session : la navigation entre pages réaffiche instantanément
  *  les dernières données, la revalidation se fait en arrière-plan. */
 let sessionSnapshot: SessionSnapshot | null = null;
+/** Colonnes lues par la grille et la fiche : pas de `*`, qui rapatrie aussi notes, corrections, etc. */
+const CAPTURE_COLUMNS = 'id, animal_name, scientific_name, image_url, rarity, category, description, habitat, diet, conservation, fun_fact, is_shiny, created_at, location, latitude, longitude';
 export const invalidateBestiarySession = () => { sessionSnapshot = null; };
 
 export const useBestiaryData = (userId: string | undefined, opts?: { light?: boolean }) => {
@@ -148,6 +150,7 @@ export const useBestiaryData = (userId: string | undefined, opts?: { light?: boo
 
   useEffect(() => {
     if (!userId) return;
+    let cancelled = false;
 
     const toCard = (capture: any): AnimalCard => ({
       id: capture.id,
@@ -256,28 +259,61 @@ const buildList = (
       const cached = cachedAtMount.current || readCatalogueCache();
       if (!cached && !snapAtMount.current) setLoading(true);
 
-// 1) Les captures de l'utilisateur (petit volume) : indispensables pour l'état "capturé".
-      //    En parallèle : le nombre d'utilisateurs distincts ayant trouvé chaque espèce.
-      const [capturesResult, findersResult] = await Promise.all([
-        fetchAllRows<any>((from, to) =>
-          supabase
-            .from('captures')
-            .select('*')
-            .eq('user_id', userId)
-            .eq('status', 'approved')
-            .order('created_at', { ascending: false })
-            .range(from, to),
-        ),
-        // Pagination obligatoire : l'API limite les RPC à 1000 lignes par défaut,
-        // or il y a plus de 4000 espèces capturées par la communauté.
-        fetchFinderCounts(),
-
-      ]);
-      const userCaptures = capturesResult.data || [];
+      // Nombre d'explorateurs ayant trouvé chaque espèce : une information secondaire
+      // (tri par popularité, fiche), qui ne doit jamais retenir l'affichage des captures.
+      // On part des derniers compteurs connus et on les rafraîchit en arrière-plan.
       const findersMap = new Map<string, number>();
-      (findersResult.data || []).forEach((r: any) => {
-        if (typeof r.finders === 'number') findersMap.set(r.animal_key, r.finders);
-      });
+      const fillFinders = (rows: Array<{ animal_key: string; finders: number }>) => {
+        rows.forEach((r) => { if (typeof r.finders === 'number') findersMap.set(r.animal_key, r.finders); });
+      };
+      const knownFinders = peekFinderCounts();
+      fillFinders(knownFinders.rows);
+      if (!knownFinders.fresh) {
+        void fetchFinderCounts().then((res) => {
+          if (cancelled || !res.data.length) return;
+          findersMap.clear();
+          fillFinders(res.data);
+          const withFinders = (current: BestiaryAnimal[]) => {
+            let changed = false;
+            const next = current.map((animal) => {
+              const finders = findersMap.get(animal.name.toLowerCase()) || 0;
+              if (finders === animal.finders) return animal;
+              changed = true;
+              return { ...animal, finders };
+            });
+            return changed ? next : current;
+          };
+          setAnimals(withFinders);
+        });
+      }
+
+      const pageSize = 1000;
+      const countSpecies = () => supabase.from('animals').select('*', { count: 'exact', head: true });
+      const fetchPage = (p: number) =>
+        supabase
+          .from('animals')
+          .select('name, scientific_name, rarity, category, species_number')
+          .order('name')
+          .order('scientific_name')
+          .order('id')
+          .range(p * pageSize, (p + 1) * pageSize - 1);
+      // Sans catalogue local (première ouverture, mise à jour), l'écran attend sa première page :
+      // elle part en même temps que les captures au lieu d'attendre leur retour.
+      const earlyCatalogue = cached ? null : { count: Promise.resolve(countSpecies()), first: Promise.resolve(fetchPage(0)) };
+
+// 1) Les captures de l'utilisateur (petit volume) : indispensables pour l'état "capturé".
+      const capturesResult = await fetchAllRows<any>((from, to) =>
+        supabase
+          .from('captures')
+          .select(CAPTURE_COLUMNS)
+          .eq('user_id', userId)
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(from, to),
+      );
+      if (cancelled) return [];
+      const userCaptures = capturesResult.data || [];
 
 
       // One card per distinct species (most recent capture wins)
@@ -315,25 +351,16 @@ const buildList = (
       //    absent, périmé, ou si le nombre d'espèces a changé.
       // Cache frais (< 24 h) : aucune requête, le serveur n'est plus sollicité à chaque ouverture.
       if (cached && cached.fresh) return list;
-      const { count } = await supabase
-        .from('animals')
-        .select('*', { count: 'exact', head: true });
+      const { count } = await (earlyCatalogue?.count ?? countSpecies());
+      if (cancelled) return list;
 
       if (cached && count === cached.count) { writeCatalogueCache(cached.entries, cached.count); return list; }
 
-      const pageSize = 1000;
       const totalPages = count ? Math.ceil(count / pageSize) : 1;
-      const fetchPage = (p: number) =>
-        supabase
-          .from('animals')
-          .select('name, scientific_name, rarity, category, species_number')
-          .order('name')
-          .order('scientific_name')
-          .order('id')
-          .range(p * pageSize, (p + 1) * pageSize - 1);
 
 // Première page : rendu rapide si on n'avait pas de cache.
-      const first = await fetchPage(0);
+      const first = await (earlyCatalogue?.first ?? fetchPage(0));
+      if (cancelled) return list;
       let catalogue = (first.data || []) as CatalogueEntry[];
       if (!cached) {
         list = buildList(catalogue, capturesByName, findersMap);
@@ -349,12 +376,14 @@ const buildList = (
         }
         catalogue = catalogue.concat(rest.flatMap((r) => (r.data || []) as CatalogueEntry[]));
       }
+      // Le catalogue ne dépend pas du compte : on le garde même si l'écran a changé entre-temps.
+      writeCatalogueCache(catalogue, count || catalogue.length);
+      if (cancelled) return list;
 
 list = buildList(catalogue, capturesByName, findersMap);
       setAnimals(list);
       setMyCaptures((current) => withSpeciesNumbers(current, catalogue));
       setLoading(false);
-      writeCatalogueCache(catalogue, count || catalogue.length);
       return list;
     };
 
@@ -383,7 +412,8 @@ list = buildList(catalogue, capturesByName, findersMap);
       setLoading(false);
       return;
     }
-    fetchData().then((list) => fetchSubs(list || []));
+    fetchData().then((list) => { if (!cancelled) void fetchSubs(list || []); });
+    return () => { cancelled = true; };
   }, [userId, loadDeptAnimals, light]);
 
   // Backfill department fauna once the catalogue is available

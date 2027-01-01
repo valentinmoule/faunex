@@ -33,3 +33,22 @@ export function loadMapPage() {
   mapRequest ??= import('@/pages/MapPage').catch((error) => { mapRequest = null; throw error; });
   return mapRequest;
 }
+/** Une session enregistrée sur l'appareil : l'ouverture mènera à Mon Faunex. */
+function hasStoredSession() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      if (/^sb-.+-auth-token$/.test(localStorage.key(i) ?? '')) return true;
+    }
+  } catch { /* stockage indisponible */ }
+  return false;
+}
+/**
+ * Au lancement, le code de l'écran d'arrivée se charge pendant la vérification de session
+ * au lieu d'attendre qu'elle soit terminée. C'est l'écran demandé, pas une anticipation :
+ * l'économie de données ne s'applique pas.
+ */
+export function preloadEntryRoute(pathname: string) {
+  const path = Object.prototype.hasOwnProperty.call(loaders, pathname) ? pathname as TabPath
+    : (pathname === '/' || pathname === '/auth') && hasStoredSession() ? '/home' : null;
+  if (path) void loadTab(path).catch(() => {});
+}

@@ -24,8 +24,19 @@ export interface ThemedCollection {
 
 export const THEME_PREFIX = 'theme:';
 
-const norm = (v: string) =>
+const normRaw = (v: string) =>
   v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'-]/g, ' ').replace(/\s+/g, ' ').trim();
+/** Les mêmes noms repassent pour chaque collection : une seule normalisation par nom. */
+const normCache = new Map<string, string>();
+const norm = (v: string) => {
+  let out = normCache.get(v);
+  if (out === undefined) {
+    if (normCache.size > 60_000) normCache.clear();
+    out = normRaw(v);
+    normCache.set(v, out);
+  }
+  return out;
+};
 
 /** Visible now: published and within its optional date window. */
 export const isThemeActive = (c: Pick<ThemedCollection, 'published' | 'starts_at' | 'ends_at'>, now = new Date()) =>
@@ -44,7 +55,18 @@ export interface ThemeSpecies {
 }
 
 /** Collection-only biological identity. Never merges Bestiary tiles. */
+const speciesKeyCache = new Map<string, string>();
 const collectionSpeciesKey = (a: ThemeSpecies) => {
+  const cacheKey = `${a.name}\u0000${a.scientific_name || ''}`;
+  let key = speciesKeyCache.get(cacheKey);
+  if (key === undefined) {
+    if (speciesKeyCache.size > 60_000) speciesKeyCache.clear();
+    key = computeSpeciesKey(a);
+    speciesKeyCache.set(cacheKey, key);
+  }
+  return key;
+};
+const computeSpeciesKey = (a: ThemeSpecies) => {
   const scientific = norm(a.scientific_name || '');
   const parts = scientific.split(' ');
   if (parts.length < 2 || !/^[a-z]+ [a-z]+(?: |$)/.test(scientific)
@@ -78,22 +100,36 @@ const slotMatcher = (label: string, catalogue: readonly ThemeSpecies[]) => {
     || (!!key && collectionSpeciesKey(a) === key);
 };
 
-/** One slot per authored name; display the latest eligible captured card. */
-export function themeSlots<T extends ThemeSpecies & { captured: boolean; captureData?: { discoveredAt: string } }>(
-  c: ThemedCollection, animals: readonly T[],
-): T[] {
-  const slots: T[] = [];
-  const covered = new Set<T>();
+interface SpeciesIndex<T> { byName: Map<string, T[]>; byKey: Map<string, T[]> }
+const indexCache = new WeakMap<object, SpeciesIndex<unknown>>();
+/** Index par nom et par identité, construit une fois par liste et partagé par toutes les collections. */
+function speciesIndex<T extends ThemeSpecies>(animals: readonly T[]): SpeciesIndex<T> {
+  const cached = indexCache.get(animals) as SpeciesIndex<T> | undefined;
+  if (cached) return cached;
   const byName = new Map<string, T[]>();
   const byKey = new Map<string, T[]>();
   const add = (map: Map<string, T[]>, key: string, animal: T) => {
-    if (key) map.set(key, [...(map.get(key) || []), animal]);
+    if (!key) return;
+    const list = map.get(key);
+    if (list) list.push(animal); else map.set(key, [animal]);
   };
   for (const animal of animals) {
     add(byName, norm(animal.name), animal);
     add(byName, norm(animal.scientific_name || ''), animal);
     add(byKey, collectionSpeciesKey(animal), animal);
   }
+  const index = { byName, byKey };
+  indexCache.set(animals, index as SpeciesIndex<unknown>);
+  return index;
+}
+
+/** One slot per authored name; display the latest eligible captured card. */
+export function themeSlots<T extends ThemeSpecies & { captured: boolean; captureData?: { discoveredAt: string } }>(
+  c: ThemedCollection, animals: readonly T[],
+): T[] {
+  const slots: T[] = [];
+  const covered = new Set<T>();
+  const { byName, byKey } = speciesIndex(animals);
   for (const label of c.species_names) {
     const exact = byName.get(norm(label)) || [];
     const key = exact[0] ? collectionSpeciesKey(exact[0]) : '';

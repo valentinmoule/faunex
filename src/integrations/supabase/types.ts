@@ -3840,6 +3840,16 @@ export type Database = {
       ensure_weekly_quests_for: { Args: { p_user_id: string }; Returns: number }
       family_checkout_guard: { Args: { p_user: string }; Returns: undefined }
       family_valid: { Args: { p_family: string }; Returns: boolean }
+      feed_capture_stats: {
+        Args: { p_capture_ids: string[] }
+        Returns: {
+          capture_id: string
+          comments: number
+          is_shiny: boolean
+          liked: boolean
+          likes: number
+        }[]
+      }
       feed_suggestions: {
         Args: { p_limit?: number; p_offset?: number }
         Returns: {

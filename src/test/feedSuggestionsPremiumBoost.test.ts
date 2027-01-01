@@ -46,6 +46,13 @@ const photoWithFactorAtMost = (uid: string, max: number, from: number) => {
   throw new Error('no photo id with a low enough random factor');
 };
 
+type PremiumSource = 'subscriptions' | 'family_memberships' | 'user_roles';
+/** Premium selon la vérification officielle (table `premium` du test), avec la trace qui le rend possible. */
+const makePremium = async (user: string, source: PremiumSource = 'subscriptions') => {
+  await db.query('INSERT INTO public.premium VALUES($1)', [user]);
+  await db.query(`INSERT INTO public.${source} VALUES($1)`, [user]);
+};
+
 const meanRank = (rows: Row[], ids: string[]) => {
   for (const id of ids) expect(rows.findIndex(r => r.user_id === id)).toBeGreaterThanOrEqual(0);
   return ids.reduce((sum, id) => sum + rows.findIndex(r => r.user_id === id), 0) / ids.length;
@@ -60,6 +67,10 @@ beforeAll(async () => {
     CREATE TABLE public.explorer_follows(follower_id uuid, following_id uuid);
     CREATE TABLE public.feed_likes(capture_id uuid, user_id uuid, created_at timestamptz DEFAULT now());
     CREATE TABLE public.premium(user_id uuid);
+    CREATE TABLE public.subscriptions(user_id uuid);
+    CREATE TABLE public.family_memberships(user_id uuid);
+    CREATE TABLE public.user_roles(user_id uuid);
+    CREATE TABLE public.feed_comments(capture_id uuid, user_id uuid);
     CREATE FUNCTION public.is_premium(u uuid) RETURNS boolean LANGUAGE sql AS $$SELECT EXISTS(SELECT 1 FROM public.premium WHERE user_id=u)$$;
     CREATE TABLE public.captures(
       id uuid PRIMARY KEY, user_id uuid, image_url text, subject_bbox jsonb,
@@ -69,11 +80,11 @@ beforeAll(async () => {
       is_shiny boolean DEFAULT false);
   `);
   // On teste la migration réellement appliquée, pas une approximation de sa règle.
-  await db.exec(readFileSync('drizzle/migrations/0222_feed_suggestions_shiny_boost.sql', 'utf8'));
+  await db.exec(readFileSync('drizzle/migrations/0224_feed_suggestions_premium_candidates.sql', 'utf8'));
 }, 60_000);
 
 beforeEach(async () => {
-  await db.exec('TRUNCATE public.profiles, public.explorer_follows, public.feed_likes, public.premium, public.captures CASCADE');
+  await db.exec('TRUNCATE public.profiles, public.explorer_follows, public.feed_likes, public.feed_comments, public.premium, public.subscriptions, public.family_memberships, public.user_roles, public.captures CASCADE');
   await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)", [viewer]);
 });
 
@@ -89,7 +100,7 @@ describe('Priorité Premium dans les suggestions du fil', () => {
     expect(before).toHaveLength(12);
     const rankBefore = meanRank(before, premium);
 
-    for (const user of premium) await db.query('INSERT INTO public.premium VALUES($1)', [user]);
+    for (const user of premium) await makePremium(user);
     const after = await suggestions();
 
     expect(after).toHaveLength(12); // rien n'est retiré du fil
@@ -100,7 +111,7 @@ describe('Priorité Premium dans les suggestions du fil', () => {
     const premium = [2, 3, 4, 5, 6, 7].map(author);
     const free = [8, 9, 10, 11, 12, 13].map(author);
     for (const [i, user] of [...premium, ...free].entries()) await addCapture(photo(100 + i), user);
-    for (const user of premium) await db.query('INSERT INTO public.premium VALUES($1)', [user]);
+    for (const user of premium) await makePremium(user);
 
     const top6 = (await suggestions(6)).map(r => r.user_id);
     expect(top6).toHaveLength(6);
@@ -131,7 +142,7 @@ describe('Priorité Premium dans les suggestions du fil', () => {
     await addCapture(photo(300), user);
     await addCapture(photo(301), user);
     await addCapture(photo(302), user);
-    await db.query('INSERT INTO public.premium VALUES($1)', [user]);
+    await makePremium(user);
 
     const rows = await suggestions();
     expect(rows).toHaveLength(2);
@@ -157,7 +168,7 @@ describe('Boost fort des captures shiny dans les suggestions du fil', () => {
     const freeId = photoWithFactorAtMost(freeShiny, factor(premiumId, viewer) * 1.5, 500);
     await addCapture(premiumId, premiumShiny, { shiny: true });
     await addCapture(freeId, freeShiny, { shiny: true });
-    await db.query('INSERT INTO public.premium VALUES($1)', [premiumShiny]);
+    await makePremium(premiumShiny);
 
     const rows = await suggestions();
     expect(rows[0].user_id).toBe(premiumShiny);
@@ -173,5 +184,63 @@ describe('Boost fort des captures shiny dans les suggestions du fil', () => {
     const top6 = await suggestions(6);
     expect(top6).toHaveLength(6);
     expect(top6.some(r => plain.includes(r.user_id))).toBe(true);
+  });
+});
+
+describe('Chargement rapide des suggestions et des compteurs du fil', () => {
+  it('applique le coup de pouce Premium quelle que soit la source de l\'accès (abonnement, famille, équipe)', async () => {
+    for (const [i, source] of (['subscriptions', 'family_memberships', 'user_roles'] as PremiumSource[]).entries()) {
+      await db.exec('TRUNCATE public.premium, public.subscriptions, public.family_memberships, public.user_roles, public.captures');
+      const premiumAuthor = author(60 + i);
+      const freeAuthor = author(70 + i);
+      const premiumId = photo(600 + i);
+      // Sans Premium, la capture gratuite passerait devant ; seul le ×1,5 peut inverser l'ordre.
+      const premiumFactor = factor(premiumId, viewer);
+      let freeId = '';
+      for (let n = 700 + i * 20000; !freeId; n++) {
+        const f = factor(photo(n), viewer);
+        if (f > premiumFactor && f < premiumFactor * 1.5) freeId = photo(n);
+      }
+      await addCapture(premiumId, premiumAuthor);
+      await addCapture(freeId, freeAuthor);
+      expect((await suggestions())[0].user_id).toBe(freeAuthor);
+
+      await makePremium(premiumAuthor, source);
+      expect((await suggestions())[0].user_id).toBe(premiumAuthor);
+    }
+  });
+
+  it('ne traite pas comme Premium un explorateur refusé par la vérification officielle', async () => {
+    const lapsed = author(80);
+    const free = author(81);
+    const lapsedId = photo(800);
+    const lapsedFactor = factor(lapsedId, viewer);
+    let freeId = '';
+    for (let n = 900; !freeId; n++) {
+      const f = factor(photo(n), viewer);
+      if (f > lapsedFactor && f < lapsedFactor * 1.5) freeId = photo(n);
+    }
+    await addCapture(lapsedId, lapsed);
+    await addCapture(freeId, free);
+    // Abonnement résilié : une ligne existe, mais is_premium répond non.
+    await db.query('INSERT INTO public.subscriptions VALUES($1)', [lapsed]);
+
+    expect((await suggestions())[0].user_id).toBe(free);
+  });
+
+  it('compte les likes et commentaires de chaque capture et signale ceux du lecteur et les shiny', async () => {
+    const other = author(90);
+    await addCapture(photo(950), other, { shiny: true });
+    await addCapture(photo(951), other);
+    await db.query('INSERT INTO public.feed_likes(capture_id,user_id) VALUES($1,$2),($1,$3),($4,$3)', [photo(950), viewer, other, photo(951)]);
+    await db.query('INSERT INTO public.feed_comments VALUES($1,$2),($1,$2),($1,$3)', [photo(950), other, viewer]);
+
+    const r = await db.query<{ capture_id: string; likes: number; comments: number; liked: boolean; is_shiny: boolean }>(
+      'SELECT * FROM public.feed_capture_stats($1::uuid[]) ORDER BY capture_id', [[photo(950), photo(951), photo(952)]]);
+    expect(r.rows).toEqual([
+      { capture_id: photo(950), likes: 2, comments: 3, liked: true, is_shiny: true },
+      { capture_id: photo(951), likes: 1, comments: 0, liked: false, is_shiny: false },
+      { capture_id: photo(952), likes: 0, comments: 0, liked: false, is_shiny: false },
+    ]);
   });
 });

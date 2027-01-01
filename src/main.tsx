@@ -8,8 +8,10 @@ import { setupNativeStatusBar } from "./lib/nativeUI";
 import { setupAuthDeepLinks } from "./lib/authDeepLinks";
 import { setupStaleBuildRecovery } from "./lib/appRecovery";
 import { purgeLocalIdentificationCache } from "./lib/identificationCache";
+import { preloadEntryRoute } from "./lib/routePreload";
 
 setupStaleBuildRecovery();
+preloadEntryRoute(window.location.pathname);
 // Libère les anciennes photos mises en cache avant toute sauvegarde de session.
 purgeLocalIdentificationCache();
 

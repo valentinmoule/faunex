@@ -1576,6 +1576,20 @@
       "when": 1798714553429,
       "tag": "0222_feed_suggestions_shiny_boost",
       "breakpoints": true
+    },
+    {
+      "idx": 223,
+      "version": "7",
+      "when": 1798804555794,
+      "tag": "0223_feed_suggestions_premium_per_author",
+      "breakpoints": true
+    },
+    {
+      "idx": 224,
+      "version": "7",
+      "when": 1798804602507,
+      "tag": "0224_feed_suggestions_premium_candidates",
+      "breakpoints": true
     }
   ]
 }

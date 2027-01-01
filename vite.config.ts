@@ -41,11 +41,11 @@ export default defineConfig(({ mode }) => ({
           },
           {
             // Capture photos, thumbnails, avatars: instant from cache, refreshed in background
-            urlPattern: ({ url }) => url.pathname.includes("/storage/v1/object/public/"),
+            urlPattern: ({ url }) => url.pathname.includes("/storage/v1/object/public/") || url.pathname.includes("/storage/v1/render/image/public/"),
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "storage-images",
-              expiration: { maxEntries: 400, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              expiration: { maxEntries: 600, maxAgeSeconds: 30 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },

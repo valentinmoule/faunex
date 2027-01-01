@@ -11,14 +11,28 @@ const KEY = 'faunex:finder-counts:v1';
 let memory: { at: number; rows: Array<{ animal_key: string; finders: number }> } | null = null;
 let inflight: Promise<{ data: Array<{ animal_key: string; finders: number }> }> | null = null;
 
-export function fetchFinderCounts(): Promise<{ data: Array<{ animal_key: string; finders: number }> }> {
-  const now = Date.now();
+function loadMemory() {
   if (!memory) {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) memory = JSON.parse(raw);
     } catch { /* stockage indisponible */ }
   }
+  return memory;
+}
+
+/**
+ * Derniers compteurs connus, même périmés : l'écran s'affiche avec eux sans attendre
+ * le réseau. `fresh` indique s'il reste utile d'appeler `fetchFinderCounts`.
+ */
+export function peekFinderCounts(): { rows: Array<{ animal_key: string; finders: number }>; fresh: boolean } {
+  const known = loadMemory();
+  return { rows: known?.rows ?? [], fresh: !!known && Date.now() - known.at < TTL };
+}
+
+export function fetchFinderCounts(): Promise<{ data: Array<{ animal_key: string; finders: number }> }> {
+  const now = Date.now();
+  loadMemory();
   if (memory && now - memory.at < TTL) return Promise.resolve({ data: memory.rows });
   if (inflight) return inflight;
   inflight = fetchAllRows<any>((from, to) =>

@@ -24,7 +24,7 @@ export interface BreedGroup {
   breeds?: boolean;
 }
 
-const normalize = (value: string) =>
+const normalizeRaw = (value: string) =>
   value
     .toLowerCase()
     .normalize('NFD')
@@ -33,6 +33,17 @@ const normalize = (value: string) =>
     .replace(/[’'-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+/** Mots-clés et catégories repassent pour chaque espèce : une seule normalisation par texte. */
+const normalizeCache = new Map<string, string>();
+const normalize = (value: string) => {
+  let out = normalizeCache.get(value);
+  if (out === undefined) {
+    if (normalizeCache.size > 60_000) normalizeCache.clear();
+    out = normalizeRaw(value);
+    normalizeCache.set(value, out);
+  }
+  return out;
+};
 
 const BREEDS: BreedGroup[] = [
   { key: 'dog', label: 'Races de chien', emoji: '🐕', breeds: true, scientificNames: ['canis lupus familiaris', 'canis familiaris'] },
@@ -149,16 +160,34 @@ export const getSpeciesGroup = (
   const breed = getBreedGroup(scientificName);
   if (breed) return breed;
 
-  const label = normalize(`${name || ''} ${scientificName || ''}`);
+  // Le Bestiaire repose la question pour 10 000 espèces à chaque ouverture : réponse mémorisée.
+  const cacheKey = `${name || ''}\u0000${scientificName || ''}\u0000${category || ''}`;
+  const known = speciesGroupCache.get(cacheKey);
+  if (known !== undefined) return known;
+  if (speciesGroupCache.size > 60_000) speciesGroupCache.clear();
+  const group = findTypeGroup(name, scientificName, category);
+  speciesGroupCache.set(cacheKey, group);
+  return group;
+};
+const speciesGroupCache = new Map<string, BreedGroup | null>();
+const findTypeGroup = (name?: string | null, scientificName?: string | null, category?: string | null): BreedGroup | null => {
+  const label = normalizeRaw(`${name || ''} ${scientificName || ''}`);
   if (!label) return null;
   const cat = normalize(category || '');
 
-  for (const group of TYPES) {
-    if (group.categories && !group.categories.some((c) => cat.startsWith(normalize(c)))) continue;
-    if (group.keywords?.some((kw) => label.includes(normalize(kw)))) return group;
+  for (const type of typeMatchers()) {
+    if (type.categories && !type.categories.some((c) => cat.startsWith(c))) continue;
+    if (type.keywords.some((kw) => label.includes(kw))) return type.group;
   }
   return null;
 };
+/** Mots-clés et catégories des groupes, normalisés une fois pour toutes. */
+let matchers: Array<{ group: BreedGroup; categories: string[] | null; keywords: string[] }> | null = null;
+const typeMatchers = () => matchers ??= TYPES.map((group) => ({
+  group,
+  categories: group.categories ? group.categories.map(normalizeRaw) : null,
+  keywords: (group.keywords || []).map(normalizeRaw),
+}));
 
 /** Minimum number of entries required before a group gets its own chip. */
 export const MIN_BREEDS_PER_GROUP = 2;

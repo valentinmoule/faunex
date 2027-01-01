@@ -44,6 +44,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
+    // Un pseudo déjà choisi ne redevient jamais provisoire : inutile de le relire à chaque lancement.
+    const confirmedKey = `faunex.usernameChosen.${user.id}`;
+    try {
+      if (localStorage.getItem(confirmedKey)) { setNeedsUsername(false); return; }
+    } catch { /* stockage indisponible */ }
+
     // Check if the username is still the auto-generated one
     const emailPrefix = user.email?.split('@')[0] || '';
     const { data: profile } = await supabase
@@ -56,6 +62,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setNeedsUsername(true);
     } else {
       setNeedsUsername(false);
+      if (profile) { try { localStorage.setItem(confirmedKey, '1'); } catch { /* stockage indisponible */ } }
     }
   };
 

@@ -36,11 +36,25 @@ const firstCursor: FeedCursor = { followOffset: 0, sugOffset: 0, followHasMore: 
 const emptyFeed: FeedState = { posts: [], likedPosts: new Set(), likeCounts: {}, commentCounts: {}, milestoneRanks: {}, shinyIds: new Set(), suggestedIds: new Set(), followingIds: [], offset: 0, hasMore: false, followOffset: 0, sugOffset: 0, followHasMore: false, sugHasMore: false };
 const emptyFollows: FollowsState = { following: [], followers: [], pendingRequests: [], followingIds: new Set(), pendingIds: new Set() };
 
-async function fetchFeedPage(uid: string, followingIds: string[], cursor: FeedCursor): Promise<FeedState> {
+/** Colonnes affichées par le fil : les mêmes que celles renvoyées par les suggestions. */
+const FEED_COLUMNS = 'id, user_id, image_url, subject_bbox, animal_name, scientific_name, category, description, habitat, diet, conservation, fun_fact, rarity, caption, created_at';
+type RowsResult = { data: unknown; error: unknown };
+/** Lance la requête tout de suite (les requêtes Supabase ne partent qu'au premier `then`). */
+const start = (request: PromiseLike<RowsResult>): Promise<RowsResult> =>
+  Promise.resolve(request).then(r => r, error => ({ data: null, error }));
+/**
+ * Les suggestions ne dépendent pas des abonnements : on les demande en même temps, au maximum
+ * utile pour une page, et on n'en consomme ensuite que le nombre voulu (le reste sera redemandé).
+ */
+const startSuggestions = (cursor: FeedCursor): Promise<RowsResult> | null =>
+  cursor.sugHasMore ? start(supabase.rpc('feed_suggestions', { p_limit: PAGE_SIZE, p_offset: cursor.sugOffset })) : null;
+
+async function fetchFeedPage(uid: string, followingIds: string[], cursor: FeedCursor, early?: Promise<RowsResult> | null): Promise<FeedState> {
+  const suggestions = early === undefined ? startSuggestions(cursor) : early;
   let followed: CaptureRow[] = [];
   let followHasMore = false;
   if (followingIds.length && cursor.followHasMore) {
-    const { data, error } = await supabase.from('captures').select('*').eq('status', 'approved').eq('shared', true)
+    const { data, error } = await supabase.from('captures').select(FEED_COLUMNS).eq('status', 'approved').eq('shared', true)
       .in('user_id', followingIds).order('created_at', { ascending: false }).range(cursor.followOffset, cursor.followOffset + PAGE_SIZE - 1);
     if (error) throw error;
     followed = (data ?? []) as unknown as CaptureRow[];
@@ -49,37 +63,41 @@ async function fetchFeedPage(uid: string, followingIds: string[], cursor: FeedCu
   // Suggestions : intercalées parmi les abonnements, puis en relais quand ils sont épuisés.
   let suggested: CaptureRow[] = [];
   let sugHasMore = false;
-  const wanted = cursor.sugHasMore ? suggestionsWanted(followed.length, followHasMore, PAGE_SIZE) : 0;
-  if (wanted > 0) {
-    const { data, error } = await supabase.rpc('feed_suggestions', { p_limit: wanted, p_offset: cursor.sugOffset });
+  const wanted = suggestions ? suggestionsWanted(followed.length, followHasMore, PAGE_SIZE) : 0;
+  if (wanted > 0 && suggestions) {
+    const { data, error } = await suggestions;
     // Sans abonnements à montrer, l'échec doit se voir ; sinon le fil des abonnements reste lisible.
     if (error) { if (!followed.length) throw error; }
-    else { suggested = (data ?? []) as unknown as CaptureRow[]; sugHasMore = suggested.length === wanted; }
+    else { suggested = ((data ?? []) as unknown as CaptureRow[]).slice(0, wanted); sugHasMore = suggested.length === wanted; }
   }
   const captures = mixFeed(followed, suggested);
   const followOffset = cursor.followOffset + followed.length;
   const sugOffset = cursor.sugOffset + suggested.length;
   const users = [...new Set(captures.map(c => c.user_id))];
   const ids = captures.map(c => c.id);
-  const [profiles, likes, allLikes, comments, milestones, shinies] = await Promise.all([
+  const [profiles, stats, milestones] = await Promise.all([
     users.length ? supabase.from('profiles').select('user_id, display_name, username, avatar_url').in('user_id', users) : { data: [], error: null },
-    ids.length ? supabase.from('feed_likes').select('capture_id').eq('user_id', uid).in('capture_id', ids) : { data: [], error: null },
-    ids.length ? supabase.from('feed_likes').select('capture_id').in('capture_id', ids) : { data: [], error: null },
-    ids.length ? supabase.from('feed_comments').select('capture_id').in('capture_id', ids) : { data: [], error: null },
+    // Likes, commentaires, « j'aime » du lecteur et shiny en une requête, comptés par la base.
+    ids.length ? supabase.rpc('feed_capture_stats', { p_capture_ids: ids }) : { data: [], error: null },
     ids.length ? supabase.rpc('capture_milestones', { capture_ids: ids }) : { data: [], error: null },
-    // Suggested captures come from an RPC without this column: one read covers both sources.
-    ids.length ? supabase.from('captures').select('id').in('id', ids).eq('is_shiny', true) : { data: [], error: null },
   ]);
-  for (const result of [profiles, likes, allLikes, comments]) if (result.error) throw result.error;
+  for (const result of [profiles, stats]) if (result.error) throw result.error;
   const profilesById = new Map((profiles.data ?? []).map(p => [p.user_id, p]));
-  const counts = (rows: { capture_id: string }[]) => rows.reduce<Record<string, number>>((acc, row) => { acc[row.capture_id] = (acc[row.capture_id] ?? 0) + 1; return acc; }, {});
+  const likedPosts = new Set<string>();
+  const shinyIds = new Set<string>();
+  const likeCounts: Record<string, number> = {};
+  const commentCounts: Record<string, number> = {};
+  for (const row of (stats.data ?? []) as { capture_id: string; likes: number; comments: number; liked: boolean; is_shiny: boolean }[]) {
+    if (row.likes > 0) likeCounts[row.capture_id] = row.likes;
+    if (row.comments > 0) commentCounts[row.capture_id] = row.comments;
+    if (row.liked) likedPosts.add(row.capture_id);
+    if (row.is_shiny) shinyIds.add(row.capture_id);
+  }
   const milestoneRanks: Record<string, number> = {};
   for (const row of (milestones.data ?? []) as { capture_id: string; capture_rank: number }[]) milestoneRanks[row.capture_id] = row.capture_rank;
   return {
     posts: captures.map(c => ({ ...c, profiles: profilesById.get(c.user_id) ?? null })) as unknown as FeedCapture[],
-    likedPosts: new Set((likes.data ?? []).map(l => l.capture_id)), likeCounts: counts(allLikes.data ?? []),
-    commentCounts: counts(comments.data ?? []), milestoneRanks, followingIds,
-    shinyIds: new Set(((shinies.data ?? []) as { id: string }[]).map(s => s.id)),
+    likedPosts, likeCounts, commentCounts, milestoneRanks, followingIds, shinyIds,
     suggestedIds: new Set(suggested.map(c => c.id)),
     followOffset, sugOffset, followHasMore, sugHasMore,
     offset: followOffset + sugOffset, hasMore: followHasMore || sugHasMore,
@@ -98,9 +116,11 @@ export function useExplorerData(uid?: string) {
     queryKey: feedKey, enabled: !!uid, staleTime: 5 * 60_000, refetchOnWindowFocus: true,
     queryFn: async () => {
       if (!uid) return emptyFeed;
+      // Les suggestions partent en même temps que la lecture des abonnements, pas après.
+      const early = startSuggestions(firstCursor);
       const { data, error } = await supabase.from('explorer_follows').select('following_id').eq('follower_id', uid).eq('status', 'accepted');
       if (error) throw error;
-      return fetchFeedPage(uid, (data ?? []).map(f => f.following_id), firstCursor);
+      return fetchFeedPage(uid, (data ?? []).map(f => f.following_id), firstCursor, early);
     },
   });
   const followsQuery = useQuery({

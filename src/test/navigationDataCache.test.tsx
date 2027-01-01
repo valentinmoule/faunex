@@ -67,6 +67,37 @@ describe('Account-scoped navigation data', () => {
     expect(mocks.calls.filter(t => t === 'captures').length).toBe(reads);
     revisit.unmount();
   });
+  it('weaves one suggestion per four followed captures and resumes suggestions where it stopped', async () => {
+    mocks.pageSize = 25;
+    const offsets: number[] = [];
+    mocks.rpc.mockImplementation((name: string, args: { p_offset?: number; p_limit?: number }) => {
+      if (name !== 'feed_suggestions') return Promise.resolve({ data: [], error: null });
+      offsets.push(args.p_offset ?? 0);
+      // Le serveur renvoie une page entière : le fil ne doit en consommer que le nombre voulu.
+      return Promise.resolve({ data: Array.from({ length: args.p_limit ?? 0 }, (_, i) => ({ id: `suggested-${(args.p_offset ?? 0) + i}`, user_id: 'stranger', animal_name: 'Lynx', image_url: '/lynx.webp', created_at: '2026-11-28T12:00:00Z' })), error: null });
+    });
+    const hook = renderHook(() => useExplorerData('alice'), { wrapper });
+    await waitFor(() => expect(hook.result.current.posts).toHaveLength(31));
+    expect([...hook.result.current.suggestedIds].sort()).toEqual(['suggested-0', 'suggested-1', 'suggested-2', 'suggested-3', 'suggested-4', 'suggested-5']);
+    expect(hook.result.current.posts[4].id).toBe('suggested-0');
+    await act(async () => { await hook.result.current.fetchFeedPage(['friend'], 31); });
+    expect(offsets).toEqual([0, 6]);
+    expect(hook.result.current.posts).toHaveLength(62);
+    expect(new Set(hook.result.current.posts.map(p => p.id)).size).toBe(62);
+    hook.unmount();
+  });
+  it('reads likes, comments, own like and shiny from the database counters', async () => {
+    mocks.rpc.mockImplementation((name: string) => Promise.resolve({
+      data: name === 'feed_capture_stats' ? [{ capture_id: 'alice-photo-0', likes: 1200, comments: 3, liked: true, is_shiny: true }] : [], error: null,
+    }));
+    const hook = renderHook(() => useExplorerData('alice'), { wrapper });
+    await waitFor(() => expect(hook.result.current.posts).toHaveLength(1));
+    expect(hook.result.current.likeCounts).toEqual({ 'alice-photo-0': 1200 });
+    expect(hook.result.current.commentCounts).toEqual({ 'alice-photo-0': 3 });
+    expect(hook.result.current.likedPosts.has('alice-photo-0')).toBe(true);
+    expect(hook.result.current.shinyIds.has('alice-photo-0')).toBe(true);
+    hook.unmount();
+  });
   it('does not show a previous account feed while the new account loads', async () => {
     const hook = renderHook(({ uid }) => useExplorerData(uid), { wrapper, initialProps: { uid: 'alice' } });
     await waitFor(() => expect(hook.result.current.posts).toHaveLength(1));

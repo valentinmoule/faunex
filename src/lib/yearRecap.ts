@@ -37,9 +37,10 @@ export interface YearRecap {
   wall: RecapSpecies[];
 }
 
+/** Un seul formateur : en créer un par capture coûtait l'essentiel du calcul du récap. */
+const parisDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric' });
 const parisParts = (iso: string) => {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric' })
-    .formatToParts(new Date(iso));
+  const parts = parisDate.formatToParts(new Date(iso));
   const get = (t: string) => Number(parts.find(p => p.type === t)?.value);
   return { year: get('year'), month: get('month'), day: get('day') };
 };
