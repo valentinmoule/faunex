@@ -109,17 +109,6 @@ const CollectionTile = ({
 
 
 
-        {gold && !lockedLevel && (
-          <div className="collection-booster-completion absolute right-[7%] top-[10%] z-10 flex flex-col items-center gap-1">
-            <span aria-hidden="true" className="collection-booster-medal flex h-11 w-11 items-center justify-center rounded-full">
-              <Check className="!h-6 !w-6" strokeWidth={3} />
-            </span>
-            <span className="collection-booster-completion-label px-2 py-1 font-display text-[9px] font-extrabold uppercase tracking-wider">
-              {t('bestiary.collections.completed')}
-            </span>
-          </div>
-        )}
-
         {lockedLevel && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-center">
             <span className="booster-lock-seal flex h-12 w-12 items-center justify-center rounded-full"><Lock className="!h-5 !w-5" strokeWidth={2.4} /></span>
@@ -140,6 +129,12 @@ const CollectionTile = ({
         )}
         <div className="collection-booster-lettering-area absolute inset-x-[8%] bottom-[8%] z-10 text-center">
           {!illustrated && <BoosterLettering title={title} image={image} />}
+          {gold && !lockedLevel && (
+            <span className="collection-booster-completion-label inline-flex items-center gap-1 font-display text-[11px] font-bold">
+              <Check aria-hidden="true" className="!h-3 !w-3" strokeWidth={2.5} />
+              {t('bestiary.collections.completed')}
+            </span>
+          )}
           <div className="collection-booster-stats mt-2 flex items-center justify-between gap-2">
             <span className="collection-booster-count font-display text-[11px] font-bold tabular-nums">
               {captured}<span className="opacity-70"> / {total}</span>
