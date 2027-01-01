@@ -22,6 +22,7 @@ import { PremiumAvatar } from '@/components/PremiumAvatar';
 import { usePremiumUsers } from '@/hooks/usePremiumUsers';
 import { useTranslation } from 'react-i18next';
 import RarityBadge from '@/components/RarityBadge';
+import ShinyMark from '@/components/ShinyMark';
 import { rarityTileBorder } from '@/lib/bestiary';
 import { hapticTap, hapticSuccess } from '@/lib/haptics';
 import { playSfx } from '@/lib/sfx';
@@ -653,6 +654,7 @@ const ExplorersPage = () => {
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 pt-10">
                         <p className="flex items-baseline gap-1 text-sm font-display font-bold text-white leading-tight">
                           <span className="min-w-0 truncate">{speciesName(post.animal_name)}</span>
+                          {shinyIds.has(post.id) && <ShinyMark className="shrink-0 text-sm" />}
                           {contestWinners?.has(post.id) && <CollectorEditionMark className="collector-mark--tile shrink-0 text-xs" />}
                         </p>
                         {post.scientific_name && (
