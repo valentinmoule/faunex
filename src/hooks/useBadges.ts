@@ -1,3 +1,4 @@
+import { loadCatalogue } from '@/lib/catalogueLoader';
 import { readCatalogueCache } from '@/lib/bestiaryCache';
 import { RARITY_FX, RARITY_RANK, normalizeRarity } from '@/data/mockData';
 import { useCallback, useEffect, useState } from 'react';
@@ -44,33 +45,11 @@ const catCount = (captures: { category?: string | null }[], needle: string) =>
 
 type CatalogueRow = { name: string; scientific_name: string | null; category: string };
 
-/** Catalogue shared for the whole session (it barely changes) — pages fetched in parallel. */
-let cataloguePromise: Promise<CatalogueRow[]> | null = null;
-const fetchCatalogue = (): Promise<CatalogueRow[]> => {
-  if (cataloguePromise) return cataloguePromise;
-  const pageSize = 1000;
-  cataloguePromise = (async () => {
-    // Réutilise le catalogue local du Bestiaire, même de la veille : Mon Faunex le revalide à
-    // chaque ouverture, inutile de le retélécharger ici pour la progression des collections.
-    const local = readCatalogueCache();
-    if (local) return local.entries.map(({ name, scientific_name, category }) => ({ name, scientific_name, category: category || '' }));
-    const { count } = await supabase.from('animals').select('*', { count: 'exact', head: true });
-    const pages = Math.max(1, Math.ceil((count || 0) / pageSize));
-    const results = await Promise.all(
-      Array.from({ length: pages }, (_, page) =>
-        supabase
-          .from('animals')
-          .select('name, scientific_name, category')
-          .order('name')
-          .range(page * pageSize, (page + 1) * pageSize - 1),
-      ),
-    );
-    return results.flatMap((r) => (r.data || []) as CatalogueRow[]);
-  })().catch(() => {
-    cataloguePromise = null;
-    return [] as CatalogueRow[];
-  });
-  return cataloguePromise;
+/** Badges reuse the grid catalogue, including the same cold-start request. */
+const fetchCatalogue = async (): Promise<CatalogueRow[]> => {
+  const local = readCatalogueCache();
+  if (local) return local.entries.map(({ name, scientific_name, category }) => ({ name, scientific_name, category: category || '' }));
+  try { return await loadCatalogue().complete; } catch { return []; }
 };
 
 const STARTUP_WINDOW_MS = 6000;

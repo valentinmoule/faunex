@@ -116,3 +116,8 @@ Effets : 24 variantes (8 apparitions, 8 holographiques, 8 contours) ; détourage
 - [x] Shiny : tirage serveur à l'identification (1/200, garantie au 250ᵉ, une seule fois par espèce, jamais pour une espèce déjà possédée), bonus 100 XP, 8 tests verts.
 - [x] Shiny : révélation (éclat après le retournement, carte sans cadre, son et vibration), fiche, marque ✦ en grille, mention dans le fil, deux badges ; révélation et fiche vérifiées en mobile et ordinateur avec un shiny simulé.
 - [ ] Shiny : à contrôler sur un vrai tirage et un vrai téléphone (vibration, son, inclinaison) ; page des badges et mention du fil non vérifiées à l'écran.
+
+## Chargement partagé et médias à la demande
+- [x] Mutualiser le catalogue entre grille et badges, conserver le cache complet en cas d’erreur.
+- [x] Éviter le téléchargement automatique de toutes les illustrations sur le site, les garder après consultation (13,1 Mio exclus du précache).
+- [x] Vérifier les tests ciblés, l’ouverture connectée (catalogue complet : 11 pages uniques, aucun doublon badges) et le précache de production (7,77 Mio).

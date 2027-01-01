@@ -27,9 +27,19 @@ export default defineConfig(({ mode }) => ({
         cleanupOutdatedCaches: true,
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,webp}"],
-        globIgnores: ["**/heic-to-*.js"],
+        globIgnores: ["**/heic-to-*.js", "assets/**/*.{png,jpg,jpeg,webp,gif,avif}"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
+          {
+            // Hashed bundled media: cached when viewed, not all downloaded on installation.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/assets\/.*\.(?:png|jpe?g|webp|gif|avif)$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "bundled-media",
+              expiration: { maxEntries: 250, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             urlPattern: ({ request }) => request.mode === "navigate",
             handler: "NetworkFirst",

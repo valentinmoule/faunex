@@ -1,10 +1,11 @@
+import { loadCatalogue } from '@/lib/catalogueLoader';
 import { fetchFinderCounts, peekFinderCounts } from '@/lib/finderCounts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAll';
 import type { Rarity } from '@/data/mockData';
 import { buildRegionalAnimalSet, type BestiaryAnimal, type ZoneSub } from '@/lib/bestiary';
-import { readCatalogueCache, writeCatalogueCache, subscribeCatalogueDeletion, type CatalogueEntry } from '@/lib/bestiaryCache';
+import { readCatalogueCache, subscribeCatalogueDeletion, type CatalogueEntry } from '@/lib/bestiaryCache';
 import type { AnimalCard } from '@/data/mockData';
 import { peekPendingShelve } from '@/lib/shelveAnimation';
 import { subscribeCaptureImageUpdates, updateCaptureImage } from '@/lib/captureImageUpdates';
@@ -287,19 +288,8 @@ const buildList = (
         });
       }
 
-      const pageSize = 1000;
-      const countSpecies = () => supabase.from('animals').select('*', { count: 'exact', head: true });
-      const fetchPage = (p: number) =>
-        supabase
-          .from('animals')
-          .select('name, scientific_name, rarity, category, species_number')
-          .order('name')
-          .order('scientific_name')
-          .order('id')
-          .range(p * pageSize, (p + 1) * pageSize - 1);
-      // Sans catalogue local (première ouverture, mise à jour), l'écran attend sa première page :
-      // elle part en même temps que les captures au lieu d'attendre leur retour.
-      const earlyCatalogue = cached ? null : { count: Promise.resolve(countSpecies()), first: Promise.resolve(fetchPage(0)) };
+      // Start the shared catalogue alongside captures, without duplicate badge reads.
+      const catalogueLoad = loadCatalogue();
 
 // 1) Les captures de l'utilisateur (petit volume) : indispensables pour l'état "capturé".
       const capturesResult = await fetchAllRows<any>((from, to) =>
@@ -347,37 +337,23 @@ const buildList = (
         setLoading(false);
       }
 
-      // 3) Revalidation : on ne retélécharge le catalogue que si le cache est
-      //    absent, périmé, ou si le nombre d'espèces a changé.
-      // Cache frais (< 24 h) : aucune requête, le serveur n'est plus sollicité à chaque ouverture.
-      if (cached && cached.fresh) return list;
-      const { count } = await (earlyCatalogue?.count ?? countSpecies());
-      if (cancelled) return list;
-
-      if (cached && count === cached.count) { writeCatalogueCache(cached.entries, cached.count); return list; }
-
-      const totalPages = count ? Math.ceil(count / pageSize) : 1;
-
-// Première page : rendu rapide si on n'avait pas de cache.
-      const first = await (earlyCatalogue?.first ?? fetchPage(0));
-      if (cancelled) return list;
-      let catalogue = (first.data || []) as CatalogueEntry[];
-      if (!cached) {
-        list = buildList(catalogue, capturesByName, findersMap);
-        setAnimals(list);
-        setLoading(false);
-      }
-
-      if (totalPages > 1) {
-        // Deux pages à la fois au maximum pour ne pas saturer les connexions.
-        const rest: Awaited<ReturnType<typeof fetchPage>>[] = [];
-        for (let i = 1; i < totalPages; i += 2) {
-          rest.push(...(await Promise.all([fetchPage(i), ...(i + 1 < totalPages ? [fetchPage(i + 1)] : [])])));
+      // Cold start shows the first page; the complete catalogue fills in afterwards.
+      let catalogue: CatalogueEntry[];
+      try {
+        if (!cached) {
+          const first = await catalogueLoad.first;
+          if (cancelled) return list;
+          list = buildList(first, capturesByName, findersMap);
+          setAnimals(list);
+          setLoading(false);
         }
-        catalogue = catalogue.concat(rest.flatMap((r) => (r.data || []) as CatalogueEntry[]));
+        catalogue = await catalogueLoad.complete;
+        if (cached && catalogue === cached.entries) return list;
+      } catch {
+        // Failed refresh never replaces the last complete catalogue with a partial one.
+        if (!cancelled) setLoading(false);
+        return list;
       }
-      // Le catalogue ne dépend pas du compte : on le garde même si l'écran a changé entre-temps.
-      writeCatalogueCache(catalogue, count || catalogue.length);
       if (cancelled) return list;
 
 list = buildList(catalogue, capturesByName, findersMap);

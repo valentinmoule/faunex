@@ -14,3 +14,7 @@ Read a capture's comments through `fetchCaptureComments` (`capture_comments` RPC
 
 `themeSlots` and `getSpeciesGroup` run over ~10,000 species on every opening: normalise each text once and index a species list once for all collections, because re-normalising per collection froze phones for several seconds.
 
+
+## Catalogue reads share one loader
+
+Grid and badges use `loadCatalogue()` for full catalogue reads; share in-flight work and cache only complete downloads, because duplicate startup reads compete with capture loading.
