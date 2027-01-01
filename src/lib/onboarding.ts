@@ -1,5 +1,5 @@
 // Visite guidée : vue une seule fois par compte.
-// Les comptes créés après la sortie la voient automatiquement ; les anciens via une carte dans Mes captures.
+// Les comptes créés après la sortie la voient automatiquement ; aucune carte promotionnelle dans Mes captures.
 export const ONBOARDING_LAUNCH = Date.parse('2026-11-25T00:00:00Z');
 const KEY = 'faunex_onboarding_done';
 

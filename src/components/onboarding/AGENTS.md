@@ -1,3 +1,3 @@
 ## Onboarding is shown once per account
 
-New accounts open it automatically; older ones get a dismissible card in Mon Faunex. Finishing, skipping or dismissing marks it done.
+New accounts open it automatically; no promotional card is shown in Mon Faunex. Finishing or skipping marks it done.
