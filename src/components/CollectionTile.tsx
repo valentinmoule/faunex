@@ -8,7 +8,7 @@ import BoosterLettering from '@/components/BoosterLettering';
  * Collection présentée comme un vrai booster de cartes à collectionner :
  * illustration pleine largeur, scellages métalliques striés et crantés,
  * titre et compteur posés à plat, et ombre portée douce.
- * L'XP de complétion est affiché dans la barre d'enjeu du cartouche.
+ * Le lettrage reste traduit et imprimé à plat sur l'illustration.
  */
 export interface CollectionTileProps {
   title: string;
@@ -82,8 +82,6 @@ const CollectionTile = ({
         <div className="collection-booster-crimp absolute inset-x-0 top-[7%]" />
         {/* Encoche de suspension découpée dans l'aluminium */}
         <span aria-hidden="true" className="collection-booster-hang absolute left-1/2 top-[1.6%] h-[3.2%] w-[16%] -translate-x-1/2 rounded-full" />
-        {/* Sceau de marque discret sous le scellage */}
-        <span aria-hidden="true" className="collection-booster-brand absolute left-1/2 top-[9.5%] -translate-x-1/2 rounded-full px-2 py-0.5 font-display text-[8px] font-extrabold uppercase tracking-[0.32em]">{event ? t('bestiary.collections.limitedEdition') : 'Faunex'}</span>
         {event && <span aria-hidden="true" className="collection-booster-snow pointer-events-none absolute inset-0" />}
 
 
@@ -106,15 +104,15 @@ const CollectionTile = ({
           </div>
         )}
 
-        {/* Titre et compteur posés à plat sur le sachet, sans bandeau */}
-        {/* Cartouche de set : titre en relief + barre d'enjeu */}
-        <div className="collection-booster-cartouche absolute inset-x-[5%] bottom-[8%] z-10 rounded-[10px] px-1.5 pb-1.5 pt-1 text-center">
+        {/* Fondu plein cadre : le titre est imprimé sur l’illustration. */}
+        <div aria-hidden="true" className="collection-booster-title-fade pointer-events-none absolute inset-x-0 bottom-[4.5%] h-[40%]" />
+        <div className="collection-booster-lettering-area absolute inset-x-[8%] bottom-[8%] z-10 text-center">
           <BoosterLettering title={title} image={image} />
-          <div className="collection-booster-stake mt-1 flex items-center justify-between gap-1 rounded-full py-0.5 pl-2 pr-0.5">
+          <div className="collection-booster-stats mt-2 flex items-center justify-between gap-2">
             <span className="collection-booster-count font-display text-[11px] font-bold tabular-nums">
               {captured}<span className="opacity-70"> / {total}</span>
             </span>
-            {xp ? <span className="collection-booster-xp inline-flex items-center rounded-full px-1.5 py-px font-display text-[10px] font-extrabold">{claimed ? '✓ ' : ''}+{xp} XP</span> : null}
+            {xp ? <span className="collection-booster-xp inline-flex items-center font-display text-[10px] font-extrabold">{claimed ? '✓ ' : ''}+{xp} XP</span> : null}
           </div>
           {!lockedLevel && total > 0 && (
             <div

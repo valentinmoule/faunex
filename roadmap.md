@@ -1,4 +1,9 @@
 # Roadmap
+## Nouvelles illustrations des boosters
+- [x] Créer Récifs, Savane, Canopée et Glaces dans le style des dix illustrations fournies.
+- [x] Intégrer les quatorze couvertures via les données partagées ; URLs publiques compatibles avec les apps installées, pointeurs médias conservés.
+- [x] Retirer logo, encadré et pastilles ; titres crème mats lisibles et traduisibles sur les illustrations.
+- [x] Quatorze images chargées et titres visibles en 393×815 et 1280×1800, titre anglais et ouverture de collection vérifiés ; progression chargée, 24 tests verts. Téléphone natif non testé.
 ## Permissions au bon moment
 - [x] Push après rangement terminé ou action sociale réussie, hors caméra et célébrations ; refus sans erreur.
 - [x] GPS silencieux au lancement de Terrain et pendant Capture, demande sur recentrage/scan uniquement ; coordination push/GPS avec une minute minimale, réglages inclus.
