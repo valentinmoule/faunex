@@ -46,10 +46,6 @@ export default function SeasonalityGraph({ scientificName }: { scientificName?: 
           <text x={points[today].x} y="4" textAnchor={today < 2 ? 'start' : today > 9 ? 'end' : 'middle'} fontSize="10" fill="hsl(var(--muted-foreground))">{t('capture.detail.seasonality.today')}</text>
           {months.map((month, i) => <text key={i} x={points[i].x} y="174" textAnchor="middle" fontSize="10" fill="hsl(var(--muted-foreground))">{month}</text>)}
         </svg>
-        <figcaption className="mt-1 flex flex-wrap justify-between gap-x-2 text-[10px] leading-relaxed text-muted-foreground">
-          <span>{t('capture.detail.seasonality.source', { count: data.total, from: data.firstYear, to: data.lastYear })}</span>
-          <span>{t('capture.detail.seasonality.frequency')}</span>
-        </figcaption>
       </figure>
     </FieldSection>
   );
