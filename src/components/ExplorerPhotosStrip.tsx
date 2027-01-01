@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Crown, Lock } from 'lucide-react';
@@ -7,6 +7,8 @@ import CardDetailSheet from '@/components/CardDetailSheet';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { type Rarity } from '@/data/mockData';
+import { avatarFallbackStyle } from '@/lib/avatarPalette';
+import { avatarThumbUrl, thumbUrl } from '@/lib/imageUrl';
 
 /** Comptes de test exclus (+test, +all, App Store review). */
 const TEST_ACCOUNT_IDS = ['ac0df155-7422-4073-bfc1-14e2a71960bc', 'c62717cb-255a-4491-a5a0-132880e703be', 'f7910e92-39a6-4703-b31d-bf1e245e2a4e', '4478233f-7e57-496b-88d5-aae923dd3a3b'];
@@ -117,38 +119,29 @@ const ExplorerPhotosStrip = ({ animalName, scientificName, rarity, excludeUserId
   return (
     <div>
       <p className="px-1 mb-2 text-[10px] font-display font-bold uppercase tracking-wider text-muted-foreground">{t('capture.explorerPhotos.title')}</p>
-      <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1" style={{ scrollbarWidth: 'none' }}>
-        {visiblePhotos.map((p) => (
-          <button key={p.id} type="button" onClick={() => setSelected(p)} className="snap-start shrink-0 w-32 text-left active:scale-95 transition-transform">
-            <span className="relative block">
-              <img src={p.image_url} alt="" loading="lazy" className="w-32 h-32 rounded-2xl object-cover bg-muted" />
-            </span>
-            {p.author && <p className="mt-1 px-1 text-[11px] text-muted-foreground truncate">{p.author}</p>}
-          </button>
-        ))}
-        {lockedPhotos.length > 0 && (
-          lockedPhotos.map((p) => (
-            <Button
+      <div className="isolate flex overflow-x-auto overscroll-x-contain snap-x snap-proximity px-3 py-4" style={{ scrollbarWidth: 'none' }}>
+        {[...visiblePhotos, ...lockedPhotos].map((p, index) => {
+          const author = p.author || t('social.common.anonymous');
+          return (
+            <button
               key={p.id}
               type="button"
-              variant="ghost"
-              onClick={() => setPremiumOpen(true)}
-              className="h-auto w-32 shrink-0 snap-start flex-col items-stretch justify-start overflow-hidden rounded-2xl p-0 text-left active:scale-95"
+              aria-label={p.locked ? t('capture.explorerPhotos.lockedTitle') : author}
+              onClick={() => p.locked ? setPremiumOpen(true) : setSelected(p)}
+              style={{ '--photo-tilt': `${[-6, 5, -4, 4][index % 4]}deg` } as CSSProperties}
+              className="relative h-40 w-36 shrink-0 snap-start overflow-hidden rounded-2xl border-2 border-background bg-muted text-left rotate-[var(--photo-tilt)] [&+button]:-ml-5 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:z-10 active:scale-[.98] transition-transform motion-reduce:transition-none"
             >
-              <span className="relative block h-32 w-32 overflow-hidden rounded-2xl bg-muted">
-                <img src={p.image_url} alt="" loading="lazy" aria-hidden="true" className="h-full w-full scale-[1.35] object-cover blur-[5px]" />
-                <span className="absolute inset-0 flex items-center justify-center bg-background/10">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/85 shadow-sm backdrop-blur-sm">
-                    <Lock className="h-4 w-4 text-primary" />
-                  </span>
+              <img src={thumbUrl(p.image_url, 480, 70)} alt="" loading="lazy" className={`h-full w-full object-cover ${p.locked ? 'scale-[1.35] blur-[5px]' : ''}`} />
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-foreground/85 via-foreground/45 to-transparent px-2 pb-2.5 pt-9 text-primary-foreground">
+                <span aria-hidden="true" className={`h-7 w-7 shrink-0 overflow-hidden rounded-full border border-primary-foreground/80 bg-card ${p.locked ? 'blur-[3px]' : ''}`}>
+                  {p.avatar_url ? <img src={avatarThumbUrl(p.avatar_url)} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full w-full items-center justify-center text-xs font-bold" style={avatarFallbackStyle(p.author)}>{author.charAt(0).toUpperCase()}</span>}
                 </span>
+                <span aria-hidden={p.locked || undefined} className={`min-w-0 truncate text-xs font-semibold ${p.locked ? 'select-none blur-[3px]' : ''}`}>{author}</span>
               </span>
-              <span className="mt-1 block max-w-full truncate px-1 text-[11px] font-normal text-muted-foreground blur-[3px] select-none">
-                {p.author || t('social.common.anonymous')}
-              </span>
-            </Button>
-          ))
-        )}
+              {p.locked && <span className="absolute inset-0 flex items-center justify-center bg-background/10"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/85 backdrop-blur-sm"><Lock className="h-4 w-4 text-primary" /></span></span>}
+            </button>
+          );
+        })}
       </div>
       <Dialog open={premiumOpen} onOpenChange={setPremiumOpen}>
         <DialogContent overlayClassName="z-[10000]" className="z-[10001] w-[calc(100%-2rem)] max-w-sm rounded-3xl border-0 px-6 pb-6 pt-8 text-center">
