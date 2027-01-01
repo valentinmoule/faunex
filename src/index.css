@@ -4349,6 +4349,58 @@ html.is-native-android body {
 .collection-booster-count {
   color: hsl(var(--booster-paper) / .85);
 }
+/* First-booster proposal: continuous printed wrapper, not a framed cover. */
+.collection-booster-garden-proposal {
+  --garden-title-light: 49 100% 96%;
+  --garden-title-warm: 43 83% 81%;
+  --garden-title-shadow: 151 47% 18%;
+}
+.collection-booster-garden-proposal .collection-booster-seal {
+  background: repeating-linear-gradient(90deg,
+    hsl(var(--booster-paper) / .16) 0 1px,
+    hsl(var(--booster-ink) / .12) 1px 2px,
+    transparent 2px 4px);
+  box-shadow: inset 0 1px hsl(var(--booster-paper) / .25), inset 0 -1px hsl(var(--booster-ink) / .12);
+}
+.collection-booster-garden-proposal .collection-booster-crimp,
+.collection-booster-garden-proposal .collection-booster-hang { display: none; }
+.collection-booster-garden-proposal .collection-booster-print {
+  background: linear-gradient(180deg, transparent 55%, hsl(var(--garden-title-shadow) / .08) 70%, hsl(var(--garden-title-shadow) / .48) 100%);
+}
+.collection-booster-garden-proposal .collection-booster-lettering-area {
+  left: 6%; right: 6%; bottom: 8%;
+}
+.collection-booster-garden-proposal .collection-booster-title-fade { display: none; }
+.garden-ink-light { stop-color: hsl(var(--garden-title-light)); }
+.garden-ink-warm { stop-color: hsl(var(--garden-title-warm)); }
+.garden-title-relief {
+  paint-order: stroke fill;
+  stroke: hsl(var(--garden-title-shadow));
+  stroke-width: 1.8px;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 0 hsl(var(--garden-title-shadow) / .85)) drop-shadow(0 3px 2px hsl(var(--booster-ink) / .18));
+}
+.garden-title-intro {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: .4px;
+}
+.garden-title-main {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: -2.5px;
+}
+.collection-booster-garden-proposal .collection-booster-stats { margin: 6px 7px 0; }
+.collection-booster-garden-proposal .collection-booster-volume {
+  background: linear-gradient(90deg, hsl(var(--booster-ink) / .2), transparent 7%, transparent 93%, hsl(var(--booster-ink) / .2));
+  box-shadow: inset 0 0 0 1px hsl(var(--booster-ink) / .12);
+}
+.collection-booster-garden-proposal .collection-booster-gloss {
+  background: linear-gradient(112deg, transparent 20%, hsl(var(--booster-paper) / .06) var(--booster-light-position, 50%), transparent 80%);
+}
 @media (prefers-reduced-motion: reduce) {
   .reveal-stage *, .reveal-stage { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; }
   .rv-confetti, .rv-spark, .rv-shock, .rv-flash, .rv-twinkle, .rv-rays, .rv-charge-ring { display: none; }

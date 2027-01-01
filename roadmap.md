@@ -1,4 +1,8 @@
 # Roadmap
+## Proposition sur Hôtes du Jardin
+- [x] Limiter le nouveau lettrage et le sachet aux couleurs continues à la première collection.
+- [x] Vérifier le rendu en 393×815 et 1280×1800, FR/EN et ouverture ; seconde collection inchangée, compilation OK. Téléphone natif non testé.
+- [ ] Décliner les autres sachets uniquement après validation de la direction par Valentin.
 ## Nouvelles illustrations des boosters
 - [x] Créer Récifs, Savane, Canopée et Glaces dans le style des dix illustrations fournies.
 - [x] Intégrer les quatorze couvertures via les données partagées ; URLs publiques compatibles avec les apps installées, pointeurs médias conservés.

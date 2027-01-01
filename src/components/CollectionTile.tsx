@@ -47,6 +47,8 @@ const CollectionTile = ({
   const readyToClaim = complete && !claimed;
   const gold = readyToClaim || claimed;
   const tint = useBoosterTint(image);
+  // Art-direction proposal on the first collection only, before a wider rollout.
+  const gardenProposal = /boosters-illustrated(?:%2F|\/)jardin-2027\./i.test(image);
   const progress = total > 0 ? Math.min(100, Math.max(0, captured / total * 100)) : 0;
   // Scellages métalliques teintés par la couleur dominante de l'illustration
   // (le doré de complétion reste prioritaire).
@@ -59,7 +61,7 @@ const CollectionTile = ({
     : undefined;
 
   return (
-    <div className={`collection-booster relative w-full rounded-[7px] ${lockedLevel ? 'collection-booster-locked' : ''} ${gold ? 'collection-booster-gold' : ''} ${readyToClaim && !lockedLevel ? 'collection-booster-ready' : ''} ${event ? 'collection-booster-event' : ''}`} style={tintStyle}>
+    <div className={`collection-booster relative w-full rounded-[7px] ${gardenProposal ? 'collection-booster-garden-proposal' : ''} ${lockedLevel ? 'collection-booster-locked' : ''} ${gold ? 'collection-booster-gold' : ''} ${readyToClaim && !lockedLevel ? 'collection-booster-ready' : ''} ${event ? 'collection-booster-event' : ''}`} style={tintStyle}>
       <Button
         variant="ghost"
         onClick={onOpen}
