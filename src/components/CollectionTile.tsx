@@ -65,6 +65,18 @@ const CollectionTile = ({
       <Button
         variant="ghost"
         onClick={onOpen}
+        onPointerMove={gardenProposal ? (e) => {
+          if (lockedLevel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const x = Math.min(100, Math.max(0, (e.clientX - rect.left) / rect.width * 100));
+          const y = Math.min(100, Math.max(0, (e.clientY - rect.top) / rect.height * 100));
+          e.currentTarget.style.setProperty('--booster-foil-x', `${x}%`);
+          e.currentTarget.style.setProperty('--booster-foil-y', `${y}%`);
+        } : undefined}
+        onPointerLeave={gardenProposal ? (e) => {
+          e.currentTarget.style.removeProperty('--booster-foil-x');
+          e.currentTarget.style.removeProperty('--booster-foil-y');
+        } : undefined}
         aria-label={`${title} ${captured}/${total}${gold ? ` — ${t('bestiary.collections.completed')}` : ''}`}
         className="collection-booster-face relative block h-auto w-full aspect-[0.56] overflow-hidden p-0 text-left whitespace-normal hover:bg-transparent [&_svg]:size-3"
       >
@@ -139,6 +151,12 @@ const CollectionTile = ({
 
         {/* Reflets plastique */}
         <div className="collection-booster-gloss pointer-events-none absolute inset-0" />
+        {gardenProposal && !lockedLevel && (
+          <>
+            <div aria-hidden="true" className="garden-wrapper-metal pointer-events-none absolute inset-0" />
+            <div aria-hidden="true" className="garden-wrapper-holo pointer-events-none absolute inset-0" />
+          </>
+        )}
       </Button>
 
       {readyToClaim && !lockedLevel && (

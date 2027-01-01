@@ -1,5 +1,7 @@
 # Roadmap
 ## Proposition sur Hôtes du Jardin
+- [x] Ajouter un test de reflets métalliques/holographiques sélectifs sur les scellages et les bords fleuris du premier paquet.
+- [x] Vérifier reflets au pointeur et au défilement, mode réduit fixe, FR/EN, ouverture et seconde collection inchangée en mobile/ordinateur ; compilation OK. Gyroscope/téléphone réel non testé.
 - [x] Limiter le nouveau lettrage et le sachet aux couleurs continues à la première collection.
 - [x] Vérifier le rendu en 393×815 et 1280×1800, FR/EN et ouverture ; seconde collection inchangée, compilation OK. Téléphone natif non testé.
 - [ ] Décliner les autres sachets uniquement après validation de la direction par Valentin.

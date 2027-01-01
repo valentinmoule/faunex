@@ -40,6 +40,10 @@ export default function BoosterLettering({ title, image }: { title: string; imag
         <defs>
           <linearGradient id={`${id}-ink`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" className="garden-ink-light" />
+            <stop offset=".3" className="garden-ink-warm" />
+            <stop offset=".46" className="garden-ink-light" />
+            <stop offset=".54" className="garden-ink-light" />
+            <stop offset=".7" className="garden-ink-warm" />
             <stop offset="1" className="garden-ink-warm" />
           </linearGradient>
           <path id={`${id}-curve`} d="M 22,103 Q 150,86 278,103" />
