@@ -1,7 +1,7 @@
 # Roadmap
 ## En-tête des collections
-- [x] Fond fortement flouté et petit sachet entier réutilisant le lettrage et les scellages, sans compteurs ni bouton en double. Photos personnelles en fond conservées ; autres en-têtes inchangés.
-- [x] Forêt et Jardin vérifiés en 320×740, 393×815 et 1280×1800 : aucune coupe du sachet ni débordement, ouverture/retour et mouvement réduit sans erreur ; 34 tests verts et compilation OK. Téléphone réel non testé.
+- [x] Remplacer la proposition floutée rejetée par une image nette, cadrage choisi pour chaque thème et lettrage partagé avec le sachet ; préserver les photos personnelles et les autres en-têtes.
+- [x] Quatorze collections en mobile/ordinateur, titres et retour vérifiés avec niveau simulé sans écriture sur le compte ; 34 tests verts. Téléphone réel non testé.
 ## Fluidité des collections
 - [x] Caler la parallaxe sur les images affichées, mémoriser les mesures, stabiliser les reflets au glissement et limiter les couches actives.
 - [x] Défilement de 100 images avec CPU ×4 simulé, ouverture/retour, 393×815 et 1280×1800, mouvement réduit : aucune erreur ; 3 tests verts et compilation OK. Aucun gain avant/après ni téléphone réel mesuré.
