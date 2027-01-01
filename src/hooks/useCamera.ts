@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react';
 import { toast } from 'sonner';
 
+// Remember only successful negotiation during this app session, separately per camera.
+const acceptedTier = new Map<string, number>();
+
 interface UseCameraOptions {
   /** When true (e.g. a photo is being reviewed) gestures are ignored. */
   paused: boolean;
@@ -16,6 +19,10 @@ export const useCamera = ({ paused, onTorchUnavailable }: UseCameraOptions) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const cameraGeneration = useRef(0);
+  const startingRef = useRef(false);
+  const qualityReadyRef = useRef<Promise<void> | null>(null);
+  const qualityPendingRef = useRef(false);
   const pinchStartDistance = useRef<number | null>(null);
   const pinchStartZoom = useRef<number>(1);
   const focusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -38,6 +45,10 @@ export const useCamera = ({ paused, onTorchUnavailable }: UseCameraOptions) => {
   const [exposureLocked, setExposureLocked] = useState(false);
 
   const stopCamera = useCallback(() => {
+    cameraGeneration.current++;
+    startingRef.current = false;
+    qualityReadyRef.current = null;
+    qualityPendingRef.current = false;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -46,8 +57,11 @@ export const useCamera = ({ paused, onTorchUnavailable }: UseCameraOptions) => {
   }, []);
 
   const startCamera = useCallback(async () => {
+    if (startingRef.current) return;
+    stopCamera();
+    const generation = cameraGeneration.current;
+    startingRef.current = true;
     try {
-      stopCamera();
 
       // On demande la meilleure résolution disponible, avec des paliers de repli :
       // certains appareils refusent une contrainte trop haute et renvoient une
@@ -60,11 +74,19 @@ export const useCamera = ({ paused, onTorchUnavailable }: UseCameraOptions) => {
       ];
 
       let stream: MediaStream | null = null;
-      for (const video of tiers) {
+      for (let tier = acceptedTier.get(facingMode) ?? 0; tier < tiers.length; tier++) {
         try {
-          stream = await navigator.mediaDevices.getUserMedia({ video, audio: false });
+          stream = await navigator.mediaDevices.getUserMedia({ video: tiers[tier], audio: false });
+          if (generation !== cameraGeneration.current) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+          }
+          acceptedTier.set(facingMode, tier);
           break;
-        } catch {
+        } catch (error) {
+          if (generation !== cameraGeneration.current) return;
+          // Repeating a permission or hardware failure cannot improve resolution.
+          if ((error as DOMException)?.name !== 'OverconstrainedError') throw error;
           stream = null;
         }
       }
@@ -74,20 +96,6 @@ export const useCamera = ({ paused, onTorchUnavailable }: UseCameraOptions) => {
       const track = stream.getVideoTracks()[0];
       const capabilities = track.getCapabilities?.() as any;
       setSupportsTorch(!!capabilities?.torch);
-
-      // Si la piste obtenue est plus basse que ce que le capteur sait faire, on
-      // remonte à son maximum (cas fréquent sur Android/WebView).
-      const settings = track.getSettings?.() as any;
-      const maxW = capabilities?.width?.max;
-      const maxH = capabilities?.height?.max;
-      if (maxW && maxH && settings?.width && settings.width < Math.min(maxW, 3840)) {
-        try {
-          await track.applyConstraints({
-            width: { ideal: Math.min(maxW, 3840) },
-            height: { ideal: Math.min(maxH, 2160) },
-          });
-        } catch {}
-      }
 
       if (capabilities?.zoom) {
         setSupportsNativeZoom(true);
@@ -103,28 +111,57 @@ export const useCamera = ({ paused, onTorchUnavailable }: UseCameraOptions) => {
       const focusModes: string[] = capabilities?.focusMode ?? [];
       setSupportsFocus(focusModes.length > 0);
 
-      // Autofocus continu + expo/balance des blancs automatiques : sans ça la
-      // mise au point reste bloquée sur l'arrière-plan et la photo sort floue.
-      const advanced: any[] = [];
-      if (focusModes.includes('continuous')) advanced.push({ focusMode: 'continuous' });
-      else if (focusModes.includes('single-shot')) advanced.push({ focusMode: 'single-shot' });
-      if ((capabilities?.exposureMode ?? []).includes('continuous'))
-        advanced.push({ exposureMode: 'continuous' });
-      if ((capabilities?.whiteBalanceMode ?? []).includes('continuous'))
-        advanced.push({ whiteBalanceMode: 'continuous' });
-      if (advanced.length) {
-        try {
-          await track.applyConstraints({ advanced } as any);
-        } catch {}
+      // Show the same high-quality stream before waiting for optional tuning.
+      if (!videoRef.current) {
+        stopCamera();
+        return;
       }
+      videoRef.current.srcObject = stream;
+      await videoRef.current.play();
+      if (generation !== cameraGeneration.current) return;
 
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
+      qualityPendingRef.current = true;
+      qualityReadyRef.current = (async () => {
+        // Si la piste obtenue est plus basse que ce que le capteur sait faire, on
+        // remonte à son maximum (cas fréquent sur Android/WebView).
+        const settings = track.getSettings?.() as any;
+        const maxW = capabilities?.width?.max;
+        const maxH = capabilities?.height?.max;
+        if (maxW && maxH && settings?.width && settings.width < Math.min(maxW, 3840)) {
+          try {
+            await track.applyConstraints({
+              width: { ideal: Math.min(maxW, 3840) },
+              height: { ideal: Math.min(maxH, 2160) },
+            });
+          } catch {}
+        }
+
+        if (generation !== cameraGeneration.current) return;
+        // Autofocus continu + expo/balance des blancs automatiques : sans ça la
+        // mise au point reste bloquée sur l'arrière-plan et la photo sort floue.
+        const advanced: any[] = [];
+        if (focusModes.includes('continuous')) advanced.push({ focusMode: 'continuous' });
+        else if (focusModes.includes('single-shot')) advanced.push({ focusMode: 'single-shot' });
+        if ((capabilities?.exposureMode ?? []).includes('continuous'))
+          advanced.push({ exposureMode: 'continuous' });
+        if ((capabilities?.whiteBalanceMode ?? []).includes('continuous'))
+          advanced.push({ whiteBalanceMode: 'continuous' });
+        if (advanced.length) {
+          try {
+            await track.applyConstraints({ advanced } as any);
+          } catch {}
+        }
+
+      })().finally(() => {
+        if (generation === cameraGeneration.current) qualityPendingRef.current = false;
+      });
       setCameraActive(true);
     } catch {
+      if (generation !== cameraGeneration.current) return;
+      stopCamera();
       toast.error("Impossible d'accéder à la caméra. Vérifiez les permissions.");
+    } finally {
+      if (generation === cameraGeneration.current) startingRef.current = false;
     }
   }, [facingMode, stopCamera]);
 
@@ -320,7 +357,7 @@ export const useCamera = ({ paused, onTorchUnavailable }: UseCameraOptions) => {
 
   /** Grabs the current video frame as a JPEG dataURL (handles digital zoom + mirroring). */
   const grabFrame = useCallback((): string | null => {
-    if (!videoRef.current || !canvasRef.current) return null;
+    if (qualityPendingRef.current || !videoRef.current || !canvasRef.current) return null;
     const video = videoRef.current;
     const canvas = canvasRef.current;
 
@@ -360,7 +397,12 @@ export const useCamera = ({ paused, onTorchUnavailable }: UseCameraOptions) => {
    * lieu d'une image du flux vidéo. Repli sur grabFrame partout ailleurs.
    */
   const captureStill = useCallback(async (): Promise<string | null> => {
+    const generation = cameraGeneration.current;
+    // An immediate shutter tap still waits for maximum resolution and autofocus.
+    await qualityReadyRef.current;
+    if (generation !== cameraGeneration.current) return null;
     const track = streamRef.current?.getVideoTracks().find((t) => t.readyState === 'live');
+    if (!track) return null;
     const IC = (window as any).ImageCapture;
     const digitalCrop = !supportsNativeZoom && zoomLevel > 1;
     // Lampe allumée : on garde l'image du flux, éclairée telle qu'à l'écran ;

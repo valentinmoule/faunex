@@ -1,4 +1,8 @@
 # Roadmap
+## Ouverture caméra sans perte de qualité
+- [x] Afficher le flux avant les réglages, conserver la résolution demandée et attendre les réglages au déclenchement.
+- [x] Éviter les ouvertures concurrentes et retenir le palier accepté pendant la session.
+- [x] Tests caméra et préchargement vérifiés ; viseur affiché pendant des réglages ralentis en 1280×1800 et 393×815, caméra arrêtée à la sortie, aucune photo enregistrée. Téléphone réel non disponible.
 ## Ouverture plus rapide (1er janvier)
 - [x] Suggestions du fil : statut Premium vérifié une fois par explorateur, réponse passée de ~2,9 s à ~0,3 s, mêmes captures dans le même ordre.
 - [x] Mes captures : affichage sans attendre les compteurs de découvreurs ni le calcul des badges ; calculs de collections et de groupes mémorisés.
